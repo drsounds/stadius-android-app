@@ -11,6 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import se.stadius.app.ui.theme.StadiusTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,7 +21,8 @@ class MainActivity : ComponentActivity() {
             StadiusTheme {
                 // A surface container using the 'background' color from the theme
                 Surface(color = MaterialTheme.colors.background) {
-                    Greeting("Android")
+                    val navController = rememberNavController()
+                    StadiusApp(navController = navController)
                 }
             }
         }
@@ -28,16 +30,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun NavigationComponent(navController: NavHostController) {
+fun StadiusApp(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = "home"
     ) {
-        composable("home") {
-            HomeScreen(navController)
-        }
-        composable("details") {
-            DetailScreen()
+        composable("browse") {
+            BrowseScreen(navController)
         }
     }
 }
