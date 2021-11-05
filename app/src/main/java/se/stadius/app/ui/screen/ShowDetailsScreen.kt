@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import se.stadius.app.models.Show
 
 @Composable
-fun ShowDetailsScreen(viewModel: ShowDetailsViewModel) {
+fun ShowDetailsScreen(url: String) {
 
 }
 
