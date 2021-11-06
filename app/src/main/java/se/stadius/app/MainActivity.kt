@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import se.stadius.app.ui.screen.EnclosureScreen
 import se.stadius.app.ui.screen.EpisodeDetailsScreen
 import se.stadius.app.ui.screen.ShowDetailsScreen
 import se.stadius.app.ui.theme.StadiusTheme
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
 val url = "https://open.stadius.se"
 val testFeedUrl = "https://spacious.neocities.org/stadius/feed.xml"
 val testEpisodeId = "stadius:episode:1"
-
+val testEnclosureUrl = "https://spacious.neocities.org/stadius/episode1.json"
 val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 @Composable
@@ -63,6 +64,24 @@ fun StadiusApp(navController: NavHostController) {
                         charset("UTF-8")
                     )
                 )
+        }
+        composable(
+            "enclosure/{url}",
+            arguments = listOf(
+                navArgument("url") {
+                    defaultValue = Base64.getEncoder().encodeToString(testEnclosureUrl.toByteArray())
+                }
+            ),
+        ) {
+                navBackStackEntry ->
+            EnclosureScreen(
+                navController = navController,
+                Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(
+                    charset("UTF-8")
+                )
+            )
         }
         composable(
             "show/{url}/episode/{id}",
