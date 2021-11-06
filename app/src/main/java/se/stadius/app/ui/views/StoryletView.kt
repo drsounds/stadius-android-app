@@ -25,10 +25,12 @@ fun StoryletView(navController: NavController, storyletViewModel: StoryletViewMo
             HorizontalPager(
                 count = storylet.segments.count(),
                 state = pagerState
-            ) {
-                for (segment in storylet.segments) {
-                    StoryletSegmentView(storyletSegment = segment)
-                }
+            ) { page ->
+                StoryletSegmentView(
+                    navController,
+                    storyletSegment = storylet.segments[page],
+                    isCurrent = pagerState.currentPage == page
+                )
             }
         } else {
             Box(modifier=Modifier.fillMaxSize(1f)) {

@@ -8,19 +8,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import se.stadius.app.models.StoryletSegment
 import se.stadius.app.ui.component.YouTubeStoryletObjectView
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
-fun StoryletSegmentView(storyletSegment: StoryletSegment) {
+fun StoryletSegmentView(
+    navController: NavController,
+    storyletSegment: StoryletSegment,
+    isCurrent: Boolean
+) {
     val index by mutableStateOf<Int>(0)
     Box(modifier=Modifier.fillMaxSize(1f)) {
         var i = 0
         for ( obj in storyletSegment.objects) {
             if (i == index) {
                 if (obj.type == "youtube") {
-                    YouTubeStoryletObjectView(storyletObject = obj)
+                    YouTubeStoryletObjectView(
+                        navController,
+                        storyletObject = obj,
+                        isCurrent = i == index && isCurrent
+                    )
                 }
             }
             i += 1
