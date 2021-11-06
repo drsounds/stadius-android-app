@@ -1,34 +1,31 @@
 package se.stadius.app.ui.screen
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import se.stadius.app.models.Show
 import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.ShowDetailsView
 
 @Composable
-fun ShowDetailsScreen(navController: NavController, showId: String) {
-    val showDetailsViewModel = ShowDetailsViewModel()
-    val show = showDetailsViewModel.show
-    showDetailsViewModel.loadShow(showId, LocalContext.current)
-    if (show != null) {
-        ShowDetailsView(showDetailsViewModel.show!!)
-    }
+fun ShowDetailsScreen(url: String) {
+    val showDetailsViewModel = ShowDetailsViewModel(url, LocalContext.current)
+    ShowDetailsView(showDetailsViewModel)
 }
 
-class ShowDetailsViewModel() : ViewModel() {
-    var show by mutableStateOf<Show?>()
-
-    suspend fun loadShow(url: String, context : Context) {
-        var showService = RSSFeedService()
-        show = showService.loadPodcast(url, context)
-
+class ShowDetailsViewModel(url: String, context : Context) : ViewModel() {
+    val dispatcher = Dispatchers.IO
+    var show by mutableStateOf<Show?>(null)
+    init {
+         viewModelScope.launch(dispatcher) {
+             var showService = RSSFeedService()
+             show = showService.loadPodcast(url, context)
+         }
     }
-
 }

@@ -12,6 +12,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
+import se.stadius.app.ui.screen.BrowseScreen
+import se.stadius.app.ui.screen.ShowDetailsScreen
 import se.stadius.app.ui.theme.StadiusTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,15 +31,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
+val url = "https://spacious.neocities.org/stadius/feed.xml"
 @Composable
 fun StadiusApp(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = "home"
+        startDestination = "show"
     ) {
-        composable("browse") {
-            BrowseScreen(navController)
+        composable("show",
+            deepLinks = listOf(navDeepLink { uriPattern = "{url}" })
+        ) {
+            navBackStackEntry ->
+            ShowDetailsScreen(url = url)
         }
     }
 }

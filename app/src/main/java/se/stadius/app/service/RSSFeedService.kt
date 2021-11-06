@@ -7,6 +7,7 @@ import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import java.nio.charset.Charset
+import java.util.*
 
 class RSSFeedService {
     suspend fun loadPodcast(url: String, context : Context) : Show {
@@ -21,7 +22,7 @@ class RSSFeedService {
             name = channel.title,
             description = channel.description,
             imageUrl = channel.image?.url,
-            url = ""
+            url = "",
         )
 
         val season = Season(
@@ -46,7 +47,8 @@ class RSSFeedService {
                 color = "#0077ff",
                 imageUrl = imageUrl,
                 season =season,
-                url = "${url}#episode=" + item.guid
+                url = "${url}#episode=" + item.guid,
+                published = Date()
             )
             for (_enclosure in episode.enclosures) {
                 val enclosure = Enclosure(
@@ -59,6 +61,7 @@ class RSSFeedService {
             }
             i += 1
             season.episodes.add(episode)
+            show.episodes.add(episode)
         }
         show.seasons.add(season)
         return show
