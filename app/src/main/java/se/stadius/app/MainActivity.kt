@@ -3,6 +3,8 @@ package se.stadius.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
@@ -14,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import se.stadius.app.ui.screen.BrowseScreen
+import se.stadius.app.ui.screen.EpisodeDetailsScreen
 import se.stadius.app.ui.screen.ShowDetailsScreen
 import se.stadius.app.ui.theme.StadiusTheme
 
@@ -31,7 +34,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-val url = "https://spacious.neocities.org/stadius/feed.xml"
+val url = "https://spacious.neocities.org/stadius/feed.xml#episode=stadius:episode:1"
 @Composable
 fun StadiusApp(navController: NavHostController) {
     NavHost(
@@ -42,7 +45,11 @@ fun StadiusApp(navController: NavHostController) {
             deepLinks = listOf(navDeepLink { uriPattern = "{url}" })
         ) {
             navBackStackEntry ->
-            ShowDetailsScreen(url = url)
+            if (url.contains("#episode=")) {
+                EpisodeDetailsScreen(url = url)
+            } else {
+                ShowDetailsScreen(url = url)
+            }
         }
     }
 }
@@ -55,6 +62,5 @@ fun Greeting(name: String) {
 @Composable
 fun DefaultPreview() {
     StadiusTheme {
-        Greeting("Android")
     }
 }

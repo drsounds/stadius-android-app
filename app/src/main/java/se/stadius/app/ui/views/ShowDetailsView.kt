@@ -13,31 +13,23 @@ import se.stadius.app.models.Show
 import se.stadius.app.ui.component.EpisodeRow
 import se.stadius.app.ui.component.GenericHeader
 import se.stadius.app.ui.component.GenericView
+import se.stadius.app.ui.component.SeasonListView
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 
 @Composable
 fun ShowDetailsView(showDetailsViewModel: ShowDetailsViewModel) {
     if (showDetailsViewModel.show != null) {
-        GenericView(color = Color.Black, height = 8f, image = null) {
+        GenericView(color = Color.Gray, height = 8f, image = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 val show = showDetailsViewModel.show!!
                 GenericHeader(
-                    name = show.name
+                    name = show.name,
+                    imageUrl = show.imageUrl
                 )
-                for (season in show.seasons) {
-                    Text(season.name, color = Color.Gray)
-                    for (episode in season.episodes) {
-                        EpisodeRow(
-                            name = episode.name,
-                            description = episode.description,
-                            imageUrl = episode.imageUrl,
-                            published = episode.published
-                        )
-                    }
-                }
+                SeasonListView(seasons = show.seasons)
             }
         }
     } else {

@@ -1,7 +1,9 @@
 package se.stadius.app.service
 
 import android.content.Context
+import androidx.compose.ui.graphics.ImageBitmap
 import com.prof.rssparser.Parser
+import com.squareup.picasso.Picasso
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -17,12 +19,14 @@ class RSSFeedService {
             .charset(Charset.forName("UTF-8"))
             .build()
         val channel = parser.getChannel(url)
-
+        val imageUrl = channel.image?.url
+        val image : ImageBitmap? = null
         val show = Show(
             name = channel.title,
             description = channel.description,
-            imageUrl = channel.image?.url,
-            url = "",
+            imageUrl = imageUrl,
+            url = url,
+            image = image
         )
 
         val season = Season(
@@ -31,7 +35,8 @@ class RSSFeedService {
             description = "",
             id = "1",
             imageUrl = channel.image?.url,
-            show = show
+            show = show,
+            url = "${url}#season=1"
         )
         var i : Int = 0
         for (item in channel.articles) {
@@ -48,7 +53,8 @@ class RSSFeedService {
                 imageUrl = imageUrl,
                 season =season,
                 url = "${url}#episode=" + item.guid,
-                published = Date()
+                published = Date(),
+                image = null
             )
             for (_enclosure in episode.enclosures) {
                 val enclosure = Enclosure(

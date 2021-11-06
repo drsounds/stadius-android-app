@@ -1,5 +1,6 @@
 package se.stadius.app.models
 
+import androidx.compose.ui.graphics.ImageBitmap
 import java.util.*
 
 data class Episode(
@@ -11,7 +12,8 @@ data class Episode(
     val color: String,
     val season: Season?,
     val url : String?,
-    val published : Date?
+    val published : Date?,
+    val image: ImageBitmap?
 ) {
     val enclosures: MutableList<Enclosure> = mutableListOf()
 }

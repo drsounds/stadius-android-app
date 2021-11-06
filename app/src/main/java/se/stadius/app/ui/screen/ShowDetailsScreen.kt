@@ -26,6 +26,7 @@ class ShowDetailsViewModel(url: String, context : Context) : ViewModel() {
          viewModelScope.launch(dispatcher) {
              var showService = RSSFeedService()
              show = showService.loadPodcast(url, context)
+
          }
     }
 }

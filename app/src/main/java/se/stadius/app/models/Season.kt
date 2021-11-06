@@ -6,7 +6,8 @@ data class Season(
     val description: String,
     val imageUrl: String?,
     val number: Int,
-    val show: Show
+    val show: Show,
+    val url : String?
 ) {
     val episodes: MutableList<Episode> = mutableListOf()
 }
