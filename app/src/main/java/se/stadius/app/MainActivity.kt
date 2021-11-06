@@ -1,10 +1,9 @@
 package se.stadius.app
 
 import android.os.Bundle
+import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
@@ -14,8 +13,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import se.stadius.app.ui.screen.BrowseScreen
 import se.stadius.app.ui.screen.EpisodeDetailsScreen
 import se.stadius.app.ui.screen.ShowDetailsScreen
 import se.stadius.app.ui.theme.StadiusTheme
@@ -34,23 +33,65 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-val url = "https://spacious.neocities.org/stadius/feed.xml#episode=stadius:episode:1"
+val url = "https://open.stadius.se"
+val testFeedUrl = "https://spacious.neocities.org/stadius/feed.xml"
+val testEpisodeId = "stadius:episode:1"
+
+val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 @Composable
 fun StadiusApp(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = "show"
+        startDestination = "show/{url}/episode/{id}"
     ) {
-        composable("show",
-            deepLinks = listOf(navDeepLink { uriPattern = "{url}" })
+        composable(
+            "show/{url}",
+            arguments = listOf(
+                navArgument("url") {
+                    defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                }
+            ),
+            deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
         ) {
             navBackStackEntry ->
-            if (url.contains("#episode=")) {
-                EpisodeDetailsScreen(url = url)
-            } else {
-                ShowDetailsScreen(url = url)
-            }
+                ShowDetailsScreen(
+                    navController,
+                    url = Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("url")
+                    ).toString(
+                        charset("UTF-8")
+                    )
+                )
         }
+        composable(
+            "show/{url}/episode/{id}",
+            arguments = listOf(
+                navArgument("url") {
+                    defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                },
+                navArgument("id") {
+                    defaultValue = java.util.Base64.getEncoder().encodeToString(testEpisodeId.toByteArray())
+                }
+            ),
+            deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{url}/episode/{id}" })) {
+
+                navBackStackEntry ->
+            EpisodeDetailsScreen(
+                navController = navController,
+                Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(
+                    charset("UTF-8")
+                ),
+                Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("id")!!
+                ).toString(
+                    charset("UTF-8")
+                )
+            )
+        }
+
     }
 }
 @Composable

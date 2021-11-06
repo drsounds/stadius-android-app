@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Episode
@@ -15,15 +16,14 @@ import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.EpisodeDetailsView
-import se.stadius.app.ui.ShowDetailsView
 
 @Composable
-fun EpisodeDetailsScreen(url: String) {
-    val episodeDetailsViewModel = EpisodeDetailsViewModel(url, LocalContext.current)
-    EpisodeDetailsView(episodeDetailsViewModel)
+fun EpisodeDetailsScreen(navController: NavController, showUrl: String, episodeId: String) {
+    val episodeDetailsViewModel = EpisodeDetailsViewModel(showUrl, episodeId, LocalContext.current)
+    EpisodeDetailsView(navController, episodeDetailsViewModel)
 }
 
-class EpisodeDetailsViewModel(url: String, context : Context) : ViewModel() {
+class EpisodeDetailsViewModel(url: String, episodeId: String, context : Context) : ViewModel() {
     var dispatcher = Dispatchers.IO
     var show by mutableStateOf<Show?>(null)
     var episode by mutableStateOf<Episode?>(null)
@@ -33,16 +33,11 @@ class EpisodeDetailsViewModel(url: String, context : Context) : ViewModel() {
             var showService = RSSFeedService()
             show = showService.loadPodcast(url, context)
             if (show != null) {
-                val parts = url.split('#')
-                if (parts.count() > 0) {
-                    val hashvalue = parts[1]
-                    val episodeValue = hashvalue.split('=')[1]
-                    for (_season in show!!.seasons) {
-                        for (_episode in season!!.episodes) {
-                            if (_episode.id == episodeValue) {
-                                episode = _episode
-                                season = _season
-                            }
+                for (_season in show!!.seasons) {
+                    for (_episode in _season.episodes) {
+                        if (_episode.id == episodeId) {
+                            episode = _episode
+                            season = _season
                         }
                     }
                 }

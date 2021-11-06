@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.EpisodeRow
 import se.stadius.app.ui.component.GenericHeader
@@ -17,7 +18,7 @@ import se.stadius.app.ui.component.SeasonListView
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 
 @Composable
-fun ShowDetailsView(showDetailsViewModel: ShowDetailsViewModel) {
+fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
     if (showDetailsViewModel.show != null) {
         GenericView(color = Color.Gray, height = 8f, image = null) {
             Column(

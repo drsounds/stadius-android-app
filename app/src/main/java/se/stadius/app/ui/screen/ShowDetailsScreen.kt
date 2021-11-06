@@ -14,9 +14,9 @@ import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.ShowDetailsView
 
 @Composable
-fun ShowDetailsScreen(url: String) {
+fun ShowDetailsScreen(navController: NavController, url: String) {
     val showDetailsViewModel = ShowDetailsViewModel(url, LocalContext.current)
-    ShowDetailsView(showDetailsViewModel)
+    ShowDetailsView(navController, showDetailsViewModel)
 }
 
 class ShowDetailsViewModel(url: String, context : Context) : ViewModel() {

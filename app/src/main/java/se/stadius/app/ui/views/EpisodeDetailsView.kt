@@ -2,13 +2,16 @@ package se.stadius.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.Button
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.EpisodeRow
 import se.stadius.app.ui.component.GenericHeader
@@ -18,19 +21,36 @@ import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 
 @Composable
-fun EpisodeDetailsView(showDetailsViewModel: EpisodeDetailsViewModel) {
-    if (showDetailsViewModel.show != null) {
+fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: EpisodeDetailsViewModel) {
+    if (episodeDetailsViewModel.episode != null) {
         GenericView(color = Color.Gray, height = 8f, image = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                val show = showDetailsViewModel.show!!
+                val episode = episodeDetailsViewModel.episode!!
                 GenericHeader(
-                    name = show.name,
-                    imageUrl = show.imageUrl
+                    name = episode.name,
+                    imageUrl = episode.imageUrl
                 )
-                SeasonListView(seasons = show.seasons)
+                Column(
+                    modifier=Modifier.padding(13.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            navController.navigate("enclosure?url=" + episode.enclosures[0].url)
+                        },
+                        modifier = Modifier.fillMaxWidth(1f)
+                    ) {
+                        Text("Play")
+                    }
+                }
+                if (episode.description != null) {
+                    Text(episode.description!!, modifier = Modifier.padding(13.dp))
+                }
+                if (episodeDetailsViewModel.show != null) {
+                    SeasonListView(seasons = episodeDetailsViewModel.show!!.seasons)
+                }
             }
         }
     } else {
