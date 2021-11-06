@@ -19,6 +19,7 @@ import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.ui.screen.EnclosureScreen
 import se.stadius.app.ui.screen.EpisodeDetailsScreen
 import se.stadius.app.ui.screen.ShowDetailsScreen
+import se.stadius.app.ui.screen.StoryletScreen
 import se.stadius.app.ui.theme.StadiusTheme
 
 class MainActivity : ComponentActivity() {
@@ -124,15 +125,10 @@ fun StadiusApp(navController: NavHostController) {
             ),
             deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })) {
                 navBackStackEntry ->
-            EpisodeDetailsScreen(
+            StoryletScreen(
                 navController = navController,
                 Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("url")
-                ).toString(
-                    charset("UTF-8")
-                ),
-                Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("id")!!
+                    navBackStackEntry.arguments?.getString("url")!!
                 ).toString(
                     charset("UTF-8")
                 )

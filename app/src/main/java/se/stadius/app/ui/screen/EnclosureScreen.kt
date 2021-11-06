@@ -32,7 +32,6 @@ class EnclosureViewModel(url: String, context : Context) : ViewModel() {
     var enclosure by mutableStateOf<Enclosure?>(null)
     init {
         viewModelScope.launch(dispatcher) {
-
         }
     }
 }

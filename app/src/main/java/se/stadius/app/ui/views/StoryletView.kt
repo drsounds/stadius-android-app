@@ -3,6 +3,7 @@ package se.stadius.app.ui.views
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,10 @@ fun StoryletView(navController: NavController, storyletViewModel: StoryletViewMo
                 for (segment in storylet.segments) {
                     StoryletSegmentView(storyletSegment = segment)
                 }
+            }
+        } else {
+            Box(modifier=Modifier.fillMaxSize(1f)) {
+                Text("An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
             }
         }
     } else if (storyletViewModel.status == 100) {

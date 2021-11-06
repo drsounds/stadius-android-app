@@ -38,7 +38,13 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                 ) {
                     Button(
                         onClick = {
-                            navController.navigate("enclosure/" + Base64.getEncoder().encodeToString(episode.enclosures[0].url!!.toByteArray()))
+                            val enclosureUrl = episode.enclosures[0].url!!
+                            if (enclosureUrl.endsWith(".json")) {
+                                navController.navigate("storylet/" + Base64.getEncoder().encodeToString(enclosureUrl.toByteArray()))
+
+                            } else {
+                                navController.navigate("enclosure/" + Base64.getEncoder().encodeToString(enclosureUrl.toByteArray()))
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(1f)
                     ) {
