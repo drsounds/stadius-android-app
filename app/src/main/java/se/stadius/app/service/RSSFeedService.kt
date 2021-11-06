@@ -58,7 +58,7 @@ class RSSFeedService {
             )
             for (_enclosure in item.enclosures) {
                 val enclosure = Enclosure(
-                    name = _enclosure.name,
+                    name = "",
                     contentType = _enclosure.contentType,
                     url = _enclosure.url,
                     episode = episode

@@ -55,7 +55,7 @@ dependencies {
 
     // If using indicators, also depend on
     implementation "com.google.accompanist:accompanist-pager-indicators:0.19.0"
-
+    //implementation 'com.github.Buddhalow:RSS-Parser:feature~podcast-extensions-SNAPSHOT'
     implementation 'com.squareup.picasso:picasso:2.8'
     implementation "io.coil-kt:coil-compose:1.4.0"
     implementation "androidx.navigation:navigation-compose:2.4.0-beta02"
@@ -73,8 +73,26 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
     androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
     debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
-    implementation 'com.prof18.rssparser:rssparser:3.1.5'
     implementation "com.squareup.okhttp3:okhttp:4.9.0"
     implementation "ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0"
     implementation 'com.google.code.gson:gson:2.8.9'
+    def room_version = "2.3.0"
+
+    implementation "androidx.room:room-runtime:$room_version"
+    annotationProcessor "androidx.room:room-compiler:$room_version"
+
+    // optional - RxJava2 support for Room
+    implementation "androidx.room:room-rxjava2:$room_version"
+
+    // optional - RxJava3 support for Room
+    implementation "androidx.room:room-rxjava3:$room_version"
+
+    // optional - Guava support for Room, including Optional and ListenableFuture
+    //  implementation "androidx.room:room-guava:$room_version"
+
+    // optional - Test helpers
+    testImplementation "androidx.room:room-testing:$room_version"
+
+    // optional - Paging 3 Integration
+    implementation "androidx.room:room-paging:2.4.0-beta01"
 }
