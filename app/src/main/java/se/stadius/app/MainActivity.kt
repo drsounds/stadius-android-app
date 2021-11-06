@@ -50,7 +50,7 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 fun StadiusApp(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = "show/{url}/episode/{id}"
+        startDestination = "show/{url}"
     ) {
         composable(
             "show/{url}",

@@ -1,5 +1,6 @@
 package se.stadius.app.ui.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +11,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import java.util.*
 
 @Composable
-fun EpisodeRow(name: String?, description: String?, imageUrl: String?, published: Date?) {
-    Row(modifier = Modifier.padding(13.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+fun EpisodeRow(navController: NavController, id: String?, name: String?, description: String?, imageUrl: String?, published: Date?, url : String?, showUrl: String?) {
+    Row(
+        modifier = Modifier.padding(13.dp).clickable {
+             navController.navigate(
+                 "show/" +
+                         Base64.getEncoder().encodeToString(showUrl!!.toByteArray()) +
+                         "/episode/" + Base64.getEncoder().encodeToString(id!!.toByteArray())
+             )
+        },
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
            if (name != null) {
                Text(name, fontWeight = FontWeight.Bold)

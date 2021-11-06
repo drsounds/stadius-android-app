@@ -55,7 +55,12 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                     Text(episode.description!!, modifier = Modifier.padding(13.dp))
                 }
                 if (episodeDetailsViewModel.show != null) {
-                    SeasonListView(seasons = episodeDetailsViewModel.show!!.seasons)
+                    SeasonListView(
+                        navController,
+                        url = episodeDetailsViewModel.show!!.url!!,
+                        seasons = episodeDetailsViewModel.show!!.seasons,
+
+                    )
                 }
             }
         }

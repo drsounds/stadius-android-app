@@ -29,7 +29,7 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
                     name = show.name,
                     imageUrl = show.imageUrl
                 )
-                SeasonListView(seasons = show.seasons)
+                SeasonListView(navController, url=show.url!!, seasons = show.seasons)
             }
         }
     } else {
