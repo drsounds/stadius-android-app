@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
+import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Episode
@@ -19,6 +20,7 @@ import se.stadius.app.models.Enclosure
 import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.views.EnclosureView
 
+@ExperimentalPagerApi
 @Composable
 fun EnclosureScreen(navController: NavController, url: String) {
     val enclosureViewModel = EnclosureViewModel(url, LocalContext.current)

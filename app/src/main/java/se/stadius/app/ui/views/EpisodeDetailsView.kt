@@ -1,13 +1,12 @@
 package se.stadius.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import java.util.Base64
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -19,6 +18,7 @@ import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.SeasonListView
 import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
+import java.util.Base64.getEncoder
 
 @Composable
 fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: EpisodeDetailsViewModel) {
@@ -38,7 +38,7 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                 ) {
                     Button(
                         onClick = {
-                            navController.navigate("enclosure?url=" + episode.enclosures[0].url)
+                            navController.navigate("enclosure/" + Base64.getEncoder().encodeToString(episode.enclosures[0].url!!.toByteArray()))
                         },
                         modifier = Modifier.fillMaxWidth(1f)
                     ) {
@@ -54,6 +54,8 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
             }
         }
     } else {
-        CircularProgressIndicator()
+        Box(modifier=Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
 }

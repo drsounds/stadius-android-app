@@ -40,9 +40,9 @@ class RSSFeedService {
         )
         var i : Int = 0
         for (item in channel.articles) {
-            var imageUrl = item.image
-            if (imageUrl == null) {
-                imageUrl = channel.image?.url
+            var imageUrl2 = item.image
+            if (imageUrl2 == null) {
+                imageUrl2 = channel.image?.url
             }
             val episode = Episode(
                 number=i,
@@ -50,13 +50,13 @@ class RSSFeedService {
                 name = item.title,
                 description = item.description,
                 color = "#0077ff",
-                imageUrl = imageUrl,
+                imageUrl = imageUrl2,
                 season =season,
                 url = "${url}#episode=" + item.guid,
                 published = Date(),
                 image = null
             )
-            for (_enclosure in episode.enclosures) {
+            for (_enclosure in item.enclosures) {
                 val enclosure = Enclosure(
                     name = _enclosure.name,
                     contentType = _enclosure.contentType,

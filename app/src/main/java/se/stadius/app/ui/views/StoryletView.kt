@@ -1,14 +1,38 @@
 package se.stadius.app.ui.views
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.navigation.NavController
+import com.google.accompanist.pager.ExperimentalPagerApi
+import com.google.accompanist.pager.HorizontalPager
+import com.google.accompanist.pager.rememberPagerState
 import se.stadius.app.ui.screen.StoryletViewModel
 
 
+@ExperimentalPagerApi
 @Composable
-fun StoryletView(navController: NavController, storyletViewModel: StoryletViewModel) { 
-    if (storyletViewModel.storylet != null) {
-        val storylet = storyletViewModel.storylet!!
-
+fun StoryletView(navController: NavController, storyletViewModel: StoryletViewModel) {
+    val pagerState = rememberPagerState()
+    if (storyletViewModel.status == 200) {
+        if (storyletViewModel.storylet != null) {
+            val storylet = storyletViewModel.storylet!!
+            HorizontalPager(
+                count = storylet.segments.count(),
+                state = pagerState
+            ) {
+                for (segment in storylet.segments) {
+                    StoryletSegmentView(storyletSegment = segment)
+                }
+            }
+        }
+    } else if (storyletViewModel.status == 100) {
+        Box(modifier=Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
 }

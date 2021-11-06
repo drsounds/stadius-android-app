@@ -15,12 +15,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.ui.screen.EnclosureScreen
 import se.stadius.app.ui.screen.EpisodeDetailsScreen
 import se.stadius.app.ui.screen.ShowDetailsScreen
 import se.stadius.app.ui.theme.StadiusTheme
 
 class MainActivity : ComponentActivity() {
+    @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -40,6 +42,9 @@ val testEpisodeId = "stadius:episode:1"
 val testEnclosureUrl = "https://spacious.neocities.org/stadius/episode1.json"
 val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
+val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
+
+@ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController) {
     NavHost(
@@ -110,17 +115,32 @@ fun StadiusApp(navController: NavHostController) {
                 )
             )
         }
-
+        composable(
+            "storylet/{url}",
+            arguments = listOf(
+                navArgument("url") {
+                    defaultValue = Base64.getEncoder().encodeToString(testStoryletUrl.toByteArray())
+                }
+            ),
+            deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })) {
+                navBackStackEntry ->
+            EpisodeDetailsScreen(
+                navController = navController,
+                Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(
+                    charset("UTF-8")
+                ),
+                Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("id")!!
+                ).toString(
+                    charset("UTF-8")
+                )
+            )
+        }
     }
 }
 @Composable
 fun Greeting(name: String) {
     Text(text = "Hello $name!")
-}
-
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    StadiusTheme {
-    }
 }
