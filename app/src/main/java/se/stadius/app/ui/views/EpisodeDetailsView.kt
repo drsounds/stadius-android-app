@@ -5,6 +5,7 @@ import java.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Divider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -64,12 +65,21 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                         fontWeight = FontWeight.Black
                     )
                 }
-                Box(modifier=Modifier.padding(13.dp)) {
-                    DateDisplay(date = episode.published)
-                }
                 if (episode.description != null) {
                     Text(episode.description!!, modifier = Modifier.padding(13.dp))
                 }
+                Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
+                Row(modifier=Modifier.padding(13.dp)) {
+                    Column {
+                        Text(
+                            "Published",
+                            modifier = Modifier.padding(0.dp),
+                            color = Color(1f, 1f, 1f, 0.4f)
+                        )
+                        DateDisplay(date = episode.published)
+                    }
+                }
+
                 if (episodeDetailsViewModel.show != null) {
                     SeasonListView(
                         navController,

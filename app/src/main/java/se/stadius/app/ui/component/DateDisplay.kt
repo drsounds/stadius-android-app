@@ -18,5 +18,5 @@ fun DateDisplay(date : Date?) {
     } else {
         text ="Unknown date"
     }
-    Text(text, color = Color.Gray)
+    Text(text, color = Color(1f, 1f, 1f, 0.8f))
 }
