@@ -8,6 +8,7 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -16,11 +17,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.google.accompanist.pager.ExperimentalPagerApi
-import se.stadius.app.ui.screen.EnclosureScreen
-import se.stadius.app.ui.screen.EpisodeDetailsScreen
-import se.stadius.app.ui.screen.ShowDetailsScreen
-import se.stadius.app.ui.screen.StoryletScreen
+import se.stadius.app.ui.EpisodeDetailsView
+import se.stadius.app.ui.ShowDetailsView
+import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
+import se.stadius.app.ui.views.StoryletView
 
 class MainActivity : ComponentActivity() {
     @ExperimentalPagerApi
@@ -62,13 +63,16 @@ fun StadiusApp(navController: NavHostController) {
             deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
         ) {
             navBackStackEntry ->
-                ShowDetailsScreen(
+                ShowDetailsView(
                     navController,
-                    url = Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("url")
-                    ).toString(
-                        charset("UTF-8")
-                    )
+                    ShowDetailsViewModel(
+                        url = Base64.getDecoder().decode(
+                            navBackStackEntry.arguments?.getString("url")
+                        ).toString(
+                            charset("UTF-8")
+                        ),
+                        LocalContext.current
+                    ),
                 )
         }
         composable(
@@ -102,17 +106,20 @@ fun StadiusApp(navController: NavHostController) {
             deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{url}/episode/{id}" })) {
 
                 navBackStackEntry ->
-            EpisodeDetailsScreen(
+            EpisodeDetailsView(
                 navController = navController,
-                Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("url")
-                ).toString(
-                    charset("UTF-8")
-                ),
-                Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("id")!!
-                ).toString(
-                    charset("UTF-8")
+                EpisodeDetailsViewModel(
+                    url = Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("url")
+                    ).toString(
+                        charset("UTF-8")
+                    ),
+                    episodeId = Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("id")!!
+                    ).toString(
+                        charset("UTF-8")
+                    ),
+                    context = LocalContext.current
                 )
             )
         }
@@ -125,12 +132,15 @@ fun StadiusApp(navController: NavHostController) {
             ),
             deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })) {
                 navBackStackEntry ->
-            StoryletScreen(
+            StoryletView(
                 navController = navController,
-                Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("url")!!
-                ).toString(
-                    charset("UTF-8")
+                StoryletViewModel(
+                    url=Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("url")!!
+                    ).toString(
+                        charset("UTF-8")
+                    ),
+                    context = LocalContext.current
                 )
             )
         }
