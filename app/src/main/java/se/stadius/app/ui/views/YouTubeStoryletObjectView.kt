@@ -17,7 +17,14 @@ import android.view.InputDevice
 import android.view.MotionEvent
 
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavController
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerCallback
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import java.net.URL
 
 
 internal class AutoPlayVideoWebViewClient : WebViewClient() {
@@ -39,7 +46,7 @@ internal class AutoPlayVideoWebViewClient : WebViewClient() {
     }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
+@SuppressLint("SetJavaScriptEnabled", "UnrememberedMutableState")
 @Composable
 fun YouTubeStoryletObjectView(
     navController: NavController,
@@ -47,23 +54,25 @@ fun YouTubeStoryletObjectView(
     isCurrent: Boolean
 ) {
     val context = LocalContext.current
+    var youTubePlayer by mutableStateOf<YouTubePlayer?>(null)
     AndroidView(factory = {
-        WebView(context).apply {
+        YouTubePlayerView(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            if (isCurrent) {
-                webViewClient = AutoPlayVideoWebViewClient(
-
-                )
-            } else {
-                webViewClient = WebViewClient(
-
-                )
+            class YTCallback(storyletObject: StoryletObject) : YouTubePlayerCallback {
+                override fun onYouTubePlayer (_youTubePlayer: YouTubePlayer) {
+                    if (storyletObject.url != null) {
+                        val url = URL(storyletObject.url!!)
+                        val id = url.path.split('/').last()
+                        _youTubePlayer.loadVideo(id, 0f)
+                        youTubePlayer = _youTubePlayer
+                    }
+                }
             }
-            settings.javaScriptEnabled = true
-            loadUrl(storyletObject.url!! + "?autoPlay=true&jsplayerapi=1")
+            getYouTubePlayerWhenReady (youTubePlayerCallback = YTCallback(storyletObject))
+            (storyletObject.url!! + "?autoPlay=true&jsplayerapi=1")
 
         }
     }, modifier = Modifier.fillMaxSize(1f))

@@ -23,7 +23,7 @@ fun StoryletSegmentView(
     Box(modifier=Modifier.fillMaxSize(1f)) {
         var i = 0
         for ( obj in storyletSegment.objects) {
-            if (i == index) {
+            if (i == index && isCurrent) {
                 if (obj.type == "youtube") {
                     YouTubeStoryletObjectView(
                         navController,
