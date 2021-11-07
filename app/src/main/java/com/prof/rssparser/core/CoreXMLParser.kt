@@ -139,7 +139,7 @@ internal object CoreXMLParser {
 
                     if (insideSeason) {
                         val seasonName = xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_NAME)
-                        val seasonNumber : Int = xmlPullParser.getText()!!.toInt()
+                        val seasonNumber : Int = xmlPullParser.nextText()!!.toInt()
                         currentSeason = seasonList.find {
                             season -> season.number == seasonNumber
                         }
@@ -184,6 +184,9 @@ internal object CoreXMLParser {
                                 xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_URL)
                             currentEnclosure.contentType = type
                             currentArticle.enclosures.add(currentEnclosure)
+                        }
+                        if (currentSeason != null) {
+                            currentSeason.articles.add(currentArticle)
                         }
                     }
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_SOURCE, ignoreCase = true)) {

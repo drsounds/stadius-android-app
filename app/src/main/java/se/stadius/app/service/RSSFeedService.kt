@@ -28,48 +28,49 @@ class RSSFeedService {
             url = url,
             image = image
         )
-
-        val season = Season(
-            name = "1",
-            number = 1,
-            description = "",
-            id = "1",
-            imageUrl = channel.image?.url,
-            show = show,
-            url = "${url}#season=1"
-        )
-        var i : Int = 0
-        for (item in channel.articles) {
-            var imageUrl2 = item.image
-            if (imageUrl2 == null) {
-                imageUrl2 = channel.image?.url
-            }
-            val episode = Episode(
-                number=i,
-                id = item.guid,
-                name = item.title,
-                description = item.description,
-                color = "#0077ff",
-                imageUrl = imageUrl2,
-                season =season,
-                url = "${url}#episode=" + item.guid,
-                published = Date(),
-                image = null
+        for (_season in channel.seasons) {
+            val season = Season(
+                name = _season.name!!,
+                number = _season.number,
+                description = "",
+                id = _season.number.toString(),
+                imageUrl = channel.image?.url,
+                show = show,
+                url = "${url}#season=1"
             )
-            for (_enclosure in item.enclosures) {
-                val enclosure = Enclosure(
-                    name = "",
-                    contentType = _enclosure.contentType,
-                    url = _enclosure.url,
-                    episode = episode
+            var i: Int = 0
+            for (item in _season.articles) {
+                var imageUrl2 = item.image
+                if (imageUrl2 == null) {
+                    imageUrl2 = imageUrl
+                }
+                val episode = Episode(
+                    number = i,
+                    id = item.guid,
+                    name = item.title,
+                    description = item.description,
+                    color = "#0077ff",
+                    imageUrl = imageUrl2,
+                    season = season,
+                    url = "${url}#episode=" + item.guid,
+                    published = Date(),
+                    image = null
                 )
-                episode.enclosures.add(enclosure)
+                for (_enclosure in item.enclosures) {
+                    val enclosure = Enclosure(
+                        name = "",
+                        contentType = _enclosure.contentType,
+                        url = _enclosure.url,
+                        episode = episode
+                    )
+                    episode.enclosures.add(enclosure)
+                }
+                i += 1
+                season.episodes.add(episode)
+                show.episodes.add(episode)
             }
-            i += 1
-            season.episodes.add(episode)
-            show.episodes.add(episode)
+            show.seasons.add(season)
         }
-        show.seasons.add(season)
         return show
     }
 }

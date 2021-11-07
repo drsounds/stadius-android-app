@@ -1,5 +1,6 @@
 package se.stadius.app.ui
 
+import androidx.compose.foundation.background
 import java.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
@@ -9,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.EpisodeRow
@@ -30,7 +33,7 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
             ) {
                 val episode = episodeDetailsViewModel.episode!!
                 GenericHeader(
-                    name = episode.name,
+                    name = null,
                     imageUrl = episode.imageUrl
                 )
                 Column(
@@ -50,6 +53,14 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                     ) {
                         Text("Play")
                     }
+                }
+                if (episode.name != null) {
+                    Text(
+                        episode.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black
+                    )
                 }
                 if (episode.description != null) {
                     Text(episode.description!!, modifier = Modifier.padding(13.dp))
