@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedButton
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role.Companion.Button
@@ -22,17 +19,15 @@ import java.util.*
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun SeasonListView(navController: NavController, url: String, seasons : List<Season>) {
-    var currentSeasonId by mutableStateOf(seasons[0].id!!)
+    var currentSeasonId = remember {mutableStateOf(seasons[0].id!!)}
     Row(horizontalArrangement = Arrangement.Start) {
         Text("Season", modifier=Modifier.padding(13.dp))
         Spacer(modifier = Modifier.weight(1f))
         for (season in seasons) {
-            val seasonId = season.id
-            val cSeasonId = currentSeasonId
-            if ("${season.id}" == "${currentSeasonId}") {
+            if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
                     onClick = {
-                        currentSeasonId = season.id
+                        currentSeasonId.value = season.id
                     },
                     modifier = Modifier
                         .padding(13.dp)
@@ -42,7 +37,7 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
             } else {
                 OutlinedButton(
                     onClick = {
-                        currentSeasonId = season.id
+                        currentSeasonId.value = season.id
                     },
                     modifier = Modifier
                         .padding(13.dp)
@@ -53,7 +48,7 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
         }
     }
     for (season in seasons) {
-        if ("${season.id}" == "${currentSeasonId}") {
+        if ("${season.id}" == "${currentSeasonId.value}") {
             for (episode in season.episodes) {
                 EpisodeRow(
                     navController,

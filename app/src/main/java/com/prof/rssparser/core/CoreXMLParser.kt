@@ -272,7 +272,7 @@ internal object CoreXMLParser {
         if (channelImage != null && channelImage.isEmpty()) {
             channelImage = null
         }
-
+        seasonList.sortBy { it.number }
         return Channel(
             title = channelTitle,
             link = channelLink,
