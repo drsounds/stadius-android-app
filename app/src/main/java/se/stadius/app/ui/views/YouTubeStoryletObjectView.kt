@@ -21,8 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavController
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerCallback
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import java.net.URL
 
@@ -51,7 +53,8 @@ internal class AutoPlayVideoWebViewClient : WebViewClient() {
 fun YouTubeStoryletObjectView(
     navController: NavController,
     storyletObject: StoryletObject,
-    isCurrent: Boolean
+    isCurrent: Boolean,
+    onObjectFinished: () -> Unit
 ) {
     val context = LocalContext.current
     var youTubePlayer by mutableStateOf<YouTubePlayer?>(null)
@@ -61,6 +64,57 @@ fun YouTubeStoryletObjectView(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+            class YTPlayerListener : YouTubePlayerListener {
+                override fun onApiChange(youTubePlayer: YouTubePlayer) {
+                }
+
+                override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
+                }
+
+                override fun onError(
+                    youTubePlayer: YouTubePlayer,
+                    error: PlayerConstants.PlayerError
+                ) {
+                }
+
+                override fun onPlaybackQualityChange(
+                    youTubePlayer: YouTubePlayer,
+                    playbackQuality: PlayerConstants.PlaybackQuality
+                ) {
+                }
+
+                override fun onPlaybackRateChange(
+                    youTubePlayer: YouTubePlayer,
+                    playbackRate: PlayerConstants.PlaybackRate
+                ) {
+                }
+
+                override fun onReady(youTubePlayer: YouTubePlayer) {
+                }
+
+                override fun onStateChange(
+                    youTubePlayer: YouTubePlayer,
+                    state: PlayerConstants.PlayerState
+                ) {
+                   if (state == PlayerConstants.PlayerState.ENDED) {
+                       onObjectFinished()
+                   }
+                }
+
+                override fun onVideoDuration(youTubePlayer: YouTubePlayer, duration: Float) {
+                }
+
+                override fun onVideoId(youTubePlayer: YouTubePlayer, videoId: String) {
+                }
+
+                override fun onVideoLoadedFraction(
+                    youTubePlayer: YouTubePlayer,
+                    loadedFraction: Float
+                ) {
+
+                }
+
+            }
             class YTCallback(storyletObject: StoryletObject) : YouTubePlayerCallback {
                 override fun onYouTubePlayer (_youTubePlayer: YouTubePlayer) {
                     if (storyletObject.url != null) {
@@ -68,6 +122,7 @@ fun YouTubeStoryletObjectView(
                         val id = url.path.split('/').last()
                         _youTubePlayer.loadVideo(id, 0f)
                         youTubePlayer = _youTubePlayer
+                        _youTubePlayer.addListener(YTPlayerListener())
                     }
                 }
             }

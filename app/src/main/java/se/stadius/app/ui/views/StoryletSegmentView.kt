@@ -3,10 +3,7 @@ package se.stadius.app.ui.views
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import se.stadius.app.models.StoryletSegment
@@ -17,18 +14,27 @@ import se.stadius.app.ui.component.YouTubeStoryletObjectView
 fun StoryletSegmentView(
     navController: NavController,
     storyletSegment: StoryletSegment,
-    isCurrent: Boolean
+    isCurrent: Boolean,
+    onSegmentFinished: () -> Unit
 ) {
-    val index by mutableStateOf<Int>(0)
+    var index = remember { mutableStateOf(0) }
     Box(modifier=Modifier.fillMaxSize(1f)) {
         var i = 0
         for ( obj in storyletSegment.objects) {
-            if (i == index && isCurrent) {
+            if (i == index.value && isCurrent) {
                 if (obj.type == "youtube") {
                     YouTubeStoryletObjectView(
                         navController,
                         storyletObject = obj,
-                        isCurrent = i == index && isCurrent
+                        isCurrent = i == index.value && isCurrent,
+                        onObjectFinished = {
+                            if (index.value < storyletSegment.objects.count() - 1) {
+                                index.value += 1
+                            } else {
+                                onSegmentFinished()
+                            }
+
+                        }
                     )
                 }
             }

@@ -12,6 +12,7 @@ import androidx.navigation.NavController
 import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.rememberPagerState
+import kotlinx.coroutines.runBlocking
 import se.stadius.app.ui.screen.StoryletViewModel
 
 
@@ -29,7 +30,14 @@ fun StoryletView(navController: NavController, storyletViewModel: StoryletViewMo
                 StoryletSegmentView(
                     navController,
                     storyletSegment = storylet.segments[page],
-                    isCurrent = pagerState.currentPage == page
+                    isCurrent = pagerState.currentPage == page,
+                    onSegmentFinished = {
+                        runBlocking {
+                            if (pagerState.currentPage + 1 < pagerState.pageCount) {
+                                pagerState.scrollToPage(pagerState.currentPage + 1)
+                            }
+                        }
+                    }
                 )
             }
         } else {
