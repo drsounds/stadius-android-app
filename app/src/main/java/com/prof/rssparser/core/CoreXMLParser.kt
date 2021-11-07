@@ -19,6 +19,7 @@ package com.prof.rssparser.core
 
 import com.prof.rssparser.*
 import com.prof.rssparser.utils.RSSKeywords
+import com.prof.rssparser.utils.StadiusKeywords
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
@@ -231,6 +232,11 @@ internal object CoreXMLParser {
                         currentArticle.pubDate = xmlPullParser.nextText()
                     }
 
+                } else if (xmlPullParser.name.equals(StadiusKeywords.STADIUS_ITEM_COLOR, ignoreCase = true)) {
+                    if (insideItem) {
+                        currentArticle.color = xmlPullParser.nextText()
+                    }
+
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_GUID, ignoreCase = true)) {
                     if (insideItem) {
                         currentArticle.guid = xmlPullParser.nextText().trim()
@@ -258,7 +264,8 @@ internal object CoreXMLParser {
                 }
                 articleList.add(currentArticle)
                 currentArticle = Article()
-            } else if (eventType == XmlPullParser.END_TAG && xmlPullParser.name.equals(RSSKeywords.RSS_CHANNEL, ignoreCase = true)) {
+            }
+            else if (eventType == XmlPullParser.END_TAG && xmlPullParser.name.equals(RSSKeywords.RSS_CHANNEL, ignoreCase = true)) {
                 // The channel is correctly parsed
                 insideChannel = false
             } else if (eventType == XmlPullParser.END_TAG && xmlPullParser.name.equals(RSSKeywords.RSS_CHANNEL_IMAGE, ignoreCase = true)) {

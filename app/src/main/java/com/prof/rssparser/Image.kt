@@ -6,7 +6,8 @@ data class Image(
     var title: String? = null,
     var url: String? = null,
     var link: String? = null,
-    var description: String? = null
+    var description: String? = null,
+    var color: String? = null
 ) : Serializable {
 
     fun isEmpty() =

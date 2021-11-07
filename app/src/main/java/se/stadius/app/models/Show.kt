@@ -8,6 +8,7 @@ data class Show (
     val description : String?,
     val imageUrl : String?,
     val url : String?,
+    var color : String?,
     val image: ImageBitmap?
 ) {
     val episodes : MutableList<Episode> = mutableListOf()

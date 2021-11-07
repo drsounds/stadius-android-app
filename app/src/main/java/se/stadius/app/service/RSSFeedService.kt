@@ -9,6 +9,8 @@ import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import java.nio.charset.Charset
+import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.*
 
 class RSSFeedService {
@@ -25,6 +27,7 @@ class RSSFeedService {
             name = channel.title,
             description = channel.description,
             imageUrl = imageUrl,
+            color = channel.color,
             url = url,
             image = image
         )
@@ -36,6 +39,7 @@ class RSSFeedService {
                 id = _season.number.toString(),
                 imageUrl = channel.image?.url,
                 show = show,
+                color = _season.color,
                 url = "${url}#season=1"
             )
             var i: Int = 0
@@ -44,16 +48,21 @@ class RSSFeedService {
                 if (imageUrl2 == null) {
                     imageUrl2 = imageUrl
                 }
+                var published = Date()
+                if (item.pubDate != null) {
+                    val format = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH)
+                    published = format.parse(item.pubDate!!)
+                }
                 val episode = Episode(
                     number = i,
                     id = item.guid,
                     name = item.title,
                     description = item.description,
-                    color = "#0077ff",
+                    color = item.color,
                     imageUrl = imageUrl2,
                     season = season,
                     url = "${url}#episode=" + item.guid,
-                    published = Date(),
+                    published = published,
                     image = null
                 )
                 for (_enclosure in item.enclosures) {

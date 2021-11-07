@@ -36,6 +36,12 @@ fun StoryletSegmentView(
 
                         }
                     )
+                } else if (obj.type == "you") {
+                    YouStoryletObjectView(
+                        navController,
+                        storyletObject = obj,
+                        isCurrent = i == index.value && isCurrent,
+                    )
                 }
             }
             i += 1

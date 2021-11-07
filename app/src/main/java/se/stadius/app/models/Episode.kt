@@ -9,7 +9,7 @@ data class Episode(
     val name: String?,
     val description: String?,
     val imageUrl: String?,
-    val color: String,
+    val color: String?,
     val season: Season?,
     val url : String?,
     val published : Date?,

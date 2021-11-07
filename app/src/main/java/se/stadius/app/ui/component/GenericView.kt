@@ -27,6 +27,7 @@ fun GenericView(
     color: Color,
     image: ImageBitmap?,
     height: Float = 50f,
+
     content: @Composable () -> Unit
 ) {
     var scrollState = rememberScrollState()
@@ -39,7 +40,7 @@ fun GenericView(
         ) {
             Box(
                 modifier = Modifier
-                    .height(650.dp)
+                    .height(850.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
                         val colors = listOf(Color.Black, Color.Transparent)

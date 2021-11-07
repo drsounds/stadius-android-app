@@ -10,5 +10,6 @@ data class Channel(
         val lastBuildDate: String? = null,
         val updatePeriod: String? = null,
         val articles: MutableList<Article> = mutableListOf(),
-        val seasons: MutableList<Season> = mutableListOf()
+        val seasons: MutableList<Season> = mutableListOf(),
+        var color: String? = null
 ): Serializable

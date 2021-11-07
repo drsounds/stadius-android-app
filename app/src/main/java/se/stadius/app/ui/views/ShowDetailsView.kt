@@ -19,7 +19,11 @@ import se.stadius.app.ui.screen.ShowDetailsViewModel
 @Composable
 fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
     if (showDetailsViewModel.show != null) {
-        GenericView(color = Color.Gray, height = 8f, image = null) {
+        var color = Color.Gray
+        if (showDetailsViewModel.show!!.color != null) {
+            color = Color(android.graphics.Color.parseColor(showDetailsViewModel.show!!.color!!))
+        }
+        GenericView(color = color, height = 8f, image = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)

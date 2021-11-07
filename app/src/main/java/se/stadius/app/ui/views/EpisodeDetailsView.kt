@@ -15,10 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import se.stadius.app.models.Show
-import se.stadius.app.ui.component.EpisodeRow
-import se.stadius.app.ui.component.GenericHeader
-import se.stadius.app.ui.component.GenericView
-import se.stadius.app.ui.component.SeasonListView
+import se.stadius.app.ui.component.*
 import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 import java.util.Base64.getEncoder
@@ -26,7 +23,12 @@ import java.util.Base64.getEncoder
 @Composable
 fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: EpisodeDetailsViewModel) {
     if (episodeDetailsViewModel.episode != null) {
-        GenericView(color = Color.Gray, height = 8f, image = null) {
+        val episode = episodeDetailsViewModel.episode!!
+        var color = Color.Gray
+        if (episode!!.color!! != null) {
+            color = Color(android.graphics.Color.parseColor(episode!!.color!!))
+        }
+        GenericView(color = color, height = 8f, image = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -61,6 +63,9 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Black
                     )
+                }
+                Box(modifier=Modifier.padding(13.dp)) {
+                    DateDisplay(date = episode.published)
                 }
                 if (episode.description != null) {
                     Text(episode.description!!, modifier = Modifier.padding(13.dp))

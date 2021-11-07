@@ -12,6 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import java.text.SimpleDateFormat
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.*
 
 @Composable
@@ -30,9 +34,12 @@ fun EpisodeRow(navController: NavController, id: String?, name: String?, descrip
            if (name != null) {
                Text(name, fontWeight = FontWeight.Bold)
            }
+           if (published != null) {
+               DateDisplay(published)
+           }
            if (description != null) {
 
-               Text(description, color= Color.Gray)
+               Text(description, color= Color.LightGray)
            }
        }
     }
