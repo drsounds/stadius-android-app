@@ -20,6 +20,8 @@ import android.view.MotionEvent
 import android.os.SystemClock
 import android.webkit.WebSettings.FORCE_DARK_OFF
 import android.webkit.WebSettings.FORCE_DARK_ON
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
@@ -76,6 +78,6 @@ fun HTML5StoryletObjectView(
                 }
 
             }
-        }, modifier = Modifier.fillMaxSize(1f))
+        }, modifier = Modifier.fillMaxSize(1f).background(Color.Transparent ))
     }
 }
