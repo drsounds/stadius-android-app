@@ -21,16 +21,18 @@ import java.util.*
 
 @Composable
 fun EpisodeRow(navController: NavController, id: String?, name: String?, description: String?, imageUrl: String?, published: Date?, url : String?, showUrl: String?) {
-    Column{
+    Column(
+        modifier=Modifier.clickable {
+            navController.navigate(
+                "show/" +
+                        Base64.getEncoder().encodeToString(showUrl!!.toByteArray()) +
+                        "/episode/" + Base64.getEncoder().encodeToString(id!!.toByteArray())
+            )
+        }
+    ){
         Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
         Row(
-            modifier = Modifier.padding(13.dp).clickable {
-                navController.navigate(
-                    "show/" +
-                            Base64.getEncoder().encodeToString(showUrl!!.toByteArray()) +
-                            "/episode/" + Base64.getEncoder().encodeToString(id!!.toByteArray())
-                )
-            },
+            modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {

@@ -4,6 +4,9 @@ import android.os.Bundle
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
@@ -24,6 +27,7 @@ import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.StoryletView
 
 class MainActivity : ComponentActivity() {
+    @ExperimentalAnimationApi
     @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +50,7 @@ val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeTo
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
+@ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController) {
@@ -81,7 +86,7 @@ fun StadiusApp(navController: NavHostController) {
                 navArgument("url") {
                     defaultValue = Base64.getEncoder().encodeToString(testEnclosureUrl.toByteArray())
                 }
-            ),
+            )
         ) {
                 navBackStackEntry ->
             EnclosureScreen(

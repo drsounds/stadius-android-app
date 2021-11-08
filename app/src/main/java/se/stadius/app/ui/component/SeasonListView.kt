@@ -2,12 +2,11 @@ package se.stadius.app.ui.component
 
 import android.annotation.SuppressLint
 import android.graphics.ColorSpace
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Button
-import androidx.compose.material.Divider
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role.Companion.Button
@@ -22,31 +21,59 @@ import java.util.*
 @Composable
 fun SeasonListView(navController: NavController, url: String, seasons : List<Season>) {
     var currentSeasonId = remember {mutableStateOf(seasons[0].id!!)}
+    var expanded by remember { mutableStateOf(false) }
+    var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == currentSeasonId.value}))}
     Column {
         Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
-        Row(horizontalArrangement = Arrangement.Start) {
-            Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
+        Row(horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
             Spacer(modifier = Modifier.weight(1f))
-            for (season in seasons) {
-                if ("${season.id}" == "${currentSeasonId.value}") {
-                    Button(
-                        onClick = {
-                            currentSeasonId.value = season.id
-                        },
-                        modifier = Modifier
-                            .padding(13.dp)
-                    ) {
-                        Text(season.name)
+            Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
+
+            /*if ("${season.id}" == "${currentSeasonId.value}") {
+                Button(
+                    onClick = {
+                        currentSeasonId.value = season.id
+                    },
+                    modifier = Modifier
+                        .padding(13.dp)
+                ) {
+                    Text(season.name)
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        currentSeasonId.value = season.id
+                    },
+                    modifier = Modifier
+                        .padding(13.dp)
+                ) {
+                    Text(season.name)
+                }
+            }*/
+            Box(
+                modifier=Modifier.padding(13.dp)
+            ) {
+                Button(
+                    modifier = Modifier.background(Color.White),
+                    onClick = {
+                        expanded = true
                     }
-                } else {
-                    OutlinedButton(
-                        onClick = {
-                            currentSeasonId.value = season.id
-                        },
-                        modifier = Modifier
-                            .padding(13.dp)
+                ) {
+                    Text(seasons[selectedIndex].name)
+
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
                     ) {
-                        Text(season.name)
+                        seasons.forEachIndexed { index, season ->
+                            DropdownMenuItem(onClick = {
+                                selectedIndex = index
+                                currentSeasonId.value = season.id
+                                expanded = false
+                            }) {
+                                Text(season.name)
+                            }
+                        }
                     }
                 }
             }
