@@ -25,7 +25,8 @@ import androidx.navigation.NavController
 fun HTML5StoryletObjectView(
     navController: NavController,
     storyletObject: StoryletObject,
-    isCurrent: Boolean
+    isCurrent: Boolean,
+    onObjectFinished: () -> Unit
 ) {
     val context = LocalContext.current
     AndroidView(factory = {

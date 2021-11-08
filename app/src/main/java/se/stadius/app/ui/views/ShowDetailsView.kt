@@ -15,13 +15,14 @@ import se.stadius.app.ui.component.GenericHeader
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.SeasonListView
 import se.stadius.app.ui.screen.ShowDetailsViewModel
+import se.stadius.app.utils.colorFromHTML
 
 @Composable
 fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
     if (showDetailsViewModel.show != null) {
         var color = Color.Gray
         if (showDetailsViewModel.show!!.color != null) {
-            color = Color(android.graphics.Color.parseColor(showDetailsViewModel.show!!.color!!))
+            color = colorFromHTML(showDetailsViewModel.show!!.color!!)
         }
         GenericView(color = color, height = 8f, image = null) {
             Column(

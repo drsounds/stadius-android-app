@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import se.stadius.app.models.StoryletSegment
+import se.stadius.app.ui.component.HTML5StoryletObjectView
 import se.stadius.app.ui.component.YouTubeStoryletObjectView
 
 @SuppressLint("UnrememberedMutableState")
@@ -24,6 +25,20 @@ fun StoryletSegmentView(
             if (i == index.value && isCurrent) {
                 if (obj.type == "youtube") {
                     YouTubeStoryletObjectView(
+                        navController,
+                        storyletObject = obj,
+                        isCurrent = i == index.value && isCurrent,
+                        onObjectFinished = {
+                            if (index.value < storyletSegment.objects.count() - 1) {
+                                index.value += 1
+                            } else {
+                                onSegmentFinished()
+                            }
+
+                        }
+                    )
+                } else if (obj.type == "html5" || obj.type == "canvas") {
+                    HTML5StoryletObjectView(
                         navController,
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,

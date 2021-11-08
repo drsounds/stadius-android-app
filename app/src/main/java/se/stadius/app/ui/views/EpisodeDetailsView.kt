@@ -19,6 +19,7 @@ import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
+import se.stadius.app.utils.colorFromHTML
 import java.util.Base64.getEncoder
 
 @Composable
@@ -27,7 +28,7 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
         val episode = episodeDetailsViewModel.episode!!
         var color = Color.Gray
         if (episode!!.color!! != null) {
-            color = Color(android.graphics.Color.parseColor(episode!!.color!!))
+            color = colorFromHTML(episode!!.color!!)
         }
         GenericView(color = color, height = 8f, image = null) {
             Column(

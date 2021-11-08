@@ -4,6 +4,8 @@ data class StoryletObject(
     val name: String?,
     val description: String?,
     val type: String?,
-    val url: String?
+    val color : String?,
+    val url: String?,
+    val canvasObject: CanvasObject?
 ) {
 }
