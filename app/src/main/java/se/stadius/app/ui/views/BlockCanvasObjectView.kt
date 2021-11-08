@@ -1,8 +1,10 @@
 package se.stadius.app.ui.views
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,10 +20,10 @@ fun BlockCanvasObjectView(
 ) {
     Column {
         if (canvasObject.name != null) {
-            Text(canvasObject.name!!, fontWeight=FontWeight.Bold, fontSize = 28.sp)
+            Text(canvasObject.name!!, fontWeight=FontWeight.Bold, fontSize = 28.sp, modifier=Modifier.padding(13.dp))
         }
         if (canvasObject.description != null) {
-            Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f))
+            Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f), modifier=Modifier.padding(13.dp))
         }
         if (canvasObject.subType == "carousel") {
             CarouselCanvasObjectView(navController, canvasObject)

@@ -3,9 +3,11 @@ package se.stadius.app.ui.views
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
 
@@ -17,7 +19,9 @@ fun CarouselCanvasObjectView(navController: NavController, canvasObject : Canvas
     ) {
         Row {
             for (obj in canvasObject.objects) {
-                CanvasObjectView(navController, canvasObject = obj)
+                Box(modifier = Modifier.padding(13.dp)) {
+                    CanvasObjectView(navController, canvasObject = obj)
+                }
             }
         }
     }

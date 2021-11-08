@@ -62,15 +62,11 @@ fun CanvasView(
                     Text(canvasObject.description!!, color=Color(1f, 1f, 1f, 0.5f))
                 }
                 for (subObj in canvasObject.objects) {
-                    Box(
-                        modifier=Modifier.padding(26.dp)
-                    ) {
-                        CanvasObjectView(
-                            navController = navController,
-                            canvasObject = subObj,
-                            fillSize = 0.5f
-                        )
-                    }
+                    CanvasObjectView(
+                        navController = navController,
+                        canvasObject = subObj,
+                        fillSize = 0.5f
+                    )
                 }
             }
         }
