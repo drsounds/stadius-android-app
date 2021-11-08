@@ -1,0 +1,31 @@
+body {
+    padding-top: 5rem;
+   /*   background: rgba(0, 0, 0, .1);*/
+   opacity: 1;
+
+   color: white;
+  animation: fadeIn 1s;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translate(0, -20pt);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+  .sum td {
+    font-weight: bold;
+    border-top: 1pt solid black;
+  }
+  section {
+    padding: 20pt;
+    background: rgba(0, 0, 0, .5);
+    box-shadow: 0 2pt 28pt rgba(0, 0, 0, .5);
+}
