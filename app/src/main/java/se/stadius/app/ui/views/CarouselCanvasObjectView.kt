@@ -1,0 +1,24 @@
+package se.stadius.app.ui.views
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
+import se.stadius.app.models.CanvasObject
+
+@Composable
+fun CarouselCanvasObjectView(navController: NavController, canvasObject : CanvasObject) {
+    var horizontalScrollState = rememberScrollState()
+    Box(
+        modifier=Modifier.horizontalScroll(horizontalScrollState)
+    ) {
+        Row {
+            for (obj in canvasObject.objects) {
+                CanvasObjectView(navController, canvasObject = obj)
+            }
+        }
+    }
+}

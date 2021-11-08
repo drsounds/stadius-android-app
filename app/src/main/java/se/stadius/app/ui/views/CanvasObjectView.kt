@@ -27,8 +27,12 @@ fun CanvasObjectView(
     if (canvasObject.type != null) {
         if (canvasObject.type == "card") {
             CardCanvasObjectView(navController, canvasObject)
-        } else  {
-            PlainCanvasObjectView(navController, canvasObject)
+        } else if (canvasObject.type == "blurb") {
+            BlurbCanvasObjectView(navController, canvasObject)
+        } else if (canvasObject.type == "carousel") {
+            CarouselCanvasObjectView(navController, canvasObject)
+        } else if (canvasObject.type == "block") {
+            BlockCanvasObjectView(navController, canvasObject)
         }
     }
 
