@@ -54,20 +54,27 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 @ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController) {
-    NavHost(
-        navController = navController,
-        startDestination = "show/{url}"
+    Scaffold(
+        bottomBar = {
+            BottomNavigationBar()
+        }
     ) {
-        composable(
-            "show/{url}",
-            arguments = listOf(
-                navArgument("url") {
-                    defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
-                }
-            ),
-            deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
+        NavHost(
+            navController = navController,
+            startDestination = "show/{url}"
         ) {
-            navBackStackEntry ->
+            composable("browse") {
+                BrowseView()
+            }
+            composable(
+                "show/{url}",
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                ),
+                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
+            ) { navBackStackEntry ->
                 ShowDetailsView(
                     navController,
                     ShowDetailsViewModel(
@@ -79,75 +86,79 @@ fun StadiusApp(navController: NavHostController) {
                         LocalContext.current
                     ),
                 )
-        }
-        composable(
-            "enclosure/{url}",
-            arguments = listOf(
-                navArgument("url") {
-                    defaultValue = Base64.getEncoder().encodeToString(testEnclosureUrl.toByteArray())
-                }
-            )
-        ) {
-                navBackStackEntry ->
-            EnclosureScreen(
-                navController = navController,
-                Base64.getDecoder().decode(
-                    navBackStackEntry.arguments?.getString("url")
-                ).toString(
-                    charset("UTF-8")
+            }
+            composable(
+                "enclosure/{url}",
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue =
+                            Base64.getEncoder().encodeToString(testEnclosureUrl.toByteArray())
+                    }
                 )
-            )
-        }
-        composable(
-            "show/{url}/episode/{id}",
-            arguments = listOf(
-                navArgument("url") {
-                    defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
-                },
-                navArgument("id") {
-                    defaultValue = java.util.Base64.getEncoder().encodeToString(testEpisodeId.toByteArray())
-                }
-            ),
-            deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{url}/episode/{id}" })) {
-
-                navBackStackEntry ->
-            EpisodeDetailsView(
-                navController = navController,
-                EpisodeDetailsViewModel(
-                    url = Base64.getDecoder().decode(
+            ) { navBackStackEntry ->
+                EnclosureScreen(
+                    navController = navController,
+                    Base64.getDecoder().decode(
                         navBackStackEntry.arguments?.getString("url")
                     ).toString(
                         charset("UTF-8")
-                    ),
-                    episodeId = Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("id")!!
-                    ).toString(
-                        charset("UTF-8")
-                    ),
-                    context = LocalContext.current
+                    )
                 )
-            )
-        }
-        composable(
-            "storylet/{url}",
-            arguments = listOf(
-                navArgument("url") {
-                    defaultValue = Base64.getEncoder().encodeToString(testStoryletUrl.toByteArray())
-                }
-            ),
-            deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })) {
-                navBackStackEntry ->
-            StoryletView(
-                navController = navController,
-                StoryletViewModel(
-                    url=Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("url")!!
-                    ).toString(
-                        charset("UTF-8")
-                    ),
-                    context = LocalContext.current
+            }
+            composable(
+                "show/{url}/episode/{id}",
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    },
+                    navArgument("id") {
+                        defaultValue = java.util.Base64.getEncoder()
+                            .encodeToString(testEpisodeId.toByteArray())
+                    }
+                ),
+                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{url}/episode/{id}" })
+            ) {
+
+                    navBackStackEntry ->
+                EpisodeDetailsView(
+                    navController = navController,
+                    EpisodeDetailsViewModel(
+                        url = Base64.getDecoder().decode(
+                            navBackStackEntry.arguments?.getString("url")
+                        ).toString(
+                            charset("UTF-8")
+                        ),
+                        episodeId = Base64.getDecoder().decode(
+                            navBackStackEntry.arguments?.getString("id")!!
+                        ).toString(
+                            charset("UTF-8")
+                        ),
+                        context = LocalContext.current
+                    )
                 )
-            )
+            }
+            composable(
+                "storylet/{url}",
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue =
+                            Base64.getEncoder().encodeToString(testStoryletUrl.toByteArray())
+                    }
+                ),
+                deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })
+            ) { navBackStackEntry ->
+                StoryletView(
+                    navController = navController,
+                    StoryletViewModel(
+                        url = Base64.getDecoder().decode(
+                            navBackStackEntry.arguments?.getString("url")!!
+                        ).toString(
+                            charset("UTF-8")
+                        ),
+                        context = LocalContext.current
+                    )
+                )
+            }
         }
     }
 }
