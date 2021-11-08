@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<article xmlns="http://docbook.org/ns/docbook">
+<book xmlns="http://docbook.org/ns/docbook">
     <info>
         <title>Stadius RFC</title>
-        <author><personname>
-            <firstname>Alexander</firstname>
-            <surname>Forselius</surname>
-        </personname></author>
-        <publisher><publishername>opensource.com</publishername></publisher>
+        <author>
+            <personname>
+                <firstname>Alexander</firstname>
+                <surname>Forselius</surname>
+            </personname>
+        </author>
+        <publisher><publishername>buddhalow.com</publishername></publisher>
         <pubdate>2022</pubdate>
     </info>
     <chapter id="introduction">
+        <title>Introduction</title>
         <section id="intro">
             <title>Introduction</title>
             <para>Stadius is a podcast app like Spotify or Apple Podcasts, but with the difference that it
@@ -20,7 +23,7 @@
             into a proprierty service where gatekeepers control algorithms that decided which expressions that gets discovered or even published, and the user's integrity is compromised.
             </para>
         </section>
-        <section id="intro">
+        <section id="story">
             <title>The story behind Stadius</title>
             <para>Stadius is the brainchild of the software developer and musician Alexander Forselius, who is a talented musician whose ambient music were
                 very popular on Spotify's own playlists between 2015 until 2021, when the COVID-19 crisis in combination with changes in Spotify's algorithm finally made his music disappear from most playlists, made him disapppointed
@@ -40,168 +43,236 @@
     </chapter>
     <chapter id="feed">
         <title>Feed format</title>
-        <para>Stadius is based upon the new Podcasting 2.0 protocol.</para>
-        <para>Stadius will support traditional audio and video episodes but also epub and it's own open 'Storylet' format</para>
-        <section id="stadiusEnclosure">
-            <title>Example of enclosure pointing to Stadius format</title>
+        <section>
+            <title>Introduction</title>
+            <para>Stadius is based upon the new Podcasting 2.0 protocol.</para>
+            <para>Stadius will support traditional audio and video episodes but also epub and it's own open 'Storylet' format</para>
+            <section id="stadiusEnclosure">
+                <title>Example of enclosure pointing to Stadius format</title>
 
-            <code><![CDATA[
-                <item>
-                    <title>Example episode</title>
-                    <pubDate>Mon, 8 November 2021 02:00:00 GMT+1</pubDate>
-                    <stadius:color>#0077ff</stadius:color>
-                    <description>Description</description>
-                    <enclosure url="https://example.com/episode.json" type="application/json" />
-                  </item>
-            ]]></code>
-            <section>
-                <title>Elements in the xmlns:stadius namespace</title>
-                <para>The stadius: namespace extends the feed to a new set of Stadius specific featuers</para>
+                <programlisting language="xml"><![CDATA[
+                    <item>
+                        <title>Example episode</title>
+                        <pubDate>Mon, 8 November 2021 02:00:00 GMT+1</pubDate>
+                        <stadius:color>#0077ff</stadius:color>
+                        <description>Description</description>
+                        <enclosure url="https://example.com/episode.json" type="application/json" />
+                      </item>
+                ]]></programlisting>
                 <section>
-                    <title>stadius:color</title>
-                    <para>HTML code color that defines the prominent color of the item's page (show, episode, storylet etc)</para>
-                </section>
-                <section>
-                    <title>stadius:endpoint</title>
-                    <para>A link where actions can be sent.</para>
-                    <para>The canvas can define various actions provided by the USER that is sent
-                        through this URL.
-                    </para>
-                </section>
-                <section>
-                    <title>stadius:purchase</title>
-                    <para>A link to where the user is redirected to a the creator's purchase flow. Once the purchase flow, it is redirecting  back to a page providing the app with a 'ticket token' stored in the app.</para>
+                    <title>Elements in the xmlns:stadius namespace</title>
+                    <para>The stadius: namespace extends the feed to a new set of Stadius specific featuers</para>
                     <section>
-                        <title>The Anonymous Ticket Flow</title>
-                        <ol>
-                            <li>User clicks the 'Buy subscription button' that opens a webview or web browser instance that navigates to the buy page</li>
-                            <li>The user do the payment in the vendor's payment flow</li>
-                            <li>If the payment succeed, the vendor will redirect the user to the link stadius://authorization/?code=&lt;authorization_code&gt;</li>
-                            <li>The app will then send a POST request to an endpoint defined in the stadius:token tag, eg. /.stadius/token. with the following
-                            <code><![CDATA[response_type=grant_token&code=<code from previous response]]></code>                            </li>
-                            <li>The endpoint will respond with following if success
-                                <code><![CDATA[{
-    "access_token": "<access_token>",
-    "expires_in": 3600,
-    "refresh_token": "<refresh_token>"
-}]]></code>
-                            </li>
-                            <li>When needed the token is refreshed by the app wih a similar request like above but with the grant_type=refresh_token instead</li>
-                        </ol>
+                        <title>stadius:color</title>
+                        <para>HTML code color that defines the prominent color of the item's page (show, episode, storylet etc)</para>
                     </section>
-                    <para>When an user browse the podcast feed in the app, the app will provide the 'X-Ticket-Token' in the request to the feed or content requests, where the service can check if the listener/viewer/user is a paid user, and if so return what content it is allowed to see</para>
-                    <code>
-                        GET /feed.xml
-                        Headers:
-                        X-
-                    </code>
+                    <section>
+                        <title>stadius:endpoint</title>
+                        <para>A link where actions can be sent.</para>
+                        <para>The canvas can define various actions provided by the USER that is sent
+                            through this URL.
+                        </para>
+                    </section>
+                    <section>
+                        <title>stadius:purchase</title>
+                        <para>A link to where the user is redirected to a the creator's purchase flow. Once the purchase flow, it is redirecting  back to a page providing the app with a 'ticket token' stored in the app.</para>
+                        <section>
+                            <title>The Anonymous Ticket Flow</title>
+                            <orderedlist>
+                                <listitem>
+                                    <para>User clicks the 'Buy subscription button' that opens a webview or web browser instance that navigates to the buy page</para>
+                                </listitem>
+                                <listitem><para>The user do the payment in the vendor's payment flow</para></listitem>
+                                <listitem><para>If the payment succeed, the vendor will redirect the user to the link stadius://authorization/?code=&lt;authorization_code&gt;</para></listitem>
+                                <listitem>
+                                    <para>The app will then send a POST request to an endpoint defined in the stadius:token tag, eg. /.stadius/token. with the following</para>
+                                    <programlisting language="text"><![CDATA[response_type=grant_token&code=<code from previous response]]></programlisting>
+                                </listitem>
+
+                                <listitem>
+                                    <para>The endpoint will respond with following if success</para>
+                                    <programlisting language="json"><![CDATA[{
+        "access_token": "<access_token>",
+        "expires_in": 3600,
+        "refresh_token": "<refresh_token>"
+    }]]></programlisting>
+                                </listitem>
+                                <listitem><para>When needed the token is refreshed by the app wih a similar request like above but with the grant_type=refresh_token instead</para></listitem>
+                            </orderedlist>
+                        </section>
+                        <para>When an user browse the podcast feed in the app, the app will provide the 'X-Ticket-Token' in the request to the feed or content requests, where the service can check if the listener/viewer/user is a paid user, and if so return what content it is allowed to see</para>
+                        <programlisting language="http">
+                            GET /feed.xml
+                            Headers:
+                            X-
+                        </programlisting>
+                    </section>
                 </section>
             </section>
         </section>
     </chapter>
     <chapter id="storylet">
         <title>The Storylet format</title>
-        <para>An episode in the storylet format is a file ending in .json with JSON content.</para>
         <section>
-            <title>Basic example</title>
-            <para>This example shows the anatomy of a simple 'Storylet' episode which has a segment with a YouTube video card</para>
-            <code><![CDATA[{
-    "name":"Example episode",
-    "segments": [
-        "name": "First segment",
-        "description": "Description",
-        "objects": [
-            {
-                "name": "First video",
-                "description": "Intro video",
-                "url": "https://youtube.com/embed/23",
-                "type": "youtube"
-            }
+            <title>Episode</title>
+            <para>An episode in the storylet format is a file ending in .json with JSON content.</para>
+            <section>
+                <title>Basic example</title>
+                <para>This example shows the anatomy of a simple 'Storylet' episode which has a segment with a YouTube video card</para>
+                <programlisting language="json"><![CDATA[{
+        "name":"Example episode",
+        "segments": [
+            "name": "First segment",
+            "description": "Description",
+            "objects": [
+                {
+                    "name": "First video",
+                    "description": "Intro video",
+                    "url": "https://youtube.com/embed/23",
+                    "type": "youtube"
+                }
+            ]
         ]
-    ]
-}]]></code>
-        </section>
-        <section>
-            <title>Types of segment object</title>
-            <section>
-                <code><![CDATA[
-object ColorScheme {
-    primary : String?,
-    secondary: String?,
-    tertiary: String
-    readonly get primaryColor
-    readonly get secondaryColor
-    readonly get tertiaryColor
-}
-abstract object StadiusModel {
-    attribute name : String?,
-    attribute description: String?,
-    attribute type : String?,
-    attribute color: String?
-    attribute colorScheme: ColorScheme?
-}
-object Storylet : StadiusModel {
-    attribute segments: [StoryletSegment],
-}
-
-protocol WebReferencedObject {
-    attribute url : String?
-}
-
-object StoryletSegment : StadiusModel, WebReferencedObject {
-    attribute objects: [StoryletObject]
-}
-
-]]></code>
+    }]]></programlisting>
             </section>
-            <para>There is a set of segment object types outlined below:
-                <ul>
-                    <li>YouTube - YouTube videos</li>
-                    <li>Canvas - Content written in our own json based markup language for simpler types of interactive views</li>
-                    <li>HTML5 - Interactive views written in HTML5</li>
-                </ul>
-            </para>
             <section>
-                <title>canvas </title>
-                <para>
-                    Canvas is a JSON-based DSL markup language for writing simpler interactive views that is rendered natively in iOS and Android.
-                </para>
-                <para>
-                    Canvas is also used for Stadius Backend Driven views.
-                </para>
+                <title>Types of segment object</title>
                 <section>
-                    <title>Example</title>
-                    <code><![CDATA[{
-    "name": "Test canvas",
-    "description": "Test canvas",
-    "objects": [
-        {
-            "type": "card",
-            "name": "Test card",
-            "description": "Text"
-        }
-    ]
-}]]></code>
+                    <programlisting language="idl"><![CDATA[
+    object ColorScheme {
+        primary : String?,
+        secondary: String?,
+        tertiary: String
+        readonly get primaryColor
+        readonly get secondaryColor
+        readonly get tertiaryColor
+    }
+    abstract object StadiusModel {
+        attribute name : String?,
+        attribute description: String?,
+        attribute type : String?,
+        attribute color: String?
+        attribute colorScheme: ColorScheme?
+    }
+    object Storylet : StadiusModel {
+        attribute segments: [StoryletSegment],
+    }
 
+    protocol WebReferencedObject {
+        attribute url : String?
+    }
+
+    object StoryletSegment : StadiusModel, WebReferencedObject {
+        attribute objects: [StoryletObject]
+    }
+
+    ]]></programlisting>
+                    <para>There is a set of segment object types outlined below:
+                        <orderedlist>
+                            <listitem>YouTube - YouTube videos</listitem>
+                            <listitem>Canvas - Content written in our own json based markup language for simpler types of interactive views</listitem>
+                            <listitem>HTML5 - Interactive views written in HTML5</listitem>
+                        </orderedlist>
+                    </para>
                 </section>
                 <section>
-                    <title>Canvas object type</title>
-                    <code ><![CDATA[
- object CanvasObject {
-    attribute name : String?, // The title
-    attribute description : String?, // Textual work
-    attribute objects : [CanvasObject], // Array of sub objects
-    attribute colorScheme : ColorScheme? // Color scheme
-    attribute action : String? // Action to do when on tapping
-    attribute link : String? // URL or URI to redirect user to
-    attribute type : String? // The type of object. Must be any of 'text', 'card', 'button', 'carousel'.
- }
-]]></code>
+                    <title>canvas </title>
+                    <para>
+                        Canvas is a JSON-based DSL markup language for writing simpler interactive views that is rendered natively in iOS and Android.
+                    </para>
+                    <para>
+                        Canvas is also used for Stadius Backend Driven views.
+                    </para>
                     <section>
-                        <title>Canvas object types</title>
+                        <title>Example</title>
+                        <programlisting language="json"><![CDATA[{
+        "name": "Test canvas",
+        "description": "Test canvas",
+        "objects": [
+            {
+                "type": "card",
+                "name": "Test card",
+                "description": "Text"
+            }
+        ]
+    }]]></programlisting>
+
+                    </section>
+                    <section>
+                        <title>Canvas object type</title>
+                        <programlisting language="idl">
+                            <![CDATA[
+     object CanvasObject {
+        attribute name : String?, // The title
+        attribute description : String?, // Textual work
+        attribute objects : [CanvasObject], // Array of sub objects
+        attribute colorScheme : ColorScheme? // Color scheme
+        attribute action : String? // Action to do when on tapping
+        attribute link : String? // URL or URI to redirect user to
+        attribute type : String? // The type of object. Must be any of 'text', 'card', 'button', 'carousel'.
+     }
+    ]]>
+                        </programlisting>
                         <section>
-                            <title>card</title>
-                            <para>A card object represents a card</para>
+                            <title>Canvas object types</title>
+                            <section>
+                                <title>"card"</title>
+                                <para>A card object represents a card</para>
+                            </section>
+                            <section>
+                                <title>"carousel"</title>
+                                <para>The 'carousel' type creates a horizontal scrolling carousel</para>
+                            </section>
+                            <section>
+                                <title>"blurb"</title>
+                                <para>Defines a blurb.</para>
+                                <orderedlist>
+                                    <listitem>link - A reference to an external url or to another page within the 'stadius:' URL protocol</listitem>
+                                </orderedlist>
+                            </section>
+                            <section>
+                                <title>The "button" type</title>
+                                <para>The "button" type represents what you expect - a button</para>
+                                <para>Below is the possible attributes</para>
+                                <orderedlist>
+                                    <listitem><para>"action": Trigger an action to the vendor endpoint</para></listitem>
+                                </orderedlist>
+                                <orderedlist>
+                                    <listitem>
+                                        <para>"form" - Determines which inputs that should be collected</para>
+                                    </listitem>
+                                </orderedlist>
+                            </section>
+                            <section>
+                                <title>The "input" type</title>
+                                <para>The input type can be used for a podcast owner to ask for data</para>
+                                <para>Below is the possible attributes</para>
+                                <orderedlist>
+                                    <listitem>
+                                        <para>"id": The ID of the data</para>
+                                    </listitem>
+                                    <listitem>
+                                        <para>"type": Available types are email, text, paragraph, select</para>
+                                        <para>If 'select' is used, it's objects array can consists of CanvasObject that represent choices</para>
+                                        <programlisting language="json"><![CDATA[{
+                                        "type": "option",
+                                        "value": "<value of option>",
+                                        "name": "<Title of option>"
+                                        }]]></programlisting>
+                                        <para>eg.</para>
+                                        <programlisting language="json"><![CDATA[{
+                                        "type": "select",
+                                        "form": "question",
+                                        "id": "city",
+                                        "options": [{
+                                            "type": "option",
+                                            "value": "<value of option>",
+                                            "name": "<Title of option>"
+                                            }]
+                                    }]]></programlisting>
+                                    </listitem>
+                                </orderedlist>
+                            </section>
                         </section>
                     </section>
                 </section>
@@ -209,8 +280,4 @@ object StoryletSegment : StadiusModel, WebReferencedObject {
         </section>
     </chapter>
 
-    <section id="conclusion">
-        <title>Conclusion</title>
-        <para>Exciting and inspiring conclusion goes here.</para>
-    </section>
-</article>
+</book>
