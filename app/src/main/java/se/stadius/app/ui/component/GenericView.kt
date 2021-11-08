@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.unit.dp
+import se.stadius.app.models.ColorScheme
 
 
 @Composable
@@ -27,7 +28,7 @@ fun GenericView(
     color: Color,
     image: ImageBitmap?,
     height: Float = 50f,
-
+    colorScheme: ColorScheme?,
     content: @Composable () -> Unit
 ) {
     var scrollState = rememberScrollState()
@@ -43,12 +44,23 @@ fun GenericView(
                     .height(850.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
-                        val colors = listOf(Color.Black, Color.Transparent)
-                        drawContent()
-                        drawRect(
-                            brush = Brush.verticalGradient(colors),
-                            blendMode = BlendMode.DstIn
-                        )
+                        if (colorScheme != null) {
+                            val startColor = colorScheme.primaryColor
+                            val endColor = colorScheme.secondaryColor
+                            val colors = listOf(startColor, endColor)
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(colors)
+                            )
+                        } else {
+
+                            val colors = listOf(Color.Black, Color.Transparent)
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(colors),
+                                blendMode = BlendMode.DstIn
+                            )
+                        }
                     }
             ) {
                 if (image != null) {

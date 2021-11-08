@@ -39,7 +39,9 @@ fun HTML5StoryletObjectView(
 
             )
             settings.javaScriptEnabled = true
-            loadUrl(storyletObject.url!!)
+            if (storyletObject.url != null) {
+                loadUrl(storyletObject.url!!)
+            }
 
         }
     }, modifier = Modifier.fillMaxSize(1f))

@@ -37,7 +37,21 @@ fun StoryletSegmentView(
 
                         }
                     )
-                } else if (obj.type == "html5" || obj.type == "canvas") {
+                } else if ( obj.type == "canvas") {
+                    CanvasStoryletObjectView(
+                        navController,
+                        storyletObject = obj,
+                        isCurrent = i == index.value && isCurrent,
+                        onObjectFinished = {
+                            if (index.value < storyletSegment.objects.count() - 1) {
+                                index.value += 1
+                            } else {
+                                onSegmentFinished()
+                            }
+
+                        }
+                    )
+                } else if (obj.type == "html5") {
                     HTML5StoryletObjectView(
                         navController,
                         storyletObject = obj,

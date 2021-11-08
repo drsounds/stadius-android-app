@@ -24,7 +24,7 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
         if (showDetailsViewModel.show!!.color != null) {
             color = colorFromHTML(showDetailsViewModel.show!!.color!!)
         }
-        GenericView(color = color, height = 8f, image = null) {
+        GenericView(color = color, height = 8f, image = null, colorScheme = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)

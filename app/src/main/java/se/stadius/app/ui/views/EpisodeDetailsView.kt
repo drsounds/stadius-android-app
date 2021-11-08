@@ -30,7 +30,7 @@ fun EpisodeDetailsView(navController: NavController, episodeDetailsViewModel: Ep
         if (episode!!.color!! != null) {
             color = colorFromHTML(episode!!.color!!)
         }
-        GenericView(color = color, height = 8f, image = null) {
+        GenericView(color = color, height = 8f, image = null, colorScheme = null) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
