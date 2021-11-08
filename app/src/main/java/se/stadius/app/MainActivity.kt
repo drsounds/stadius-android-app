@@ -57,7 +57,7 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 fun StadiusApp(navController: NavHostController) {
     Scaffold(
         bottomBar = {
-            BottomNavigationBar()
+            BottomNavigationBar(navController)
         }
     ) {
         NavHost(
