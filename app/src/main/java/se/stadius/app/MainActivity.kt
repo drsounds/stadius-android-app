@@ -8,6 +8,7 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -63,8 +64,11 @@ fun StadiusApp(navController: NavHostController) {
             navController = navController,
             startDestination = "show/{url}"
         ) {
-            composable("browse") {
-                BrowseView()
+            composable(
+                "browse",
+                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
+            ) {
+                BrowseScreen(navController)
             }
             composable(
                 "show/{url}",

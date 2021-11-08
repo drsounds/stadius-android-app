@@ -1,19 +1,21 @@
 package se.stadius.app.ui.views
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -25,43 +27,41 @@ import se.stadius.app.utils.colorFromHTML
 fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
     var colorScheme = canvasObject.colorScheme
     var imageUrl = canvasObject.imageUrl
-    var color = "#88888"
+    var color = "#888888"
     if (canvasObject.color != null) {
         color = color
     }
-    Box {
+    Box(
+        modifier=Modifier.clickable {
+            if (canvasObject.uri != null) {
+                navController.navigate(canvasObject.uri!!.substringAfter(":"))
+            }
+        }
+    ) {
+
         Box(
-            modifier= Modifier.fillMaxSize(1f)
+            modifier= Modifier.width(160.dp).height(160.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .height(850.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
-                        if (colorScheme != null) {
-                            val startColor = colorScheme.primaryColor
-                            val endColor = colorScheme.secondaryColor
-                            val colors = listOf(startColor, endColor)
-                            drawContent()
-                            drawRect(
-                                brush = Brush.verticalGradient(colors)
-                            )
-                        } else {
 
-                            val colors = listOf(Color.Black, Color.Transparent)
-                            drawContent()
-                            drawRect(
-                                brush = Brush.verticalGradient(colors),
-                                blendMode = BlendMode.DstIn
-                            )
-                        }
-                    }
+
+                        val colors = listOf(Color.Black, Color.Transparent)
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(colors, startY = 0f, endY = 420f),
+                            blendMode = BlendMode.DstIn
+                        )
+                    }.clip(RoundedCornerShape(43f))
             ) {
                 if (imageUrl != null) {
                     Image(
                         painter = rememberImagePainter(canvasObject.imageUrl),
                         contentDescription = null,
-                        modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f/1f).shadow(5.dp)
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize(1f).shadow(5.dp)
                     )
                 } else {
                     Box(
@@ -76,9 +76,9 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
                 }
             }
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
-            Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
+            Column(modifier = Modifier.fillMaxHeight(1.2f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 if (canvasObject.name != null) {
-                    Text(canvasObject.name!!, fontSize=20.sp)
+                    Text(canvasObject.name!!, fontSize=15.sp, fontWeight = FontWeight.Bold)
                 }
                 if (canvasObject.description != null) {
                     Text(canvasObject.description!!, color = Color(1f, 1f, 1f, 0.5f))

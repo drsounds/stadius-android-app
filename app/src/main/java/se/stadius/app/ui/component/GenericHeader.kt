@@ -24,7 +24,7 @@ fun GenericHeader(name: String?, imageUrl: String?) {
                 )
             }
         } else {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(250.dp))
         }
         if (name != null) {
             Text(

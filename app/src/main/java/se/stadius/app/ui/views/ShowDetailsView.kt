@@ -20,21 +20,24 @@ import se.stadius.app.utils.colorFromHTML
 @Composable
 fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
     if (showDetailsViewModel.show != null) {
-        var color = Color.Gray
-        if (showDetailsViewModel.show!!.color != null) {
-            color = colorFromHTML(showDetailsViewModel.show!!.color!!)
-        }
-        GenericView(color = color, height = 8f, image = null, colorScheme = null) {
-            Column(
-                modifier = Modifier.padding(3.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                val show = showDetailsViewModel.show!!
-                GenericHeader(
-                    name = show.name,
-                    imageUrl = show.imageUrl
-                )
-                SeasonListView(navController, url=show.url!!, seasons = show.seasons)
+        var color = Color(1f, 1f, 1f, .01f)
+        if (showDetailsViewModel.show != null) {
+            val show = showDetailsViewModel.show!!
+            if (showDetailsViewModel.show!!.color != null) {
+                color = colorFromHTML(showDetailsViewModel.show!!.color!!)
+            }
+            GenericView(color = color, height = 8f, imageUrl = show.imageUrl, colorScheme = null) {
+                Column(
+                    modifier = Modifier.padding(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    val show = showDetailsViewModel.show!!
+                    GenericHeader(
+                        name = show.name,
+                        imageUrl = null
+                    )
+                    SeasonListView(navController, url = show.url!!, seasons = show.seasons)
+                }
             }
         }
     } else {
