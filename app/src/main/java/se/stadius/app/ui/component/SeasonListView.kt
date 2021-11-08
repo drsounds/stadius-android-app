@@ -25,11 +25,12 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == currentSeasonId.value}))}
     Column {
         Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
-        Row(horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Spacer(modifier = Modifier.weight(1f))
-            Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
+            Column {
+                Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
 
-            /*if ("${season.id}" == "${currentSeasonId.value}") {
+                /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
                     onClick = {
                         currentSeasonId.value = season.id
@@ -50,33 +51,35 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
                     Text(season.name)
                 }
             }*/
-            Box(
-                modifier=Modifier.padding(13.dp)
-            ) {
-                Button(
-                    modifier = Modifier.background(Color.White),
-                    onClick = {
-                        expanded = true
-                    }
+                Box(
+                    modifier = Modifier.padding(13.dp)
                 ) {
-                    Text(seasons[selectedIndex].name)
-
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                    Button(
+                        modifier = Modifier.background(Color.White),
+                        onClick = {
+                            expanded = true
+                        }
                     ) {
-                        seasons.forEachIndexed { index, season ->
-                            DropdownMenuItem(onClick = {
-                                selectedIndex = index
-                                currentSeasonId.value = season.id
-                                expanded = false
-                            }) {
-                                Text(season.name)
+                        Text(seasons[selectedIndex].name)
+
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            seasons.forEachIndexed { index, season ->
+                                DropdownMenuItem(onClick = {
+                                    selectedIndex = index
+                                    currentSeasonId.value = season.id
+                                    expanded = false
+                                }) {
+                                    Text(season.name)
+                                }
                             }
                         }
                     }
                 }
             }
+            Spacer(modifier = Modifier.weight(1f))
         }
         for (season in seasons) {
             if ("${season.id}" == "${currentSeasonId.value}") {
