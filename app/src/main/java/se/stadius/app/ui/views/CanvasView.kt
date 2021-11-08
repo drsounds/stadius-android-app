@@ -22,7 +22,10 @@ import android.view.InputDevice
 import android.view.MotionEvent
 
 import android.os.SystemClock
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +42,7 @@ fun CanvasView(
     navController: NavController,
     canvasObject: CanvasObject
 ) {
+    var scrollState = rememberScrollState(0)
     val color = canvasObject.color
     var colors = arrayOf(colorFromHTML(color), colorFromHTML(color))
     val colorScheme = canvasObject.colorScheme
@@ -49,14 +53,23 @@ fun CanvasView(
         colors
     ) {
         Column(
-            modifier=Modifier.fillMaxSize(1f),
+            modifier= Modifier
+                .fillMaxSize(1f),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (canvasObject != null) {
                 val canvasObject = canvasObject
                 if (canvasObject.name != null) {
-                    Text(canvasObject.name!!, fontSize = 28.sp, fontWeight= FontWeight.Bold, modifier = Modifier.padding(26.dp))
+                    Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
+                        Text(
+                            canvasObject.name!!,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color=Color(1f, 1f, 1f, .8f),
+                            modifier = Modifier.padding(26.dp)
+                        )
+                    }
                 }
                 if (canvasObject.description != null) {
                     Text(canvasObject.description!!, color=Color(1f, 1f, 1f, 0.5f))

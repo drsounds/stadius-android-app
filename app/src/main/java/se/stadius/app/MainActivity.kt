@@ -62,7 +62,7 @@ fun StadiusApp(navController: NavHostController) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "show/{url}"
+            startDestination = "browse"
         ) {
             composable(
                 "browse",
