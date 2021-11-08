@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -19,7 +20,7 @@ import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
 
 @Composable
-fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
+fun     CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
 
     var colors = arrayOf(Color.White, Color.Transparent)
     if (canvasObject.colorScheme != null) {
@@ -30,7 +31,7 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
         colors = arrayOf(startColor, endColor)
 
     }
-    GradientView(colors=colors) {
+    GradientView(colors=colors, start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)) {
         Column(modifier = Modifier.padding(13.dp)) {
             // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
             if (canvasObject.name != null) {

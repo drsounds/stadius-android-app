@@ -12,9 +12,9 @@ import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
 
 @Composable
-fun GradientView(colors: Array<Color>, content : @Composable () -> Unit) {
+fun GradientView(colors: Array<Color>, start: Offset = Offset(0f, 0f), end: Offset = Offset(0f, Float.POSITIVE_INFINITY), content : @Composable () -> Unit) {
 
-    var brush = Brush.linearGradient(colors.toList(), start = Offset(0f,0f), end = Offset(1111f, 1111f))
+    var brush = Brush.linearGradient(colors.toList(), start = start, end = end)
     Box(modifier=Modifier.background(brush).fillMaxSize(1f)) {
         content()
     }

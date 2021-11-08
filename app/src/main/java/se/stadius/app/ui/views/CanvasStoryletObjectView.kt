@@ -45,10 +45,8 @@ fun CanvasStoryletObjectView(
     if (colorScheme != null) {
         colors = arrayOf(colorScheme.primaryColor, colorScheme.secondaryColor)
     }
-     GenericView(
-        color = colorFromHTML(color),
-         image= null,
-         colorScheme = colorScheme
+     GradientView(
+        colors
      ) {
          Column(
              modifier=Modifier.fillMaxSize(1f),
