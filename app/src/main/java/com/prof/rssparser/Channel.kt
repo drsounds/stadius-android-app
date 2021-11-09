@@ -3,6 +3,7 @@ package com.prof.rssparser
 import java.io.Serializable
 
 data class Channel(
+        val guid: String? = null,
         val title: String? = null,
         val link: String? = null,
         val description: String? = null,

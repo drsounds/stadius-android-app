@@ -13,7 +13,14 @@ data class Episode(
     val season: Season?,
     val url : String?,
     val published : Date?,
-    val image: ImageBitmap?
+    val image: ImageBitmap?,
+    var sponsor : Sponsor?,
+    var eligibility: Eligibility?,
+    var location: Location?,
+    var chapters: String?
 ) {
+    val soundbites: MutableList<Soundbite> = mutableListOf()
     val enclosures: MutableList<Enclosure> = mutableListOf()
+    val creators: MutableList<Creator> = mutableListOf()
+    val persons: MutableList<Person> = mutableListOf()
 }

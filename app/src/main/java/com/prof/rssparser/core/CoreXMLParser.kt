@@ -36,6 +36,7 @@ internal object CoreXMLParser {
 
         var channelTitle: String? = null
         var channelLink: String? = null
+        var channelGUID: String? = null
         var channelDescription: String? = null
         var channelImage: Image? = Image()
         var channelLastBuildDate: String? = null
@@ -241,6 +242,9 @@ internal object CoreXMLParser {
                     if (insideItem) {
                         currentArticle.guid = xmlPullParser.nextText().trim()
                     }
+                    if (insideChannel) {
+                        channelGUID = xmlPullParser.nextText().trim()
+                    }
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_CHANNEL_LAST_BUILD_DATE, ignoreCase = true)) {
                     if (insideChannel) {
                         channelLastBuildDate = xmlPullParser.nextText().trim()
@@ -281,6 +285,7 @@ internal object CoreXMLParser {
         }
         seasonList.sortBy { it.number }
         return Channel(
+            guid = channelGUID,
             title = channelTitle,
             link = channelLink,
             description = channelDescription,

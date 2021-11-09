@@ -11,5 +11,6 @@ data class CanvasObject(
     var subType: String?,
     var imageUrl: String?,
     var uri: String?,
-    var objects : MutableList<CanvasObject> = mutableListOf()
+    var objects : MutableList<CanvasObject> = mutableListOf(),
+    var sponsor : Sponsor?
 )

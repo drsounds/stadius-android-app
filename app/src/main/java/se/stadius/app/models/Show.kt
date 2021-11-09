@@ -9,8 +9,17 @@ data class Show (
     val imageUrl : String?,
     val url : String?,
     var color : String?,
-    val image: ImageBitmap?
+    val image: ImageBitmap?,
+    val membershipUrl : String?,
+    val tokenUrl : String?,
+    val publisher : Publisher?, // URL to
+    val privacyPolicyUrl: String?, // URL to privacy policy page
+    val termsOfUseUrl: String? // URL to the publisher's terms of use
+
+
 ) {
+    val memberships : MutableList<Membership> = mutableListOf()
     val episodes : MutableList<Episode> = mutableListOf()
     val seasons : MutableList<Season> = mutableListOf()
+    val persons: MutableList<Person> = mutableListOf()
 }

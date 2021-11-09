@@ -4,5 +4,6 @@ data class Enclosure(
     val name : String?,
     val contentType : String?,
     val url: String?,
-    val episode: Episode?
+    val episode: Episode?,
+    val license: License?
 )

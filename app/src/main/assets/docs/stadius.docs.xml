@@ -74,6 +74,53 @@
                         </para>
                     </section>
                     <section>
+                        <title>stadius:sponsored</title>
+                        <para>
+                            This tag is applied under an &lt;item&gt; tag that marks the particular episode is a sponsored one. </para>
+                        <para>
+                            In many jurisdictions it is mandatory to mark posts and episodes as sponsored, and failing to do so can be subject to civil or criminal prosection.
+                        </para>
+                    </section>
+                    <section>
+                        <title>stadius:account</title>
+                        <para>This tag is placed by the backend if the user agent provides an access token according to the payment auth flow above.</para>
+                        <para>It specifies if the user is authenticated</para>
+                    </section>
+                    <section>
+                        <title>stadius:eligibility</title>
+                        <para>This tag is placed by backend on each item and tells users permissions to access the episode depending on the user agent provides an access token according to the payment auth flow above.</para>
+                        <para>It specifies if the user is authenticated to access the content</para>
+                        <orderedlist>
+                            <listitem>
+                                <para>playable - Denotates if the user can play the episode</para>
+                                <para>downloadable -Denotates if the user can download the episode</para>
+                                <para>memberships - A comma separated list of memberships allowing the access to this episode</para>
+                            </listitem>
+                        </orderedlist>
+                    </section>
+                    <section>
+                        <title>stadius:membership</title>
+                        <para>Denotates an available membership type. Attributes:</para>
+                        <orderedlist>
+                            <listitem>
+                                <para>id - Unique id of membership eg. 'free', 'premium', 'platium' etc.</para>
+                            </listitem>
+                            <listitem>
+                                <para>name - Human readable title of membership eg. 'Free', 'Premium', 'Platinum' etc.</para>
+                            </listitem>
+                            <listitem>
+                                <para>price - Price of the membership. Must be a float value eg. '100.00'.</para>
+                            </listitem>
+                            <listitem>
+                                <para>currency - Currency of the membership. Must be a float value eg. 'SEK', 'EUR' etc.</para>
+                            </listitem>
+                            <listitem>
+                                <para>url - URL of the membership. Must be a float value eg. 'SEK', 'EUR' etc.</para>
+                            </listitem>
+                        </orderedlist>
+                        <para>NOTE: This tag might be replaced if when an official membership tag is announced in Podcast 2.0 spec</para>
+                    </section>
+                    <section>
                         <title>stadius:purchase</title>
                         <para>A link to where the user is redirected to a the creator's purchase flow. Once the purchase flow, it is redirecting  back to a page providing the app with a 'ticket token' stored in the app.</para>
                         <section>
@@ -164,6 +211,22 @@
 
     object StoryletSegment : StadiusModel, WebReferencedObject {
         attribute objects: [StoryletObject]
+        attribute sponsor : Sponsor? // Is containing a Sponsor objet if the particular segment is a sponsored one
+    }
+    object Sponsor {
+        attribute product : Product // Product that is sponsored
+        attribute buyLink : String? // Link to buy the particular item
+        attribute interactionCallbackURL : String? // Called on each time the advertisement is viewed for tracking
+        attribute price : Price? // Price of the product, null if the product/service is free of charge
+        attribute company : Company // Company info
+    }
+    object Company {
+        attribute name : String // Name of company (Company Ltd., Företag AB, Selskabe A/S etc.)
+    }
+    object Price {
+        attribute amount : Float // Amount
+        attribute currency : CHAR(3) // ISO currency code (SEK, EUR, USD etc.)
+        attribute period : String // "perpetual", "monthly"
     }
 
     ]]></programlisting>
@@ -228,6 +291,13 @@
                                 <para>Defines a blurb.</para>
                                 <orderedlist>
                                     <listitem>link - A reference to an external url or to another page within the 'stadius:' URL protocol</listitem>
+                                </orderedlist>
+                            </section>
+                            <section>
+                                <title>"advertisement"</title>
+                                <para>This segment will contain advertisements.</para>
+                                <orderedlist>
+                                    <listitem></listitem>
                                 </orderedlist>
                             </section>
                             <section>
