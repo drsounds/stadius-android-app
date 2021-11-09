@@ -14,19 +14,25 @@ import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.ShowDetailsView
 
 @Composable
-fun ShowDetailsScreen(navController: NavController, url: String) {
-    val showDetailsViewModel = ShowDetailsViewModel(url, LocalContext.current)
+fun ShowDetailsScreen(
+    navController: NavController,
+    url: String,
+    showDetailsViewModel: ShowDetailsViewModel = ShowDetailsViewModel()
+) {
+   val context = LocalContext.current
+    LaunchedEffect(true) {
+        showDetailsViewModel.getShow(url, context)
+    }
     ShowDetailsView(navController, showDetailsViewModel)
 }
 
-class ShowDetailsViewModel(url: String, context : Context) : ViewModel() {
+class ShowDetailsViewModel : ViewModel() {
     val dispatcher = Dispatchers.IO
     var show by mutableStateOf<Show?>(null)
-    init {
+    fun getShow(url: String, context: Context) {
          viewModelScope.launch(dispatcher) {
              var showService = RSSFeedService()
              show = showService.loadPodcast(url, context)
-
          }
     }
 }

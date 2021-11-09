@@ -62,7 +62,7 @@ fun StadiusApp(navController: NavHostController) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "browse"
+            startDestination = "show/{url}"
         ) {
             composable(
                 "browse",
@@ -79,16 +79,13 @@ fun StadiusApp(navController: NavHostController) {
                 ),
                 deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
             ) { navBackStackEntry ->
-                ShowDetailsView(
+                val encodedURL =  navBackStackEntry.arguments?.getString("url")
+                print(encodedURL)
+                ShowDetailsScreen(
                     navController,
-                    ShowDetailsViewModel(
-                        url = Base64.getDecoder().decode(
-                            navBackStackEntry.arguments?.getString("url")
-                        ).toString(
-                            charset("UTF-8")
-                        ),
-                        LocalContext.current
-                    ),
+                    url = Base64.getDecoder().decode(encodedURL).toString(
+                        charset("UTF-8")
+                    )
                 )
             }
             composable(
@@ -124,20 +121,17 @@ fun StadiusApp(navController: NavHostController) {
             ) {
 
                     navBackStackEntry ->
-                EpisodeDetailsView(
+                EpisodeDetailsScreen(
                     navController = navController,
-                    EpisodeDetailsViewModel(
-                        url = Base64.getDecoder().decode(
-                            navBackStackEntry.arguments?.getString("url")
-                        ).toString(
-                            charset("UTF-8")
-                        ),
-                        episodeId = Base64.getDecoder().decode(
-                            navBackStackEntry.arguments?.getString("id")!!
-                        ).toString(
-                            charset("UTF-8")
-                        ),
-                        context = LocalContext.current
+                    showUrl = Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("url")
+                    ).toString(
+                        charset("UTF-8")
+                    ),
+                    episodeId = Base64.getDecoder().decode(
+                        navBackStackEntry.arguments?.getString("id")!!
+                    ).toString(
+                        charset("UTF-8")
                     )
                 )
             }

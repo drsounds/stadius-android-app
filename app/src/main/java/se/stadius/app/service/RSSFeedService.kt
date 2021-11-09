@@ -3,14 +3,12 @@ package se.stadius.app.service
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
 import com.prof.rssparser.Parser
-import com.squareup.picasso.Picasso
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import java.nio.charset.Charset
 import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.util.*
 
 class RSSFeedService {
@@ -29,7 +27,12 @@ class RSSFeedService {
             imageUrl = imageUrl,
             color = channel.color,
             url = url,
-            image = image
+            membershipUrl = "",
+            tokenUrl = "",
+            privacyPolicyUrl = "",
+            termsOfUseUrl = "",
+            image = image,
+            publisher = null
         )
         for (_season in channel.seasons) {
             val season = Season(
@@ -63,6 +66,9 @@ class RSSFeedService {
                     season = season,
                     url = "${url}#episode=" + item.guid,
                     published = published,
+                    sponsor = null,
+                    eligibility = null,
+                    location = null,
                     image = null
                 )
                 for (_enclosure in item.enclosures) {
@@ -70,6 +76,7 @@ class RSSFeedService {
                         name = "",
                         contentType = _enclosure.contentType,
                         url = _enclosure.url,
+                        license = null,
                         episode = episode
                     )
                     episode.enclosures.add(enclosure)

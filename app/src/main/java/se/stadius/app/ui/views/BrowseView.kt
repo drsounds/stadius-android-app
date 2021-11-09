@@ -31,12 +31,14 @@ class BrowseViewModel : ViewModel() {
     var canvasObject by mutableStateOf<CanvasObject?>(null)
     init {
         viewModelScope.launch(dispatcher) {
-            canvasObject = BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")
-            if (canvasObject != null) {
-                status = 200
-            } else {
-                status = 500
-            }
+
+                canvasObject =
+                    BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")
+                if (canvasObject != null) {
+                    status = 200
+                } else {
+                    status = 500
+                }
         }
     }
 }

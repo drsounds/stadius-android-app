@@ -1,10 +1,7 @@
 package se.stadius.app.ui.screen
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,17 +15,25 @@ import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.EpisodeDetailsView
 
 @Composable
-fun EpisodeDetailsScreen(navController: NavController, showUrl: String, episodeId: String) {
-    val episodeDetailsViewModel = EpisodeDetailsViewModel(showUrl, episodeId, LocalContext.current)
+fun EpisodeDetailsScreen(
+    navController: NavController,
+    showUrl: String,
+    episodeId: String,
+    episodeDetailsViewModel : EpisodeDetailsViewModel = EpisodeDetailsViewModel()
+) {
+    val context = LocalContext.current
+    LaunchedEffect(true) {
+        episodeDetailsViewModel.getEpisode(showUrl, episodeId, context)
+    }
     EpisodeDetailsView(navController, episodeDetailsViewModel)
 }
 
-class EpisodeDetailsViewModel(url: String, episodeId: String, context : Context) : ViewModel() {
+class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var show by mutableStateOf<Show?>(null)
     var episode by mutableStateOf<Episode?>(null)
     var season by mutableStateOf<Season?>(null)
-    init {
+    fun getEpisode(url: String, episodeId: String, context : Context) {
         viewModelScope.launch(dispatcher) {
             var showService = RSSFeedService()
             show = showService.loadPodcast(url, context)
