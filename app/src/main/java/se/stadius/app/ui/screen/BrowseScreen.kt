@@ -32,7 +32,7 @@ class BrowseViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var status by mutableStateOf<Int>(100)
     var canvasObject by mutableStateOf<CanvasObject?>(null)
-    init {
+    fun load() {
         viewModelScope.launch(dispatcher) {
 
             canvasObject =
