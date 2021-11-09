@@ -36,11 +36,11 @@ fun EnclosureScreen(navController: NavController, enclosureViewModel: EnclosureV
 
 }
 
-class EnclosureViewModel(url: String, context : Context) : ViewModel() {
+class EnclosureViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var enclosure by mutableStateOf<Enclosure?>(null)
     var status by mutableStateOf(100)
-    init {
+    fun loadUrl(url: String) {
         viewModelScope.launch(dispatcher) {
         }
     }

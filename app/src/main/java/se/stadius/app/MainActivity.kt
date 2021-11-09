@@ -26,7 +26,6 @@ import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.ui.ShowDetailsView
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
-import se.stadius.app.ui.views.BrowseViewModel
 import se.stadius.app.ui.views.StoryletView
 
 class MainActivity : ComponentActivity() {
@@ -114,7 +113,7 @@ fun StadiusApp(navController: NavHostController) {
                 enclosureViewModel.loadUrl(url)
                 EnclosureScreen(
                     navController = navController,
-                    enclosureViewModel = rnclosureViewModel
+                    enclosureViewModel = enclosureViewModel
                 )
             }
             composable(
@@ -132,24 +131,21 @@ fun StadiusApp(navController: NavHostController) {
             ) {
 
                     navBackStackEntry ->
-                if (episodeDetailsViewModel == null) {
-                    var url = Base64.getDecoder().decode(
+                    val url = Base64.getDecoder().decode(
                         navBackStackEntry.arguments?.getString("url")
                     ).toString(
                         charset("UTF-8")
                     )
-                    var episodeId = Base64.getDecoder().decode(
+                    val episodeId = Base64.getDecoder().decode(
                         navBackStackEntry.arguments?.getString("id")!!
                     ).toString(
                         charset("UTF-8")
                     )
-                    var context = LocalContext.current
+                    val context = LocalContext.current
                     episodeDetailsViewModel.loadEpisode(url, episodeId, context)
-
-                }
                 EpisodeDetailsScreen(
                     navController = navController,
-                    episodeDetailsViewModel = episodeDetailsViewModel!!
+                    episodeDetailsViewModel = episodeDetailsViewModel
                 )
             }
             composable(
@@ -168,8 +164,8 @@ fun StadiusApp(navController: NavHostController) {
                     charset("UTF-8")
                 )
                 var context = LocalContext.current
-                storyletViewModel.loadStorylet(url, context)
-                StoryletView(
+                storyletViewModel.loadStorylet(url)
+                StoryletScreen(
                     navController = navController,
                     storyletViewModel = storyletViewModel
                 )
