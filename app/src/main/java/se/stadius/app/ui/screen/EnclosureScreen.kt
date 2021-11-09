@@ -2,6 +2,7 @@ package se.stadius.app.ui.screen
 
 
 import android.content.Context
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,14 +23,23 @@ import se.stadius.app.ui.views.EnclosureView
 
 @ExperimentalPagerApi
 @Composable
-fun EnclosureScreen(navController: NavController, url: String) {
-    val enclosureViewModel = EnclosureViewModel(url, LocalContext.current)
-    EnclosureView(navController, enclosureViewModel)
+fun EnclosureScreen(navController: NavController, enclosureViewModel: EnclosureViewModel) {
+    if (enclosureViewModel.status == 200) {
+        if (enclosureViewModel.enclosure != null) {
+            EnclosureView(navController, enclosureViewModel.enclosure!!)
+        } else {
+            Text("Loading")
+        }
+    } else {
+        Text("Error")
+    }
+
 }
 
 class EnclosureViewModel(url: String, context : Context) : ViewModel() {
     var dispatcher = Dispatchers.IO
     var enclosure by mutableStateOf<Enclosure?>(null)
+    var status by mutableStateOf(100)
     init {
         viewModelScope.launch(dispatcher) {
         }

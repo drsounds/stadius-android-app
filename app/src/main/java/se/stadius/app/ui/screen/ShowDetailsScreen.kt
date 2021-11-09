@@ -1,8 +1,13 @@
 package se.stadius.app.ui.screen
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,23 +21,38 @@ import se.stadius.app.ui.ShowDetailsView
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
-    url: String,
-    showDetailsViewModel: ShowDetailsViewModel = ShowDetailsViewModel()
+    showDetailsViewModel: ShowDetailsViewModel
 ) {
-   val context = LocalContext.current
-    LaunchedEffect(true) {
-        showDetailsViewModel.getShow(url, context)
+    if (showDetailsViewModel.status == 200) {
+        if (showDetailsViewModel.show != null) {
+            ShowDetailsView(navController, showDetailsViewModel.show)
+        } else {
+            Box(modifier= Modifier.fillMaxSize(1f)) {
+                Text("An error occurred")
+            }
+        }
+    } else {
+        Box(modifier= Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
-    ShowDetailsView(navController, showDetailsViewModel)
 }
 
 class ShowDetailsViewModel : ViewModel() {
-    val dispatcher = Dispatchers.IO
     var show by mutableStateOf<Show?>(null)
-    fun getShow(url: String, context: Context) {
-         viewModelScope.launch(dispatcher) {
-             var showService = RSSFeedService()
-             show = showService.loadPodcast(url, context)
-         }
+    var url by mutableStateOf("")
+    var status by mutableStateOf(100)
+    fun loadURL(url: String, context: Context) {
+        if (this.url == url) return;
+        this.url = url
+        viewModelScope.launch {
+            var showService = RSSFeedService()
+            show = showService.loadPodcast(url, context)
+            if (show != null) {
+                status = 200
+            } else {
+                status = 500
+            }
+        }
     }
 }

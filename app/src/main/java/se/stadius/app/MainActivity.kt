@@ -21,10 +21,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.google.accompanist.pager.ExperimentalPagerApi
+import se.stadius.app.models.Episode
 import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.ui.ShowDetailsView
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
+import se.stadius.app.ui.views.BrowseViewModel
 import se.stadius.app.ui.views.StoryletView
 
 class MainActivity : ComponentActivity() {
@@ -55,6 +57,11 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 @ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController) {
+    var episodeDetailsViewModel = EpisodeDetailsViewModel()
+    var showDetailsViewModel = ShowDetailsViewModel()
+    var storyletViewModel = StoryletViewModel()
+    var browseViewModel = BrowseViewModel()
+    var enclosureViewModel = EnclosureViewModel()
     Scaffold(
         bottomBar = {
             BottomNavigationBar(navController)
@@ -68,7 +75,8 @@ fun StadiusApp(navController: NavHostController) {
                 "browse",
                 deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
             ) {
-                BrowseScreen(navController)
+                browseViewModel.load()
+                BrowseScreen(navController, browseViewModel)
             }
             composable(
                 "show/{url}",
@@ -79,13 +87,14 @@ fun StadiusApp(navController: NavHostController) {
                 ),
                 deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
             ) { navBackStackEntry ->
-                val encodedURL =  navBackStackEntry.arguments?.getString("url")
-                print(encodedURL)
+                var url = Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(charset("UTF-8"))
+                showDetailsViewModel.loadURL(url, LocalContext.current)
                 ShowDetailsScreen(
                     navController,
-                    url = Base64.getDecoder().decode(encodedURL).toString(
-                        charset("UTF-8")
-                    )
+                    showDetailsViewModel = showDetailsViewModel!!
+
                 )
             }
             composable(
@@ -97,13 +106,15 @@ fun StadiusApp(navController: NavHostController) {
                     }
                 )
             ) { navBackStackEntry ->
+                val url = Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(
+                    charset("UTF-8")
+                )
+                enclosureViewModel.loadUrl(url)
                 EnclosureScreen(
                     navController = navController,
-                    Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("url")
-                    ).toString(
-                        charset("UTF-8")
-                    )
+                    enclosureViewModel = rnclosureViewModel
                 )
             }
             composable(
@@ -121,18 +132,24 @@ fun StadiusApp(navController: NavHostController) {
             ) {
 
                     navBackStackEntry ->
-                EpisodeDetailsScreen(
-                    navController = navController,
-                    showUrl = Base64.getDecoder().decode(
+                if (episodeDetailsViewModel == null) {
+                    var url = Base64.getDecoder().decode(
                         navBackStackEntry.arguments?.getString("url")
                     ).toString(
                         charset("UTF-8")
-                    ),
-                    episodeId = Base64.getDecoder().decode(
+                    )
+                    var episodeId = Base64.getDecoder().decode(
                         navBackStackEntry.arguments?.getString("id")!!
                     ).toString(
                         charset("UTF-8")
                     )
+                    var context = LocalContext.current
+                    episodeDetailsViewModel.loadEpisode(url, episodeId, context)
+
+                }
+                EpisodeDetailsScreen(
+                    navController = navController,
+                    episodeDetailsViewModel = episodeDetailsViewModel!!
                 )
             }
             composable(
@@ -145,16 +162,16 @@ fun StadiusApp(navController: NavHostController) {
                 ),
                 deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })
             ) { navBackStackEntry ->
+                var url = Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")!!
+                ).toString(
+                    charset("UTF-8")
+                )
+                var context = LocalContext.current
+                storyletViewModel.loadStorylet(url, context)
                 StoryletView(
                     navController = navController,
-                    StoryletViewModel(
-                        url = Base64.getDecoder().decode(
-                            navBackStackEntry.arguments?.getString("url")!!
-                        ).toString(
-                            charset("UTF-8")
-                        ),
-                        context = LocalContext.current
-                    )
+                    storyletViewModel = storyletViewModel
                 )
             }
         }

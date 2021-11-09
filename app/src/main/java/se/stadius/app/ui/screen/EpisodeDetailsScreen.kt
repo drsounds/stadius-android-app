@@ -1,7 +1,13 @@
 package se.stadius.app.ui.screen
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,15 +23,25 @@ import se.stadius.app.ui.EpisodeDetailsView
 @Composable
 fun EpisodeDetailsScreen(
     navController: NavController,
-    showUrl: String,
-    episodeId: String,
-    episodeDetailsViewModel : EpisodeDetailsViewModel = EpisodeDetailsViewModel()
+    episodeDetailsViewModel : EpisodeDetailsViewModel
 ) {
-    val context = LocalContext.current
-    LaunchedEffect(true) {
-        episodeDetailsViewModel.getEpisode(showUrl, episodeId, context)
+    if (episodeDetailsViewModel.status == 200) {
+        if (episodeDetailsViewModel.episode != null && episodeDetailsViewModel.show != null) {
+            EpisodeDetailsView(
+                navController,
+                episodeDetailsViewModel.episode!!,
+                episodeDetailsViewModel.show!!
+            )
+        } else {
+            Box(modifier= Modifier.fillMaxSize(1f)) {
+                Text("Error")
+            }
+        }
+    } else {
+        Box(modifier= Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
-    EpisodeDetailsView(navController, episodeDetailsViewModel)
 }
 
 class EpisodeDetailsViewModel : ViewModel() {
@@ -33,10 +49,17 @@ class EpisodeDetailsViewModel : ViewModel() {
     var show by mutableStateOf<Show?>(null)
     var episode by mutableStateOf<Episode?>(null)
     var season by mutableStateOf<Season?>(null)
-    fun getEpisode(url: String, episodeId: String, context : Context) {
+    var showUrl by mutableStateOf("")
+    var status by mutableStateOf(100)
+    var episodeId by mutableStateOf("")
+    fun loadEpisode(showUrl: String, episodeId: String, context: Context) {
+        if (this.showUrl == showUrl && this.episodeId == episodeId) return;
+        this.showUrl = showUrl
+        this.episodeId = episodeId
         viewModelScope.launch(dispatcher) {
             var showService = RSSFeedService()
-            show = showService.loadPodcast(url, context)
+
+            show = showService.loadPodcast(showUrl, context)
             if (show != null) {
                 for (_season in show!!.seasons) {
                     for (_episode in _season.episodes) {

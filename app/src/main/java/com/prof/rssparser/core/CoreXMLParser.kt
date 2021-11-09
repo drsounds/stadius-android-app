@@ -81,11 +81,6 @@ internal object CoreXMLParser {
                     } else if (insideItem) {
                         currentArticle.image = xmlPullParser.nextText().trim()
                     }
-                }  else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_GUID, ignoreCase = true)) {
-
-                    if (insideChannel) {
-                        channelGUID = xmlPullParser.nextText().trim()
-                    }
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_TITLE, ignoreCase = true)) {
                     if (insideChannel) {
                         when {

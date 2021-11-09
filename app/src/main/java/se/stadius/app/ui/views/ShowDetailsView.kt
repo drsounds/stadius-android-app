@@ -18,20 +18,19 @@ import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
 
 @Composable
-fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
-    if (showDetailsViewModel.show != null) {
+fun ShowDetailsView(navController: NavController, show: Show?) {
+    if (show != null) {
         var color = Color(1f, 1f, 1f, .01f)
-        if (showDetailsViewModel.show != null) {
-            val show = showDetailsViewModel.show!!
-            if (showDetailsViewModel.show!!.color != null) {
-                color = colorFromHTML(showDetailsViewModel.show!!.color!!)
+        if (show != null) {
+            val show = show!!
+            if (show!!.color != null) {
+                color = colorFromHTML(show!!.color!!)
             }
             GenericView(color = color, height = 8f, imageUrl = show.imageUrl, colorScheme = null) {
                 Column(
                     modifier = Modifier.padding(3.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    val show = showDetailsViewModel.show!!
                     GenericHeader(
                         name = show.name,
                         imageUrl = null
@@ -39,10 +38,6 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
                     SeasonListView(navController, url = show.url!!, seasons = show.seasons)
                 }
             }
-        }
-    } else {
-        Box(modifier=Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
     }
 }
