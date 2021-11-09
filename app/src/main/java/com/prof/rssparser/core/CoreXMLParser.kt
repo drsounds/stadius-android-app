@@ -187,6 +187,7 @@ internal object CoreXMLParser {
                             currentEnclosure.contentType = type
                             currentArticle.enclosures.add(currentEnclosure)
                         }
+                        articleList.add(currentArticle)
                         if (currentSeason != null) {
                             currentSeason.articles.add(currentArticle)
                         }
@@ -264,7 +265,6 @@ internal object CoreXMLParser {
                     currentArticle.image = imageUrlFromContent
                     imageUrlFromContent = null
                 }
-                articleList.add(currentArticle)
                 currentArticle = Article()
             }
             else if (eventType == XmlPullParser.END_TAG && xmlPullParser.name.equals(RSSKeywords.RSS_CHANNEL, ignoreCase = true)) {

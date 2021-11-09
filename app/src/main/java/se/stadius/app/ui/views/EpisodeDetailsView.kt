@@ -25,68 +25,75 @@ import java.util.Base64.getEncoder
 
 @Composable
 fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: Show?) {
-
-    var color = Color.Gray
-    if (episode!!.color!! != null) {
-        color = colorFromHTML(episode!!.color!!)
-    }
-    GenericView(color = color, height = 8f, imageUrl = null, colorScheme = null) {
-        Column(
-            modifier = Modifier.padding(3.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            GenericHeader(
-                name = null,
-                imageUrl = episode.imageUrl
-            )
+    if (episode != null) {
+        var color = Color.Black
+        if (episode!!.color != null) {
+            color = colorFromHTML(episode!!.color!!)
+        }
+        GenericView(color = color, height = 8f, imageUrl = null, colorScheme = null) {
             Column(
-                modifier=Modifier.padding(13.dp)
+                modifier = Modifier.padding(3.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Button(
-                    onClick = {
-                        val enclosureUrl = episode.enclosures[0].url!!
-                        if (enclosureUrl.endsWith(".json")) {
-                            navController.navigate("storylet/" + Base64.getEncoder().encodeToString(enclosureUrl.toByteArray()))
-
-                        } else {
-                            navController.navigate("enclosure/" + Base64.getEncoder().encodeToString(enclosureUrl.toByteArray()))
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(1f)
+                GenericHeader(
+                    name = null,
+                    imageUrl = episode.imageUrl
+                )
+                Column(
+                    modifier = Modifier.padding(13.dp)
                 ) {
-                    Text("Play")
+                    Button(
+                        onClick = {
+                            val enclosureUrl = episode.enclosures[0].url!!
+                            if (enclosureUrl.endsWith(".json")) {
+                                navController.navigate(
+                                    "storylet/" + Base64.getEncoder()
+                                        .encodeToString(enclosureUrl.toByteArray())
+                                )
+
+                            } else {
+                                navController.navigate(
+                                    "enclosure/" + Base64.getEncoder()
+                                        .encodeToString(enclosureUrl.toByteArray())
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(1f)
+                    ) {
+                        Text("Play")
+                    }
                 }
-            }
-            if (episode.name != null) {
-                Text(
-                    episode.name,
-                    modifier = Modifier.padding(13.dp),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
-            if (episode.description != null) {
-                Text(episode.description!!, modifier = Modifier.padding(13.dp))
-            }
-            Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
-            Row(modifier=Modifier.padding(13.dp)) {
-                Column {
+                if (episode.name != null) {
                     Text(
-                        "Published",
-                        modifier = Modifier.padding(0.dp),
-                        color = Color(1f, 1f, 1f, 0.4f)
+                        episode.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black
                     )
-                    DateDisplay(date = episode.published)
                 }
-            }
+                if (episode.description != null) {
+                    Text(episode.description!!, modifier = Modifier.padding(13.dp))
+                }
+                Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
+                Row(modifier = Modifier.padding(13.dp)) {
+                    Column {
+                        Text(
+                            "Published",
+                            modifier = Modifier.padding(0.dp),
+                            color = Color(1f, 1f, 1f, 0.4f)
+                        )
+                        DateDisplay(date = episode.published)
+                    }
+                }
 
-            if (show != null) {
-                SeasonListView(
-                    navController,
-                    url = show!!.url!!,
-                    seasons = show!!.seasons,
+                if (show != null) {
+                    SeasonListView(
+                        navController,
+                        url = show!!.url!!,
+                        seasons = show!!.seasons,
 
-                )
+                        )
+                }
             }
         }
     }

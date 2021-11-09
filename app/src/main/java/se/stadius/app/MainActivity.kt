@@ -1,7 +1,10 @@
 package se.stadius.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.widget.SearchView
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +16,7 @@ import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
@@ -20,7 +24,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.models.Episode
 import se.stadius.app.ui.EpisodeDetailsView
@@ -34,12 +37,30 @@ class MainActivity : ComponentActivity() {
     @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        var intent = getIntent()
+        val uri: Uri? = intent.data
+        var startUri : String? = null
+        if (uri != null) {
+            val strUri = uri.toString().replaceFirst("rss:", "https:")
+            val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
+            if (encodedUri != null){
+                startUri = "show/${encodedUri}";
+            }
+        }
         setContent {
             StadiusTheme {
                 // A surface container using the 'background' color from the theme
                 Surface(color = MaterialTheme.colors.background) {
                     val navController = rememberNavController()
                     StadiusApp(navController = navController)
+                    navController.addOnDestinationChangedListener { _, destination, _ ->
+                        if (startUri != null) {
+                            var uri = startUri
+                            startUri = null
+                            navController.navigate(uri!!)
+                            startUri = null
+                        }
+                    }
                 }
             }
         }
@@ -62,6 +83,8 @@ fun StadiusApp(navController: NavHostController) {
     var storyletViewModel = StoryletViewModel()
     var browseViewModel = BrowseViewModel()
     var enclosureViewModel = EnclosureViewModel()
+    val searchViewModel = SearchViewModel()
+    val libraryViewModel = LibraryViewModel()
     Scaffold(
         bottomBar = {
             BottomNavigationBar(navController)
@@ -69,14 +92,25 @@ fun StadiusApp(navController: NavHostController) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "show/{url}"
+            startDestination = "browse"
         ) {
             composable(
                 "browse",
-                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
             ) {
                 browseViewModel.load()
                 BrowseScreen(navController, browseViewModel)
+            }
+            composable(
+                "search",
+            ) {
+                searchViewModel.load()
+                SearchScreen(navController, searchViewModel)
+            }
+            composable(
+                "library",
+            ) {
+                libraryViewModel.load()
+                LibraryScreen(navController, libraryViewModel)
             }
             composable(
                 "show/{url}",
@@ -84,8 +118,7 @@ fun StadiusApp(navController: NavHostController) {
                     navArgument("url") {
                         defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
                     }
-                ),
-                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{id}" })
+                )
             ) { navBackStackEntry ->
                 var url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
@@ -127,8 +160,7 @@ fun StadiusApp(navController: NavHostController) {
                         defaultValue = java.util.Base64.getEncoder()
                             .encodeToString(testEpisodeId.toByteArray())
                     }
-                ),
-                deepLinks = listOf(navDeepLink { uriPattern = "${url}/show/{url}/episode/{id}" })
+                )
             ) {
 
                     navBackStackEntry ->
@@ -159,7 +191,6 @@ fun StadiusApp(navController: NavHostController) {
                             Base64.getEncoder().encodeToString(testStoryletUrl.toByteArray())
                     }
                 ),
-                deepLinks = listOf(navDeepLink { uriPattern = "${url}/storylet/{url}" })
             ) { navBackStackEntry ->
                 var url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")!!

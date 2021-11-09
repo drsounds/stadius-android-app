@@ -14,7 +14,8 @@ import androidx.navigation.NavController
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         NavigationItem.Browse,
-        NavigationItem.Show
+        NavigationItem.Search,
+        NavigationItem.Library
     )
     BottomNavigation(
         backgroundColor = colorResource(id = R.color.black),
