@@ -56,6 +56,7 @@ class StoryletViewModel() : ViewModel() {
     var status by mutableStateOf<Int>(100)
     var storylet by mutableStateOf<Storylet?>(null)
     fun loadStorylet(url: String) {
+        status = 100
         viewModelScope.launch(dispatcher) {
             storylet = StoryletService().getStorylet(url)
             if (storylet != null) {

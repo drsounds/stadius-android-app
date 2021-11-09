@@ -46,6 +46,7 @@ class ShowDetailsViewModel : ViewModel() {
         if (this.url == url) return;
         this.url = url
         viewModelScope.launch {
+            status = 100
             var showService = RSSFeedService()
             show = showService.loadPodcast(url, context)
             if (show != null) {

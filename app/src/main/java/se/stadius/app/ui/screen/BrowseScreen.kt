@@ -34,6 +34,7 @@ class BrowseViewModel : ViewModel() {
     var canvasObject by mutableStateOf<CanvasObject?>(null)
     fun load() {
         viewModelScope.launch(dispatcher) {
+            status = 100
 
             canvasObject =
                 BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")

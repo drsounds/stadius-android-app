@@ -42,6 +42,7 @@ class EnclosureViewModel : ViewModel() {
     var status by mutableStateOf(100)
     fun loadUrl(url: String) {
         viewModelScope.launch(dispatcher) {
+            status = 100
         }
     }
 }

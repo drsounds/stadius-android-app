@@ -58,6 +58,7 @@ class EpisodeDetailsViewModel : ViewModel() {
         this.showUrl = showUrl
         this.episodeId = episodeId
         viewModelScope.launch(dispatcher) {
+            status = 100
             var showService = RSSFeedService()
 
             show = showService.loadPodcast(showUrl, context)
