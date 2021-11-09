@@ -1,10 +1,7 @@
 package se.stadius.app.ui.component
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.Divider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import java.text.SimpleDateFormat
 import java.time.ZoneId
@@ -30,23 +28,29 @@ fun EpisodeRow(navController: NavController, id: String?, name: String?, descrip
             )
         }
     ){
-        Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
         Row(
             modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (imageUrl != null) {
+                WebImage(imageUrl, modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
+            } else {
+                Box(modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (name != null) {
                     Text(name, fontWeight = FontWeight.Bold)
                 }
                 if (published != null) {
                     DateDisplay(published)
                 }
-                if (description != null) {
 
-                    Text(description, color= Color.LightGray)
-                }
             }
+        }
+        if (description != null) {
+
+            Text(description, fontSize=12.sp, modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
         }
     }
 }

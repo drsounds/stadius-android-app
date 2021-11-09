@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role.Companion.Button
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
@@ -24,10 +25,10 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == currentSeasonId.value}))}
     Column {
-        Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
+        Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Spacer(modifier = Modifier.weight(1f))
-            Column {
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
 
                 /*if ("${season.id}" == "${currentSeasonId.value}") {
@@ -60,7 +61,8 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
                             expanded = true
                         }
                     ) {
-                        Text(seasons[selectedIndex].name)
+                        Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+
 
                         DropdownMenu(
                             expanded = expanded,

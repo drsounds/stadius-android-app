@@ -42,31 +42,50 @@ fun GenericView(
     Box(
         modifier=Modifier.verticalScroll(scrollState, true).fillMaxSize(1f).onGloballyPositioned { coordinates ->
             size = coordinates.size.toSize()
-        }.background(endColor)
+        }
     ) {
         Box(
-            modifier=Modifier.fillMaxSize(1f).background(endColor)
+            modifier=Modifier.fillMaxSize(1f)
         ) {
             Box(
                 modifier = Modifier
                     .height(850.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
-                        if (colorScheme != null) {
-                            val startColor = colorScheme.primaryColor
-                            val colors = listOf(startColor, endColor)
-                            drawContent()
-                            drawRect(
-                                brush = Brush.verticalGradient(colors, startY = 0f, endY = size.height * 12f),
-                            )
-                        } else {
-
+                        if (imageUrl != null) {
                             val colors = listOf(Color.Black, Color.Transparent)
                             drawContent()
                             drawRect(
-                                brush = Brush.verticalGradient(colors, startY = 0f, endY = size.height * 0.4f),
+                                brush = Brush.verticalGradient(
+                                    colors,
+                                    startY = 0f,
+                                    endY = size.height * 0.4f
+                                ),
                                 blendMode = BlendMode.DstIn
                             )
+                        } else {
+                            if (colorScheme != null) {
+                                val startColor = colorScheme.primaryColor
+                                val colors = listOf(startColor, endColor)
+                                drawContent()
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        colors,
+                                        startY = 0f,
+                                        endY = size.height * 12f
+                                    ),
+                                )
+                            } else {
+
+                                val colors = listOf(Color.Black, Color.Transparent)
+                                drawContent()
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        colors
+                                    ),
+                                    blendMode = BlendMode.DstIn
+                                )
+                            }
                         }
                     }
             ) {

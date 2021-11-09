@@ -71,10 +71,19 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                         fontWeight = FontWeight.Black
                     )
                 }
-                if (episode.description != null) {
-                    Text(episode.description!!, modifier = Modifier.padding(13.dp))
+                if (show != null) {
+                    if (show!!.name != null) {
+                        Text(
+                            show!!.name!!,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
                 }
-                Divider(color = Color(1f, 1f, 1f, 0.2f), thickness = 1.dp)
+                if (episode.description != null) {
+                    Text(episode.description, color=Color(1f, 1f, 1f, 0.5f), modifier = Modifier.padding(13.dp))
+                }
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
                         Text(
