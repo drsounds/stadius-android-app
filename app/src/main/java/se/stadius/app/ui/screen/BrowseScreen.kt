@@ -32,8 +32,14 @@ class BrowseViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var status by mutableStateOf<Int>(100)
     var canvasObject by mutableStateOf<CanvasObject?>(null)
-    fun load() {
+    var url by mutableStateOf("")
+    fun load(uriString : String = "stadius:internal:start") {
+        if (uriString == url) {
+            return
+        }
+        url = uriString
         viewModelScope.launch(dispatcher) {
+
             status = 100
 
             canvasObject =
