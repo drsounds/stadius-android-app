@@ -39,6 +39,24 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                     name = null,
                     imageUrl = episode.imageUrl
                 )
+                if (episode.name != null) {
+                    Text(
+                        episode.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+                if (show != null) {
+                    if (show!!.name != null) {
+                        Text(
+                            show!!.name!!,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                }
                 Column(
                     modifier = Modifier.padding(13.dp)
                 ) {
@@ -61,24 +79,6 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                         modifier = Modifier.fillMaxWidth(1f)
                     ) {
                         Text("Play")
-                    }
-                }
-                if (episode.name != null) {
-                    Text(
-                        episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-                if (show != null) {
-                    if (show!!.name != null) {
-                        Text(
-                            show!!.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Black
-                        )
                     }
                 }
                 if (episode.description != null) {

@@ -6,6 +6,7 @@ import androidx.compose.material.darkColors
 import androidx.compose.material.lightColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import se.stadius.app.AppState
 
 private val DarkColorPalette = darkColors(
         primary = Color.White,
@@ -35,6 +36,7 @@ fun StadiusTheme(darkTheme: Boolean = true, content: @Composable() () -> Unit) {
     } else {
         LightColorPalette
     }
+
 
     MaterialTheme(
             colors = colors,

@@ -56,7 +56,6 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
                     modifier = Modifier.padding(13.dp)
                 ) {
                     Button(
-                        modifier = Modifier.background(Color.White),
                         onClick = {
                             expanded = true
                         }

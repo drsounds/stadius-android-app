@@ -11,13 +11,17 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -49,10 +53,15 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             StadiusTheme {
+                var backgroundColor by remember { mutableStateOf(Color.Transparent) }
+                    AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
+                    color -> backgroundColor = color
+                        Log.v("T", backgroundColor.value.toString())
+                }
                 // A surface container using the 'background' color from the theme
-                Surface(color = MaterialTheme.colors.background) {
+                Surface(color = backgroundColor) {
                     val navController = rememberNavController()
-                    StadiusApp(navController = navController)
+                    StadiusApp(navController = navController, backgroundColor)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {
                             var uri = startUri
@@ -77,7 +86,7 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
-fun StadiusApp(navController: NavHostController) {
+fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     var episodeDetailsViewModel = EpisodeDetailsViewModel()
     var showDetailsViewModel = ShowDetailsViewModel()
     var storyletViewModel = StoryletViewModel()
@@ -92,7 +101,8 @@ fun StadiusApp(navController: NavHostController) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "browse"
+            startDestination = "browse",
+            modifier = Modifier.background(backgroundColor).fillMaxSize(1f)
         ) {
             composable(
                 "browse",

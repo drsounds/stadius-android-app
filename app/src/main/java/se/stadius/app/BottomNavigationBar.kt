@@ -1,11 +1,19 @@
 package se.stadius.app
 
+import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
@@ -17,9 +25,14 @@ fun BottomNavigationBar(navController: NavController) {
         NavigationItem.Search,
         NavigationItem.Library
     )
-    BottomNavigation(
-        backgroundColor = colorResource(id = R.color.black),
-        contentColor = Color.White
+    var backgroundColor by remember { mutableStateOf(Color.Transparent) }
+    AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
+            color -> backgroundColor = color
+        Log.v("T", backgroundColor.value.toString())
+    }
+    BottomNavigation (
+        backgroundColor = Color.Transparent,
+        modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
             BottomNavigationItem(

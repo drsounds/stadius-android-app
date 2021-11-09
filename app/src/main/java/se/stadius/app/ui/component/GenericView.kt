@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import coil.compose.rememberImagePainter
+import se.stadius.app.AppState
 import se.stadius.app.models.ColorScheme
 
 
@@ -39,6 +40,7 @@ fun GenericView(
     var size by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
+    AppState.backgroundColor.value = endColor.copy(alpha = 0.5f)
     Box(
         modifier=Modifier.verticalScroll(scrollState, true).fillMaxSize(1f).onGloballyPositioned { coordinates ->
             size = coordinates.size.toSize()
@@ -49,7 +51,7 @@ fun GenericView(
         ) {
             Box(
                 modifier = Modifier
-                    .height(850.dp)
+                    .fillMaxSize(1f)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
                         if (imageUrl != null) {
@@ -77,14 +79,17 @@ fun GenericView(
                                 )
                             } else {
 
-                                val colors = listOf(Color.Black, Color.Transparent)
+                                val colors = listOf(
+                                    Color(1f, 1f, 1f, .5f),
+                                    Color(1f, 1f, 1f, .3f)
+                                )
                                 drawContent()
-                                drawRect(
+                                /*drawRect(
                                     brush = Brush.verticalGradient(
                                         colors
                                     ),
                                     blendMode = BlendMode.DstIn
-                                )
+                                )*/
                             }
                         }
                     }
