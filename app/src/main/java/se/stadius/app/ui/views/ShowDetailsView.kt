@@ -20,7 +20,7 @@ import se.stadius.app.utils.colorFromHTML
 @Composable
 fun ShowDetailsView(navController: NavController, show: Show?) {
     if (show != null) {
-        var color = Color(1f, 1f, 1f, .01f)
+        var color = Color.Transparent
         if (show != null) {
             val show = show!!
             if (show!!.color != null) {
