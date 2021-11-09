@@ -92,7 +92,7 @@ fun StadiusApp(navController: NavHostController) {
                 showDetailsViewModel.loadURL(url, LocalContext.current)
                 ShowDetailsScreen(
                     navController,
-                    showDetailsViewModel = showDetailsViewModel!!
+                    showDetailsViewModel = showDetailsViewModel
 
                 )
             }
