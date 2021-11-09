@@ -1,6 +1,7 @@
 package se.stadius.app
 
 import android.os.Bundle
+import android.util.Log
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -141,6 +142,8 @@ fun StadiusApp(navController: NavHostController) {
                     ).toString(
                         charset("UTF-8")
                     )
+                    Log.i("T", url)
+                    Log.i("T", episodeId)
                     val context = LocalContext.current
                     episodeDetailsViewModel.loadEpisode(url, episodeId, context)
                 EpisodeDetailsScreen(
