@@ -34,8 +34,10 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
     Box(
         modifier=Modifier.clickable {
             if (canvasObject.uri != null) {
+                if (canvasObject.uri!!.startsWith("stadius:")) {
 
-                navController.navigate(canvasObject.uri!!.substringAfter(":"))
+                    navController.navigate(canvasObject.uri!!.substringAfter("stadius:").replaceFirst(":", "/"))
+                }
             }
         }
     ) {
