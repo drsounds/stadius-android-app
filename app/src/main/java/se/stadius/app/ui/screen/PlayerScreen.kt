@@ -53,7 +53,7 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, context : Context) {
         this.track.value = track
         val i = Intent(context, AudioPlayerService::class.java)
-        context.startForegroundService(i)
+        context.startService(i)
         context.bindService(i, connection, Context.BIND_AUTO_CREATE)
 
 

@@ -23,12 +23,37 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.media.session.PlaybackState.ACTION_PLAY
+
+import android.media.session.PlaybackState.ACTION_PAUSE
+
+import android.content.IntentFilter
+import android.R
+import android.app.Notification.MediaStyle
+
+import android.graphics.BitmapFactory
+
+import android.graphics.Bitmap
+
+import android.media.MediaDescription
+import android.app.PendingIntent
+
+
+
+
+
+
+
+
+
 
 
 class AudioPlayerService() : Service()  {
     override fun onBind(intent: Intent?): IBinder? {
         return binder
     }
+
+    private var playbackState: Int = 0
     var mediaSession : MediaSession? = null
     private val binder = LocalBinder()
     var mediaPlayer : MediaPlayer? = null
@@ -40,6 +65,7 @@ class AudioPlayerService() : Service()  {
             mediaPlayer!!.setDataSource(track.url)
             mediaPlayer!!.prepare()
             mediaPlayer!!.start()
+            playbackState = PlaybackState.STATE_PLAYING
             onPlaybackStateChanged(PlaybackState.STATE_PLAYING)
         }
 
@@ -48,9 +74,97 @@ class AudioPlayerService() : Service()  {
     var onPositionChanged : (Int) -> Unit = {
 
     }
+    private fun addPlayPauseAction(builder: Notification.Builder) {
+        val label: String
+        val icon: Int
+        val intent: PendingIntent
+        if (playbackState === PlaybackState.STATE_PLAYING) {
+            label = getString(R.string.label_pause)
+            icon = R.drawable.ic_pause_green
+            intent = mPauseIntent
+        } else {
+            label = mService.getString(R.string.label_play)
+            icon = R.drawable.ic_play_gray
+            intent = mPlayIntent
+        }
+        builder.addAction(Notification.Action(icon, label, intent))
+    }
+    private fun createNotification(): Notification? {
+        if (track == null || playbackSTate == 0) {
+            return null
+        }
+        val notificationBuilder = Notification.Builder(mService)
+        var playPauseButtonPosition = 0
+
+        // If skip to previous action is enabled
+        if (false) {
+            notificationBuilder.addAction(
+                R.drawable.ic_prev_gray,
+                mService.getString(R.string.label_previous), mPreviousIntent
+            )
+
+            // If there is a "skip to previous" button, the play/pause button will
+            // be the second one. We need to keep track of it, because the MediaStyle notification
+            // requires to specify the index of the buttons (actions) that should be visible
+            // when in compact view.
+            playPauseButtonPosition = 1
+        }
+        addPlayPauseAction(notificationBuilder)
+
+        // If skip to next action is enabled
+        if (false) {
+            notificationBuilder.addAction(
+                R.drawable.ic_next_gray,
+                mService.getString(R.string.label_next), mNextIntent
+            )
+        }
+        val description: MediaDescription = MediaDescription.
+        var fetchArtUrl: String? = null
+        var art: Bitmap? = null
+        if (description.iconUri != null) {
+            // This sample assumes the iconUri will be a valid URL formatted String, but
+            // it can actually be any valid Android Uri formatted String.
+            // async fetch the album art icon
+            val artUrl = description.iconUri.toString()
+            if (art == null) {
+                fetchArtUrl = artUrl
+                // use a placeholder art while the remote art is being downloaded
+                art = BitmapFactory.decodeResource(getResources(), R.drawable.alert_dark_frame)
+            }
+        }
+        notificationBuilder
+            .setStyle(
+                MediaStyle()
+                    .setShowActionsInCompactView(*intArrayOf(playPauseButtonPosition)) // show only play/pause in compact view
+                    .setMediaSession(mSessionToken)
+            )
+            .setColor(mNotificationColor)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setUsesChronometer(true)
+            .setContentIntent(createContentIntent(description)) // Create an intent that would open the UI when user clicks the notification
+            .setContentTitle(description.title)
+            .setContentText(description.subtitle)
+            .setLargeIcon(art)
+        setNotificationPlaybackState(notificationBuilder)
+        fetchArtUrl?.let { fetchBitmapFromURLAsync(it, notificationBuilder) }
+        return notificationBuilder.build()
+    }
     private var notification : Notification? = null
     override fun onCreate() {
         super.onCreate()
+        val notification: Notification = createNotification()
+        if (notification != null) {
+            mController.registerCallback(mCb)
+            val filter = IntentFilter()
+            filter.addAction(ACTION_NEXT)
+            filter.addAction(ACTION_PAUSE)
+            filter.addAction(ACTION_PLAY)
+            filter.addAction(ACTION_PREV)
+            mService.registerReceiver(this, filter)
+            mService.startForeground(NOTIFICATION_ID, notification)
+            mStarted = true
+        }
     }
 
     init {
