@@ -26,14 +26,16 @@ import se.stadius.app.ui.EpisodeDetailsView
 @Composable
 fun EpisodeDetailsScreen(
     navController: NavController,
-    episodeDetailsViewModel : EpisodeDetailsViewModel
+    episodeDetailsViewModel : EpisodeDetailsViewModel,
+    playerViewModel: PlayerViewModel
 ) {
     if (episodeDetailsViewModel.status == 200) {
         if (episodeDetailsViewModel.episode != null && episodeDetailsViewModel.show != null) {
             EpisodeDetailsView(
                 navController,
                 episodeDetailsViewModel.episode!!,
-                episodeDetailsViewModel.show!!
+                episodeDetailsViewModel.show!!,
+                playerViewModel
             )
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {

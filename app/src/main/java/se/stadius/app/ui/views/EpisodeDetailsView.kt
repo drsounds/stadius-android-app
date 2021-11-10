@@ -4,14 +4,12 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import java.util.Base64
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Button
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Divider
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,13 +20,20 @@ import se.stadius.app.models.Episode
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.ui.screen.EpisodeDetailsViewModel
+import se.stadius.app.ui.screen.PlayerViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
 import java.util.Base64.getEncoder
 
 @ExperimentalAnimationApi
 @Composable
-fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: Show?) {
+fun EpisodeDetailsView(
+    navController: NavController,
+    episode : Episode?,
+    show: Show?,
+    playerViewModel: PlayerViewModel
+) {
+    val context = LocalContext.current
     if (episode != null) {
         var color = Color.Black
         if (episode!!.color != null) {
@@ -73,18 +78,29 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                     AnimatedComponent(40) {
                         Button(
                             onClick = {
-                                val enclosureUrl = episode.enclosures[0].url!!
-                                if (enclosureUrl.endsWith(".json")) {
-                                    navController.navigate(
-                                        "storylet/" + Base64.getEncoder()
-                                            .encodeToString(enclosureUrl.toByteArray())
-                                    )
+                                if (episode.enclosures.count() > 0) {
+                                    val enclosure = episode.enclosures[0]
+                                    val enclosureUrl = enclosure!!.url!!
+                                    val contentType = enclosure!!.contentType!!
 
-                                } else {
-                                    navController.navigate(
-                                        "enclosure/" + Base64.getEncoder()
-                                            .encodeToString(enclosureUrl.toByteArray())
-                                    )
+                                    when {
+                                        contentType.startsWith("audio/") -> {
+                                            playerViewModel.playTrack(enclosure, context)
+                                        }
+                                        enclosureUrl.endsWith(".json") -> {
+                                            navController.navigate(
+                                                "storylet/" + Base64.getEncoder()
+                                                    .encodeToString(enclosureUrl.toByteArray())
+                                            )
+
+                                        }
+                                        else -> {
+                                            navController.navigate(
+                                                "enclosure/" + Base64.getEncoder()
+                                                    .encodeToString(enclosureUrl.toByteArray())
+                                            )
+                                        }
+                                    }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(1f)

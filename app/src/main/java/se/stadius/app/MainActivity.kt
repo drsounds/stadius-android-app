@@ -13,6 +13,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
@@ -35,6 +36,8 @@ import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.ui.ShowDetailsView
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
+import se.stadius.app.ui.views.MiniPlayerView
+import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.ui.views.StoryletView
 
 class MainActivity : ComponentActivity() {
@@ -92,6 +95,7 @@ var browseViewModel = BrowseViewModel()
 var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
+val playerViewModel = PlayerViewModel()
 
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
@@ -100,13 +104,20 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
 
     Scaffold(
         bottomBar = {
-            BottomNavigationBar(navController)
+            Column {
+                if (playerViewModel.track != null) {
+                    MiniPlayerView(navController, playerViewModel)
+                }
+                BottomNavigationBar(navController)
+            }
         }
     ) {
         NavHost(
             navController = navController,
             startDestination = "browse",
-            modifier = Modifier.background(backgroundColor).fillMaxSize(1f)
+            modifier = Modifier
+                .background(backgroundColor)
+                .fillMaxSize(1f)
         ) {
             composable(
                 "browse",
@@ -196,8 +207,14 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 }
                 EpisodeDetailsScreen(
                     navController = navController,
-                    episodeDetailsViewModel = episodeDetailsViewModel
+                    episodeDetailsViewModel = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
                 )
+            }
+            composable(
+                "player"
+            ) {
+                PlayerView(navController, playerViewModel)
             }
             composable(
                 "storylet/{url}",
