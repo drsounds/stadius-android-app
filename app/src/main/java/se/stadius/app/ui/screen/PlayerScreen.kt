@@ -41,7 +41,7 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, context : Context) {
         this.track = track
         val i = Intent(context, AudioPlayerService::class.java)
-        ContextCompat.startForegroundService(context, i)
+
     }
     fun play() {
         if (bound && audioPlayerService != null) {

@@ -1,5 +1,6 @@
 package se.stadius.app.service
 
+import android.app.Notification
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
@@ -9,15 +10,25 @@ import android.content.ComponentName
 import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.os.Binder
+import androidx.core.content.ContextCompat
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Episode
 import java.util.*
+import androidx.core.app.NotificationCompat
+
+import android.app.NotificationManager
+
+import android.app.NotificationChannel
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.media.session.MediaSession
 
 
-class AudioPlayerService() : Service() {
+class AudioPlayerService() : Service()  {
     override fun onBind(intent: Intent?): IBinder? {
         return binder
     }
+    var mediaSession : MediaSession? = null
     private val binder = LocalBinder()
     var mediaPlayer : MediaPlayer? = null
     var timer : Timer? = null
@@ -30,6 +41,10 @@ class AudioPlayerService() : Service() {
             mediaPlayer!!.start()
         }
 
+    }
+    private var notification : Notification? = null
+    override fun onCreate() {
+        super.onCreate()
     }
 
     init {
