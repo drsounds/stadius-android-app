@@ -4,57 +4,53 @@ import android.app.Notification
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import android.media.AudioManager
-
 import android.content.ComponentName
 import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.os.Binder
-import androidx.core.content.ContextCompat
 import se.stadius.app.models.Enclosure
-import se.stadius.app.models.Episode
 import java.util.*
-import androidx.core.app.NotificationCompat
-
-import android.app.NotificationManager
-
-import android.app.NotificationChannel
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.R
+import android.app.Notification.MediaStyle
+import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import android.app.PendingIntent
+import android.content.Context
+import android.net.Uri
+import se.stadius.app.MainActivity
 import android.media.session.PlaybackState.ACTION_PLAY
 
 import android.media.session.PlaybackState.ACTION_PAUSE
 
 import android.content.IntentFilter
-import android.R
-import android.app.Notification.MediaStyle
-
-import android.graphics.BitmapFactory
-
-import android.graphics.Bitmap
-
 import android.media.MediaDescription
-import android.app.PendingIntent
-
-
-
-
-
-
+import android.os.Bundle
 
 
 
 
 
 class AudioPlayerService() : Service()  {
+    override fun onCreate() {
+        super.onCreate()
+        mediaSession = MediaSession(this, "MusicService")
+        mediaSession!!.setCallback(MediaSessionCallback)
+        mediaSession!!.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
+        mediaSessionToken = mediaSession!!.sessionToken
+        val notification = createNotification()
+        if (notification != null) {
+            startForeground(285555, notification)
+        }
+    }
     override fun onBind(intent: Intent?): IBinder? {
         return binder
     }
 
+    private lateinit var mediaSessionExtras: Bundle
+    private var mediaSessionToken: MediaSession.Token? = null
     private var playbackState: Int = 0
-    var mediaSession : MediaSession? = null
     private val binder = LocalBinder()
     var mediaPlayer : MediaPlayer? = null
     var timer : Timer? = null
@@ -66,59 +62,33 @@ class AudioPlayerService() : Service()  {
             mediaPlayer!!.prepare()
             mediaPlayer!!.start()
             playbackState = PlaybackState.STATE_PLAYING
-            onPlaybackStateChanged(PlaybackState.STATE_PLAYING)
+            onPlaybackStateChange(PlaybackState.STATE_PLAYING)
         }
 
     }
-    var onPlaybackStateChanged : (Int) -> Unit = {}
+    var onPlaybackStateChange : (Int) -> Unit = {}
     var onPositionChanged : (Int) -> Unit = {
 
     }
-    private fun addPlayPauseAction(builder: Notification.Builder) {
-        val label: String
-        val icon: Int
-        val intent: PendingIntent
-        if (playbackState === PlaybackState.STATE_PLAYING) {
-            label = getString(R.string.label_pause)
-            icon = R.drawable.ic_pause_green
-            intent = mPauseIntent
-        } else {
-            label = mService.getString(R.string.label_play)
-            icon = R.drawable.ic_play_gray
-            intent = mPlayIntent
-        }
-        builder.addAction(Notification.Action(icon, label, intent))
+    private fun addPlayPauseAction(builder: Notification.Builder) { 
     }
     private fun createNotification(): Notification? {
-        if (track == null || playbackSTate == 0) {
+        if (track == null || playbackState == 0) {
             return null
         }
-        val notificationBuilder = Notification.Builder(mService)
+        val notificationBuilder = Notification.Builder(this)
         var playPauseButtonPosition = 0
 
-        // If skip to previous action is enabled
-        if (false) {
-            notificationBuilder.addAction(
-                R.drawable.ic_prev_gray,
-                mService.getString(R.string.label_previous), mPreviousIntent
-            )
-
-            // If there is a "skip to previous" button, the play/pause button will
-            // be the second one. We need to keep track of it, because the MediaStyle notification
-            // requires to specify the index of the buttons (actions) that should be visible
-            // when in compact view.
-            playPauseButtonPosition = 1
-        }
         addPlayPauseAction(notificationBuilder)
 
-        // If skip to next action is enabled
-        if (false) {
-            notificationBuilder.addAction(
-                R.drawable.ic_next_gray,
-                mService.getString(R.string.label_next), mNextIntent
-            )
-        }
-        val description: MediaDescription = MediaDescription.
+        // If skip to next
+        val description: MediaDescription = MediaDescription.Builder()
+            .setDescription("")
+            .setTitle(track!!.episode!!.name)
+            .setIconUri(Uri.parse(track!!.episode!!.imageUrl!!))
+            .setSubtitle(track!!.episode!!.season!!.show.name)
+            .build()
+
         var fetchArtUrl: String? = null
         var art: Bitmap? = null
         if (description.iconUri != null) {
@@ -132,47 +102,73 @@ class AudioPlayerService() : Service()  {
                 art = BitmapFactory.decodeResource(getResources(), R.drawable.alert_dark_frame)
             }
         }
+        val i = Intent(this, MainActivity::class.java)
+        val context: Context = applicationContext
+        val intent = Intent(context, MainActivity::class.java)
+        val pi = PendingIntent.getActivity(
+            context, 99 /*request code*/,
+            intent, PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        mediaSession!!.setSessionActivity(pi)
+
+        mediaSessionExtras = Bundle()
+        mediaSession!!.setExtras(mediaSessionExtras)
         notificationBuilder
             .setStyle(
                 MediaStyle()
                     .setShowActionsInCompactView(*intArrayOf(playPauseButtonPosition)) // show only play/pause in compact view
-                    .setMediaSession(mSessionToken)
+                    .setMediaSession(mediaSessionToken)
             )
-            .setColor(mNotificationColor)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0x888888)
+            .setSmallIcon(R.drawable.sym_def_app_icon)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setUsesChronometer(true)
-            .setContentIntent(createContentIntent(description)) // Create an intent that would open the UI when user clicks the notification
+            .setContentIntent(pi) // Create an intent that would open the UI when user clicks the notification
             .setContentTitle(description.title)
             .setContentText(description.subtitle)
             .setLargeIcon(art)
         setNotificationPlaybackState(notificationBuilder)
-        fetchArtUrl?.let { fetchBitmapFromURLAsync(it, notificationBuilder) }
+
         return notificationBuilder.build()
     }
-    private var notification : Notification? = null
-    override fun onCreate() {
-        super.onCreate()
-        val notification: Notification = createNotification()
-        if (notification != null) {
-            mController.registerCallback(mCb)
-            val filter = IntentFilter()
-            filter.addAction(ACTION_NEXT)
-            filter.addAction(ACTION_PAUSE)
-            filter.addAction(ACTION_PLAY)
-            filter.addAction(ACTION_PREV)
-            mService.registerReceiver(this, filter)
-            mService.startForeground(NOTIFICATION_ID, notification)
-            mStarted = true
+
+    object MediaSessionCallback : MediaSession.Callback() {
+        override fun onPlay() {
+        }
+
+        override fun onSkipToQueueItem(queueId: Long) {
+        }
+
+        override fun onSeekTo(position: Long) {
+
         }
     }
 
+    private var mediaSession: MediaSession? = null
+    private var notification : Notification? = null
+    private fun setNotificationPlaybackState(builder: Notification.Builder) {
+        if (playbackState == 0) {
+            this.stopForeground(true)
+            return
+        }
+        if (playbackState === PlaybackState.STATE_PLAYING
+            && mediaPlayer!!.currentPosition >= 0
+        ) {
+            builder.setWhen(System.currentTimeMillis() -  mediaPlayer!!.currentPosition)
+                .setShowWhen(true).setUsesChronometer(true)
+        } else {
+            builder.setWhen(0).setShowWhen(false).setUsesChronometer(false)
+        }
+
+        // Make sure that the notification can be dismissed by the user when we are not playing:
+        builder.setOngoing(playbackState === PlaybackState.STATE_PLAYING)
+    }
     init {
         mediaPlayer = MediaPlayer()
         mediaPlayer!!.setOnCompletionListener {
 
         }
-        onPlaybackStateChanged(PlaybackState.STATE_NONE)
+        onPlaybackStateChange(PlaybackState.STATE_NONE)
         timer = Timer()
             timer!!.scheduleAtFixedRate(object : TimerTask() {
                 override fun run() {
@@ -203,11 +199,11 @@ class AudioPlayerService() : Service()  {
     }
     fun stop() {
         mediaPlayer!!.stop()
-        onPlaybackStateChanged(PlaybackState.STATE_STOPPED)
+        onPlaybackStateChange(PlaybackState.STATE_STOPPED)
     }
     fun play() {
         mediaPlayer!!.start()
-        onPlaybackStateChanged(PlaybackState.STATE_PLAYING)
+        onPlaybackStateChange(PlaybackState.STATE_PLAYING)
     }
     override fun startService(service: Intent?): ComponentName? {
         return super.startService(service)
