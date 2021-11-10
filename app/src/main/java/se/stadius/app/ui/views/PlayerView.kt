@@ -25,6 +25,7 @@ import se.stadius.app.utils.colorFromHTML
 @Composable
 fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     var position by mutableStateOf(playerViewModel.position.value)
+    var duration by mutableStateOf(playerViewModel.duration.value)
     var track by mutableStateOf(playerViewModel.track.value)
     var playbackState by mutableStateOf(playerViewModel.playbackState.value)
     playerViewModel.playbackState.observe(LocalLifecycleOwner.current) {
@@ -32,6 +33,9 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     }
     playerViewModel.position.observe(LocalLifecycleOwner.current) {
         value -> position = value
+    }
+    playerViewModel.duration.observe(LocalLifecycleOwner.current) {
+            value -> duration = value
     }
     playerViewModel.track.observe(LocalLifecycleOwner.current) {
             value -> track = value
@@ -60,13 +64,14 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                         horizontalArrangement = Arrangement.Center
 
                     ) {
-                        Slider(
-                            value=position!!.toFloat(),
-                            onValueChange = {
-                                value ->
-                                playerViewModel.seek(value.toInt())
-                            }
-                        )
+                        if (duration!! > 0 && position!! > 0) {
+                            Slider(
+                                value = position!!.toFloat() / duration!!.toFloat(),
+                                onValueChange = { value ->
+                                    playerViewModel.seek((value * duration!!).toInt())
+                                }
+                            )
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

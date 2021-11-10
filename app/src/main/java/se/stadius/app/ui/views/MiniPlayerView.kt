@@ -25,6 +25,7 @@ import se.stadius.app.utils.colorFromHTML
 @Composable
 fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     var position by mutableStateOf(playerViewModel.position.value)
+    var duration by mutableStateOf(playerViewModel.duration.value)
     var track by mutableStateOf(playerViewModel.track.value)
     var playbackState by mutableStateOf(playerViewModel.playbackState.value)
     playerViewModel.playbackState.observe(LocalLifecycleOwner.current) {
@@ -35,6 +36,9 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
     }
     playerViewModel.track.observe(LocalLifecycleOwner.current) {
             value -> track = value
+    }
+    playerViewModel.duration.observe(LocalLifecycleOwner.current) {
+            value -> duration = value
     }
     if (track != null) {
         if (track!!.episode != null) {
@@ -75,7 +79,9 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
                         }
                     }
                 }
-                LinearProgressIndicator(progress = position!!.toFloat())
+                if (duration!! > 0 && position!! > 0) {
+                    LinearProgressIndicator(progress = position!!.toFloat() / duration!!.toFloat())
+                }
             }
         }
     }

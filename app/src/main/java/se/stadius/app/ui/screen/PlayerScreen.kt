@@ -14,6 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import se.stadius.app.models.Enclosure
 import se.stadius.app.service.AudioPlayerService
 
@@ -23,9 +26,11 @@ fun PlayerScreen(navController: NavController, playerViewController : PlayerView
 }
 
 class PlayerViewModel : ViewModel() {
+    var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
     var track : MutableLiveData<Enclosure?> = MutableLiveData(null)
     var position  : MutableLiveData<Int> = MutableLiveData(0)
+    var duration : MutableLiveData<Int> = MutableLiveData(0)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
@@ -35,12 +40,19 @@ class PlayerViewModel : ViewModel() {
             // We've bound to LocalService, cast the IBinder and get LocalService instance
             val binder = service as AudioPlayerService.LocalBinder
             audioPlayerService = binder.getService()
-            audioPlayerService!!.onPlaybackStateChanged = {
-                state -> playbackState.value = state
+            audioPlayerService!!.onPlaybackStateChange = {
+                state, d->
+                GlobalScope.launch(Dispatchers.Main) {
+                    playbackState.value = state
+                    duration.value = d
+                }
             }
             audioPlayerService!!.onPositionChanged = {
-                pos ->
-                position.value = pos
+                pos, d ->
+                GlobalScope.launch(Dispatchers.Main) {
+                    position.value = pos
+                    duration.value = d
+                }
             }
             audioPlayerService!!.load(track.value)
             bound = true
@@ -53,9 +65,11 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, context : Context) {
         this.track.value = track
         val i = Intent(context, AudioPlayerService::class.java)
-        context.startService(i)
+        this.context = context
         context.bindService(i, connection, Context.BIND_AUTO_CREATE)
-
+        if (bound && audioPlayerService != null) {
+            audioPlayerService!!.load(track)
+        }
 
     }
     fun play() {

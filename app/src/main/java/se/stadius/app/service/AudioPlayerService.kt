@@ -58,17 +58,18 @@ class AudioPlayerService() : Service()  {
     fun load(track : Enclosure?) {
         this.track = track
         if (track != null) {
-            mediaPlayer!!.setDataSource(track.url)
-            mediaPlayer!!.prepare()
+            mediaPlayer = MediaPlayer.create(this, Uri.parse(track.url))
             mediaPlayer!!.start()
             playbackState = PlaybackState.STATE_PLAYING
-            onPlaybackStateChange(PlaybackState.STATE_PLAYING)
+            onPlaybackStateChange(PlaybackState.STATE_PLAYING, mediaPlayer!!.duration)
         }
 
     }
-    var onPlaybackStateChange : (Int) -> Unit = {}
-    var onPositionChanged : (Int) -> Unit = {
-
+    var onPlaybackStateChange : (Int, Int) -> Unit = {
+        a, b ->
+    }
+    var onPositionChanged : (Int, Int) -> Unit = {
+        a, b ->
     }
     private fun addPlayPauseAction(builder: Notification.Builder) { 
     }
@@ -168,11 +169,11 @@ class AudioPlayerService() : Service()  {
         mediaPlayer!!.setOnCompletionListener {
 
         }
-        onPlaybackStateChange(PlaybackState.STATE_NONE)
+        onPlaybackStateChange(PlaybackState.STATE_NONE, mediaPlayer!!.duration)
         timer = Timer()
             timer!!.scheduleAtFixedRate(object : TimerTask() {
                 override fun run() {
-                    onPositionChanged(mediaPlayer!!.currentPosition)
+                    onPositionChanged(mediaPlayer!!.currentPosition, mediaPlayer!!.duration)
                 }
             }, 0, 100)
     }
@@ -199,11 +200,11 @@ class AudioPlayerService() : Service()  {
     }
     fun stop() {
         mediaPlayer!!.stop()
-        onPlaybackStateChange(PlaybackState.STATE_STOPPED)
+        onPlaybackStateChange(PlaybackState.STATE_STOPPED, mediaPlayer!!.duration)
     }
     fun play() {
         mediaPlayer!!.start()
-        onPlaybackStateChange(PlaybackState.STATE_PLAYING)
+        onPlaybackStateChange(PlaybackState.STATE_PLAYING, mediaPlayer!!.duration)
     }
     override fun startService(service: Intent?): ComponentName? {
         return super.startService(service)

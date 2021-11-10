@@ -66,6 +66,7 @@
                 <data android:mimeType="application/atom+xml" android:scheme="https" />
             </intent-filter>
         </activity>
+        <service android:name=".service.AudioPlayerService" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
