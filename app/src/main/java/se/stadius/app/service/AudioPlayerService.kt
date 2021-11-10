@@ -22,6 +22,7 @@ import android.app.NotificationChannel
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.media.session.MediaSession
+import android.media.session.PlaybackState
 
 
 class AudioPlayerService() : Service()  {
@@ -39,7 +40,12 @@ class AudioPlayerService() : Service()  {
             mediaPlayer!!.setDataSource(track.url)
             mediaPlayer!!.prepare()
             mediaPlayer!!.start()
+            onPlaybackStateChanged(PlaybackState.STATE_PLAYING)
         }
+
+    }
+    var onPlaybackStateChanged : (Int) -> Unit = {}
+    var onPositionChanged : (Int) -> Unit = {
 
     }
     private var notification : Notification? = null
@@ -52,11 +58,11 @@ class AudioPlayerService() : Service()  {
         mediaPlayer!!.setOnCompletionListener {
 
         }
+        onPlaybackStateChanged(PlaybackState.STATE_NONE)
         timer = Timer()
             timer!!.scheduleAtFixedRate(object : TimerTask() {
                 override fun run() {
-                    val intent = Intent("com.stadius.player.POSITION_CHANGED")
-                    this@AudioPlayerService.sendBroadcast(intent)
+                    onPositionChanged(mediaPlayer!!.currentPosition)
                 }
             }, 0, 100)
     }
@@ -83,9 +89,11 @@ class AudioPlayerService() : Service()  {
     }
     fun stop() {
         mediaPlayer!!.stop()
+        onPlaybackStateChanged(PlaybackState.STATE_STOPPED)
     }
     fun play() {
         mediaPlayer!!.start()
+        onPlaybackStateChanged(PlaybackState.STATE_PLAYING)
     }
     override fun startService(service: Intent?): ComponentName? {
         return super.startService(service)
@@ -93,6 +101,13 @@ class AudioPlayerService() : Service()  {
 
     fun seek(pos: Int) {
         mediaPlayer!!.seekTo(pos)
+    }
+
+    fun resume() {
+        play()
+    }
+    fun pause() {
+        stop()
     }
 
     private val mAudioFocusChangeListener = OnAudioFocusChangeListener { }
