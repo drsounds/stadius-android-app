@@ -9,6 +9,7 @@ import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
@@ -54,12 +55,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             StadiusTheme {
                 var backgroundColor by remember { mutableStateOf(Color.Transparent) }
+                val animatedBackgroundColor = animateColorAsState(backgroundColor)
                     AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
                     color -> backgroundColor = color
                         Log.v("T", backgroundColor.value.toString())
                 }
                 // A surface container using the 'background' color from the theme
-                Surface(color = backgroundColor) {
+                Surface(color = animatedBackgroundColor.value) {
                     val navController = rememberNavController()
                     StadiusApp(navController = navController, backgroundColor)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -83,17 +85,19 @@ val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeTo
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
+var episodeDetailsViewModel = EpisodeDetailsViewModel()
+var showDetailsViewModel = ShowDetailsViewModel()
+var storyletViewModel = StoryletViewModel()
+var browseViewModel = BrowseViewModel()
+var enclosureViewModel = EnclosureViewModel()
+val searchViewModel = SearchViewModel()
+val libraryViewModel = LibraryViewModel()
+
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
-    var episodeDetailsViewModel = EpisodeDetailsViewModel()
-    var showDetailsViewModel = ShowDetailsViewModel()
-    var storyletViewModel = StoryletViewModel()
-    var browseViewModel = BrowseViewModel()
-    var enclosureViewModel = EnclosureViewModel()
-    val searchViewModel = SearchViewModel()
-    val libraryViewModel = LibraryViewModel()
+
     Scaffold(
         bottomBar = {
             BottomNavigationBar(navController)
@@ -173,21 +177,23 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 )
             ) {
 
-                    navBackStackEntry ->
-                    val url = Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("url")
-                    ).toString(
-                        charset("UTF-8")
-                    )
-                    val episodeId = Base64.getDecoder().decode(
-                        navBackStackEntry.arguments?.getString("id")!!
-                    ).toString(
-                        charset("UTF-8")
-                    )
-                    Log.i("T", url)
-                    Log.i("T", episodeId)
-                    val context = LocalContext.current
+                navBackStackEntry ->
+                val url = Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("url")
+                ).toString(
+                    charset("UTF-8")
+                )
+                val episodeId = Base64.getDecoder().decode(
+                    navBackStackEntry.arguments?.getString("id")!!
+                ).toString(
+                    charset("UTF-8")
+                )
+                Log.i("T", url)
+                Log.i("T", episodeId)
+                val context = LocalContext.current
+                LaunchedEffect(url) {
                     episodeDetailsViewModel.loadEpisode(url, episodeId, context)
+                }
                 EpisodeDetailsScreen(
                     navController = navController,
                     episodeDetailsViewModel = episodeDetailsViewModel

@@ -11,10 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
@@ -78,7 +80,7 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                         },
                         modifier = Modifier.fillMaxWidth(1f)
                     ) {
-                        Text("Play")
+                        Text(stringResource(R.string.play))
                     }
                 }
                 if (episode.description != null) {
@@ -87,7 +89,7 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
                         Text(
-                            "Published",
+                            stringResource(R.string.published),
                             modifier = Modifier.padding(0.dp),
                             color = Color(1f, 1f, 1f, 0.4f)
                         )

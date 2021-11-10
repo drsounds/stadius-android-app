@@ -53,19 +53,18 @@ class EpisodeDetailsViewModel : ViewModel() {
     var showUrl by mutableStateOf("")
     var status by mutableStateOf(100)
     var episodeId by mutableStateOf("")
-    fun loadEpisode(showUrl: String, episodeId: String, context: Context) {
-        if (this.showUrl == showUrl && this.episodeId == episodeId) return;
+    fun loadEpisode(showUrl: String, id: String, context: Context) {
+        if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
-        this.episodeId = episodeId
+        this.episodeId = id
         viewModelScope.launch(dispatcher) {
-            status = 100
             var showService = RSSFeedService()
 
             show = showService.loadPodcast(showUrl, context)
             if (show != null) {
                 for (_season in show!!.seasons) {
                     for (_episode in _season.episodes) {
-                        if (_episode.id == episodeId) {
+                        if (_episode.id == id) {
                             episode = _episode
                             season = _season
                             status = 200

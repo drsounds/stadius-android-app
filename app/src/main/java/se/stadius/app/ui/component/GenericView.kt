@@ -84,12 +84,12 @@ fun GenericView(
                                     Color(1f, 1f, 1f, .3f)
                                 )
                                 drawContent()
-                                /*drawRect(
+                                drawRect(
                                     brush = Brush.verticalGradient(
                                         colors
                                     ),
                                     blendMode = BlendMode.DstIn
-                                )*/
+                                )
                             }
                         }
                     }
@@ -116,6 +116,7 @@ fun GenericView(
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
             Column(modifier = Modifier.fillMaxHeight()) {
                 content()
+                Spacer(modifier=Modifier.height(300.dp))
             }
         }
     }

@@ -9,11 +9,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role.Companion.Button
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
+import se.stadius.app.R
 import se.stadius.app.models.Season
 import java.util.*
 
@@ -29,7 +31,11 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Season", modifier = Modifier.padding(13.dp), color = Color(1f, 1f, 1f, 0.5f))
+                Text(
+                    stringResource(R.string.season),
+                    modifier = Modifier.padding(13.dp),
+                    color = Color(1f, 1f, 1f, 0.5f)
+                )
 
                 /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(

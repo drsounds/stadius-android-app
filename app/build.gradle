@@ -93,7 +93,6 @@ dependencies {
 
     // optional - Test helpers
     testImplementation "androidx.room:room-testing:$room_version"
-
     // optional - Paging 3 Integration
     implementation "androidx.room:room-paging:2.4.0-beta01"
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
