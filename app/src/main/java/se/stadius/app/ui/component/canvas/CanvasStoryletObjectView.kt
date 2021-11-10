@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment

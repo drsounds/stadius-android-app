@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.canvas.DrawingCanvasObjectView
+import se.stadius.app.ui.component.canvas.ImageCanvasObjectView
 import se.stadius.app.utils.colorFromHTML
 
 @Composable
@@ -37,6 +39,15 @@ fun CanvasObjectView(
             }
             "block" -> {
                 BlockCanvasObjectView(navController, canvasObject)
+            }
+            "image" -> {
+                ImageCanvasObjectView(navController, canvasObject)
+            }
+            "button" -> {
+                ButtonCanvasObjectView(navController, canvasObject)
+            }
+            "drawing" -> {
+                DrawingCanvasObjectView(navController, canvasObject)
             }
         }
     }
