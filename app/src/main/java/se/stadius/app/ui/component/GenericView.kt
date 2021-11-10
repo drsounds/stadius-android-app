@@ -36,25 +36,25 @@ fun GenericView(
     colorScheme: ColorScheme?,
     content: @Composable () -> Unit
 ) {
-    var endColor by remember { mutableStateOf(color)}
+    var endColor = color
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
     var size by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
-    AppState.backgroundColor.value = endColor.copy(alpha = 0.2f)
+    AppState.backgroundColor.value = endColor.copy(alpha = 0.1f)
     Box(
         modifier=Modifier.verticalScroll(scrollState, true).fillMaxSize(1f).onGloballyPositioned { coordinates ->
             size = coordinates.size.toSize()
         }
     ) {
         Box(
-            modifier=Modifier.fillMaxSize(1f).background(endColor.copy(alpha = 0.5f))
+            modifier=Modifier.fillMaxSize(1f).background(Color.White.copy(alpha = 0.1f))
         ) {
             Box(
                 modifier = Modifier
-                    .height(800.dp)
+                    .height(600.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
                         if (imageUrl != null) {
@@ -84,9 +84,10 @@ fun GenericView(
 
                                 val colors = listOf(
                                     Color.Black,
-                                    Color.Transparent
+                                    Color.Transparent,
                                 )
                                 drawContent()
+
                                 drawRect(
                                     brush = Brush.verticalGradient(
                                         colors
@@ -115,6 +116,7 @@ fun GenericView(
                                     if (colors != null) {
                                         endColor =
                                             Color(colors.getDarkMutedColor(endColor.toArgb()))
+                                        AppState.backgroundColor.value = endColor.copy(alpha = 0.2f)
                                     }
                                 }
                             }
