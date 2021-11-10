@@ -1,6 +1,7 @@
 package se.stadius.app.models
 
 import androidx.compose.ui.graphics.ImageBitmap
+import java.text.SimpleDateFormat
 import java.util.*
 
 data class Episode(
@@ -17,6 +18,7 @@ data class Episode(
     var sponsor : Sponsor?,
     var eligibility: Eligibility?,
     var location: Location?
+
 ) {
     val soundbites: MutableList<Soundbite> = mutableListOf()
     val enclosures: MutableList<Enclosure> = mutableListOf()

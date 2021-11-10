@@ -2,7 +2,9 @@ package se.stadius.app.service
 
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.stringResource
 import com.prof.rssparser.Parser
+import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -89,18 +91,38 @@ class RSSFeedService {
                 show.seasons.add(season)
             }
         } else {
-            val season = Season(
-                name =  "1",
-                number =  1,
-                description = "",
-                id = "1",
+            var  season = Season(
+                name = "Other episodes",
+                number = 0,
+                description = "Other",
+                id = "0",
                 imageUrl = channel.image?.url,
                 show = show,
                 color = "#0077ff",
                 url = "${url}#season=1"
             )
             var i = 0
+            var seasonNumber = 0
+            var currentSeason : String? = null;
             for (item in channel.articles) {
+                if (item.getPubDate() != null) {
+                    if (item.getSeasonPart() != currentSeason) {
+                        currentSeason = item.getSeasonPart()
+                        val year = item.getPubDate()!!.year + 1900
+                        val seasonId = "${currentSeason}${year}"
+                        season = Season(
+                            name = "${currentSeason} ${year}",
+                            number = seasonNumber,
+                            description = "${currentSeason} ${year}",
+                            id =  seasonId,
+                            imageUrl = channel.image?.url,
+                            show = show,
+                            color = "#0077ff",
+                            url = "${url}#season=" + seasonId
+                        )
+                        show.seasons.add(season)
+                    }
+                }
                 var imageUrl2 = item.image
                 if (imageUrl2 == null) {
                     imageUrl2 = imageUrl

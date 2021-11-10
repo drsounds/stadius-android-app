@@ -18,6 +18,9 @@
 package com.prof.rssparser
 
 import java.io.Serializable
+import java.lang.reflect.Array.get
+import java.text.SimpleDateFormat
+import java.util.*
 
 data class Article(
         var guid: String? = null,
@@ -50,5 +53,32 @@ data class Article(
     }
     fun addEnclosure(enclosure: Enclosure) {
         _enclosures.add(enclosure)
+    }
+    fun isSpringEpisode() : Boolean {
+        if (this.getPubDate() != null) {
+            return this.getPubDate()!!.month < 6;
+        }
+        return false
+    }
+    fun isAutumnEpisode() : Boolean {
+        if (this.getPubDate() != null) {
+            return this.getPubDate()!!.month > 6;
+        }
+        return false
+    }
+    fun getSeasonPart() : String {
+        if (isAutumnEpisode()) {
+            return "autumn"
+        }
+        if (isSpringEpisode()) {
+            return "spring"
+        }
+        return "unknown"
+    }
+    fun getPubDate() : Date? {
+        if (this.pubDate == null) return null
+        val format = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH)
+        return format.parse(this.pubDate!!)
+
     }
 }
