@@ -1,6 +1,7 @@
 package se.stadius.app.ui.screen
 
 import android.content.Context
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
@@ -18,6 +19,7 @@ import se.stadius.app.models.Show
 import se.stadius.app.service.RSSFeedService
 import se.stadius.app.ui.ShowDetailsView
 
+@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,

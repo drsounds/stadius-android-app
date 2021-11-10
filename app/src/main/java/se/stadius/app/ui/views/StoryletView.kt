@@ -1,5 +1,6 @@
 package se.stadius.app.ui.views
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
@@ -19,6 +20,7 @@ import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.screen.StoryletViewModel
 
 
+@ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
 fun StoryletView(navController: NavController, storylet : Storylet) {

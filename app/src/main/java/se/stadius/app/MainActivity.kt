@@ -54,16 +54,16 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             StadiusTheme {
-                var backgroundColor by remember { mutableStateOf(Color.Transparent) }
-                val animatedBackgroundColor = animateColorAsState(backgroundColor)
-                    AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
-                    color -> backgroundColor = color
-                        Log.v("T", backgroundColor.value.toString())
+                var bColor by remember { mutableStateOf(Color.Transparent) }
+                val animatedBackgroundColor by animateColorAsState(bColor)
+                AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
+                    color -> bColor = color
+                        Log.v("T", bColor.value.toString())
                 }
                 // A surface container using the 'background' color from the theme
-                Surface(color = animatedBackgroundColor.value) {
+                Surface(color = animatedBackgroundColor) {
                     val navController = rememberNavController()
-                    StadiusApp(navController = navController, backgroundColor)
+                    StadiusApp(navController = navController, animatedBackgroundColor)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {
                             var uri = startUri

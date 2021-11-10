@@ -1,5 +1,6 @@
 package se.stadius.app.ui.screen
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import se.stadius.app.models.CanvasObject
 import se.stadius.app.service.BrowseService
 import se.stadius.app.ui.views.BrowseView
 
+@ExperimentalAnimationApi
 @Composable
 fun BrowseScreen(navController: NavController, browseViewModel: BrowseViewModel) {
     if (browseViewModel.status == 200) {

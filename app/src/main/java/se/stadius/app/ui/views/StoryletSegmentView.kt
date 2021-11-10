@@ -1,6 +1,7 @@
 package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -11,6 +12,7 @@ import se.stadius.app.ui.component.HTML5StoryletObjectView
 import se.stadius.app.ui.component.YouTubeStoryletObjectView
 import se.stadius.app.ui.component.canvas.CanvasStoryletObjectView
 
+@ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun StoryletSegmentView(

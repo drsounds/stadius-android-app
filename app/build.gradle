@@ -96,4 +96,5 @@ dependencies {
     // optional - Paging 3 Integration
     implementation "androidx.room:room-paging:2.4.0-beta01"
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
+    implementation 'androidx.palette:palette-ktx:1.0.0'
 }

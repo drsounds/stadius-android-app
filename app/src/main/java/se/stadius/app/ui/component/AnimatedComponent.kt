@@ -31,7 +31,7 @@ fun AnimatedComponent(delay: Long = 50, content: @Composable () -> Unit) {
             expandFrom = Alignment.Top
         ) + fadeIn(
             // Fade in with the initial alpha of 0.3f.
-            initialAlpha = 0.3f
+            initialAlpha = 0.0f
         ),
 
         exit = slideOutVertically() + shrinkVertically() + fadeOut()
