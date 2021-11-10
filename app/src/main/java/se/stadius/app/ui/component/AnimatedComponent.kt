@@ -25,7 +25,7 @@ fun AnimatedComponent(delay: Long = 50, content: @Composable () -> Unit) {
         visible = visible,
         enter = slideInVertically(
             // Slide in from 40 dp from the top.
-            initialOffsetY = { with(density) { -40.dp.roundToPx() } }
+            initialOffsetY = { with(density) { -10.dp.roundToPx() } }
         ) + expandVertically(
             // Expand from the top.
             expandFrom = Alignment.Top
