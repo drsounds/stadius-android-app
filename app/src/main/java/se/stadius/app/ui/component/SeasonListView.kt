@@ -2,6 +2,7 @@ package se.stadius.app.ui.component
 
 import android.annotation.SuppressLint
 import android.graphics.ColorSpace
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -20,6 +21,7 @@ import se.stadius.app.models.Season
 import java.util.*
 
 
+@ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun SeasonListView(navController: NavController, url: String, seasons : List<Season>) {
@@ -88,19 +90,25 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
             }
             Spacer(modifier = Modifier.weight(1f))
         }
+        var i : Long = 0;
         for (season in seasons) {
             if ("${season.id}" == "${currentSeasonId.value}") {
                 for (episode in season.episodes) {
-                    EpisodeRow(
-                        navController,
-                        id = episode.id,
-                        name = episode.name,
-                        description = episode.description,
-                        imageUrl = episode.imageUrl,
-                        published = episode.published,
-                        url = episode.url,
-                        showUrl = url
-                    )
+                    AnimatedComponent(i *  10) {
+
+
+                        EpisodeRow(
+                            navController,
+                            id = episode.id,
+                            name = episode.name,
+                            description = episode.description,
+                            imageUrl = episode.imageUrl,
+                            published = episode.published,
+                            url = episode.url,
+                            showUrl = url
+                        )
+                    }
+                    i += 1
                 }
             }
         }

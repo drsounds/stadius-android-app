@@ -1,5 +1,6 @@
 package se.stadius.app.ui.views
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,40 +17,47 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.AnimatedComponent
 import se.stadius.app.ui.component.canvas.DrawingCanvasObjectView
 import se.stadius.app.ui.component.canvas.ImageCanvasObjectView
 import se.stadius.app.utils.colorFromHTML
 
+@ExperimentalAnimationApi
 @Composable
 fun CanvasObjectView(
     navController: NavController,
     canvasObject: CanvasObject,
-    fillSize: Float = 0f
+    fillSize: Float = 0f,
+    delay: Long = 0
 ) {
-    if (canvasObject.type != null) {
-        when (canvasObject.type) {
-            "card" -> {
-                CardCanvasObjectView(navController, canvasObject)
-            }
-            "blurb" -> {
-                BlurbCanvasObjectView(navController, canvasObject)
-            }
-            "carousel" -> {
-                CarouselCanvasObjectView(navController, canvasObject)
-            }
-            "block" -> {
-                BlockCanvasObjectView(navController, canvasObject)
-            }
-            "image" -> {
-                ImageCanvasObjectView(navController, canvasObject)
-            }
-            "button" -> {
-                ButtonCanvasObjectView(navController, canvasObject)
-            }
-            "drawing" -> {
-                DrawingCanvasObjectView(navController, canvasObject)
+    AnimatedComponent(delay) {
+        if (canvasObject.type != null) {
+            when (canvasObject.type) {
+                "card" -> {
+                    CardCanvasObjectView(navController, canvasObject, delay * 10)
+                }
+                "blurb" -> {
+                    BlurbCanvasObjectView(navController, canvasObject)
+                }
+                "carousel" -> {
+                    CarouselCanvasObjectView(navController, canvasObject, delay + 10)
+                }
+                "plain" -> {
+                    PlainCanvasObjectView(navController, canvasObject, delay + 10)
+                }
+                "block" -> {
+                    BlockCanvasObjectView(navController, canvasObject, delay + 10)
+                }
+                "image" -> {
+                    ImageCanvasObjectView(navController, canvasObject)
+                }
+                "button" -> {
+                    ButtonCanvasObjectView(navController, canvasObject)
+                }
+                "drawing" -> {
+                    DrawingCanvasObjectView(navController, canvasObject)
+                }
             }
         }
     }
-
  }

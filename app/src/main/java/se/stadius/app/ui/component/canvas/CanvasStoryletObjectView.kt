@@ -22,15 +22,19 @@ import android.view.InputDevice
 import android.view.MotionEvent
 
 import android.os.SystemClock
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import se.stadius.app.ui.views.CanvasObjectView
+import se.stadius.app.ui.views.GradientView
 import se.stadius.app.utils.colorFromHTML
 
 
+@ExperimentalAnimationApi
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun CanvasStoryletObjectView(
@@ -68,7 +72,8 @@ fun CanvasStoryletObjectView(
                          CanvasObjectView(
                              navController = navController,
                              canvasObject = subObj,
-                             fillSize = 0.5f
+                             fillSize = 0.5f,
+                             0
                          )
                      }
                  }

@@ -22,6 +22,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 
 import android.os.SystemClock
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
@@ -36,6 +37,7 @@ import se.stadius.app.models.CanvasObject
 import se.stadius.app.utils.colorFromHTML
 
 
+@ExperimentalAnimationApi
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun CanvasView(
@@ -74,12 +76,15 @@ fun CanvasView(
                 if (canvasObject.description != null) {
                     Text(canvasObject.description!!, color=Color(1f, 1f, 1f, 0.5f))
                 }
+                var i : Long = 0
                 for (subObj in canvasObject.objects) {
                     CanvasObjectView(
                         navController = navController,
                         canvasObject = subObj,
-                        fillSize = 0.5f
+                        fillSize = 0.5f,
+                        delay = 10 * i
                     )
+                    i += 1
                 }
             }
         }

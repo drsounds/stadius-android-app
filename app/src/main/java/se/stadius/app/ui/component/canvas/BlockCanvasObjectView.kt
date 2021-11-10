@@ -1,5 +1,6 @@
 package se.stadius.app.ui.views
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
@@ -13,10 +14,12 @@ import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
 
 
+@ExperimentalAnimationApi
 @Composable
 fun BlockCanvasObjectView(
     navController: NavController,
-    canvasObject: CanvasObject
+    canvasObject: CanvasObject,
+    delay: Long = 0
 ) {
     Column {
         if (canvasObject.name != null) {
@@ -26,7 +29,7 @@ fun BlockCanvasObjectView(
             Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f), modifier=Modifier.padding(13.dp))
         }
         if (canvasObject.subType == "carousel") {
-            CarouselCanvasObjectView(navController, canvasObject)
+            CarouselCanvasObjectView(navController, canvasObject, delay)
         }
     }
 }

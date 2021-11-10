@@ -1,5 +1,6 @@
 package se.stadius.app.ui
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import java.util.Base64
 import androidx.compose.foundation.layout.*
@@ -25,6 +26,7 @@ import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
 import java.util.Base64.getEncoder
 
+@ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: Show?) {
     if (episode != null) {
@@ -37,63 +39,79 @@ fun EpisodeDetailsView(navController: NavController, episode : Episode?, show: S
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                GenericHeader(
-                    name = null,
-                    imageUrl = episode.imageUrl
-                )
-                if (episode.name != null) {
-                    Text(
-                        episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black
+                AnimatedComponent(10) {
+                    GenericHeader(
+                        name = null,
+                        imageUrl = episode.imageUrl
                     )
+                }
+                if (episode.name != null) {
+                    AnimatedComponent(20) {
+                        Text(
+                            episode.name,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
                 }
                 if (show != null) {
                     if (show!!.name != null) {
-                        Text(
-                            show!!.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Black
-                        )
+                        AnimatedComponent(30) {
+                            Text(
+                                show!!.name!!,
+                                modifier = Modifier.padding(13.dp),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
                     }
                 }
                 Column(
                     modifier = Modifier.padding(13.dp)
                 ) {
-                    Button(
-                        onClick = {
-                            val enclosureUrl = episode.enclosures[0].url!!
-                            if (enclosureUrl.endsWith(".json")) {
-                                navController.navigate(
-                                    "storylet/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
+                    AnimatedComponent(40) {
+                        Button(
+                            onClick = {
+                                val enclosureUrl = episode.enclosures[0].url!!
+                                if (enclosureUrl.endsWith(".json")) {
+                                    navController.navigate(
+                                        "storylet/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
 
-                            } else {
-                                navController.navigate(
-                                    "enclosure/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(1f)
-                    ) {
-                        Text(stringResource(R.string.play))
+                                } else {
+                                    navController.navigate(
+                                        "enclosure/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
+                            Text(stringResource(R.string.play))
+                        }
                     }
                 }
                 if (episode.description != null) {
-                    Text(episode.description, color=Color(1f, 1f, 1f, 0.5f), modifier = Modifier.padding(13.dp))
-                }
-                Row(modifier = Modifier.padding(13.dp)) {
-                    Column {
+                    AnimatedComponent(50) {
                         Text(
-                            stringResource(R.string.published),
-                            modifier = Modifier.padding(0.dp),
-                            color = Color(1f, 1f, 1f, 0.4f)
+                            episode.description,
+                            color = Color(1f, 1f, 1f, 0.5f),
+                            modifier = Modifier.padding(13.dp)
                         )
-                        DateDisplay(date = episode.published)
+                    }
+                }
+                AnimatedComponent(60) {
+                    Row(modifier = Modifier.padding(13.dp)) {
+                        Column {
+                            Text(
+                                stringResource(R.string.published),
+                                modifier = Modifier.padding(0.dp),
+                                color = Color(1f, 1f, 1f, 0.4f)
+                            )
+                            DateDisplay(date = episode.published)
+                        }
                     }
                 }
 

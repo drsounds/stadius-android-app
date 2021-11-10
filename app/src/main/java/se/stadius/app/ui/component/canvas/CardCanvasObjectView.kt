@@ -1,5 +1,6 @@
 package se.stadius.app.ui.views
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +20,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
 
+@ExperimentalAnimationApi
 @Composable
-fun     CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
+fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject, delay : Long = 0) {
 
     var colors = arrayOf(Color.White, Color.Transparent)
     if (canvasObject.colorScheme != null) {
@@ -45,7 +47,9 @@ fun     CardCanvasObjectView(navController: NavController, canvasObject: CanvasO
                     canvasObject.objects.forEachIndexed { index, co ->
                         CanvasObjectView(
                             navController = navController,
-                            canvasObject = co
+                            canvasObject = co,
+                            delay = delay + index * 10
+
                         )
                     }
                 }

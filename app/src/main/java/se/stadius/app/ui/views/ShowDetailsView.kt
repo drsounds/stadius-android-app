@@ -1,5 +1,6 @@
 package se.stadius.app.ui
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
@@ -12,13 +13,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import se.stadius.app.R
 import se.stadius.app.models.Show
-import se.stadius.app.ui.component.EpisodeRow
-import se.stadius.app.ui.component.GenericHeader
-import se.stadius.app.ui.component.GenericView
-import se.stadius.app.ui.component.SeasonListView
+import se.stadius.app.ui.component.*
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
 
+@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsView(navController: NavController, show: Show?) {
     if (show != null) {
@@ -33,16 +32,28 @@ fun ShowDetailsView(navController: NavController, show: Show?) {
                     modifier = Modifier.padding(3.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    GenericHeader(
-                        name = show.name,
-                        imageUrl = null
-                    )
-                    Text(
-                        stringResource(R.string.description),
-                        modifier = Modifier.padding(13.dp),
-                        color=Color(1f, 1f, 1f, 0.5f)
-                    )
-                    SeasonListView(navController, url = show.url!!, seasons = show.seasons)
+                    AnimatedComponent(10) {
+
+
+                        GenericHeader(
+                            name = show.name,
+                            imageUrl = null
+                        )
+                    }
+                    AnimatedComponent(20) {
+
+
+                        Text(
+                            stringResource(R.string.description),
+                            modifier = Modifier.padding(13.dp),
+                            color = Color(1f, 1f, 1f, 0.5f)
+                        )
+                    }
+                    AnimatedComponent(30) {
+
+
+                        SeasonListView(navController, url = show.url!!, seasons = show.seasons)
+                    }
                 }
             }
         }

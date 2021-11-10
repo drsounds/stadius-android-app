@@ -9,6 +9,7 @@ import androidx.navigation.NavController
 import se.stadius.app.models.StoryletSegment
 import se.stadius.app.ui.component.HTML5StoryletObjectView
 import se.stadius.app.ui.component.YouTubeStoryletObjectView
+import se.stadius.app.ui.component.canvas.CanvasStoryletObjectView
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
