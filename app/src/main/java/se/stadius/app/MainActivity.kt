@@ -30,6 +30,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.google.accompanist.pager.ExperimentalPagerApi
+import se.stadius.app.features.browse.BrowseScreen
+import se.stadius.app.features.browse.BrowseViewModel
+import se.stadius.app.features.enclosure.EnclosureScreen
+import se.stadius.app.features.enclosure.EnclosureViewModel
+import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import se.stadius.app.features.player.MiniPlayerScreen
+import se.stadius.app.features.player.PlayerScreen
+import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.show.ShowDetailsScreen
+import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
@@ -107,7 +117,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             Column {
                 if (playerViewModel.track != null) {
                     Box(modifier = Modifier.padding(13.dp)) {
-                        MiniPlayerView(navController, playerViewModel)
+                        MiniPlayerScreen(navController, playerViewModel)
                     }
                 }
                 BottomNavigationBar(navController)

@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.browse
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.material.CircularProgressIndicator
@@ -39,29 +39,3 @@ fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewMode
     }
 }
 
-class BrowseViewModel : ViewModel() {
-    var dispatcher = Dispatchers.IO
-    var status : MutableLiveData<Int> = MutableLiveData(100)
-    var canvasObject : MutableLiveData<CanvasObject?> = MutableLiveData(null)
-    var url by mutableStateOf("")
-    @DelicateCoroutinesApi
-    fun load(uriString : String = "stadius:internal:start") {
-        if (uriString == url) {
-            return
-        }
-        url = uriString
-        viewModelScope.launch(dispatcher) {
-
-            val obj = BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")
-            GlobalScope.launch(Dispatchers.Main) {
-                 canvasObject.value = obj
-                 status.value = 100
-                 if (canvasObject.value != null) {
-                    status.value = 200
-                } else {
-                    status.value = 500
-                }
-            }
-        }
-    }
-}

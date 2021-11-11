@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.models.Enclosure
-import se.stadius.app.ui.screen.EnclosureViewModel
 import se.stadius.app.ui.screen.StoryletScreen
 
 @ExperimentalPagerApi

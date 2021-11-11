@@ -78,7 +78,7 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
-    fun seek(pos : Long) {
+    fun seekTo(pos : Long) {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.seek(pos)
         }

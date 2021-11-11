@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen 
+package se.stadius.app.features.enclosure
 
 
 import androidx.compose.foundation.layout.Box
@@ -38,15 +38,4 @@ fun EnclosureScreen(navController: NavController, model: EnclosureViewModel) {
         }
     }
 
-}
-
-class EnclosureViewModel : ViewModel() {
-    var dispatcher = Dispatchers.IO
-    var enclosure : MutableLiveData<Enclosure?> = MutableLiveData(null)
-    var status : MutableLiveData<Int> = MutableLiveData(0)
-    fun loadUrl(url: String) {
-        viewModelScope.launch(dispatcher) {
-            status.value = 100
-        }
-    }
 }
