@@ -42,7 +42,7 @@ fun EpisodeDetailsView(
     val context = LocalContext.current
     episodeDetailsViewModel.color.observe(LocalLifecycleOwner.current) {
             value -> color = value
-        AppState.backgroundColor.value = value.copy(alpha = 0.1f)
+        AppState.backgroundColor.value = value.copy(alpha = 0.3f)
     }
     if (episode != null) {
         if (episode!!.color != null) {

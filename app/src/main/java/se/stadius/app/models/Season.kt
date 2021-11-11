@@ -8,7 +8,8 @@ data class Season(
     val number: Int,
     val show: Show,
     val url : String?,
-    var color : String?
+    var color : String?,
+    var uri : String?
 ) {
     val episodes: MutableList<Episode> = mutableListOf()
 }

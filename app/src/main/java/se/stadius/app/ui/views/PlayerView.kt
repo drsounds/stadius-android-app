@@ -2,6 +2,7 @@ package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.material.Button
@@ -14,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +28,7 @@ import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.ui.screen.PlayerViewModel
 import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.navigateStadiusUri
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -35,6 +38,7 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     var track by mutableStateOf(playerViewModel.track.value)
     var color by mutableStateOf(playerViewModel.color.value)
     var playbackState by mutableStateOf(playerViewModel.playbackState.value)
+    val context = LocalContext.current
     playerViewModel.playbackState.observe(LocalLifecycleOwner.current) {
         value -> playbackState = value
     }
@@ -70,7 +74,7 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Box(
-                        modifier= Modifier.padding(20.dp)
+                        modifier = Modifier.padding(20.dp)
                     ) {
                         if (episode!!.imageUrl != null) {
                             WebImage(
@@ -84,11 +88,34 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                             )
                         }
                     }
-                    if (track!!.episode!!.name != null) {
-                        Text(track!!.episode!!.name!!, fontWeight=FontWeight.Bold, fontSize=24.sp)
+                    Row(
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (track!!.episode!!.name != null) {
+                            Text(
+                                track!!.episode!!.name!!,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 24.sp,
+                                modifier = Modifier.padding(13.dp)
+                            )
+                        }
                     }
-                    if (track!!.episode!!.season != null && track!!.episode!!.season!!.show.name != null) {
-                        Text(track!!.episode!!.season!!.show.name!!, modifier=Modifier.padding(13.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.clickable {
+                            navigateStadiusUri(
+                                navController,
+                                track!!.episode!!.url!!,
+                                context
+                            )
+                        }
+                    ) {
+                        if (track!!.episode!!.season != null && track!!.episode!!.season!!.show.name != null) {
+                            Text(
+                                track!!.episode!!.season!!.show.name!!,
+                                modifier = Modifier.padding(13.dp)
+                            )
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

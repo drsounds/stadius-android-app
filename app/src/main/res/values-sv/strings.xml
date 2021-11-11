@@ -5,4 +5,7 @@
     <string name="published">Publicerades</string>
     <string name="season">Säsong</string>
     <string name="description">Beskrivning</string>
+    <string name="the_spring">Våren</string>
+    <string name="the_autumn">Hösten</string>
+    <string name="the_summer">Sommaren</string>
 </resources>

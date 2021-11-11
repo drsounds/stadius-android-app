@@ -14,8 +14,8 @@ data class Show (
     val tokenUrl : String?,
     val publisher : Publisher?, // URL to
     val privacyPolicyUrl: String?, // URL to privacy policy page
-    val termsOfUseUrl: String? // URL to the publisher's terms of use
-
+    val termsOfUseUrl: String?, // URL to the publisher's terms of use
+    val uri : String?
 
 ) {
     val memberships : MutableList<Membership> = mutableListOf()

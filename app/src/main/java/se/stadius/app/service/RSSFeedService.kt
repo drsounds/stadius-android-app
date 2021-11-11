@@ -29,6 +29,7 @@ class RSSFeedService {
             imageUrl = imageUrl,
             color = channel.color,
             url = url,
+            uri = "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray()),
             membershipUrl = "",
             tokenUrl = "",
             privacyPolicyUrl = "",
@@ -36,6 +37,14 @@ class RSSFeedService {
             image = image,
             publisher = null
         )
+        channel.articles.sortWith {
+            a, b ->
+            if (a.getPubDate() != null && b.getPubDate() != null) {
+                 -a.getPubDate()!!.compareTo(b.getPubDate())
+            } else {
+                0
+            }
+        }
         if (channel.seasons.count() > 0) {
             for (_season in channel.seasons) {
                 val season = Season(
@@ -46,7 +55,8 @@ class RSSFeedService {
                     imageUrl = channel.image?.url,
                     show = show,
                     color = _season.color,
-                    url = "${url}#season=1"
+                    url = "${url}#season=1",
+                    uri = show.uri + ":season:" + _season.number.toString()
                 )
                 var i: Int = 0
                 for (item in _season.articles) {
@@ -72,7 +82,8 @@ class RSSFeedService {
                         sponsor = null,
                         eligibility = null,
                         location = null,
-                        image = null
+                        image = null,
+                        uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
                     )
                     for (_enclosure in item.enclosures) {
                         val enclosure = Enclosure(
@@ -99,7 +110,8 @@ class RSSFeedService {
                 imageUrl = channel.image?.url,
                 show = show,
                 color = "#0077ff",
-                url = "${url}#season=1"
+                url = "${url}#season=1",
+                uri = show.uri + ":season:0"
             )
             var i = 0
             var seasonNumber = 0
@@ -108,17 +120,28 @@ class RSSFeedService {
                 if (item.getPubDate() != null) {
                     if (item.getSeasonPart() != currentSeason) {
                         currentSeason = item.getSeasonPart()
+                        var seasonName = currentSeason
+                        if (seasonName == "spring") {
+                            seasonName = context.getString(R.string.the_spring)
+                        }
+                        if (seasonName == "autumn") {
+                            seasonName = context.getString(R.string.the_autumn)
+                        }
+                        if (seasonName == "unknown") {
+                            seasonName = context.getString(R.string.the_summer)
+                        }
                         val year = item.getPubDate()!!.year + 1900
                         val seasonId = "${currentSeason}${year}"
                         season = Season(
-                            name = "${currentSeason} ${year}",
+                            name = "${seasonName} ${year}",
                             number = seasonNumber,
                             description = "${currentSeason} ${year}",
                             id =  seasonId,
                             imageUrl = channel.image?.url,
                             show = show,
                             color = "#0077ff",
-                            url = "${url}#season=" + seasonId
+                            url = "${url}#season=" + seasonId,
+                            uri = show.uri + ":season:" + seasonId
                         )
                         show.seasons.add(season)
                     }
@@ -145,7 +168,8 @@ class RSSFeedService {
                     sponsor = null,
                     eligibility = null,
                     location = null,
-                    image = null
+                    image = null,
+                    uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
                 )
                 for (_enclosure in item.enclosures) {
                     val enclosure = Enclosure(

@@ -17,7 +17,8 @@ data class Episode(
     val image: ImageBitmap?,
     var sponsor : Sponsor?,
     var eligibility: Eligibility?,
-    var location: Location?
+    var location: Location?,
+    val uri : String?
 
 ) {
     val soundbites: MutableList<Soundbite> = mutableListOf()

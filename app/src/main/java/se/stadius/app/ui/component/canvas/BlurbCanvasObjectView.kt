@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,11 +23,13 @@ import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.navigateStadiusUri
 
 @Composable
 fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
     var colorScheme = canvasObject.colorScheme
     var imageUrl = canvasObject.imageUrl
+    val context = LocalContext.current
     var color = "#888888"
     if (canvasObject.color != null) {
         color = color
@@ -34,10 +37,11 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
     Box(
         modifier=Modifier.clickable {
             if (canvasObject.uri != null) {
-                if (canvasObject.uri!!.startsWith("stadius:")) {
-
-                    navController.navigate(canvasObject.uri!!.substringAfter("stadius:").replaceFirst(":", "/"))
-                }
+               navigateStadiusUri(
+                   navController,
+                   canvasObject.uri!!,
+                   context
+                )
             }
         }
     ) {
