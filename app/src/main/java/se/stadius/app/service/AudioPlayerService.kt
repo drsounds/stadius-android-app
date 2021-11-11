@@ -26,6 +26,7 @@ import android.media.MediaDescription
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.media.app.NotificationCompat
 import androidx.media.session.MediaButtonReceiver
 import com.google.android.exoplayer2.ExoPlayer
@@ -35,6 +36,14 @@ import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import android.app.NotificationManager
+
+import android.app.NotificationChannel
+
+import android.os.Build
+
+
+
 
 
 class AudioPlayerService() : Service()  {
@@ -58,6 +67,13 @@ class AudioPlayerService() : Service()  {
             }
         }, 0, 100)
 
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (exoPlayer != null) {
+            exoPlayer!!.stop()
+        }
     }
     override fun onBind(intent: Intent?): IBinder? {
         return binder
@@ -99,6 +115,9 @@ class AudioPlayerService() : Service()  {
     }
     fun load(track : Enclosure?) {
         this.track = track
+        if (exoPlayer != null) {
+            exoPlayer!!.stop()
+        }
         if (track != null) {
             mediaItem = MediaItem.fromUri(Uri.parse(track.url))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
@@ -123,10 +142,18 @@ class AudioPlayerService() : Service()  {
 // Create a Notification which is styled by your MediaStyle object.
 // This connects your media session to the media controls.
 // Don't forget to include a small icon.
-            val notification = androidx.core.app.NotificationCompat.Builder(this, "285555")
+            //ons which your users can perform, such as pausing and skipping to the next track.
+        /*    val pauseAction: Notification.Action = Notification.Action.Builder(
+               R.drawable.ic_media_play, "Pause", pauseIntent
+            ).build()*/
+            val notificationManager = NotificationManagerCompat.from(this)
+// === Removed some obsoletes
+
+
+// === Removed some obsoletes
+            val notificationBuilder = androidx.core.app.NotificationCompat.Builder(this, "285555")
                 .setStyle(mediaStyle)
                 .setSmallIcon(R.drawable.ic_media_play)
-                .build()
             val pauseIntent : PendingIntent = PendingIntent.getActivity(
                 this,
                 28555,
@@ -135,10 +162,20 @@ class AudioPlayerService() : Service()  {
                 ),
                 PendingIntent.FLAG_UPDATE_CURRENT
             )
-// Specify any actions which your users can perform, such as pausing and skipping to the next track.
-            val pauseAction: Notification.Action = Notification.Action.Builder(
-               R.drawable.ic_media_play, "Pause", pauseIntent
-            ).build()
+// Specify any act
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channelId = "stadius"
+                val channel = NotificationChannel(
+                    channelId,
+                    "Channel human readable title",
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+                notificationManager.createNotificationChannel(channel)
+                notificationBuilder.setChannelId(channelId)
+            }
+            val notification = notificationBuilder.build()
+            notificationManager.notify(28, notification)
+
         }
 
     }
