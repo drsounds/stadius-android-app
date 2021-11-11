@@ -1,20 +1,23 @@
 package se.stadius.app.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import java.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Show
@@ -25,6 +28,7 @@ import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
 import java.util.Base64.getEncoder
 
+@SuppressLint("UnrememberedMutableState")
 @ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsView(
@@ -33,13 +37,30 @@ fun EpisodeDetailsView(
     show: Show?,
     playerViewModel: PlayerViewModel
 ) {
+    var color by mutableStateOf(playerViewModel.color.value)
     val context = LocalContext.current
+    playerViewModel.color.observe(LocalLifecycleOwner.current) {
+            value -> color = value
+        AppState.backgroundColor.value = value.copy(alpha = 0.1f)
+    }
     if (episode != null) {
-        var color = Color.Black
         if (episode!!.color != null) {
             color = colorFromHTML(episode!!.color!!)
         }
-        GenericView(color = color, height = 8f, imageUrl = null, colorScheme = null) {
+        GenericView(
+            color = color!!,
+            height = 8f,
+            imageUrl = null,
+            colorScheme = null,
+            onVibrantColorPaletteGenerated = {
+                colors ->
+                if (colors != null) {
+                    color = Color(colors.getDarkVibrantColor(color!!.value.toInt()))
+                    AppState.backgroundColor.value = color
+                }
+
+            }
+        ) {
             Column(
                 modifier = Modifier.padding(3.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)

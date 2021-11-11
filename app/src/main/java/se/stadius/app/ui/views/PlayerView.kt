@@ -2,20 +2,24 @@ package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.*
 import androidx.compose.material.Button
-import androidx.compose.material.Slider
-import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.LifecycleOwner
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import se.stadius.app.AppState
+import se.stadius.app.R
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.ui.screen.PlayerViewModel
@@ -27,6 +31,7 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     var position by mutableStateOf(playerViewModel.position.value)
     var duration by mutableStateOf(playerViewModel.duration.value)
     var track by mutableStateOf(playerViewModel.track.value)
+    var color by mutableStateOf(playerViewModel.color.value)
     var playbackState by mutableStateOf(playerViewModel.playbackState.value)
     playerViewModel.playbackState.observe(LocalLifecycleOwner.current) {
         value -> playbackState = value
@@ -40,28 +45,47 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     playerViewModel.track.observe(LocalLifecycleOwner.current) {
             value -> track = value
     }
+    playerViewModel.color.observe(LocalLifecycleOwner.current) {
+            value -> color = value
+            AppState.backgroundColor.value = value.copy(alpha = 0.1f)
+    }
     if (track != null) {
 
         if (track!!.episode != null) {
             val episode = track!!.episode
             GenericView(
                 color = colorFromHTML(episode!!.color),
-                imageUrl = episode!!.imageUrl,
+                imageUrl = null,
                 height = 300f,
-                colorScheme = null
+                colorScheme = null,
+                onVibrantColorPaletteGenerated = {
+                        colors ->
+
+                }
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    if (episode!!.imageUrl != null) {
-                        WebImage(
-                            episode!!.imageUrl!!
-                        )
+                    Box(
+                        modifier= Modifier.padding(20.dp)
+                    ) {
+                        if (episode.imageUrl != null) {
+                            WebImage(
+                                episode.imageUrl,
+                                onVibrantPaletteReceived = { colors ->
+                                    if (colors != null) {
+                                        playerViewModel.color.value = Color(colors.getDarkMutedColor(color!!.value.toInt()))
+
+                                    }
+                                }
+                            )
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Center,
+                        modifier=Modifier.padding(30.dp)
 
                     ) {
                         if (duration!! > 0 && position!! > 0) {
@@ -77,13 +101,21 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Button(onClick = {
+                        IconButton(onClick = {
                             playerViewModel.togglePlayPause()
                         }) {
                             if (playbackState == PlaybackState.STATE_PLAYING) {
-                                Text("Pause")
+                               Icon(
+                                   painter=painterResource(R.drawable.ic_pause),
+                                   "pause",
+                                   modifier=Modifier.size(258.dp)
+                               )
                             } else {
-                                Text("Play")
+                                Icon(
+                                    painter=painterResource(R.drawable.ic_play),
+                                    "play",
+                                    modifier=Modifier.size(258.dp)
+                                )
                             }
                         }
                     }

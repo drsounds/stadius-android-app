@@ -10,7 +10,9 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
@@ -57,6 +59,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var showUrl by mutableStateOf("")
     var status by mutableStateOf(100)
     var episodeId by mutableStateOf("")
+    var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
     fun loadEpisode(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl

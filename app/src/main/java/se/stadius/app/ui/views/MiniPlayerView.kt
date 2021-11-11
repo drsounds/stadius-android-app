@@ -27,6 +27,7 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
     var position by mutableStateOf(playerViewModel.position.value)
     var duration by mutableStateOf(playerViewModel.duration.value)
     var track by mutableStateOf(playerViewModel.track.value)
+    var color by mutableStateOf(playerViewModel.color.value)
     var playbackState by mutableStateOf(playerViewModel.playbackState.value)
     playerViewModel.playbackState.observe(LocalLifecycleOwner.current) {
             value -> playbackState = value
@@ -40,20 +41,19 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
     playerViewModel.duration.observe(LocalLifecycleOwner.current) {
             value -> duration = value
     }
+    playerViewModel.color.observe(LocalLifecycleOwner.current) {
+            value -> color = value
+    }
     if (track != null) {
         if (track!!.episode != null) {
             val episode = track!!.episode!!
-            var color = Color.Gray
-            if (episode.color != null) {
-                color = colorFromHTML(episode.color!!)
-            }
             Column(
                 modifier = Modifier
-                    .padding(20.dp)
+                    .padding(0.dp)
                     .height(50.dp)
                     .fillMaxWidth(1f)
-                    .background(color)
-                    .padding(5.dp)
+                    .background(color!!)
+                    .padding(0.dp)
                     .clickable {
                         navController.navigate("player")
                     },
@@ -61,19 +61,27 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    WebImage(url = episode.imageUrl!!)
+                    WebImage(
+                        url = episode.imageUrl!!,
+                        onVibrantPaletteReceived = {
+                            colors ->
+                            if (colors != null) {
+                                color = Color(colors.getDarkMutedColor(color!!.value.toInt()))
+                            }
+                        }
+                    )
                     Column(
                         verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(5.dp)
+                        modifier = Modifier.padding(0.dp)
                     ) {
                         if (episode.name != null) {
-                            Text(episode.name)
+                            Text(episode.name, modifier=Modifier.padding(5.dp))
                         }
                         if (episode.season != null) {
                             val season = episode.season
                             val show = season.show
                             if (show.name != null) {
-                                Text(show.name)
+                                Text(show.name, modifier=Modifier.padding(5.dp))
                             }
 
                         }

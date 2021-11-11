@@ -37,8 +37,9 @@
                                             <option name="values">
                                               <map>
                                                 <entry key="color" value="000000" />
-                                                <entry key="imagePath" value="$USER_HOME$/Downloads/magnifying-glass.svg" />
+                                                <entry key="imagePath" value="$USER_HOME$/Downloads/pause-circle.svg" />
                                                 <entry key="opacityPercent" value="80" />
+                                                <entry key="paddingPercent" value="5" />
                                               </map>
                                             </option>
                                           </PersistentState>
@@ -71,8 +72,8 @@
                                   <option name="values">
                                     <map>
                                       <entry key="assetType" value="IMAGE" />
-                                      <entry key="imageAsset" value="$USER_HOME$/Downloads/magnifying-glass.svg" />
-                                      <entry key="outputName" value="ic_search" />
+                                      <entry key="imageAsset" value="$USER_HOME$/Downloads/pause-circle.svg" />
+                                      <entry key="outputName" value="ic_pause" />
                                       <entry key="theme" value="HOLO_DARK" />
                                     </map>
                                   </option>

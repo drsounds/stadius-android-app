@@ -34,16 +34,16 @@ fun GenericView(
     imageUrl: String?,
     height: Float = 50f,
     colorScheme: ColorScheme?,
+    onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     content: @Composable () -> Unit
 ) {
-    var endColor = color
+    var endColor by remember {mutableStateOf(color)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
     var size by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
-    AppState.backgroundColor.value = endColor.copy(alpha = 0.1f)
     Box(
         modifier=Modifier.verticalScroll(scrollState, true).fillMaxSize(1f).onGloballyPositioned { coordinates ->
             size = coordinates.size.toSize()
@@ -99,29 +99,17 @@ fun GenericView(
                     }
             ) {
                 if (imageUrl != null) {
-                    var painter = rememberImagePainter(
-                        imageUrl
-                    )
-                    Image(
-                        painter=painter,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
+                    WebImage(
+                        url=imageUrl,
                         modifier = Modifier.aspectRatio(1f/1f),
-                    )
-                    if (painter.state is ImagePainter.State.Success) {
-                        LaunchedEffect(key1 = painter) {
-                            launch {
-                                val image = painter.imageLoader.execute(painter.request).drawable
-                                Palette.from(image!!.toBitmap()).generate { colors ->
-                                    if (colors != null) {
-                                        endColor =
-                                            Color(colors.getDarkMutedColor(endColor.toArgb()))
-                                        AppState.backgroundColor.value = endColor.copy(alpha = 0.2f)
-                                    }
-                                }
+                        onVibrantPaletteReceived = {
+                            colors ->
+                            if (colors != null) {
+                                endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt()))
                             }
                         }
-                    }
+                    )
+
                 } else {
                     Box(
                         modifier = Modifier

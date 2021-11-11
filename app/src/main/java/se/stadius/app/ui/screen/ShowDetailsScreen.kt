@@ -9,7 +9,9 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
@@ -27,7 +29,7 @@ fun ShowDetailsScreen(
 ) {
     if (showDetailsViewModel.status == 200) {
         if (showDetailsViewModel.show != null) {
-            ShowDetailsView(navController, showDetailsViewModel.show)
+            ShowDetailsView(navController, showDetailsViewModel)
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
                 Text("An error occurred")
@@ -44,6 +46,7 @@ class ShowDetailsViewModel : ViewModel() {
     var show by mutableStateOf<Show?>(null)
     var url by mutableStateOf("")
     var status by mutableStateOf(100)
+    var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     fun loadURL(url: String, context: Context) {
         if (this.url == url) return;
         this.url = url
