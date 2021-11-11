@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,6 +40,8 @@ import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.ui.views.StoryletView
+
+var globalNavController : NavController? = null
 
 class MainActivity : ComponentActivity() {
     @ExperimentalAnimationApi
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
                 // A surface container using the 'background' color from the theme
                 Surface(color = animatedBackgroundColor) {
                     val navController = rememberNavController()
+                    globalNavController = navController
                     StadiusApp(navController = navController, animatedBackgroundColor)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {

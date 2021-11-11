@@ -1,0 +1,17 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.android.exoplayer:exoplayer-datasource:2.16.0@aar">
+    <ANNOTATIONS>
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/381979fbeb4f681822448562cd9104e9/transformed/jetified-exoplayer-datasource-2.16.0/annotations.zip!/" />
+    </ANNOTATIONS>
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b4fc4f71217892e24f3d5b677ea26b02/transformed/jetified-exoplayer-datasource-2.16.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/381979fbeb4f681822448562cd9104e9/transformed/jetified-exoplayer-datasource-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/381979fbeb4f681822448562cd9104e9/transformed/jetified-exoplayer-datasource-2.16.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/381979fbeb4f681822448562cd9104e9/transformed/jetified-exoplayer-datasource-2.16.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.android.exoplayer/exoplayer-datasource/2.16.0/ab8e20034bf55ddcfdaee5cd964c6b1114f54be5/exoplayer-datasource-2.16.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

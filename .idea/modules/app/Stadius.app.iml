@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module external.linked.project.id=":app" external.linked.project.path="$MODULE_DIR$/../../../app" external.root.project.path="$MODULE_DIR$/../../.." external.system.id="GRADLE" external.system.module.group="Stadius" external.system.module.version="unspecified" type="JAVA_MODULE" version="4">
+  <component name="FacetManager">
+    <facet type="android-gradle" name="Android-Gradle">
+      <configuration>
+        <option name="GRADLE_PROJECT_PATH" value=":app" />
+        <option name="LAST_SUCCESSFUL_SYNC_AGP_VERSION" value="7.0.3" />
+        <option name="LAST_KNOWN_AGP_VERSION" value="7.0.3" />
+      </configuration>
+    </facet>
+    <facet type="android" name="Android">
+      <configuration>
+        <option name="SELECTED_BUILD_VARIANT" value="debug" />
+        <option name="ASSEMBLE_TASK_NAME" value="assembleDebug" />
+        <option name="COMPILE_JAVA_TASK_NAME" value="compileDebugSources" />
+        <afterSyncTasks>
+          <task>generateDebugSources</task>
+        </afterSyncTasks>
+        <option name="ALLOW_USER_CONFIGURATION" value="false" />
+        <option name="MANIFEST_FILE_RELATIVE_PATH" value="/src/main/AndroidManifest.xml" />
+        <option name="RES_FOLDER_RELATIVE_PATH" value="/src/main/res" />
+        <option name="RES_FOLDERS_RELATIVE_PATH" value="file://$MODULE_DIR$/../../../app/src/main/res;file://$MODULE_DIR$/../../../app/src/debug/res;file://$MODULE_DIR$/../../../app/build/generated/res/rs/debug;file://$MODULE_DIR$/../../../app/build/generated/res/resValues/debug" />
+        <option name="TEST_RES_FOLDERS_RELATIVE_PATH" value="file://$MODULE_DIR$/../../../app/src/androidTest/res;file://$MODULE_DIR$/../../../app/src/androidTestDebug/res;file://$MODULE_DIR$/../../../app/build/generated/res/rs/androidTest/debug;file://$MODULE_DIR$/../../../app/build/generated/res/resValues/androidTest/debug" />
+        <option name="ASSETS_FOLDER_RELATIVE_PATH" value="/src/main/assets" />
+      </configuration>
+    </facet>
+    <facet type="kotlin-language" name="Kotlin">
+      <configuration version="4" platform="JVM 1.8" allPlatforms="JVM [1.8]" useProjectSettings="false">
+        <compilerSettings>
+          <option name="additionalArguments" value="-Xallow-no-source-files -Xuse-ir" />
+        </compilerSettings>
+        <compilerArguments>
+          <option name="destination" value="$MODULE_DIR$/../../../app/build/tmp/kotlin-classes/debug" />
+          <option name="classpath" value="$MODULE_DIR$/../../../app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/R.jar:/Users/buddhalow/.gradle/caches/transforms-3/22a8fd66213bde0517da4dde523c6d0b/transformed/jetified-viewbinding-7.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/2d1aa50e3f2e6292b8d86fda712f3e33/transformed/jetified-accompanist-pager-indicators-0.19.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5813c71c0aa61af743ffdc6f88c86e1b/transformed/jetified-accompanist-pager-0.19.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c96e8fe74733147adf92815487455402/transformed/jetified-accompanist-systemuicontroller-0.17.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c7b770dca919e3785e15fe95dd597f80/transformed/jetified-navigation-compose-2.4.0-beta02-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/efc2eecb1dc21e933bdab77eeda342e8/transformed/jetified-activity-compose-1.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/22c04a9af41d844ddf5b4be480647b5e/transformed/navigation-fragment-ktx-2.3.5-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/d500c822551c31c022b7c45819fcfcf2/transformed/jetified-fragment-ktx-1.2.4-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/fabfa306361054e3fd65c9e24873a0f2/transformed/navigation-ui-ktx-2.3.5-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/9e05bec495b4c7951fa5848baa92d2cb/transformed/navigation-runtime-ktx-2.4.0-beta02-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/179d29c2e5c0212b526d00c7664cc88d/transformed/navigation-fragment-2.3.5-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/238db283bc078db11dbfed2d71fbc2e7/transformed/navigation-ui-2.3.5-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/f2fea2fe7e0befc197fa402eab80c25e/transformed/navigation-runtime-2.4.0-beta02-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/04d39c29e18a69d4fa508ed8dd1af193/transformed/jetified-activity-ktx-1.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/25e00a590615c2e5ee698df333a1e9b1/transformed/navigation-common-ktx-2.4.0-beta02-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/73895a1c19bd34a439025fbb3bc6f4ca/transformed/navigation-common-2.4.0-beta02-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c63ffc4a733098d33f2bf811e5b2cb08/transformed/jetified-lifecycle-runtime-ktx-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/09a78daf879e66c4f674e2e9dceff1ad/transformed/jetified-ui-tooling-1.0.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/662200e58f37d01b9c04fd08e4da9e02/transformed/jetified-material-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c1d2ff52deae7399373c32b639654112/transformed/jetified-ui-tooling-preview-1.0.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/f5273289af13d746aa3842ec9508bee2/transformed/jetified-ui-tooling-data-1.0.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/abd344d05c3cf017059f2ef6f3fecab7/transformed/jetified-material-ripple-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/0a70587f1283aa80c0353bd15c1a032a/transformed/jetified-foundation-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/8f9a4bf711da9abaeccc8d28e2859424/transformed/jetified-animation-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/0ad83bb051cdc9a33e63915c4e9e79b8/transformed/jetified-coil-compose-1.4.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/7305f00c9f6de4d0f2c2a5f379a9d38a/transformed/jetified-coil-compose-base-1.4.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/884f4daf869f98f21fdc111ac9fc7205/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/ae8c96089227381b1d6b8c33c3ba9306/transformed/jetified-material-icons-core-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/4f4c2300ee8c5b2648c4dde9259c83e2/transformed/jetified-foundation-layout-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/8073b6c22a22cbe07636073c9716194d/transformed/jetified-ui-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5328f324cc56fcf255f709c1432ca01b/transformed/jetified-runtime-saveable-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c6d3e36eb174e5aa540b20bcc1c9577a/transformed/jetified-runtime-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/135d42d8dd0d9086bdb2fed7911e151d/transformed/jetified-lifecycle-viewmodel-ktx-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/652849fd0913b79d8ae4a80e0a98d81e/transformed/jetified-coil-1.4.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/f5b3c18b8634dcef83c33d3ef8b889a5/transformed/jetified-coil-base-1.4.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/0c5ed74bb2dd1ef1003559296db4f565/transformed/jetified-kotlinx-coroutines-android-1.5.2.jar:/Users/buddhalow/.gradle/caches/transforms-3/a5a3193ac5fab651b77c9f03a8a0bfa4/transformed/jetified-kotlin-coroutines-okhttp-1.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/e93fbf0ab8c18fae0a58667d570a6d41/transformed/jetified-animation-core-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c2742840ca5453beb86921bcb4ed41ad/transformed/jetified-kotlinx-coroutines-core-jvm-1.5.2.jar:/Users/buddhalow/.gradle/caches/transforms-3/806718d8cd5ba9e5113dc8591a986ddb/transformed/jetified-kotlin-stdlib-jdk8-1.5.31.jar:/Users/buddhalow/.gradle/caches/transforms-3/7eed2cf3f2563ae15f0c19dc0a64984d/transformed/jetified-picasso-2.8-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/817da4faf99123b5e2e54c0f1bfc3e2d/transformed/jetified-core-ktx-1.6.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/ec19b179f01d375678cd6ee9530fc7a7/transformed/material-1.3.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/100b5ab8d78f67c5b9d2f271fe396e08/transformed/appcompat-1.2.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/af917d925146b8a69470d343dca0eb74/transformed/webkit-1.4.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/681684e0459242b2efb0683521997455/transformed/jetified-core-10.0.5-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/a6c46eab7e338c0b466f5e5e2a57c0e0/transformed/jetified-viewpager2-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/253f917f0894945fa1cb8186fecec8c5/transformed/fragment-1.2.4-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/49c63bc569076fdcfb0d44214eaf55de/transformed/jetified-appcompat-resources-1.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/e522144dc0ecb4948f2fedf115a7ab9b/transformed/drawerlayout-1.1.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/bd05e2be0142f9a45555a17163110830/transformed/coordinatorlayout-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/d6c8ffd89b87841937334cc0a5d29286/transformed/dynamicanimation-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/09d486df28a863edfddc8f38cb78bc32/transformed/recyclerview-1.2.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/623158540c3553eee997ffe2252660ef/transformed/transition-1.3.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/c3aacfd683e397c2a9355eb7d06bdd5c/transformed/vectordrawable-animated-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/03b08ed4777e39e224083a8ec5e12539/transformed/vectordrawable-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/e8394db5b7df31892d21e80ead40deb7/transformed/jetified-extension-mediasession-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/001b0a1c881c4bd34c675dbc630c763b/transformed/jetified-exoplayer-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/d17262cff42244bb5200d29dd776aef1/transformed/jetified-exoplayer-ui-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/b74fc214582506f35146b991a786fb4d/transformed/media-1.4.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5a9bdb8ae18beeb7d38c2475783c3d5a/transformed/jetified-palette-ktx-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/232b96030017d6ca12d71ee90f9400b1/transformed/palette-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/915da50dc1fc4e09ca9f1d6cd36dfccd/transformed/viewpager-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5c982b258b0dc3563f23f4dac3cc3039/transformed/legacy-support-core-utils-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/af840ede304c16ac3a7e620583ad12ea/transformed/loader-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/265512a813d98551391261edf2356a74/transformed/jetified-activity-1.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/603e237b96664393558a9a1f55ae0b1a/transformed/customview-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5069a37950b38fbf963a7d0780e39280/transformed/core-1.6.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/1da7a0e32a0048594d93ba653c48ad07/transformed/cursoradapter-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/a6e038793d92ad98e978a74d82110969/transformed/cardview-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/e3f94d77d146c1cf512bc0f46db299e6/transformed/lifecycle-runtime-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5a5a5510be4fb165b53fbf48d5222c81/transformed/jetified-ui-text-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/603518bcd189145818e59defc0302dcc/transformed/jetified-ui-graphics-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/a8d92859ee7c6e0790ac090b85a38d0b/transformed/jetified-ui-unit-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/49a115be18493ebff7d5944d90508aeb/transformed/jetified-ui-geometry-1.0.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/80de1f32aa090f16e6f6a218ffdeb379/transformed/room-rxjava2-2.3.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/535bf3388d2485194cf0dffa6894b33e/transformed/jetified-room-rxjava3-2.3.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/dc4bba84b24f10e6b2d38bab5913dedf/transformed/room-runtime-2.4.0-beta01-api.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.room/room-common/2.4.0-beta01/63d9f9cb245ee9b4c8ebb8aca201661f99583ffa/room-common-2.4.0-beta01.jar:/Users/buddhalow/.gradle/caches/transforms-3/8412e5c3a08b9f81fec3117601477174/transformed/sqlite-framework-2.2.0-beta01-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/f1afdc1693a37d38c38444d9caf53bb1/transformed/sqlite-2.2.0-beta01-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/17eac0637d247861120bee0bf6b4215d/transformed/versionedparcelable-1.1.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/207a30a3ab46668e785e72625777603c/transformed/jetified-collection-ktx-1.1.0.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.collection/collection/1.1.0/1f27220b47669781457de0d600849a5de0e89909/collection-1.1.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/c8ceaa250df3540cc941a716454281ad/transformed/jetified-lifecycle-viewmodel-savedstate-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/93cfe48371cad5e20da31d2dbce9c1fc/transformed/lifecycle-viewmodel-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/8f039c088dcfc8618bba4a8dfb4a984b/transformed/jetified-lifecycle-livedata-core-ktx-2.2.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/bc3ca227c23714af0c57715effd954ef/transformed/lifecycle-livedata-2.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/28606a21e2b116b77518a88a6c65a33f/transformed/lifecycle-livedata-core-2.3.1-api.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common-java8/2.3.1/cd3478503da69b1a7e0319bd2d1389943db9b364/lifecycle-common-java8-2.3.1.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/fc466261d52f4433863642fb40d12441ae274a98/lifecycle-common-2.3.1.jar:/Users/buddhalow/.gradle/caches/transforms-3/d24b545a1ad13733259c8fad3228b442/transformed/core-runtime-2.1.0-api.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.1.0/b3152fc64428c9354344bd89848ecddc09b6f07e/core-common-2.1.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/58ac0cfd285535251fac3f8eeabce695/transformed/jetified-savedstate-ktx-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/b721591ef6aa01ced97517f6e82038af/transformed/jetified-savedstate-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/e1090f15fb0fff3bc6d978ddaff936aa/transformed/interpolator-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/22d1c31a160b037dcad69ac3cb5514da/transformed/documentfile-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/7dcc9cfd7c8067401300eb99474f066b/transformed/localbroadcastmanager-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/4b80c11d7050e6099dc23b90a4c2358a/transformed/print-1.0.0-api.jar:/Users/buddhalow/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation/1.2.0/57136ff68ee784c6e19db34ed4a175338fadfde1/annotation-1.2.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/5eb5be0cb47ed54610adea5a784630f4/transformed/jetified-okhttp-4.9.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/17f205397d92e11204be91af78fd4c6e/transformed/jetified-room-paging-2.4.0-beta01-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/17f98292800c80e9581c7015aeec0cf0/transformed/jetified-kotlin-stdlib-jdk7-1.5.31.jar:/Users/buddhalow/.gradle/caches/transforms-3/47fe9167466bd7c7b4eb4cf2b9c0359a/transformed/jetified-okio-jvm-2.10.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/624ba37502a20fb5cf6bcbefb0eca46d/transformed/jetified-kotlin-stdlib-1.5.31.jar:/Users/buddhalow/.gradle/caches/transforms-3/6c300cca145977f03952c74312da6999/transformed/jetified-annotations-13.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/a9a53211b7fc372792eec0f457f9ffdf/transformed/jetified-kotlin-stdlib-common-1.5.31.jar:/Users/buddhalow/.gradle/caches/transforms-3/2ea15775918950a93ce33ab99a653f58/transformed/jetified-annotation-experimental-1.1.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/f6fac77e9493d294a2c4d1fe4629c11c/transformed/exifinterface-1.3.3-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/60386678da379c1be53799c3270b5253/transformed/constraintlayout-2.1.1-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/0b04a873658078ad032f7b3856b33476/transformed/jetified-firebase-crashlytics-buildtools-2.5.2.jar:/Users/buddhalow/.gradle/caches/transforms-3/1e50eaade94429e01ff7acef316602fb/transformed/jetified-gson-2.8.9.jar:/Users/buddhalow/.gradle/caches/transforms-3/6029d69f17daa257be005227d171c99d/transformed/jetified-exoplayer-core-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/214dbe48653f21417d4f93282301911c/transformed/jetified-exoplayer-common-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5b4531bb986d48890fe18bd8ad331a7a/transformed/jetified-guava-27.1-android.jar:/Users/buddhalow/.gradle/caches/transforms-3/6ec3fbe1a24793e348d3856bc717f95d/transformed/jetified-failureaccess-1.0.1.jar:/Users/buddhalow/.gradle/caches/transforms-3/a14f3148f85cd4062f1b5b60d4226b27/transformed/jetified-listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/Users/buddhalow/.gradle/caches/transforms-3/299f30f8159533afbc296da96290cc56/transformed/jetified-exoplayer-database-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/9df6316c5f579f5681b89abc01c1c1dc/transformed/jetified-exoplayer-datasource-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/ce12413530f0891f75bf014b72ef43f3/transformed/jetified-exoplayer-decoder-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/8b4ab72d78464ce157e67a9357090638/transformed/jetified-exoplayer-extractor-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/5e12bfec07eda2b6d9bc19462ae31e7f/transformed/jetified-exoplayer-dash-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/fbf6fb5eb3cbf8dffbc17127c44c4c21/transformed/jetified-exoplayer-hls-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/fb66d0ae0298f75502f47dae6e400d0b/transformed/jetified-exoplayer-rtsp-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/1d4f9707888d33e29c2989eeeaa95264/transformed/jetified-exoplayer-smoothstreaming-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/a4f449f738721de8848b7c207393cfec/transformed/jetified-exoplayer-transformer-2.16.0-api.jar:/Users/buddhalow/.gradle/caches/transforms-3/ae99dc6307ce0432515fcbc5d6737ebb/transformed/jetified-rxjava-2.2.9.jar:/Users/buddhalow/.gradle/caches/transforms-3/5cc341fbbbb70643b6eb57159af73bcd/transformed/jetified-rxjava-3.0.0.jar:/Users/buddhalow/.gradle/caches/transforms-3/245d8eb7ab48d8c1fabd16c38b54924c/transformed/jetified-reactive-streams-1.0.3.jar:/Users/buddhalow/Library/Android/sdk/platforms/android-31/android.jar:/Users/buddhalow/Library/Android/sdk/build-tools/30.0.2/core-lambda-stubs.jar" />
+          <option name="noStdlib" value="true" />
+          <option name="noReflect" value="true" />
+          <option name="moduleName" value="app_debug" />
+          <option name="languageVersion" value="1.5" />
+          <option name="apiVersion" value="1.5" />
+          <option name="pluginOptions">
+            <array />
+          </option>
+          <option name="pluginClasspaths">
+            <array />
+          </option>
+          <option name="errors">
+            <ArgumentParseErrors />
+          </option>
+        </compilerArguments>
+      </configuration>
+    </facet>
+  </component>
+  <component name="NewModuleRootManager" LANGUAGE_LEVEL="JDK_1_8">
+    <output url="file://$MODULE_DIR$/../../../app/build/intermediates/javac/debug/classes" />
+    <output-test url="file://$MODULE_DIR$/../../../app/build/intermediates/javac/debugUnitTest/classes" />
+    <exclude-output />
+    <content url="file://$MODULE_DIR$/../../../app">
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/androidTest/java" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/main/java" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/main/res" type="java-resource" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/test/java" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/build/generated/ap_generated_sources/debug/out" isTestSource="false" generated="true" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/build/generated/res/resValues/debug" type="java-resource" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/build/generated/source/buildConfig/debug" isTestSource="false" generated="true" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/main/assets" type="java-resource" />
+      <sourceFolder url="file://$MODULE_DIR$/../../../app/src/main/assets" type="java-resource" />
+      <excludeFolder url="file://$MODULE_DIR$/../../../app/.gradle" />
+      <excludeFolder url="file://$MODULE_DIR$/../../../app/build" />
+    </content>
+    <orderEntry type="jdk" jdkName="Android API 31 Platform" jdkType="Android SDK" />
+    <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" scope="TEST" name="Gradle: junit:junit:4.13.2" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: org.hamcrest:hamcrest-core:1.3" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.room:room-migration:2.3.0" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.room:room-testing:2.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: org.jetbrains.kotlinx:kotlinx-coroutines-test:1.5.0" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: junit:junit:4.12" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: org.hamcrest:hamcrest-integration:1.3" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: org.hamcrest:hamcrest-library:1.3" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.room:room-common:2.3.0" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: com.squareup:javawriter:2.1.1" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: javax.inject:javax.inject:1" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: com.google.code.findbugs:jsr305:3.0.2" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.compose.ui:ui-test-junit4:1.0.1@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test.ext:junit:1.1.2@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test.espresso:espresso-core:3.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.compose.ui:ui-test:1.0.1@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test:runner:1.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test:core:1.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test:monitor:1.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.exifinterface:exifinterface:1.0.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.appcompat:appcompat-resources:1.2.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.transition:transition:1.2.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.recyclerview:recyclerview:1.1.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.room:room-runtime:2.3.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.sqlite:sqlite-framework:2.1.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.sqlite:sqlite:2.1.0@aar" level="project" />
+    <orderEntry type="library" scope="TEST" name="Gradle: androidx.test.espresso:espresso-idling-resource:3.3.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlinx:kotlinx-coroutines-android:1.5.2" level="project" />
+    <orderEntry type="library" name="Gradle: ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.5.2" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.5.31" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.room:room-common:2.4.0-beta01" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.collection:collection-ktx:1.1.0" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.collection:collection:1.1.0" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-common-java8:2.3.1" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-common:2.3.1" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.arch.core:core-common:2.1.0" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.annotation:annotation:1.2.0" level="project" />
+    <orderEntry type="library" name="Gradle: com.squareup.okhttp3:okhttp:4.9.0" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.5.31" level="project" />
+    <orderEntry type="library" name="Gradle: com.squareup.okio:okio:2.10.0" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlin:kotlin-stdlib:1.5.31" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains:annotations:13.0" level="project" />
+    <orderEntry type="library" name="Gradle: org.jetbrains.kotlin:kotlin-stdlib-common:1.5.31" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.firebase:firebase-crashlytics-buildtools:2.5.2" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.code.gson:gson:2.8.9" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:guava:27.1-android" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:failureaccess:1.0.1" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava" level="project" />
+    <orderEntry type="library" name="Gradle: io.reactivex.rxjava2:rxjava:2.2.9" level="project" />
+    <orderEntry type="library" name="Gradle: io.reactivex.rxjava3:rxjava:3.0.0" level="project" />
+    <orderEntry type="library" name="Gradle: org.reactivestreams:reactive-streams:1.0.3" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.databinding:viewbinding:7.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.accompanist:accompanist-pager-indicators:0.19.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.accompanist:accompanist-pager:0.19.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.accompanist:accompanist-systemuicontroller:0.17.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-compose:2.4.0-beta02@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.activity:activity-compose:1.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-fragment-ktx:2.3.5@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.fragment:fragment-ktx:1.2.4@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-ui-ktx:2.3.5@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-runtime-ktx:2.4.0-beta02@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-fragment:2.3.5@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-ui:2.3.5@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-runtime:2.4.0-beta02@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.activity:activity-ktx:1.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-common-ktx:2.4.0-beta02@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.navigation:navigation-common:2.4.0-beta02@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-runtime-ktx:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-tooling:1.0.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.material:material:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-tooling-preview:1.0.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-tooling-data:1.0.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.material:material-ripple:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.foundation:foundation:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.animation:animation:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: io.coil-kt:coil-compose:1.4.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: io.coil-kt:coil-compose-base:1.4.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-viewmodel-compose:2.4.0-rc01@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.material:material-icons-core:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.foundation:foundation-layout:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.runtime:runtime-saveable:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.runtime:runtime:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: io.coil-kt:coil:1.4.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: io.coil-kt:coil-base:1.4.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.animation:animation-core:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.squareup.picasso:picasso:2.8@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.core:core-ktx:1.6.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.material:material:1.3.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.appcompat:appcompat:1.2.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.webkit:webkit:1.4.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.pierfrancescosoffritti.androidyoutubeplayer:core:10.0.5@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.viewpager2:viewpager2:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.fragment:fragment:1.2.4@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.appcompat:appcompat-resources:1.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.drawerlayout:drawerlayout:1.1.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.coordinatorlayout:coordinatorlayout:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.dynamicanimation:dynamicanimation:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.recyclerview:recyclerview:1.2.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.transition:transition:1.3.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.vectordrawable:vectordrawable-animated:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.vectordrawable:vectordrawable:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:extension-mediasession:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-ui:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.media:media:1.4.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.palette:palette-ktx:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.palette:palette:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.viewpager:viewpager:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.legacy:legacy-support-core-utils:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.loader:loader:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.activity:activity:1.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.customview:customview:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.core:core:1.6.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.cursoradapter:cursoradapter:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.cardview:cardview:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-runtime:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-text:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-graphics:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-unit:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.compose.ui:ui-geometry:1.0.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.room:room-rxjava2:2.3.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.room:room-rxjava3:2.3.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.room:room-runtime:2.4.0-beta01@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.sqlite:sqlite-framework:2.2.0-beta01@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.sqlite:sqlite:2.2.0-beta01@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.versionedparcelable:versionedparcelable:1.1.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-viewmodel-savedstate:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-viewmodel:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-livedata-core-ktx:2.2.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-livedata:2.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-livedata-core:2.3.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.arch.core:core-runtime:2.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.savedstate:savedstate-ktx:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.savedstate:savedstate:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.interpolator:interpolator:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.documentfile:documentfile:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.localbroadcastmanager:localbroadcastmanager:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.print:print:1.0.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.room:room-paging:2.4.0-beta01@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.annotation:annotation-experimental:1.1.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.exifinterface:exifinterface:1.3.3@aar" level="project" />
+    <orderEntry type="library" name="Gradle: androidx.constraintlayout:constraintlayout:2.1.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-core:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-common:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-database:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-datasource:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-decoder:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-extractor:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-dash:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-hls:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-rtsp:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-smoothstreaming:2.16.0@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.exoplayer:exoplayer-transformer:2.16.0@aar" level="project" />
+  </component>
+</module>
