@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.show
 
 import android.content.Context
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -47,7 +47,7 @@ fun ShowDetailsScreen(
                 selectedSeasonId = selectedSeasonId!!,
                 onSeasonSelected = {
                     seasonId ->
-                    showDetailsViewModel.selectedSeasonId.value = seasonId
+                    model.selectedSeasonId.value = seasonId
                 }
             )
         } else {
@@ -58,33 +58,6 @@ fun ShowDetailsScreen(
     } else {
         Box(modifier= Modifier.fillMaxSize(1f)) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
-    }
-}
-
-class ShowDetailsViewModel : ViewModel() {
-    var show : MutableLiveData<Show?> = MutableLiveData(null)
-    var url by mutableStateOf("")
-    var status : MutableLiveData<Int?> = MutableLiveData(100)
-    var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
-    var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
-
-    @DelicateCoroutinesApi
-    fun loadURL(url: String, context: Context) {
-        if (this.url == url) return;
-        this.url = url
-        viewModelScope.launch {
-            status.value = 100
-            var showService = RSSFeedService()
-            show.value = showService.loadPodcast(url, context)
-            if (show.value != null) {
-                GlobalScope.launch(Dispatchers.Main) {
-                    selectedSeasonId.value = show.value!!.seasons[0].id!!
-                }
-                status.value = 200
-            } else {
-                status.value = 500
-            }
         }
     }
 }

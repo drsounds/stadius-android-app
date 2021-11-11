@@ -25,7 +25,6 @@ import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.WebImage
-import se.stadius.app.ui.screen.PlayerViewModel
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -34,12 +33,12 @@ import se.stadius.app.utils.navigateStadiusUri
 fun PlayerView(
     navController: NavController,
     playbackState: Int,
-    duration: Int,
-    position: Float,
+    duration: Long,
+    position: Long,
     track: Enclosure,
     color: Color,
     onTogglePlayPause : () -> Unit,
-    onSeek : (Float) -> Unit
+    onSeeked : (Long) -> Unit
 ) {
     val context = LocalContext.current
     var seekPosition by mutableStateOf(position)
@@ -110,10 +109,10 @@ fun PlayerView(
                         Slider(
                             value = position.toFloat() / duration.toFloat(),
                             onValueChange = {
-                                value : Float -> seekPosition = value
+                                value : Float -> seekPosition = value.toLong()
                             },
                             onValueChangeFinished = {
-                                onSeek(seekPosition)
+                                onSeeked(seekPosition)
                             }
                         )
                     }

@@ -153,8 +153,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 showDetailsViewModel.loadURL(url, LocalContext.current)
                 ShowDetailsScreen(
                     navController,
-                    showDetailsViewModel = showDetailsViewModel
-
+                    showDetailsViewModel
                 )
             }
             composable(
@@ -216,7 +215,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             composable(
                 "player"
             ) {
-                PlayerView(navController, playerViewModel)
+                PlayerScreen(navController, playerViewModel)
             }
             composable(
                 "storylet/{url}",

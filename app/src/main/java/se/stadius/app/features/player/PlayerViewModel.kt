@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.player
 
 import android.content.ComponentName
 import android.content.Context
@@ -6,25 +6,18 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Enclosure
 import se.stadius.app.service.AudioPlayerService
 
-@Composable
-fun PlayerScreen(navController: NavController, playerViewController : PlayerViewModel) {
-
-}
 
 class PlayerViewModel : ViewModel() {
     var context : Context? = null
@@ -43,14 +36,14 @@ class PlayerViewModel : ViewModel() {
             val binder = service as AudioPlayerService.LocalBinder
             audioPlayerService = binder.getService()
             audioPlayerService!!.onPlaybackStateChange = {
-                state, d->
+                    state, d->
                 GlobalScope.launch(Dispatchers.Main) {
                     playbackState.value = state
                     duration.value = d
                 }
             }
             audioPlayerService!!.onPositionChanged = {
-                pos, d ->
+                    pos, d ->
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d

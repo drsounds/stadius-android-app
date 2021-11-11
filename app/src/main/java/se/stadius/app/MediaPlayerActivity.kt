@@ -18,9 +18,6 @@ class MediaPlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setContent {
-            PlayerView(globalNavController!!, playerViewModel)
-        }
     }
 
 }

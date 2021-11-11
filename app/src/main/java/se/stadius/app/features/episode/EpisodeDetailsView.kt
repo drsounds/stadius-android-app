@@ -25,7 +25,6 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
-import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.PlayerViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML

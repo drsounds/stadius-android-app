@@ -13,8 +13,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Dispatchers.Main
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import okhttp3.Dispatcher
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.service.BrowseService
 import se.stadius.app.ui.views.BrowseView
@@ -40,6 +44,7 @@ class BrowseViewModel : ViewModel() {
     var status : MutableLiveData<Int> = MutableLiveData(100)
     var canvasObject : MutableLiveData<CanvasObject?> = MutableLiveData(null)
     var url by mutableStateOf("")
+    @DelicateCoroutinesApi
     fun load(uriString : String = "stadius:internal:start") {
         if (uriString == url) {
             return
@@ -47,14 +52,15 @@ class BrowseViewModel : ViewModel() {
         url = uriString
         viewModelScope.launch(dispatcher) {
 
-            status.value = 100
-
-            canvasObject.value =
-                BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")
-            if (canvasObject.value != null) {
-                status.value = 200
-            } else {
-                status.value = 500
+            val obj = BrowseService().getBrowse("https://spacious.neocities.org/stadius/browse.json")
+            GlobalScope.launch(Dispatchers.Main) {
+                 canvasObject.value = obj
+                 status.value = 100
+                 if (canvasObject.value != null) {
+                    status.value = 200
+                } else {
+                    status.value = 500
+                }
             }
         }
     }
