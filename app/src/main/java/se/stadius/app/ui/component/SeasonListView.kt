@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
+import kotlinx.coroutines.launch
+import okhttp3.Dispatcher
 import se.stadius.app.R
 import se.stadius.app.models.Season
 import java.util.*
@@ -24,10 +26,16 @@ import java.util.*
 @ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
-fun SeasonListView(navController: NavController, url: String, seasons : List<Season>) {
-    var currentSeasonId = remember {mutableStateOf(seasons[0].id!!)}
+fun SeasonListView(
+    navController: NavController,
+    url: String,
+    seasons: List<Season>,
+    selectedSeasonId : String? = null,
+    onSeasonChange : (String) -> Unit = {}
+) {
+
     var expanded by remember { mutableStateOf(false) }
-    var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == currentSeasonId.value}))}
+    var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == selectedSeasonId}))}
     Column {
         Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -78,7 +86,7 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
                             seasons.forEachIndexed { index, season ->
                                 DropdownMenuItem(onClick = {
                                     selectedIndex = index
-                                    currentSeasonId.value = season.id
+                                    onSeasonChange(season.id)
                                     expanded = false
                                 }) {
                                     Text(season.name)
@@ -92,7 +100,7 @@ fun SeasonListView(navController: NavController, url: String, seasons : List<Sea
         }
         var i : Long = 0;
         for (season in seasons) {
-            if ("${season.id}" == "${currentSeasonId.value}") {
+            if ("${season.id}" == "${selectedSeasonId}") {
                 for (episode in season.episodes) {
                     AnimatedComponent(i *  10) {
 

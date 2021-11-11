@@ -26,10 +26,14 @@ import se.stadius.app.utils.colorFromHTML
 fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDetailsViewModel) {
     val show = showDetailsViewModel.show
     var color by remember { mutableStateOf(showDetailsViewModel.color.value)}
+    var currentSeasonId by remember { mutableStateOf(showDetailsViewModel.currentSeasonId.value)}
     showDetailsViewModel.color.observe(LocalLifecycleOwner.current) { c ->
         color = c
           AppState.backgroundColor.value = c.copy(alpha = 0.13f)
 
+    }
+    showDetailsViewModel.currentSeasonId.observe(LocalLifecycleOwner.current) {
+        csid -> currentSeasonId = csid
     }
     if (show != null) {
         if (show.color != null) {
@@ -82,7 +86,17 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
                 AnimatedComponent(30) {
 
 
-                    SeasonListView(navController, url = show.url!!, seasons = show.seasons)
+                    SeasonListView(
+                        navController,
+                        url = show.url!!,
+                        seasons = show.seasons,
+                        selectedSeasonId = currentSeasonId,
+                        onSeasonChange = {
+                                selectedSeasonId ->
+                            showDetailsViewModel.currentSeasonId.value = selectedSeasonId
+                        }
+                    )
+
                 }
             }
         }

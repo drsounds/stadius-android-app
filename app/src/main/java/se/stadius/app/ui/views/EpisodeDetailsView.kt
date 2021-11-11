@@ -3,6 +3,7 @@ package se.stadius.app.ui
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import java.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -26,6 +27,7 @@ import se.stadius.app.ui.screen.EpisodeDetailsViewModel
 import se.stadius.app.ui.screen.PlayerViewModel
 import se.stadius.app.ui.screen.ShowDetailsViewModel
 import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.navigateStadiusUri
 import java.util.Base64.getEncoder
 
 @SuppressLint("UnrememberedMutableState")
@@ -38,11 +40,15 @@ fun EpisodeDetailsView(
     episodeDetailsViewModel: EpisodeDetailsViewModel,
     playerViewModel: PlayerViewModel
 ) {
+    var selectedSeasonId by mutableStateOf(episodeDetailsViewModel.currentSeasonId.value)
     var color by mutableStateOf(playerViewModel.color.value)
     val context = LocalContext.current
     episodeDetailsViewModel.color.observe(LocalLifecycleOwner.current) {
             value -> color = value
         AppState.backgroundColor.value = value.copy(alpha = 0.3f)
+    }
+    episodeDetailsViewModel.currentSeasonId.observe(LocalLifecycleOwner.current) {
+        ssid -> selectedSeasonId = ssid
     }
     if (episode != null) {
         if (episode!!.color != null) {
@@ -76,28 +82,6 @@ fun EpisodeDetailsView(
                             }
                         }
                     )
-                }
-                if (episode.name != null) {
-                    AnimatedComponent(20) {
-                        Text(
-                            episode.name,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                }
-                if (show != null) {
-                    if (show!!.name != null) {
-                        AnimatedComponent(30) {
-                            Text(
-                                show!!.name!!,
-                                modifier = Modifier.padding(13.dp),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                        }
-                    }
                 }
                 Column(
                     modifier = Modifier.padding(13.dp)
@@ -137,6 +121,35 @@ fun EpisodeDetailsView(
                         }
                     }
                 }
+                if (episode.name != null) {
+                    AnimatedComponent(20) {
+                        Text(
+                            episode.name,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                }
+                if (show != null) {
+                    if (show!!.name != null) {
+                        AnimatedComponent(30) {
+                            Text(
+                                show!!.name!!,
+                                modifier = Modifier.padding(13.dp).clickable {
+                                     navigateStadiusUri(
+                                         navController,
+                                         show!!.uri!!,
+                                         context
+                                     )
+                                },
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                    }
+                }
+
                 if (episode.description != null) {
                     AnimatedComponent(50) {
                         Text(
@@ -164,8 +177,12 @@ fun EpisodeDetailsView(
                         navController,
                         url = show!!.url!!,
                         seasons = show!!.seasons,
-
-                        )
+                        selectedSeasonId = selectedSeasonId,
+                        onSeasonChange = {
+                            selectedSeasonId ->
+                            episodeDetailsViewModel.currentSeasonId.value = selectedSeasonId
+                        }
+                    )
                 }
             }
         }

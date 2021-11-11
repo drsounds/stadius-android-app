@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Show
 import se.stadius.app.service.RSSFeedService
@@ -47,6 +48,7 @@ class ShowDetailsViewModel : ViewModel() {
     var url by mutableStateOf("")
     var status by mutableStateOf(100)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
+    var currentSeasonId : MutableLiveData<String> = MutableLiveData(null)
     fun loadURL(url: String, context: Context) {
         if (this.url == url) return;
         this.url = url
@@ -55,6 +57,9 @@ class ShowDetailsViewModel : ViewModel() {
             var showService = RSSFeedService()
             show = showService.loadPodcast(url, context)
             if (show != null) {
+                GlobalScope.launch(Dispatchers.Main) {
+                    currentSeasonId.value = show!!.seasons[0].id!!
+                }
                 status = 200
             } else {
                 status = 500

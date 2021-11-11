@@ -88,7 +88,7 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
                     Text(canvasObject.name!!, fontSize=15.sp, fontWeight = FontWeight.Bold)
                 }
                 if (canvasObject.description != null) {
-                    Text(canvasObject.description!!, color = Color(1f, 1f, 1f, 0.5f))
+                    Text(canvasObject.description!!, fontSize=10.sp, color = Color(1f, 1f, 1f, 0.5f))
                 }
             }
         }

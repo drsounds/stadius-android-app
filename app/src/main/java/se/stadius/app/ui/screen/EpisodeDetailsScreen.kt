@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -61,6 +62,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var status by mutableStateOf(100)
     var episodeId by mutableStateOf("")
     var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
+    var currentSeasonId : MutableLiveData<String?> = MutableLiveData(null)
     fun loadEpisode(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
@@ -75,6 +77,9 @@ class EpisodeDetailsViewModel : ViewModel() {
                         if (_episode.id == id) {
                             episode = _episode
                             season = _season
+                            GlobalScope.launch(Dispatchers.Main) {
+                                currentSeasonId.value = season!!.id
+                            }
                             status = 200
                         }
                     }
