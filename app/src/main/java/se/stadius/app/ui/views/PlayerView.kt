@@ -46,14 +46,14 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
         value -> position = value
     }
     playerViewModel.duration.observe(LocalLifecycleOwner.current) {
-            value -> duration = value
+        value -> duration = value
     }
     playerViewModel.track.observe(LocalLifecycleOwner.current) {
-            value -> track = value
+        value -> track = value
     }
     playerViewModel.color.observe(LocalLifecycleOwner.current) {
-            value -> color = value
-            AppState.backgroundColor.value = value.copy(alpha = 0.7f)
+        value -> color = value
+        AppState.backgroundColor.value = value.copy(alpha = 0.7f)
     }
     if (track != null) {
 
