@@ -9,13 +9,16 @@ import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.Dispatchers
@@ -31,16 +34,18 @@ import se.stadius.app.ui.views.StoryletView
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
-fun StoryletScreen(navController: NavController, storyletViewModel : StoryletViewModel) {
-    if (storyletViewModel.status == 200) {
-        if (storyletViewModel.storylet != null) {
-            StoryletView(navController, storyletViewModel.storylet!!)
+fun StoryletScreen(navController: NavController, model : StoryletViewModel = viewModel()) {
+    val status by model.status.observeAsState()
+    val storylet by model.storylet.observeAsState()
+    if (status == 200) {
+        if (storylet != null) {
+            StoryletView(navController, storylet!!)
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
                 Text("An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
             }
         }
-    } else if (storyletViewModel.status == 100) {
+    } else if (status == 100) {
         Box(modifier= Modifier.fillMaxSize(1f)) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
@@ -55,16 +60,16 @@ fun StoryletScreen(navController: NavController, storyletViewModel : StoryletVie
 
 class StoryletViewModel() : ViewModel() {
     var dispatcher = Dispatchers.IO
-    var status by mutableStateOf<Int>(100)
-    var storylet by mutableStateOf<Storylet?>(null)
+    var status : MutableLiveData<Int> = MutableLiveData(100)
+    var storylet : MutableLiveData<Storylet> = MutableLiveData(null)
     fun loadStorylet(url: String) {
-        status = 100
+        status.value = 100
         viewModelScope.launch(dispatcher) {
-            storylet = StoryletService().getStorylet(url)
-            if (storylet != null) {
-                status = 200
+            storylet.value = StoryletService().getStorylet(url)
+            if (storylet.value != null) {
+                status.value = 200
             } else {
-                status = 500
+                status.value = 500
             }
         }
     }

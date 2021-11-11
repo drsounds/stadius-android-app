@@ -37,7 +37,7 @@ fun WebImage(
         contentScale = ContentScale.Crop,
         modifier = modifier
     )
-    var color = Color.Gray
+    /*var color = Color.Gray
     (painter.state as? ImagePainter.State.Success)?.let {
         successState ->
         val image = successState.result.drawable
@@ -49,5 +49,5 @@ fun WebImage(
             //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
             onVibrantPaletteReceived(colors)
         }
-    }
+    }*/
 }

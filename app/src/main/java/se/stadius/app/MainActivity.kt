@@ -1,23 +1,18 @@
 package se.stadius.app
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.widget.SearchView
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
@@ -27,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -36,14 +30,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.google.accompanist.pager.ExperimentalPagerApi
-import se.stadius.app.models.Episode
-import se.stadius.app.ui.EpisodeDetailsView
-import se.stadius.app.ui.ShowDetailsView
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
-import se.stadius.app.ui.views.StoryletView
 
 var globalNavController : NavController? = null
 
@@ -184,7 +174,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 enclosureViewModel.loadUrl(url)
                 EnclosureScreen(
                     navController = navController,
-                    enclosureViewModel = enclosureViewModel
+                    model = enclosureViewModel
                 )
             }
             composable(
@@ -219,7 +209,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 }
                 EpisodeDetailsScreen(
                     navController = navController,
-                    episodeDetailsViewModel = episodeDetailsViewModel,
+                    model = episodeDetailsViewModel,
                     playerViewModel = playerViewModel
                 )
             }
@@ -246,7 +236,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 storyletViewModel.loadStorylet(url)
                 StoryletScreen(
                     navController = navController,
-                    storyletViewModel = storyletViewModel
+                    model = storyletViewModel
                 )
             }
         }
