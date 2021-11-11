@@ -87,7 +87,7 @@ fun PlayerView(
                     modifier = Modifier.clickable {
                         navigateStadiusUri(
                             navController,
-                            track.episode!!.url!!,
+                            track.episode!!.uri!!,
                             context
                         )
                     }

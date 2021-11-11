@@ -19,17 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
-import se.stadius.app.ui.screen.PlayerViewModel
-import se.stadius.app.ui.screen.ShowDetailsViewModel
-import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
-import java.util.Base64.getEncoder
 
 @ExperimentalCoilApi
 @SuppressLint("UnrememberedMutableState")
@@ -42,14 +39,19 @@ fun EpisodeDetailsView(
     color: Color,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    onPlayButtonClicked: (Episode) -> Unit
+    onPlayButtonClicked: (Episode) -> Unit,
+    onVibrantColorPaletteGenerated : (Palette?) -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
         color = color,
         height = 8f,
         imageUrl = null,
-        colorScheme = null
+        colorScheme = null,
+        onVibrantColorPaletteGenerated = {
+            colors ->
+            onVibrantColorPaletteGenerated(colors)
+        }
     ) {
         Column(
             modifier = Modifier.padding(3.dp),

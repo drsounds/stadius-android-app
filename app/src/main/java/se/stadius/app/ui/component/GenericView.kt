@@ -50,7 +50,7 @@ fun GenericView(
         }
     ) {
         Box(
-            modifier=Modifier.fillMaxSize(1f).background(Color.White.copy(alpha = 0.1f))
+            modifier=Modifier.fillMaxSize(1f)
         ) {
             Box(
                 modifier = Modifier

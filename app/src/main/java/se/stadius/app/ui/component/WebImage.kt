@@ -37,17 +37,16 @@ fun WebImage(
         contentScale = ContentScale.Crop,
         modifier = modifier
     )
-    /*var color = Color.Gray
+    var color = Color.Gray
     (painter.state as? ImagePainter.State.Success)?.let {
-        successState ->
+            successState ->
         val image = successState.result.drawable
         val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
         val colors = Palette.Builder(bitmap).generate()
         if (colors != null) {
-            color =
-                Color(colors.getDarkMutedColor(color.toArgb()))
+            color = Color(colors.getDarkMutedColor(color.toArgb()))
             //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
             onVibrantPaletteReceived(colors)
         }
-    }*/
+    }
 }

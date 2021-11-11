@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import se.stadius.app.AppState
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -26,6 +27,12 @@ class EpisodeDetailsViewModel : ViewModel() {
     var episodeId by mutableStateOf<String>("")
     var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Transparent)
     var selectedSeasonId : MutableLiveData<String?> = MutableLiveData("")
+
+    fun colorize(c: Color) {
+        color.value = c
+        AppState.backgroundColor.value = c.copy(alpha = 0.5f)
+
+    }
     fun loadEpisode(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
@@ -33,17 +40,19 @@ class EpisodeDetailsViewModel : ViewModel() {
         viewModelScope.launch(dispatcher) {
             var showService = RSSFeedService()
 
-            show.value = showService.loadPodcast(showUrl, context)
-            if (show.value != null) {
-                for (_season in show.value!!.seasons) {
-                    for (_episode in _season.episodes) {
-                        if (_episode.id == id) {
-                            episode.value = _episode
-                            season.value = _season
-                            GlobalScope.launch(Dispatchers.Main) {
+            val podcast = showService.loadPodcast(showUrl, context)
+            GlobalScope.launch(Dispatchers.Main) {
+                show.value = podcast
+                if (show.value != null) {
+                    for (_season in show.value!!.seasons) {
+                        for (_episode in _season.episodes) {
+                            if (_episode.id == id) {
+                                episode.value = _episode
+                                season.value = _season
                                 selectedSeasonId.value = season.value!!.id
+                                
+                                status.value = 200
                             }
-                            status.value = 200
                         }
                     }
                 }

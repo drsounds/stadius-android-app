@@ -17,11 +17,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -53,6 +55,14 @@ fun EpisodeDetailsScreen(
                 selectedSeasonId = selectedSeasonId!!,
                 onSeasonIdSelected = { seasonId: String ->
                     model.selectedSeasonId.value = seasonId
+                },
+                onVibrantColorPaletteGenerated = {
+                    colors : Palette? ->
+                    if (colors != null) {
+                        val c  = Color(colors.getDominantColor(Color.Transparent.value.toInt()))
+                        model.colorize(c)
+
+                    }
                 },
                 onPlayButtonClicked = { e ->
                     if (e.enclosures.count() > 0) {

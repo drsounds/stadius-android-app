@@ -98,9 +98,9 @@ fun MiniPlayerView(
                     }
                 }
             }
-        }
-        if (duration > 0 && position > 0) {
-            LinearProgressIndicator(progress = position.toFloat() / duration.toFloat())
+            if (duration > 0 && position > 0) {
+                LinearProgressIndicator(progress = position.toFloat() / duration.toFloat())
+            }
         }
     }
 }

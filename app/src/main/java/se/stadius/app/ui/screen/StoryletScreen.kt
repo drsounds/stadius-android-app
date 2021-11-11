@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -65,11 +66,15 @@ class StoryletViewModel() : ViewModel() {
     fun loadStorylet(url: String) {
         status.value = 100
         viewModelScope.launch(dispatcher) {
-            storylet.value = StoryletService().getStorylet(url)
-            if (storylet.value != null) {
-                status.value = 200
-            } else {
-                status.value = 500
+            val story = StoryletService().getStorylet(url)
+            GlobalScope.launch(Dispatchers.Main) {
+                storylet.value = story
+                if (storylet.value != null) {
+                    status.value = 200
+                } else {
+                    status.value = 500
+                }
+
             }
         }
     }

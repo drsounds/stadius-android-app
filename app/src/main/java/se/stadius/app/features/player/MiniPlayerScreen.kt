@@ -35,15 +35,17 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
     val track by model.track.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)
-    MiniPlayerView(
-        navController,
-        playbackState!!,
-        track!!,
-        color!!,
-        duration!!,
-        position!!,
-        onTogglePlayPause = {
-            playerViewModel.togglePlayPause()
-        }
-    )
+    if (track != null && color != null) {
+        MiniPlayerView(
+            navController,
+            playbackState!!,
+            track!!,
+            color!!,
+            duration!!,
+            position!!,
+            onTogglePlayPause = {
+                playerViewModel.togglePlayPause()
+            }
+        )
+    }
 }

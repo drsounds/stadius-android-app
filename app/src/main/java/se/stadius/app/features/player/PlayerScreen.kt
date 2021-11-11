@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -32,18 +34,22 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
     val track by model.track.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)
-    PlayerView(
-        navController,
-        playbackState,
-        duration!!,
-        position!!,
-        track!!,
-        color!!,
-        onTogglePlayPause = {
-            playerViewModel.togglePlayPause()
-        },
-        onSeeked = {
-            p -> playerViewModel.seekTo(p)
-        }
-    )
+    if (track != null && color != null) {
+        PlayerView(
+            navController,
+            playbackState,
+            duration!!,
+            position!!,
+            track!!,
+            color!!,
+            onTogglePlayPause = {
+                playerViewModel.togglePlayPause()
+            },
+            onSeeked = { p ->
+                playerViewModel.seekTo(p)
+            }
+        )
+    } else {
+        CircularProgressIndicator()
+    }
 }
