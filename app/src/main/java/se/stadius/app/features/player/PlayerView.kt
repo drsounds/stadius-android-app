@@ -41,7 +41,8 @@ fun PlayerView(
     onSeeked : (Long) -> Unit
 ) {
     val context = LocalContext.current
-    var seekPosition by mutableStateOf(position)
+    var seekPosition by mutableStateOf(0.0f)
+    var isSeeking by mutableStateOf(false)
 
     if (track.episode != null) {
         val episode = track.episode
@@ -106,13 +107,22 @@ fun PlayerView(
 
                 ) {
                     if (duration > 0 && position > 0) {
+                        var pos = position.toFloat()
+                        if (isSeeking) {
+                            pos = seekPosition.toFloat()
+                        }
                         Slider(
-                            value = position.toFloat() / duration.toFloat(),
+                            value = pos,
+                            valueRange=0f..duration.toFloat(),
                             onValueChange = {
-                                value : Float -> seekPosition = value.toLong()
+                                value : Float ->
+                                seekPosition = value
+                                isSeeking = true
+
                             },
                             onValueChangeFinished = {
-                                onSeeked(seekPosition)
+                                onSeeked((seekPosition).toLong())
+                                isSeeking = false
                             }
                         )
                     }

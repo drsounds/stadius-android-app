@@ -30,7 +30,7 @@ import se.stadius.app.ui.views.PlayerView
 @Composable
 fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(0)
-    val duration by model.duration.observeAsState()
+    val duration by model.duration.observeAsState(0)
     val track by model.track.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)

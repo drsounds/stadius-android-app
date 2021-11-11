@@ -38,9 +38,9 @@ fun SeasonListView(
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == selectedSeasonId}))}
     Column {
         Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
-        Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.season),
                     modifier = Modifier.padding(13.dp),
