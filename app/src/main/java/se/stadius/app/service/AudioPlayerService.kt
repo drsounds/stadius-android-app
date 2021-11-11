@@ -25,19 +25,38 @@ import android.media.session.PlaybackState.ACTION_PAUSE
 import android.media.MediaDescription
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import androidx.media.app.NotificationCompat
 import androidx.media.session.MediaButtonReceiver
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
-
-
-
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 
 class AudioPlayerService() : Service()  {
     override fun onCreate() {
         super.onCreate()
+        exoPlayer = ExoPlayer.Builder(this).build()
+        exoPlayer!!.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                onPlaybackStateChange(playbackState, exoPlayer!!.duration)
+
+
+            }
+        })
+        onPlaybackStateChange(PlaybackState.STATE_NONE, exoPlayer!!.duration)
+        timer = Timer()
+        timer!!.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                GlobalScope.launch(Dispatchers.Main) {
+                    onPositionChanged(exoPlayer!!.currentPosition, exoPlayer!!.duration)
+                }
+            }
+        }, 0, 100)
 
     }
     override fun onBind(intent: Intent?): IBinder? {
@@ -49,7 +68,6 @@ class AudioPlayerService() : Service()  {
     private var mediaSessionCompatToken: MediaSessionCompat.Token? = null
     private var playbackState: Int = 0
     private val binder = LocalBinder()
-    var mediaPlayer : MediaPlayer? = null
     var timer : Timer? = null
     var track : Enclosure? = null
     var exoPlayer : ExoPlayer? = null
@@ -84,46 +102,57 @@ class AudioPlayerService() : Service()  {
         if (track != null) {
             mediaItem = MediaItem.fromUri(Uri.parse(track.url))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
+            mediaSessionCompat!!.setPlaybackState(
+                PlaybackStateCompat.Builder()
+                .setState(PlaybackStateCompat.STATE_NONE, 0, 1.0f).setActions(PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_SKIP_TO_NEXT or PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS).build())
+            mediaSessionCompat!!.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS)
             mediaSessionCompatToken = mediaSessionCompat!!.sessionToken
 
             mediaSessionConnector = MediaSessionConnector(mediaSessionCompat!!)
+
             mediaSessionConnector!!.setPlayer(exoPlayer)
             mediaSessionCompat!!.isActive = true
             exoPlayer!!.setMediaItem(mediaItem!!)
             exoPlayer!!.prepare()
             exoPlayer!!.play()
-            /*mediaPlayer = MediaPlayer.create(this, Uri.parse(track.url))
-            mediaPlayer!!.start()
-            playbackState = PlaybackState.STATE_PLAYING*/
-            onPlaybackStateChange(PlaybackState.STATE_PLAYING, mediaPlayer!!.duration)
+            onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
+            // Create a MediaStyle object and supply your media session token to it.
+            val token: MediaSessionCompat.Token = mediaSessionCompat!!.getSessionToken()
+            val mediaStyle = NotificationCompat.MediaStyle().setMediaSession(token)
+
+// Create a Notification which is styled by your MediaStyle object.
+// This connects your media session to the media controls.
+// Don't forget to include a small icon.
+            val notification = androidx.core.app.NotificationCompat.Builder(this, "285555")
+                .setStyle(mediaStyle)
+                .setSmallIcon(R.drawable.ic_media_play)
+                .build()
+            val pauseIntent : PendingIntent = PendingIntent.getActivity(
+                this,
+                28555,
+                Intent(
+                    applicationContext, MainActivity::class.java
+                ),
+                PendingIntent.FLAG_UPDATE_CURRENT
+            )
+// Specify any actions which your users can perform, such as pausing and skipping to the next track.
+            val pauseAction: Notification.Action = Notification.Action.Builder(
+               R.drawable.ic_media_play, "Pause", pauseIntent
+            ).build()
         }
 
     }
-    var onPlaybackStateChange : (Int, Int) -> Unit = {
+    var onPlaybackStateChange : (Int, Long) -> Unit = {
         a, b ->
     }
-    var onPositionChanged : (Int, Int) -> Unit = {
+    var onPositionChanged : (Long, Long) -> Unit = {
         a, b ->
     }
 
     var mediaSessionConnector : MediaSessionConnector? = null
     init {
 
-        exoPlayer = ExoPlayer.Builder(this).build()
-        exoPlayer!!.addListener(object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                onPlaybackStateChange(playbackState, exoPlayer!!.duration.toInt())
 
-
-            }
-        })
-        onPlaybackStateChange(PlaybackState.STATE_NONE, mediaPlayer!!.duration)
-        timer = Timer()
-            timer!!.scheduleAtFixedRate(object : TimerTask() {
-                override fun run() {
-                    onPositionChanged(mediaPlayer!!.currentPosition, mediaPlayer!!.duration)
-                }
-            }, 0, 100)
     }
 
     /**
@@ -135,31 +164,31 @@ class AudioPlayerService() : Service()  {
         fun getService(): AudioPlayerService = this@AudioPlayerService
     }
 
-    fun getPosition(): Int {
-        return if (mediaPlayer != null) {
-            mediaPlayer!!.currentPosition
+    fun getPosition(): Long {
+        return if (exoPlayer != null) {
+            exoPlayer!!.currentPosition
         } else -1
     }
 
-    fun getDuration(): Int {
-        return if (mediaPlayer != null) {
-            mediaPlayer!!.duration
+    fun getDuration(): Long {
+        return if (exoPlayer != null) {
+            exoPlayer!!.duration
         } else -1
     }
     fun stop() {
-        mediaPlayer!!.stop()
-        onPlaybackStateChange(PlaybackState.STATE_STOPPED, mediaPlayer!!.duration)
+        exoPlayer!!.stop()
+        onPlaybackStateChange(PlaybackState.STATE_STOPPED, exoPlayer!!.duration)
     }
     fun play() {
-        mediaPlayer!!.start()
-        onPlaybackStateChange(PlaybackState.STATE_PLAYING, mediaPlayer!!.duration)
+        exoPlayer!!.play()
+        onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
     }
     override fun startService(service: Intent?): ComponentName? {
         return super.startService(service)
     }
 
-    fun seek(pos: Int) {
-        mediaPlayer!!.seekTo(pos)
+    fun seek(pos: Long) {
+        exoPlayer!!.seekTo(pos)
     }
 
     fun resume() {

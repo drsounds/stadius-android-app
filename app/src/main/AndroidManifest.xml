@@ -107,7 +107,7 @@
             </intent-filter>
         </activity>
 
-        <service android:name=".service.AudioPlayerService">
+        <service android:exported="true" android:name=".service.AudioPlayerService">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
                 <action android:name="android.media.AUDIO_BECOMING_NOISY" />
@@ -115,7 +115,7 @@
             </intent-filter>
         </service>
 
-        <receiver android:name="androidx.media.session.MediaButtonReceiver">
+        <receiver android:exported="true" android:name="androidx.media.session.MediaButtonReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>

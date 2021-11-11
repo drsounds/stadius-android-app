@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.material:material-icons-core:1.0.3@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/75ff714f1f6a75d0f351cc6544eac9b9/transformed/jetified-material-icons-core-1.0.3/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/75ff714f1f6a75d0f351cc6544eac9b9/transformed/jetified-material-icons-core-1.0.3/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/75ff714f1f6a75d0f351cc6544eac9b9/transformed/jetified-material-icons-core-1.0.3/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/59e68a7a0c739f56027e535e1dc03256/transformed/jetified-material-icons-core-1.0.3/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/59e68a7a0c739f56027e535e1dc03256/transformed/jetified-material-icons-core-1.0.3/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/59e68a7a0c739f56027e535e1dc03256/transformed/jetified-material-icons-core-1.0.3/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

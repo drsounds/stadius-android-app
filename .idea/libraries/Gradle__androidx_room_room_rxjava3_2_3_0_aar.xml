@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.room:room-rxjava3:2.3.0@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/75e4cc3cd6bc74ab6b0b0916e5a6f9ee/transformed/jetified-room-rxjava3-2.3.0/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/75e4cc3cd6bc74ab6b0b0916e5a6f9ee/transformed/jetified-room-rxjava3-2.3.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/75e4cc3cd6bc74ab6b0b0916e5a6f9ee/transformed/jetified-room-rxjava3-2.3.0/jars/classes.jar!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/4c6f679e84bef8f27900b8761e4d2ff0/transformed/jetified-room-rxjava3-2.3.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4c6f679e84bef8f27900b8761e4d2ff0/transformed/jetified-room-rxjava3-2.3.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4c6f679e84bef8f27900b8761e4d2ff0/transformed/jetified-room-rxjava3-2.3.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

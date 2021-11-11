@@ -29,8 +29,8 @@ class PlayerViewModel : ViewModel() {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
     var track : MutableLiveData<Enclosure?> = MutableLiveData(null)
-    var position  : MutableLiveData<Int> = MutableLiveData(0)
-    var duration : MutableLiveData<Int> = MutableLiveData(0)
+    var position  : MutableLiveData<Long> = MutableLiveData(0)
+    var duration : MutableLiveData<Long> = MutableLiveData(0)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
@@ -83,7 +83,7 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
-    fun seek(pos : Int) {
+    fun seek(pos : Long) {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.seek(pos)
         }

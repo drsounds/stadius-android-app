@@ -68,7 +68,7 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                             Slider(
                                 value = position!!.toFloat() / duration!!.toFloat(),
                                 onValueChange = { value ->
-                                    playerViewModel.seek((value * duration!!).toInt())
+                                    playerViewModel.seek((value * duration!!).toLong())
                                 }
                             )
                         }
