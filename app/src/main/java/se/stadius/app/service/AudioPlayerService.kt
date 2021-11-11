@@ -232,7 +232,7 @@ class AudioPlayerService() : Service()  {
         play()
     }
     fun pause() {
-        stop()
+        exoPlayer!!.pause()
     }
 
     private val mAudioFocusChangeListener = OnAudioFocusChangeListener { }

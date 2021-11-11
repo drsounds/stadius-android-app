@@ -93,11 +93,13 @@ class PlayerViewModel : ViewModel() {
     fun resume() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.resume()
+            playbackState.value = PlaybackState.STATE_PLAYING
         }
     }
     fun pause() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.pause()
+            playbackState.value = PlaybackState.STATE_PAUSED
         }
 
     }

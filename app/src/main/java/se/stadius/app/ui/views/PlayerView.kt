@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import se.stadius.app.AppState
 import se.stadius.app.R
@@ -81,6 +83,12 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                                 }
                             )
                         }
+                    }
+                    if (track!!.episode!!.name != null) {
+                        Text(track!!.episode!!.name!!, fontWeight=FontWeight.Bold, fontSize=24.sp)
+                    }
+                    if (track!!.episode!!.season != null && track!!.episode!!.season!!.show.name != null) {
+                        Text(track!!.episode!!.season!!.show.name!!, modifier=Modifier.padding(13.dp))
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
