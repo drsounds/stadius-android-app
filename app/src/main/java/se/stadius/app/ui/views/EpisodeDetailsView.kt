@@ -35,11 +35,12 @@ fun EpisodeDetailsView(
     navController: NavController,
     episode : Episode?,
     show: Show?,
+    episodeDetailsViewModel: EpisodeDetailsViewModel,
     playerViewModel: PlayerViewModel
 ) {
     var color by mutableStateOf(playerViewModel.color.value)
     val context = LocalContext.current
-    playerViewModel.color.observe(LocalLifecycleOwner.current) {
+    episodeDetailsViewModel.color.observe(LocalLifecycleOwner.current) {
             value -> color = value
         AppState.backgroundColor.value = value.copy(alpha = 0.1f)
     }
@@ -68,7 +69,12 @@ fun EpisodeDetailsView(
                 AnimatedComponent(10) {
                     GenericHeader(
                         name = null,
-                        imageUrl = episode.imageUrl
+                        imageUrl = episode.imageUrl,
+                        onVibrantColorPaletteGenerated = { colors ->
+                            if (colors != null) {
+                                episodeDetailsViewModel.color.value = Color(colors.getDominantColor(color!!.value.toInt()))
+                            }
+                        }
                     )
                 }
                 if (episode.name != null) {

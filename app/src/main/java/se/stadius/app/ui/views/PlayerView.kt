@@ -49,14 +49,14 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
     }
     playerViewModel.color.observe(LocalLifecycleOwner.current) {
             value -> color = value
-            AppState.backgroundColor.value = value.copy(alpha = 0.1f)
+            AppState.backgroundColor.value = value.copy(alpha = 0.7f)
     }
     if (track != null) {
 
         if (track!!.episode != null) {
             val episode = track!!.episode
             GenericView(
-                color = colorFromHTML(episode!!.color),
+                color = color!!,
                 imageUrl = null,
                 height = 300f,
                 colorScheme = null,
@@ -72,9 +72,9 @@ fun PlayerView(navController: NavController, playerViewModel: PlayerViewModel) {
                     Box(
                         modifier= Modifier.padding(20.dp)
                     ) {
-                        if (episode.imageUrl != null) {
+                        if (episode!!.imageUrl != null) {
                             WebImage(
-                                episode.imageUrl,
+                                episode!!.imageUrl!!,
                                 onVibrantPaletteReceived = { colors ->
                                     if (colors != null) {
                                         playerViewModel.color.value = Color(colors.getDarkMutedColor(color!!.value.toInt()))

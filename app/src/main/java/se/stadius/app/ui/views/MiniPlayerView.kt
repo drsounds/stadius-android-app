@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
@@ -50,13 +53,15 @@ fun MiniPlayerView(navController: NavController, playerViewModel: PlayerViewMode
             Column(
                 modifier = Modifier
                     .padding(0.dp)
+                    .shadow(25.dp)
+                    .clip(RoundedCornerShape(9.dp))
                     .height(50.dp)
                     .fillMaxWidth(1f)
                     .background(color!!)
                     .padding(0.dp)
                     .clickable {
                         navController.navigate("player")
-                    },
+                    }
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically

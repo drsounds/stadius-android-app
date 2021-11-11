@@ -26,8 +26,11 @@ fun WebImage(
 ) {
     val context = LocalContext.current
 
-
-    val painter = rememberImagePainter(url)
+    val imageRequest = ImageRequest.Builder(context)
+        .data(url)
+        .allowHardware(false)
+        .build()
+    val painter = rememberImagePainter(imageRequest)
     Image(
         painter = painter,
         contentDescription = null,
@@ -37,19 +40,14 @@ fun WebImage(
     var color = Color.Gray
     (painter.state as? ImagePainter.State.Success)?.let {
         successState ->
-        LaunchedEffect(Unit) {
-            launch {
-                val image = successState.result.drawable
-                val bitmap = image.toBitmap()
-                Palette.from(bitmap).generate { colors ->
-                    if (colors != null) {
-                        color =
-                            Color(colors.getDarkMutedColor(color.toArgb()))
-                        //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
-                        onVibrantPaletteReceived(colors)
-                    }
-                }
-            }
+        val image = successState.result.drawable
+        val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
+        val colors = Palette.Builder(bitmap).generate()
+        if (colors != null) {
+            color =
+                Color(colors.getDarkMutedColor(color.toArgb()))
+            //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
+            onVibrantPaletteReceived(colors)
         }
     }
 }

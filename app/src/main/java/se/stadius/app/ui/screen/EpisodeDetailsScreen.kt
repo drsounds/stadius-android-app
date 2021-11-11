@@ -37,6 +37,7 @@ fun EpisodeDetailsScreen(
                 navController,
                 episodeDetailsViewModel.episode!!,
                 episodeDetailsViewModel.show!!,
+                episodeDetailsViewModel,
                 playerViewModel
             )
         } else {

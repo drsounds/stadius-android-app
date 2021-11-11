@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import se.stadius.app.AppState
 import se.stadius.app.R
@@ -26,21 +28,22 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
     var color by remember { mutableStateOf(showDetailsViewModel.color.value)}
     showDetailsViewModel.color.observe(LocalLifecycleOwner.current) { c ->
         color = c
-          AppState.backgroundColor.value = c.copy(alpha = 0.1f)
+          AppState.backgroundColor.value = c.copy(alpha = 0.13f)
 
     }
     if (show != null) {
         if (show.color != null) {
-            color = colorFromHTML(show.color!!)
+        //    color = colorFromHTML(show.color!!)
         }
         GenericView(
             color = color!!,
             height = 8f,
             imageUrl = show.imageUrl,
             colorScheme = null,
-            onVibrantColorPaletteGenerated = {
-                    colors ->
-
+            onVibrantColorPaletteGenerated = { colors ->
+                if (colors != null) {
+                    showDetailsViewModel.color.value = Color(colors.getDominantColor(color!!.value.toInt()))
+                }
             }
         ) {
             Column(
@@ -54,6 +57,18 @@ fun ShowDetailsView(navController: NavController, showDetailsViewModel: ShowDeta
                         name = show.name,
                         imageUrl = null
                     )
+                }
+                if (show.name != null) {
+                    AnimatedComponent(20) {
+
+
+                        Text(
+                            show.name,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize=35.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 AnimatedComponent(20) {
 

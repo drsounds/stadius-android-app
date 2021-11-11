@@ -9,18 +9,28 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import coil.compose.rememberImagePainter
 
+@ExperimentalCoilApi
 @Composable
-fun GenericHeader(name: String?, imageUrl: String?) {
+fun GenericHeader(
+    name: String?,
+    imageUrl: String?,
+
+    onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
+) {
 
         Spacer(modifier = Modifier.height(30.dp))
         if (imageUrl != null) {
             Column(modifier = Modifier.padding(13.dp)) {
-                Image(
-                    painter = rememberImagePainter(imageUrl),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f/1f).shadow(5.dp)
+                WebImage(
+                    url = imageUrl,
+                    onVibrantPaletteReceived = {
+                        colors ->
+                        onVibrantColorPaletteGenerated(colors)
+                    }
                 )
             }
         } else {

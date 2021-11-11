@@ -13,8 +13,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -110,7 +113,9 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
         bottomBar = {
             Column {
                 if (playerViewModel.track != null) {
-                    MiniPlayerView(navController, playerViewModel)
+                    Box(modifier = Modifier.padding(13.dp)) {
+                        MiniPlayerView(navController, playerViewModel)
+                    }
                 }
                 BottomNavigationBar(navController)
             }

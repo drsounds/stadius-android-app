@@ -64,7 +64,7 @@ fun GenericView(
                                 brush = Brush.verticalGradient(
                                     colors,
                                     startY = 0f,
-                                    endY = size.height * 0.4f
+                                    endY = 1433f
                                 ),
                                 blendMode = BlendMode.DstIn
                             )
@@ -105,8 +105,9 @@ fun GenericView(
                         onVibrantPaletteReceived = {
                             colors ->
                             if (colors != null) {
-                                endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt()))
+                                endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(alpha=0.5f)
                             }
+                            onVibrantColorPaletteGenerated(colors)
                         }
                     )
 
