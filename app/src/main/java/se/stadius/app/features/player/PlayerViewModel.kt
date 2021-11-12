@@ -25,7 +25,7 @@ class PlayerViewModel : ViewModel() {
     var track : MutableLiveData<Enclosure?> = MutableLiveData(null)
     var position  : MutableLiveData<Long> = MutableLiveData(0)
     var duration : MutableLiveData<Long> = MutableLiveData(0)
-    var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
+    var color : MutableLiveData<Color> = MutableLiveData(Color.Gray)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)

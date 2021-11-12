@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
@@ -66,16 +67,16 @@ fun MiniPlayerView(
                 )
                 Column(
                     verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(0.dp)
+                    modifier = Modifier.padding(0.dp).weight(1f)
                 ) {
                     if (episode.name != null) {
-                        Text(episode.name, modifier=Modifier.padding(5.dp))
+                        Text(episode.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
                     }
                     if (episode.season != null) {
                         val season = episode.season
                         val show = season.show
                         if (show.name != null) {
-                            Text(show.name, modifier=Modifier.padding(5.dp))
+                            Text(show.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
                         }
 
                     }

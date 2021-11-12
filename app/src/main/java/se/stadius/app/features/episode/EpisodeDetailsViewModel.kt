@@ -25,7 +25,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var showUrl by mutableStateOf("")
     var status : MutableLiveData<Int> = MutableLiveData(100)
     var episodeId by mutableStateOf<String>("")
-    var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Transparent)
+    var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
     var selectedSeasonId : MutableLiveData<String?> = MutableLiveData("")
 
     fun colorize(c: Color) {
