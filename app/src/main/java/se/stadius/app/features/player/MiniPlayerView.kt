@@ -51,7 +51,7 @@ fun MiniPlayerView(
                 .padding(0.dp)
                 .shadow(25.dp)
                 .clip(RoundedCornerShape(9.dp))
-                .height(50.dp)
+                .height(70.dp)
                 .fillMaxWidth(1f)
                 .background(color!!)
                 .padding(0.dp)
@@ -100,7 +100,7 @@ fun MiniPlayerView(
                 }
             }
             if (duration > 0 && position > 0) {
-                LinearProgressIndicator(progress = position.toFloat() / duration.toFloat())
+                LinearProgressIndicator(progress = position.toFloat() / duration.toFloat(), modifier = Modifier.height(28.dp))
             }
         }
     }
