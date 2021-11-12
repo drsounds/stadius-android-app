@@ -6,15 +6,19 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
+import android.provider.Settings.Global.getString
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.service.AudioPlayerService
 
@@ -47,6 +51,15 @@ class PlayerViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d
+                    if (context != null) {
+                        val sharedPref = context?.getSharedPreferences("prefs", Context.MODE_PRIVATE) ?: return
+
+                        with (sharedPref.edit()) {
+                            val gson = Gson()
+
+                        }
+
+                    }
                 }
             }
             audioPlayerService!!.load(track.value)

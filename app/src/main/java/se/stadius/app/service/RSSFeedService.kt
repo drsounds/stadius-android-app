@@ -3,6 +3,7 @@ package se.stadius.app.service
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
+import com.google.gson.Gson
 import com.prof.rssparser.Parser
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
@@ -187,6 +188,9 @@ class RSSFeedService {
             }
             show.seasons.add(season)
         }
+
+        val gson = Gson()
+        val jsonData = gson.toJson(show)
         return show
     }
 }
