@@ -28,10 +28,12 @@ class ShowDetailsViewModel : ViewModel() {
         if (this.url == url) return;
         this.url = url
         viewModelScope.launch {
+            GlobalScope.launch(Dispatchers.Main) {
+                status.value = 100
+            }
             var showService = RSSFeedService()
             val podcast =  showService.loadPodcast(url, context)
             GlobalScope.launch(Dispatchers.Main) {
-                status.value = 100
                 show.value = podcast
 
                 if (show.value != null) {
