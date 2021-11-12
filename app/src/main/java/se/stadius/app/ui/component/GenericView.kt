@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -20,12 +21,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.palette.graphics.Palette
 import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
 import se.stadius.app.models.ColorScheme
+import se.stadius.app.utils.PaletteViewModel
 
 
 @Composable
@@ -35,7 +38,8 @@ fun GenericView(
     height: Float = 50f,
     colorScheme: ColorScheme?,
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
-    content: @Composable () -> Unit
+    paletteViewModel: PaletteViewModel = viewModel(),
+    content: @Composable () -> Unit,
 ) {
     var endColor by remember {mutableStateOf(color)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
@@ -44,10 +48,18 @@ fun GenericView(
     var size by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
+    val colors by paletteViewModel.colors.observeAsState()
+    if (colors!!.containsKey(imageUrl)) {
+        endColor = colors!![imageUrl]!!
+    }
+
     Box(
-        modifier=Modifier.verticalScroll(scrollState, true).fillMaxSize(1f).onGloballyPositioned { coordinates ->
-            size = coordinates.size.toSize()
-        }
+        modifier= Modifier
+            .verticalScroll(scrollState, true)
+            .fillMaxSize(1f)
+            .onGloballyPositioned { coordinates ->
+                size = coordinates.size.toSize()
+            }
     ) {
         Box(
             modifier=Modifier.fillMaxSize(1f)
