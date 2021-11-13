@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
+import se.stadius.app.features.storylet.YouTubeStoryletObjectView
 import se.stadius.app.models.StoryletSegment
 import se.stadius.app.ui.component.HTML5StoryletObjectView
-import se.stadius.app.ui.component.YouTubeStoryletObjectView
 import se.stadius.app.ui.component.canvas.CanvasStoryletObjectView
 
 @ExperimentalAnimationApi

@@ -38,6 +38,7 @@ class PlayerViewModel : ViewModel() {
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
+    var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
     @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {
 
@@ -70,6 +71,12 @@ class PlayerViewModel : ViewModel() {
             bound = false
         }
     }
+    fun hideMiniPlayer() {
+        this.isMiniPlayerHidden.value = true
+    }
+    fun showMiniPlayer() {
+        this.isMiniPlayerHidden.value = false
+    }
     fun closePlayer(context: Context) {
         if (bound && audioPlayerService != null) {
             stop()
@@ -100,11 +107,14 @@ class PlayerViewModel : ViewModel() {
             }
         }
     }
+    @DelicateCoroutinesApi
     fun loadPlayerItem(playerItem : PlayerItem, pos : Long, context : Context) {
         this.playerItem.value = playerItem
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
-        context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        if (!bound) {
+            context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        }
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.load(playerItem)
         }

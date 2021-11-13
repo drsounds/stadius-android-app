@@ -41,6 +41,9 @@ import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
+import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
+import se.stadius.app.features.storylet.StoryletScreen
+import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
@@ -119,6 +122,9 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
         bottomBar = {
             Column {
                 Box(modifier = Modifier.padding(13.dp)) {
+                    MiniStoryletPlayerScreen(navController, storyletViewModel)
+                }
+                Box(modifier = Modifier.padding(13.dp)) {
                     MiniPlayerScreen(navController, playerViewModel)
                 }
                 BottomNavigationBar(navController)
@@ -136,18 +142,24 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 "browse",
             ) {
                 browseViewModel.load()
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)
             }
             composable(
                 "search",
             ) {
                 searchViewModel.load()
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 SearchScreen(navController, searchViewModel)
             }
             composable(
                 "library",
             ) {
                 libraryViewModel.load()
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 LibraryScreen(navController, libraryViewModel)
             }
             composable(
@@ -162,6 +174,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(charset("UTF-8"))
                 showDetailsViewModel.loadURL(url, LocalContext.current)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 ShowDetailsScreen(
                     navController,
                     showDetailsViewModel
@@ -182,6 +196,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     charset("UTF-8")
                 )
                 enclosureViewModel.loadUrl(url)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.hideMiniPlayer()
                 EnclosureScreen(
                     navController = navController,
                     model = enclosureViewModel
@@ -201,6 +217,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             ) {
 
                 navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
                 val url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(
@@ -226,6 +243,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             composable(
                 "player"
             ) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
                 PlayerScreen(navController, playerViewModel)
             }
             composable(
@@ -243,7 +262,9 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     charset("UTF-8")
                 )
                 var context = LocalContext.current
-                storyletViewModel.loadStorylet(url)
+                storyletViewModel.loadStorylet(url, 0, context)
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
                 StoryletScreen(
                     navController = navController,
                     model = storyletViewModel

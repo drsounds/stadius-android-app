@@ -17,28 +17,35 @@ import com.google.accompanist.pager.rememberPagerState
 import kotlinx.coroutines.runBlocking
 import se.stadius.app.models.Storylet
 import se.stadius.app.ui.component.GenericView
-import se.stadius.app.ui.screen.StoryletViewModel
 
 
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
 @Composable
-fun StoryletView(navController: NavController, storylet : Storylet) {
-    val pagerState = rememberPagerState()
+fun StoryletView(
+    navController: NavController,
+    storylet: Storylet,
+    currentPage: Int,
+    onReportPosition : (Int) -> Unit,
+
+) {
+    val pagerState = rememberPagerState(currentPage)
     HorizontalPager(
         count = storylet.segments.count(),
         state = pagerState,
-        modifier = Modifier.fillMaxSize(1f)
+        modifier = Modifier.fillMaxSize(1f),
+
     ) { page ->
         StoryletSegmentView(
             navController,
             storyletSegment = storylet.segments[page],
-            isCurrent = pagerState.currentPage == page,
+            isCurrent = currentPage == page,
             onSegmentFinished = {
                 runBlocking {
-                    if (pagerState.currentPage + 1 < pagerState.pageCount) {
+                    if (currentPage + 1 < pagerState.pageCount) {
                         pagerState.scrollToPage(pagerState.currentPage + 1)
                     }
+                    onReportPosition(currentPage + 1)
                 }
             }
         )

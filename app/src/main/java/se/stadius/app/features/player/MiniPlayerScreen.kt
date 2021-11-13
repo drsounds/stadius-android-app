@@ -36,8 +36,9 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
     val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)
+    val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current
-    if (item != null && color != null) {
+    if (item != null && color != null && !isMiniPlayerHidden) {
         MiniPlayerView(
             navController,
             playbackState!!,

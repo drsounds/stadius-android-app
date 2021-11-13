@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.storylet
  
 
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -30,9 +30,20 @@ import se.stadius.app.ui.views.StoryletView
 fun StoryletScreen(navController: NavController, model : StoryletViewModel = viewModel()) {
     val status by model.status.observeAsState()
     val storylet by model.storylet.observeAsState()
+    val position by model.position.observeAsState(0)
+
     if (status == 200) {
         if (storylet != null) {
-            StoryletView(navController, storylet!!)
+            StoryletView(
+                navController,
+                storylet!!,
+
+                onReportPosition = {
+                    position ->
+                    model.reportPosition(position)
+                },
+                currentPage = position!!
+            )
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
                 Text("An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
@@ -49,25 +60,4 @@ fun StoryletScreen(navController: NavController, model : StoryletViewModel = vie
     }
 
 
-}
-
-class StoryletViewModel() : ViewModel() {
-    var dispatcher = Dispatchers.IO
-    var status : MutableLiveData<Int> = MutableLiveData(100)
-    var storylet : MutableLiveData<Storylet> = MutableLiveData(null)
-    fun loadStorylet(url: String) {
-        status.value = 100
-        viewModelScope.launch(dispatcher) {
-            val story = StoryletService().getStorylet(url)
-            GlobalScope.launch(Dispatchers.Main) {
-                storylet.value = story
-                if (storylet.value != null) {
-                    status.value = 200
-                } else {
-                    status.value = 500
-                }
-
-            }
-        }
-    }
 }
