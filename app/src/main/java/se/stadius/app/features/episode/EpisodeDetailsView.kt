@@ -53,6 +53,11 @@ fun EpisodeDetailsView(
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
+        Row(
+            modifier=Modifier.height(80.dp)
+        ) {
+
+        }
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)

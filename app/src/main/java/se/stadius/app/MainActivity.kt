@@ -36,9 +36,13 @@ import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import se.stadius.app.features.library.LibraryScreen
+import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.search.SearchScreen
+import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
@@ -133,25 +137,26 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "view/?uri={uri}",
+            startDestination = "view/?uri={uri}&q={q}",
             modifier = Modifier
                 .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
             composable(
-                "view/?uri={uri}",
+                "view/?uri={uri}&q={q}",
                 arguments = listOf(
-                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:browse".toByteArray()) }
+                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:browse".toByteArray()) },
+                    navArgument("q") { defaultValue = "" }
                 )
-
             ) {
                 navBackStackEntry ->
                 var encodedUri = navBackStackEntry.arguments?.getString("uri")
+                var q = navBackStackEntry.arguments?.getString("q")
                 var decodedUri = Base64.getDecoder().decode(encodedUri).toString(
                     charset("UTF-8")
                 )
 
-                browseViewModel.load(decodedUri)
+                browseViewModel.load(decodedUri, q!!)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)

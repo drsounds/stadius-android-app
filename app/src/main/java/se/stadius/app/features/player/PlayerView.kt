@@ -51,6 +51,11 @@ fun PlayerView(
         height = 300f,
         colorScheme = null
     ) {
+        Row(
+            modifier=Modifier.height(80.dp)
+        ) {
+
+        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center

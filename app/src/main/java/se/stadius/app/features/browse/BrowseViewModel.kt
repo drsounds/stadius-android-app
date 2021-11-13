@@ -18,16 +18,18 @@ class BrowseViewModel : ViewModel() {
     var status : MutableLiveData<Int> = MutableLiveData(100)
     var canvasObject : MutableLiveData<CanvasObject?> = MutableLiveData(null)
     var url by mutableStateOf("")
+    var q by mutableStateOf("")
     @DelicateCoroutinesApi
-    fun load(uriString : String = "stadius:view:browse") {
-        if (uriString == url) {
+    fun load(uriString : String = "stadius:view:browse", q : String = "") {
+        if (uriString == url && q == this.q) {
             return
         }
         url = uriString
+        this.q = q
         val path = uriString.replaceFirst("stadius:view:", "").replace(":", "/")
         viewModelScope.launch(dispatcher) {
 
-            val obj = BrowseService().getBrowse("https://spacious.neocities.org/stadius/${path}.json")
+            val obj = BrowseService().getBrowse("https://api.nplay.se/${path}.json?q=" + q)
             GlobalScope.launch(Dispatchers.Main) {
                 canvasObject.value = obj
                 status.value = 100

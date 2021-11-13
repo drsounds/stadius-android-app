@@ -5,12 +5,14 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.remember
 import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import java.util.*
 
 fun navigateStadiusUri(
     navController: NavController,
     uri : String,
-    context : Context
+    context : Context,
+    q : String = ""
 ) {
     if (uri.startsWith("rss:")) {
         val rssHttp = uri.replaceFirst("rss:", "https:")
@@ -18,11 +20,13 @@ fun navigateStadiusUri(
         navController.navigate(navUri)
     } else if (uri.startsWith("stadius:")) {
         val parts = uri.split(':')
-        if (parts[1] == "view") {
-            val encodedUri = Base64.getEncoder().encodeToString(uri.toByteArray())
-            navController.navigate("view/?uri=$encodedUri")
-        }
-        if (parts[1] == "show") {
+        if (parts[1] == "search") {
+            val query = uri.replaceFirst("stadius:search:", "")
+            navController.navigate("view/?uri=" + Base64.getEncoder().encodeToString("search".toByteArray()) + "&q=$query")
+        } else if (parts[1] == "view") {
+            val encodedUri = Base64.getEncoder().encodeToString(uri.replaceFirst("stadius:", "").toByteArray())
+            navController.navigate("view/?uri=$encodedUri&q=$q")
+        } else if (parts[1] == "show") {
             val showId = parts[2]
             if (parts.count() > 3) {
                 val subId = parts[4]
