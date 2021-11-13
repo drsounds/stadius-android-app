@@ -31,16 +31,16 @@ import se.stadius.app.ui.views.PlayerView
 fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(0)
     val duration by model.duration.observeAsState(0)
-    val track by model.track.observeAsState(null)
+    val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)
-    if (track != null && color != null) {
+    if (item != null && color != null) {
         PlayerView(
             navController,
             playbackState,
             duration!!,
             position!!,
-            track!!,
+            item!!,
             color!!,
             onTogglePlayPause = {
                 playerViewModel.togglePlayPause()

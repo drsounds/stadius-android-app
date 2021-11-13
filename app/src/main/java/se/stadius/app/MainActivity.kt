@@ -29,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
                 startUri = "show/${encodedUri}";
             }
         }
+        playerViewModel.loadState(this)
         setContent {
             StadiusTheme {
                 var bColor by remember { mutableStateOf(Color.Transparent) }
@@ -106,6 +108,7 @@ val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 
+@ExperimentalCoilApi
 @ExperimentalComposeUiApi
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
@@ -115,10 +118,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     Scaffold(
         bottomBar = {
             Column {
-                if (playerViewModel.track != null) {
-                    Box(modifier = Modifier.padding(13.dp)) {
-                        MiniPlayerScreen(navController, playerViewModel)
-                    }
+                Box(modifier = Modifier.padding(13.dp)) {
+                    MiniPlayerScreen(navController, playerViewModel)
                 }
                 BottomNavigationBar(navController)
             }

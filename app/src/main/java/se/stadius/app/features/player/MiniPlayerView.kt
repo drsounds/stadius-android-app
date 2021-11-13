@@ -27,6 +27,7 @@ import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
+import se.stadius.app.models.PlayerItem
 import se.stadius.app.playerViewModel
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.utils.colorFromHTML
@@ -38,70 +39,78 @@ import se.stadius.app.utils.colorFromHTML
 fun MiniPlayerView(
     navController: NavController,
     playbackState: Int,
-    track: Enclosure,
+    item: PlayerItem,
     color: Color,
     duration: Long,
     position: Long,
-    onTogglePlayPause : () -> Unit
+    onTogglePlayPause : () -> Unit,
+    onClose: () -> Unit
 ) {
-    if (track.episode != null) {
-        val episode = track.episode!!
-        Column(
-            modifier = Modifier
-                .padding(0.dp)
-                .shadow(25.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .height(50.dp)
-                .fillMaxWidth(1f)
-                .background(color!!)
-                .padding(0.dp)
-                .clickable {
-                    navController.navigate("player")
-                }
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                WebImage(
-                    url = episode.imageUrl!!
-                )
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(0.dp).weight(1f)
-                ) {
-                    if (episode.name != null) {
-                        Text(episode.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
-                    }
-                    if (episode.season != null) {
-                        val season = episode.season
-                        val show = season.show
-                        if (show.name != null) {
-                            Text(show.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
-                        }
-
-                    }
-                }
-                IconButton(onClick = {
-                    onTogglePlayPause()
-                }) {
-                    if (playbackState == PlaybackState.STATE_PLAYING) {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_pause),
-                            "pause",
-                            modifier=Modifier.size(258.dp)
-                        )
-                    } else {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_play),
-                            "play",
-                            modifier=Modifier.size(258.dp)
-                        )
-                    }
-                }
+    Column(
+        modifier = Modifier
+            .padding(0.dp)
+            .shadow(25.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .height(50.dp)
+            .fillMaxWidth(1f)
+            .background(color)
+            .padding(0.dp)
+            .clickable {
+                navController.navigate("player")
             }
-            if (duration > 0 && position > 0) {
-                LinearProgressIndicator(progress = position.toFloat() / duration.toFloat())
+
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = {
+                onClose()
+            }) {
+                Icon(
+                    painter = painterResource(android.R.drawable.ic_menu_close_clear_cancel),
+                    "close",
+                    modifier = Modifier.size(258.dp)
+                )
+            }
+            WebImage(
+                url = item.imageUrl!!
+            )
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .padding(0.dp)
+                    .weight(1f)
+            ) {
+                Text(item.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+
+                Text(item.contextName, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+
+
+            }
+            IconButton(onClick = {
+                onTogglePlayPause()
+            }) {
+                if (playbackState == PlaybackState.STATE_PLAYING) {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_pause),
+                        "pause",
+                        modifier=Modifier.size(258.dp)
+                    )
+                } else {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_play),
+                        "play",
+                        modifier=Modifier.size(258.dp)
+                    )
+                }
             }
         }
+        if (duration > 0 && position > 0) {
+            LinearProgressIndicator(
+                progress = position.toFloat() / duration.toFloat(),
+                modifier = Modifier.weight(0.15f)
+            )
+        }
     }
+
 }

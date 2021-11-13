@@ -21,8 +21,6 @@ data class Episode(
     val uri : String?
 
 ) {
-    val soundbites: MutableList<Soundbite> = mutableListOf()
+    
     val enclosures: MutableList<Enclosure> = mutableListOf()
-    val creators: MutableList<Creator> = mutableListOf()
-    val persons: MutableList<Person> = mutableListOf()
 }

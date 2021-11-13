@@ -1,7 +1,8 @@
 import se.stadius.app.models.Enclosure
+import se.stadius.app.models.PlayerItem
 
 data class PlayerState(
-    var enclosure : Enclosure? = null,
-    var position : Long = 0,
-    var duration : Long = 0
+    var item : PlayerItem,
+    var position : Long,
+    var duration : Long
 )

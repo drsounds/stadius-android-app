@@ -6,7 +6,7 @@ import android.os.IBinder
 import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.os.Binder
-import se.stadius.app.models.Enclosure
+import se.stadius.app.models.PlayerItem
 import java.util.*
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
@@ -41,9 +41,6 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 
 import android.os.Build
-
-
-
 
 
 class AudioPlayerService() : Service()  {
@@ -85,7 +82,7 @@ class AudioPlayerService() : Service()  {
     private var playbackState: Int = 0
     private val binder = LocalBinder()
     var timer : Timer? = null
-    var track : Enclosure? = null
+    var track : PlayerItem? = null
     var exoPlayer : ExoPlayer? = null
     var mediaItem : MediaItem? = null
     val noisyReceiver = object : BroadcastReceiver() {
@@ -113,13 +110,13 @@ class AudioPlayerService() : Service()  {
         MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
         return super.onStartCommand(intent, flags, startId)
     }
-    fun load(track : Enclosure?) {
+    fun load(track : PlayerItem?) {
         this.track = track
         if (exoPlayer != null) {
             exoPlayer!!.stop()
         }
         if (track != null) {
-            mediaItem = MediaItem.fromUri(Uri.parse(track.url))
+            mediaItem = MediaItem.fromUri(Uri.parse(track.mediaUrl))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
             mediaSessionCompat!!.setPlaybackState(
                 PlaybackStateCompat.Builder()
@@ -133,7 +130,6 @@ class AudioPlayerService() : Service()  {
             mediaSessionCompat!!.isActive = true
             exoPlayer!!.setMediaItem(mediaItem!!)
             exoPlayer!!.prepare()
-            exoPlayer!!.play()
             onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
             // Create a MediaStyle object and supply your media session token to it.
             val token: MediaSessionCompat.Token = mediaSessionCompat!!.getSessionToken()

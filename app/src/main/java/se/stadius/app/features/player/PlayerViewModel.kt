@@ -14,26 +14,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
+import se.stadius.app.models.PlayerItem
 import se.stadius.app.service.AudioPlayerService
 
 
 class PlayerViewModel : ViewModel() {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
-    var track : MutableLiveData<Enclosure?> = MutableLiveData(null)
+    var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
     var position  : MutableLiveData<Long> = MutableLiveData(0)
+    var startPosition : MutableLiveData<Long> = MutableLiveData(0)
     var duration : MutableLiveData<Long> = MutableLiveData(0)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Gray)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
+    @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {
 
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -52,24 +57,12 @@ class PlayerViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d
-                    if (context != null) {
-                        val sharedPref = context?.getSharedPreferences("prefs", Context.MODE_PRIVATE)
-
-                        with (sharedPref!!.edit()) {
-                            val gson = Gson()
-                            val playerState = PlayerState(
-                                position = pos,
-                                duration = d,
-                                enclosure = track.value
-                            )
-                            val json = gson.toJson(playerState)
-                            putString("playerState", json)
-                        }
-
-                    }
+                    saveState(pos, d, context!!)
                 }
             }
-            audioPlayerService!!.load(track.value)
+            if (playerItem.value != null) {
+                audioPlayerService!!.load(playerItem.value!!)
+            }
             bound = true
         }
 
@@ -77,19 +70,98 @@ class PlayerViewModel : ViewModel() {
             bound = false
         }
     }
-    fun playTrack(track : Enclosure?, context : Context) {
-        this.track.value = track
+    fun closePlayer(context: Context) {
+        if (bound && audioPlayerService != null) {
+            stop()
+            playerItem.value = null
+            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+            if (sharedPref != null) {
+                with(sharedPref.edit()) {
+                    remove("stadius:player")
+                    apply()
+                }
+            }
+        }
+    }
+    fun saveState(pos : Long, duration: Long, context: Context) {
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+
+        with (sharedPref!!.edit()) {
+            if (playerItem.value != null) {
+                val gson = Gson()
+                val playerState = PlayerState(
+                    position = pos,
+                    duration = duration,
+                    item = playerItem.value!!
+                )
+                val json = gson.toJson(playerState)
+                putString("stadius:player", json)
+                apply()
+            }
+        }
+    }
+    fun loadPlayerItem(playerItem : PlayerItem, pos : Long, context : Context) {
+        this.playerItem.value = playerItem
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         if (bound && audioPlayerService != null) {
-            audioPlayerService!!.load(track)
+            audioPlayerService!!.load(playerItem)
         }
 
+    }
+    fun playTrack(track : Enclosure?, context : Context) {
+        this.playerItem.value = PlayerItem(
+            name = track!!.episode!!.name!!,
+            authorName = "",
+            authorUri = "",
+            uri = track.episode!!.uri!!,
+            contextName =  track.episode!!.season!!.show!!.name!!,
+            contextUri =  track.episode!!.season!!.show!!.name!!,
+            imageUrl = track.episode!!.season!!.show!!.imageUrl!!,
+            mediaUrl = track!!.url!!,
+            mediaContentType = track!!.contentType
+        )
+
+        val i = Intent(context, AudioPlayerService::class.java)
+        this.context = context
+        context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        if (audioPlayerService != null && playerItem.value != null) {
+            audioPlayerService!!.load(playerItem.value)
+            audioPlayerService!!.play()
+        }
+
+    }
+    fun loadState(context: Context) {
+
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+        if (sharedPref != null) {
+            val jsonPlayerState = sharedPref!!.getString("stadius:player", null)
+            if (jsonPlayerState != null) {
+                val gson = Gson()
+                val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
+                if (playerState != null) {
+                    loadPlayerItem(playerState!!.item, playerState.position, context)
+                    startPosition.value = playerState!!.position
+                    position.value = playerState!!.position
+                    duration.value = playerState!!.duration
+                    playbackState.value = PlaybackState.STATE_PAUSED
+
+                }
+            }
+        }
+    }
+    init {
     }
     fun play() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.play()
+            if (startPosition.value != null) {
+                if (startPosition.value!! > 0) {
+                    seekTo(startPosition.value!!)
+                    startPosition.value = 0
+                }
+            }
         }
     }
     fun stop() {
@@ -107,6 +179,12 @@ class PlayerViewModel : ViewModel() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.resume()
             playbackState.value = PlaybackState.STATE_PLAYING
+            if (startPosition.value != null) {
+                if (startPosition.value!! > 0) {
+                    seekTo(startPosition.value!!)
+                    startPosition.value = 0
+                }
+            }
         }
     }
     fun pause() {

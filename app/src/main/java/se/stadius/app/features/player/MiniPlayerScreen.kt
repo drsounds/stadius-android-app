@@ -12,6 +12,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -30,21 +31,25 @@ import se.stadius.app.ui.views.PlayerView
 @ExperimentalCoilApi
 @Composable
 fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
-    val position by model.position.observeAsState(0)
-    val duration by model.duration.observeAsState()
-    val track by model.track.observeAsState(null)
+    val position by model.position.observeAsState(1)
+    val duration by model.duration.observeAsState(2)
+    val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val playbackState by model.playbackState.observeAsState(0)
-    if (track != null && color != null) {
+    val context = LocalContext.current
+    if (item != null && color != null) {
         MiniPlayerView(
             navController,
             playbackState!!,
-            track!!,
+            item!!,
             color!!,
             duration!!,
             position!!,
             onTogglePlayPause = {
                 playerViewModel.togglePlayPause()
+            },
+            onClose = {
+                playerViewModel.closePlayer(context)
             }
         )
     }

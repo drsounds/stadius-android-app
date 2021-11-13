@@ -15,7 +15,7 @@ import se.stadius.app.AppState
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
-import se.stadius.app.service.RSSFeedService
+import se.stadius.app.repositories.ShowRepository
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
@@ -41,7 +41,7 @@ class EpisodeDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = RSSFeedService()
+            var showService = ShowRepository()
 
             val podcast = showService.loadPodcast(showUrl, context)
             GlobalScope.launch(Dispatchers.Main) {
