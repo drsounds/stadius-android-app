@@ -21,28 +21,33 @@ data class Episode(
     val imageUrl: String?,
     @ColumnInfo(name = "color")
     val color: String?,
+    @Relation(
+        parentColumn = "uuid",
+        entityColumn = "seasonId"
+    )
     val season: Season?,
     @ColumnInfo(name = "url")
     val url : String?,
-    val published : Date?,
     val image: ImageBitmap?,
     @Relation(
-        parentColumn = "sponsorId",
-        entityColumn = "episodeId"
+        parentColumn = "id",
+        entityColumn = "sponsorId"
     )
     var sponsor : Sponsor?,
     @Relation(
         parentColumn = "uuid",
-        entityColumn = "episodeId"
+        entityColumn = "eligiblityId"
     )
     var eligibility: Eligibility?,
     @Relation(
-        parentColumn = "locationId",
-        entityColumn = "episodeId"
+        parentColumn = "uuid",
+        entityColumn = "locationId"
     )
     var location: Location?,
     @ColumnInfo(name = "url")
-    val uri : String?
+    val uri : String?,
+    @ColumnInfo(name="pubDate")
+    val published : Date?
 
 ) {
     val soundbites: MutableList<Soundbite> = mutableListOf()

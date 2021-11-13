@@ -102,5 +102,6 @@ dependencies {
     implementation "androidx.room:room-paging:2.4.0-beta01"
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
     implementation 'androidx.palette:palette-ktx:1.0.0'
+    implementation 'javax.inject:javax.inject:1'
     implementation "androidx.compose.runtime:runtime-livedata:$compose_version"
 }
