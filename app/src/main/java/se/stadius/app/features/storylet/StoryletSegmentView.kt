@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.storylet
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -7,11 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import se.stadius.app.features.storylet.YouTubeStoryletObjectView
 import se.stadius.app.models.StoryletSegment
-import se.stadius.app.ui.component.HTML5StoryletObjectView
-import se.stadius.app.ui.component.canvas.CanvasStoryletObjectView
-
 @ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable

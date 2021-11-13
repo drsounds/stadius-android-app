@@ -34,7 +34,9 @@ class StoryletViewModel() : ViewModel() {
     fun hideMiniPlayer() {
         this.isMiniPlayerHidden.value = true
     }
-
+    fun closePlayer() {
+        this.storylet.value = null
+    }
     fun loadStorylet(url: String, pos: Int = 0, context: Context) {
         status.value = 100
         playerViewModel.closePlayer(context)

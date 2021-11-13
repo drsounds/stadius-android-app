@@ -228,6 +228,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
 
                 navBackStackEntry ->
                 playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 val url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(

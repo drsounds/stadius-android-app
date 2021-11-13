@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.storylet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

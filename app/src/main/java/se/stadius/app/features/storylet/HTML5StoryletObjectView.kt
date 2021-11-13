@@ -1,4 +1,4 @@
-package se.stadius.app.ui.component
+package se.stadius.app.features.storylet
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration
@@ -12,14 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import se.stadius.app.models.StoryletObject
-import se.stadius.app.models.StoryletSegment
-import android.view.InputDevice
-
-import android.view.MotionEvent
-
-import android.os.SystemClock
-import android.webkit.WebSettings.FORCE_DARK_OFF
-import android.webkit.WebSettings.FORCE_DARK_ON
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController

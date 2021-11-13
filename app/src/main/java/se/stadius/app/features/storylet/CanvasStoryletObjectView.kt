@@ -1,31 +1,13 @@
-package se.stadius.app.ui.component.canvas
-
-import androidx.compose.foundation.verticalScroll
+package se.stadius.app.features.storylet
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.ViewModel
-import se.stadius.app.ui.component.GenericView
-
-
 import android.annotation.SuppressLint
-import android.view.ViewGroup
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import se.stadius.app.models.StoryletObject
-import se.stadius.app.models.StoryletSegment
-import android.view.InputDevice
-
-import android.view.MotionEvent
-
-import android.os.SystemClock
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Text
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
