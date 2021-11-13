@@ -191,6 +191,11 @@ class RSSFeedService {
 
         val gson = Gson()
         val jsonData = gson.toJson(show)
+        val sharedPref = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+        with (sharedPref.edit()) {
+            putString(url, jsonData)
+            apply()
+        }
         return show
     }
 }

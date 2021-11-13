@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import PlayerState
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -52,11 +53,17 @@ class PlayerViewModel : ViewModel() {
                     position.value = pos
                     duration.value = d
                     if (context != null) {
-                        val sharedPref = context?.getSharedPreferences("prefs", Context.MODE_PRIVATE) ?: return
+                        val sharedPref = context?.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 
-                        with (sharedPref.edit()) {
+                        with (sharedPref!!.edit()) {
                             val gson = Gson()
-
+                            val playerState = PlayerState(
+                                position = pos,
+                                duration = d,
+                                enclosure = track.value
+                            )
+                            val json = gson.toJson(playerState)
+                            putString("playerState", json)
                         }
 
                     }
