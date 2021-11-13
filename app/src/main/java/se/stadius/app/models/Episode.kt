@@ -18,7 +18,9 @@ data class Episode(
     var sponsor : Sponsor?,
     var eligibility: Eligibility?,
     var location: Location?,
-    val uri : String?
+    val uri : String?,
+    var position : Long = 0,
+    var duration : Long = 0
 
 ) {
     

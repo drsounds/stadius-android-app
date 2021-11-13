@@ -1,7 +1,9 @@
 package se.stadius.app.repositories
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.prof.rssparser.Parser
 import se.stadius.app.R
@@ -165,6 +167,7 @@ class ShowRepository {
                     val format = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH)
                     published = format.parse(item.pubDate!!)
                 }
+
                 val episode = Episode(
                     number = i,
                     id = item.guid,
@@ -180,7 +183,15 @@ class ShowRepository {
                     location = null,
                     image = null,
                     uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
+
                 )
+                val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+                if (sharedPref != null) {
+                    val position = sharedPref.getLong(episode.uri + ":position", 0)
+                    episode.position = position
+                    val duration = sharedPref.getLong(episode.uri + ":duration", 0)
+                    episode.duration = duration
+                }
                 for (_enclosure in item.enclosures) {
                     val enclosure = Enclosure(
                         name = "",

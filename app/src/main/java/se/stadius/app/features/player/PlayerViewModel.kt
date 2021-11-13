@@ -103,6 +103,8 @@ class PlayerViewModel : ViewModel() {
                 )
                 val json = gson.toJson(playerState)
                 putString("stadius:player", json)
+                putLong("${playerItem.value!!.uri}:position", pos)
+                putLong("${playerItem.value!!.uri}:duration", duration)
                 apply()
             }
         }
@@ -135,10 +137,15 @@ class PlayerViewModel : ViewModel() {
 
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
-        context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        if (!bound) {
+            context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        }
         if (audioPlayerService != null && playerItem.value != null) {
             audioPlayerService!!.load(playerItem.value)
             audioPlayerService!!.play()
+            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+            val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
+            seekTo(position)
         }
 
     }

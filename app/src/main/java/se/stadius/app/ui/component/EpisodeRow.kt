@@ -1,8 +1,10 @@
 package se.stadius.app.ui.component
 
+import android.widget.ProgressBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Divider
+import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +20,18 @@ import java.time.format.FormatStyle
 import java.util.*
 
 @Composable
-fun EpisodeRow(navController: NavController, id: String?, name: String?, description: String?, imageUrl: String?, published: Date?, url : String?, showUrl: String?) {
+fun EpisodeRow(
+    navController: NavController,
+    id: String?,
+    name: String?,
+    description: String?,
+    imageUrl: String?,
+    published: Date?,
+    duration: Long,
+    position: Long,
+    url: String?,
+    showUrl: String?
+) {
     Column(
         modifier=Modifier.clickable {
             navController.navigate(
@@ -46,6 +59,15 @@ fun EpisodeRow(navController: NavController, id: String?, name: String?, descrip
                     DateDisplay(published)
                 }
 
+            }
+        }
+        if (position > 0 && duration > 0) {
+            Box(
+                modifier=Modifier.padding(13.dp)
+            ) {
+                LinearProgressIndicator(
+                    progress = position.toFloat() / duration.toFloat()
+                )
             }
         }
         if (description != null) {
