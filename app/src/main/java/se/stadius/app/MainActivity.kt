@@ -133,15 +133,25 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "browse",
+            startDestination = "view/?uri={uri}",
             modifier = Modifier
                 .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
             composable(
-                "browse",
+                "view/?uri={uri}",
+                arguments = listOf(
+                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:browse".toByteArray()) }
+                )
+
             ) {
-                browseViewModel.load()
+                navBackStackEntry ->
+                var encodedUri = navBackStackEntry.arguments?.getString("uri")
+                var decodedUri = Base64.getDecoder().decode(encodedUri).toString(
+                    charset("UTF-8")
+                )
+
+                browseViewModel.load(decodedUri)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)

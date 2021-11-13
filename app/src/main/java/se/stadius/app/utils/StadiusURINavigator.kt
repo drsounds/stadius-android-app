@@ -18,6 +18,10 @@ fun navigateStadiusUri(
         navController.navigate(navUri)
     } else if (uri.startsWith("stadius:")) {
         val parts = uri.split(':')
+        if (parts[1] == "view") {
+            val encodedUri = Base64.getEncoder().encodeToString(uri.toByteArray())
+            navController.navigate("view/?uri=$encodedUri")
+        }
         if (parts[1] == "show") {
             val showId = parts[2]
             if (parts.count() > 3) {
