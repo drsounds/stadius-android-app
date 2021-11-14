@@ -17,8 +17,25 @@ data class Show (
     val privacyPolicyUrl: String?, // URL to privacy policy page
     val termsOfUseUrl: String?, // URL to the publisher's terms of use
     val uri : String?,
-    val received : Date = Date()
+    val received : Date = Date(),
 ) {
+    fun toSavedObject() : SavedObject {
+        return SavedObject(
+            name=this.name!!,
+            description = this.description!!,
+            imageUrl = this.imageUrl!!,
+            added = Date(),
+            pubDate = Date(),
+            uri = this.uri!!,
+            number = 0,
+            isPlayLater = false,
+            isFavorite = false,
+            parentId = "",
+            position = 0,
+            duration = 0,
+            type = "show"
+        )
+    }
     val memberships : MutableList<Membership> = mutableListOf()
     val episodes : MutableList<Episode> = mutableListOf()
     val seasons : MutableList<Season> = mutableListOf()

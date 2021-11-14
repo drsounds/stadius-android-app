@@ -29,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.features.browse.BrowseScreen
@@ -54,6 +55,7 @@ import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
 
 var globalNavController : NavController? = null
+var db : AppDatabase? = null
 
 class MainActivity : ComponentActivity() {
     @ExperimentalComposeUiApi
@@ -61,6 +63,10 @@ class MainActivity : ComponentActivity() {
     @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        db = Room.databaseBuilder(
+                applicationContext,
+            AppDatabase::class.java, "database-name"
+        ).build()
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null

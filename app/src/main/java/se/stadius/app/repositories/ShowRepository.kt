@@ -7,6 +7,7 @@ import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.prof.rssparser.Parser
 import se.stadius.app.R
+import se.stadius.app.db
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -33,14 +34,19 @@ class ShowRepository {
             .build()
         val channel = parser.getChannel(url)
         val imageUrl = channel.image?.url
+        val guid = channel.guid
         val image : ImageBitmap? = null
+        var uri =  "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray())
+        if (guid != null) {
+            uri ="stadius:show:" + Base64.getEncoder().encodeToString(guid.toByteArray())
+        }
         val show = Show(
             name = channel.title,
             description = channel.description,
             imageUrl = imageUrl,
             color = channel.color,
             url = url,
-            uri = "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray()),
+            uri = uri,
             membershipUrl = "",
             tokenUrl = "",
             privacyPolicyUrl = "",
@@ -49,6 +55,13 @@ class ShowRepository {
             publisher = null,
             received = Date()
         )
+        if (db != null) {
+            var savedObject = db!!.favoriteDao().getSavedObjectByUri(show.uri!!)
+            if (savedObject == null) {
+                savedObject = show.toSavedObject()
+                db!!.favoriteDao().insertAll(savedObject)
+            }
+        }
         channel.articles.sortWith {
             a, b ->
             if (a.getPubDate() != null && b.getPubDate() != null) {
@@ -185,6 +198,13 @@ class ShowRepository {
                     uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
 
                 )
+                if (db != null) {
+                    var savedObject = db!!.favoriteDao().getSavedObjectByUri(episode.uri!!)
+                    if (savedObject == null) {
+                        savedObject = episode.toSavedObject()
+                        db!!.favoriteDao().insertAll(savedObject)
+                    }
+                }
                 val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                 if (sharedPref != null) {
                     val position = sharedPref.getLong(episode.uri + ":position", 0)

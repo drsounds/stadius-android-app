@@ -5,6 +5,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.session.PlaybackState
 import android.os.IBinder
 import android.provider.Settings.Global.getString
@@ -12,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.core.content.ContextCompat.getSystemService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
@@ -22,12 +26,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import se.stadius.app.db
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.PlayerItem
+import se.stadius.app.models.SavedObject
 import se.stadius.app.service.AudioPlayerService
+import java.util.*
 
 
-class PlayerViewModel : ViewModel() {
+class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
     var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
@@ -105,7 +112,33 @@ class PlayerViewModel : ViewModel() {
                 putString("stadius:player", json)
                 putLong("${playerItem.value!!.uri}:position", pos)
                 putLong("${playerItem.value!!.uri}:duration", duration)
+
                 apply()
+            }
+        }
+        if (db != null) {
+            var savedObject = db!!.favoriteDao().getSavedObjectByUri(playerItem.value!!.uri)
+            if (savedObject != null) {
+                savedObject.position = pos
+                savedObject.duration = duration
+                db!!.favoriteDao().updateSavedObjects(savedObject)
+            } else {
+                savedObject = SavedObject(
+                    name = playerItem.value!!.name,
+                    description = "",
+                    type = "episode",
+                    imageUrl = playerItem.value!!.imageUrl!!,
+                    position = pos,
+                    duration = duration,
+                    added = Date(),
+                    pubDate = Date(),
+                    parentId = playerItem.value!!.contextUri,
+                    isFavorite = false,
+                    isPlayLater = false,
+                    number = 0,
+                    uri = playerItem.value!!.uri
+                )
+                db!!.favoriteDao().insertAll(savedObject)
             }
         }
     }
@@ -122,7 +155,7 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
-    fun playTrack(track : Enclosure?, context : Context) {
+    fun playTrack(track : Enclosure?, context : Context, focus : Boolean = false) {
         this.playerItem.value = PlayerItem(
             name = track!!.episode!!.name!!,
             authorName = "",
@@ -146,8 +179,77 @@ class PlayerViewModel : ViewModel() {
             val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
             val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
             seekTo(position)
+
         }
 
+    }
+    fun focus() {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).run {
+            setAudioAttributes(AudioAttributes.Builder().run {
+                setUsage(AudioAttributes.USAGE_GAME)
+                setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                build()
+            })
+            setAcceptsDelayedFocusGain(true)
+            setOnAudioFocusChangeListener(this, handler)
+            build()
+        }
+        val focusLock = Any()
+
+        var playbackDelayed = false
+        var playbackNowAuthorized = false
+
+// requesting audio focus and processing the response
+        val res = audioManager.requestAudioFocus(focusRequest)
+        synchronized(focusLock) {
+            playbackNowAuthorized = when (res) {
+                AudioManager.AUDIOFOCUS_REQUEST_FAILED -> false
+                AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
+                    playbackNow()
+                    true
+                }
+                AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
+                    playbackDelayed = true
+                    false
+                }
+                else -> false
+            }
+        }
+
+
+
+    }
+    // implementing OnAudioFocusChangeListener to react to focus changes
+    override fun onAudioFocusChange(focusChange: Int) {
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_GAIN ->
+                if (playbackDelayed || resumeOnFocusGain) {
+                    synchronized(focusLock) {
+                        playbackDelayed = false
+                        resumeOnFocusGain = false
+                    }
+                    playbackNow()
+                }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                synchronized(focusLock) {
+                    resumeOnFocusGain = false
+                    playbackDelayed = false
+                }
+                pausePlayback()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                synchronized(focusLock) {
+                    // only resume if playback is being interrupted
+                    resumeOnFocusGain = isPlaying()
+                    playbackDelayed = false
+                }
+                pausePlayback()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                // ... pausing or ducking depends on your app
+            }
+        }
     }
     fun loadState(context: Context) {
 

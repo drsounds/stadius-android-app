@@ -23,6 +23,16 @@ data class Episode(
     var duration : Long = 0
 
 ) {
-    
+    fun toSavedObject() : SavedObject {
+        return SavedObject(
+            name=this.name!!,
+            description = this.description!!,
+            imageUrl = this.imageUrl!!,
+            uri = this.uri!!,
+            pubDate = this.published!!,
+            added = Date(),
+            type = "episode"
+        )
+    }
     val enclosures: MutableList<Enclosure> = mutableListOf()
 }

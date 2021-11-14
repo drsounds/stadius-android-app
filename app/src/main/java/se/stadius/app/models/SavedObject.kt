@@ -5,8 +5,10 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.*
 
-@Entity(tableName = "favorites")
-data class Favorite(
+@Entity(tableName = "savedObjects")
+data class SavedObject(
+    @ColumnInfo(name = "contentUrl")
+    var contentUrl : String,
     @PrimaryKey
     @ColumnInfo(name  = "uri")
     var uri : String,

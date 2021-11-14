@@ -12,7 +12,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
+import se.stadius.app.db
 import se.stadius.app.models.Episode
+import se.stadius.app.models.SavedObject
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.repositories.ShowRepository
@@ -27,6 +29,9 @@ class EpisodeDetailsViewModel : ViewModel() {
     var episodeId by mutableStateOf<String>("")
     var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
     var selectedSeasonId : MutableLiveData<String?> = MutableLiveData("")
+    var savedObject : MutableLiveData<SavedObject?> = MutableLiveData(null)
+    var duration : MutableLiveData<Long> = MutableLiveData(0)
+    var position : MutableLiveData<Long> = MutableLiveData(0)
 
     fun colorize(c: Color) {
         color.value = c
@@ -53,7 +58,17 @@ class EpisodeDetailsViewModel : ViewModel() {
                                 episode.value = _episode
                                 season.value = _season
                                 selectedSeasonId.value = season.value!!.id
-                                
+                                var favoriteObject = db!!.favoriteDao().getSavedObjectByUri(episode.value!!.uri!!)
+                                if (favoriteObject == null) {
+                                    favoriteObject = episode.value!!.toSavedObject()
+                                    db!!.favoriteDao().insertAll(favoriteObject)
+                                }
+                                episode.value!!.position = favoriteObject.position
+                                episode.value!!.duration = favoriteObject.duration
+                                duration.value = favoriteObject.duration
+                                position.value = favoriteObject.position
+                                this@EpisodeDetailsViewModel.savedObject.value = favoriteObject
+
                                 status.value = 200
                             }
                         }

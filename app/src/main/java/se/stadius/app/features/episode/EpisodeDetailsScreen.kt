@@ -33,6 +33,8 @@ fun EpisodeDetailsScreen(
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
+    val position by model.position.observeAsState()
+    val duration by model.duration.observeAsState()
     val context = LocalContext.current
     if (status == 200) {
         if (episode != null && show != null) {

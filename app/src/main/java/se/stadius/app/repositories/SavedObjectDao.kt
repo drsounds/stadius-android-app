@@ -1,23 +1,25 @@
 package se.stadius.app.repositories
 
 import androidx.room.*
-import se.stadius.app.models.Favorite
+import se.stadius.app.models.SavedObject
 
 @Dao
-interface FavoriteDao {
-    @Query("SELECT * FROM favorites")
-    fun loadAllFavorites() : List<Favorite>
+interface SavedObjectDao {
+    @Query("SELECT * FROM savedObjects")
+    fun loadAllSavedObjects() : List<SavedObject>
+    @Query("SELECT * FROM savedObjects WHERE type = :type")
+    fun loadAllSavedObjectsByType(type: String) : List<SavedObject>
 
     @Delete
-    fun delete(favorite: Favorite)
+    fun delete(savedObject: SavedObject)
 
-    @Query("SELECT * FROM favorites WHERE uri = :uri")
-    fun getFavoriteByUri(uri: String) : Favorite?
+    @Query("SELECT * FROM savedObjects WHERE uri = :uri")
+    fun getSavedObjectByUri(uri: String) : SavedObject?
 
     @Update
-    fun updateFavorites(vararg favorites: Favorite)
+    fun updateSavedObjects(vararg savedObjects: SavedObject)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(vararg favorites: Favorite)
-    
+    fun insertAll(vararg savedObjects: SavedObject)
+
 }

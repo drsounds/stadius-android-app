@@ -24,6 +24,7 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
+import se.stadius.app.models.SavedObject
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
@@ -40,7 +41,10 @@ fun EpisodeDetailsView(
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
     onPlayButtonClicked: (Episode) -> Unit,
-    onVibrantColorPaletteGenerated : (Palette?) -> Unit
+    onVibrantColorPaletteGenerated : (Palette?) -> Unit,
+    position : Long = 0,
+    duration : Long = 0,
+    savedObject : SavedObject? = null
 ) {
     val context = LocalContext.current
     GenericView(
