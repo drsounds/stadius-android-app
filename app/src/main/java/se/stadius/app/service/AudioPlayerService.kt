@@ -2,10 +2,7 @@ package se.stadius.app.service
 
 import android.app.Notification
 import android.app.Service
-import android.os.IBinder
 import android.media.AudioManager.OnAudioFocusChangeListener
-import android.media.MediaPlayer
-import android.os.Binder
 import se.stadius.app.models.PlayerItem
 import java.util.*
 import android.media.session.MediaSession
@@ -22,8 +19,6 @@ import android.media.session.PlaybackState.ACTION_PLAY
 
 import android.media.session.PlaybackState.ACTION_PAUSE
 
-import android.media.MediaDescription
-import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationManagerCompat
@@ -39,11 +34,18 @@ import kotlinx.coroutines.launch
 import android.app.NotificationManager
 
 import android.app.NotificationChannel
+import android.media.*
+import android.os.*
 
-import android.os.Build
 
+class AudioPlayerService() : Service(), OnAudioFocusChangeListener  {
 
-class AudioPlayerService() : Service()  {
+    private var focusRequest: AudioFocusRequest? = null
+    private var audioManager: AudioManager? = null
+    private var playbackNowAuthorized: Boolean = false
+    private var focusLock: Boolean = false
+    private var resumeOnFocusGain: Boolean = true
+    private var playbackDelayed: Boolean = false
     override fun onCreate() {
         super.onCreate()
         exoPlayer = ExoPlayer.Builder(this).build()
@@ -109,6 +111,71 @@ class AudioPlayerService() : Service()  {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
         return super.onStartCommand(intent, flags, startId)
+    }
+
+    private fun focus(focusType: Int) {
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val focusRequest = AudioFocusRequest.Builder(focusType).run {
+            setAudioAttributes(AudioAttributes.Builder().run {
+                setUsage(AudioAttributes.USAGE_MEDIA)
+                setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                build()
+            })
+            setAcceptsDelayedFocusGain(true)
+            setOnAudioFocusChangeListener(this@AudioPlayerService, Handler() {
+                    error -> false
+            })
+            build()
+        }
+        val res = audioManager!!.requestAudioFocus(focusRequest)
+        synchronized(focusLock) {
+            playbackNowAuthorized = when (res) {
+                AudioManager.AUDIOFOCUS_REQUEST_FAILED -> false
+                AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
+                    play()
+                    true
+                }
+                AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
+                    playbackDelayed = true
+                    false
+                }
+                else -> false
+            }
+        }
+
+
+
+    }
+    // implementing OnAudioFocusChangeListener to react to focus changes
+    override fun onAudioFocusChange(focusChange: Int) {
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_GAIN ->
+                if (playbackDelayed || resumeOnFocusGain) {
+                    synchronized(focusLock) {
+                        playbackDelayed = false
+                        resumeOnFocusGain = false
+                    }
+                    play()
+                }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                synchronized(focusLock) {
+                    resumeOnFocusGain = false
+                    playbackDelayed = false
+                }
+                pause()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                synchronized(focusLock) {
+                    // only resume if playback is being interrupted
+                    resumeOnFocusGain = exoPlayer != null && exoPlayer!!.isPlaying
+                    playbackDelayed = false
+                }
+                pause()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                // ... pausing or ducking depends on your app
+            }
+        }
     }
     fun load(track : PlayerItem?) {
         this.track = track
@@ -212,8 +279,13 @@ class AudioPlayerService() : Service()  {
         exoPlayer!!.stop()
         onPlaybackStateChange(PlaybackState.STATE_STOPPED, exoPlayer!!.duration)
     }
-    fun play() {
-        exoPlayer!!.play()
+
+    fun play(focusType: Int = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) {
+        if (focusType != 0) {
+            focus(focusType)
+        }  else {
+            exoPlayer!!.play()
+        }
         onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
     }
     override fun startService(service: Intent?): ComponentName? {

@@ -9,6 +9,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.session.PlaybackState
+import android.os.Handler
 import android.os.IBinder
 import android.provider.Settings.Global.getString
 import androidx.compose.runtime.getValue
@@ -34,7 +35,7 @@ import se.stadius.app.service.AudioPlayerService
 import java.util.*
 
 
-class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
+class PlayerViewModel : ViewModel() {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
     var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
@@ -58,6 +59,7 @@ class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
                 GlobalScope.launch(Dispatchers.Main) {
                     playbackState.value = state
                     duration.value = d
+
                 }
             }
             audioPlayerService!!.onPositionChanged = {
@@ -136,7 +138,8 @@ class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
                     isFavorite = false,
                     isPlayLater = false,
                     number = 0,
-                    uri = playerItem.value!!.uri
+                    uri = playerItem.value!!.uri,
+                    contentUrl = playerItem.value!!.mediaUrl
                 )
                 db!!.favoriteDao().insertAll(savedObject)
             }
@@ -150,12 +153,13 @@ class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         }
+
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.load(playerItem)
         }
 
     }
-    fun playTrack(track : Enclosure?, context : Context, focus : Boolean = false) {
+    fun playTrack(track : Enclosure?, context : Context, focusType : Int = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) {
         this.playerItem.value = PlayerItem(
             name = track!!.episode!!.name!!,
             authorName = "",
@@ -173,83 +177,40 @@ class PlayerViewModel : ViewModel(), AudioManager.OnAudioFocusChangeListener {
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         }
-        if (audioPlayerService != null && playerItem.value != null) {
-            audioPlayerService!!.load(playerItem.value)
-            audioPlayerService!!.play()
-            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
-            val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
-            seekTo(position)
+        if (focusType == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) {
 
+        } else {
+            if (audioPlayerService != null && playerItem.value != null) {
+                audioPlayerService!!.load(playerItem.value)
+                audioPlayerService!!.play()
+                val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+                val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
+                seekTo(position)
+
+            }
         }
 
     }
-    fun focus() {
-        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).run {
-            setAudioAttributes(AudioAttributes.Builder().run {
-                setUsage(AudioAttributes.USAGE_GAME)
-                setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                build()
-            })
-            setAcceptsDelayedFocusGain(true)
-            setOnAudioFocusChangeListener(this, handler)
-            build()
+    fun playItem(item: PlayerItem, context : Context, focusType : Int = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) {
+        this.playerItem.value = item
+        val i = Intent(context, AudioPlayerService::class.java)
+        this.context = context
+        if (!bound) {
+            context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         }
-        val focusLock = Any()
+        if (focusType == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) {
 
-        var playbackDelayed = false
-        var playbackNowAuthorized = false
+        } else {
+            if (audioPlayerService != null && playerItem.value != null) {
+                audioPlayerService!!.load(playerItem.value)
+                audioPlayerService!!.play()
+                val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+                val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
+                seekTo(position)
 
-// requesting audio focus and processing the response
-        val res = audioManager.requestAudioFocus(focusRequest)
-        synchronized(focusLock) {
-            playbackNowAuthorized = when (res) {
-                AudioManager.AUDIOFOCUS_REQUEST_FAILED -> false
-                AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
-                    playbackNow()
-                    true
-                }
-                AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
-                    playbackDelayed = true
-                    false
-                }
-                else -> false
             }
         }
 
-
-
-    }
-    // implementing OnAudioFocusChangeListener to react to focus changes
-    override fun onAudioFocusChange(focusChange: Int) {
-        when (focusChange) {
-            AudioManager.AUDIOFOCUS_GAIN ->
-                if (playbackDelayed || resumeOnFocusGain) {
-                    synchronized(focusLock) {
-                        playbackDelayed = false
-                        resumeOnFocusGain = false
-                    }
-                    playbackNow()
-                }
-            AudioManager.AUDIOFOCUS_LOSS -> {
-                synchronized(focusLock) {
-                    resumeOnFocusGain = false
-                    playbackDelayed = false
-                }
-                pausePlayback()
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                synchronized(focusLock) {
-                    // only resume if playback is being interrupted
-                    resumeOnFocusGain = isPlaying()
-                    playbackDelayed = false
-                }
-                pausePlayback()
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                // ... pausing or ducking depends on your app
-            }
-        }
     }
     fun loadState(context: Context) {
 

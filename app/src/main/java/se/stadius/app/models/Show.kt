@@ -33,7 +33,8 @@ data class Show (
             parentId = "",
             position = 0,
             duration = 0,
-            type = "show"
+            type = "show",
+            contentUrl = this.url!!
         )
     }
     val memberships : MutableList<Membership> = mutableListOf()

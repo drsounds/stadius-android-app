@@ -42,6 +42,7 @@ import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.radioflow.RadioflowViewModel
 import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
@@ -120,6 +121,7 @@ var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
+val radioflowViewModel = RadioflowViewModel()
 
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
