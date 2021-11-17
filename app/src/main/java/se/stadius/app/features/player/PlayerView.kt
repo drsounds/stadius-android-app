@@ -72,13 +72,19 @@ fun PlayerView(
                     }
                 }
                 Row(
-                    horizontalArrangement = Arrangement.Center
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.clickable {
+                        navigateStadiusUri(
+                            navController,
+                            track.episode.uri!!,
+                            context
+                        )
+                    }
                 ) {
                     if (track.episode!!.name != null) {
                         Text(
                             track.episode!!.name!!,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp,
                             modifier = Modifier.padding(13.dp)
                         )
                     }
@@ -88,7 +94,7 @@ fun PlayerView(
                     modifier = Modifier.clickable {
                         navigateStadiusUri(
                             navController,
-                            track.episode!!.uri!!,
+                            track.episode!!.season!!.show!!.uri!!,
                             context
                         )
                     }
