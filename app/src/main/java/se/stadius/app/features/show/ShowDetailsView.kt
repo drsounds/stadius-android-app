@@ -50,7 +50,7 @@ fun ShowDetailsView(
 
                 GenericHeader(
                     name = show.name,
-                    imageUrl = null
+                    imageUrl = show.imageUrl
                 )
             }
             if (show.name != null) {

@@ -23,4 +23,5 @@ data class Show (
     val episodes : MutableList<Episode> = mutableListOf()
     val seasons : MutableList<Season> = mutableListOf()
     val persons: MutableList<Person> = mutableListOf()
+    val tags: MutableList<Tag> = mutableListOf()
 }

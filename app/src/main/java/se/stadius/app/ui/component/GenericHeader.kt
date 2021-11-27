@@ -24,7 +24,7 @@ fun GenericHeader(
 
         Spacer(modifier = Modifier.height(30.dp))
         if (imageUrl != null) {
-            Column(modifier = Modifier.padding(13.dp)) {
+            Column(modifier = Modifier.padding(53.dp)) {
                 WebImage(
                     url = imageUrl,
                     onVibrantPaletteReceived = {
@@ -37,11 +37,15 @@ fun GenericHeader(
             Spacer(modifier = Modifier.height(350.dp))
         }
         if (name != null && false) {
-            Text(
-                name,
-                modifier = Modifier.padding(13.dp),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black
-            )
+            Row(
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    name,
+                    modifier = Modifier.padding(13.dp),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
         }
 }
