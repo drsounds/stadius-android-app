@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Show
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.RSSFeedService
 
 
 class ShowDetailsViewModel : ViewModel() {
@@ -31,8 +31,8 @@ class ShowDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = ShowRepository()
-            val podcast =  showService.loadPodcast(url, context)
+            var showService = RSSFeedService()
+            val podcast =  showService.getPodcast(url, context)
             GlobalScope.launch(Dispatchers.Main) {
                 show.value = podcast
 

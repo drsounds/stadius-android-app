@@ -1,10 +1,8 @@
-package se.stadius.app.repositories
+package se.stadius.app.service
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.preference.PreferenceManager
-import com.google.gson.Gson
 import com.prof.rssparser.Parser
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
@@ -15,17 +13,8 @@ import java.nio.charset.Charset
 import java.text.SimpleDateFormat
 import java.util.*
 
-class ShowRepository {
-    suspend fun loadPodcast(url: String, context : Context) : Show {
-        val sharedPref = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
-        /*val strShow = sharedPref.getString("stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray()), null)
-        if (strShow != null) {
-            val gson = Gson()
-            val localShow = gson.fromJson(strShow, Show::class.java)
-            if (localShow != null && localShow.received.time - Date().time < 1000) {
-                return localShow
-            }
-        }*/
+class RSSFeedService {
+    suspend fun getPodcast(url: String, context : Context) : Show {
         val parser = Parser
             .Builder()
             .context(context)
@@ -208,16 +197,6 @@ class ShowRepository {
             }
             show.seasons.add(season)
         }
-        /*
-        val gson = Gson()
-        val jsonData = gson.toJson(show)
-
-        with (sharedPref.edit()) {
-            putString(show.uri, jsonData)
-            apply()
-        }
-
-         */
         return show
     }
 }

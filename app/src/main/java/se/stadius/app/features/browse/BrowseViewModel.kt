@@ -21,6 +21,7 @@ class BrowseViewModel : ViewModel() {
     var q by mutableStateOf("")
     @DelicateCoroutinesApi
     fun load(uriString : String = "stadius:view:browse", q : String = "") {
+        status.value = 100
         if (uriString == url && q == this.q) {
             return
         }
@@ -32,7 +33,6 @@ class BrowseViewModel : ViewModel() {
             val obj = BrowseService().getBrowse("https://api.nplay.se/${path}.json?q=" + q)
             GlobalScope.launch(Dispatchers.Main) {
                 canvasObject.value = obj
-                status.value = 100
                 if (canvasObject.value != null) {
                     status.value = 200
                 } else {
