@@ -24,11 +24,9 @@ class StadiusService {
             if (parts[1] == "feed") {
                 val feedUris : MutableList<String> = mutableListOf()
                 feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/autismpodden".toByteArray()))
-                var episodes : MutableList<Episode> = mutableListOf()
-                for (i in rang) {
-
-                }
-                for (feedUri in feedUris) {
+                val episodes : MutableList<Episode> = mutableListOf()
+                for (i in 0..feedUris.count()) {
+                    val feedUri = feedUris.random()
                     val show = this.getRSSFeed(feedUri, context)
                     if (show != null) {
                         val episode = show.episodes.random()
@@ -36,9 +34,7 @@ class StadiusService {
                     }
                 }
                 return Discover(
-                    episodes=[
-                        Episode
-                    ]
+                    episodes=episodes
                 )
             }
         }
