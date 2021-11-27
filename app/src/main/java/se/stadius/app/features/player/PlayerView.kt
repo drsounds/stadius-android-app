@@ -39,7 +39,9 @@ fun PlayerView(
     item: PlayerItem,
     color: Color,
     onTogglePlayPause : () -> Unit,
-    onSeeked : (Long) -> Unit
+    onSeeked : (Long) -> Unit,
+    onSkipBack15 : () -> Unit,
+    onSkipForward15 : () -> Unit
 ) {
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
@@ -61,7 +63,7 @@ fun PlayerView(
             verticalArrangement = Arrangement.Center
         ) {
             Box(
-                modifier = Modifier.padding(20.dp)
+                modifier = Modifier.padding(50.dp)
             ) {
                 if (item.imageUrl != null) {
                     WebImage(
@@ -82,7 +84,7 @@ fun PlayerView(
                         item.name,
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp,
-                        modifier = Modifier.padding(13.dp)
+                        modifier = Modifier.padding(3.dp)
                     )
             }
             Row(
@@ -98,57 +100,84 @@ fun PlayerView(
                 if (item.contextName != null) {
                     Text(
                         item.contextName,
-                        modifier = Modifier.padding(13.dp)
+                        modifier = Modifier.padding(3.dp),
+                        color=Color(1f, 1f, 1f, .5f)
                     )
                 }
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(30.dp)
+                modifier=Modifier.padding(horizontal=50.dp)
 
             ) {
+                var pos : Float = 0.0f
                 if (duration > 0 && position > 0) {
-                    var pos = position.toFloat()
+                    pos = position.toFloat()
                     if (isSeeking) {
                         pos = seekPosition.toFloat()
                     }
-                    Slider(
-                        value = pos,
-                        valueRange=0f..duration.toFloat(),
-                        onValueChange = {
-                            value : Float ->
-                            seekPosition = value
-                            isSeeking = true
-
-                        },
-                        onValueChangeFinished = {
-                            onSeeked((seekPosition).toLong())
-                            isSeeking = false
-                        }
-                    )
                 }
+                Slider(
+                    value = pos,
+                    valueRange=0f..duration.toFloat(),
+                    onValueChange = {
+                        value : Float ->
+                        seekPosition = value
+                        isSeeking = true
+
+                    },
+                    onValueChangeFinished = {
+                        onSeeked((seekPosition).toLong())
+                        isSeeking = false
+                    }
+                )
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.SpaceAround
             ) {
-                IconButton(onClick = {
-                    onTogglePlayPause()
-                }) {
+                IconButton(
+                    onClick = {
+                        onSkipBack15()
+                    },
+                ) {
+                    Icon(
+                        painter=painterResource(R.drawable.ic_skip_back_15),
+                        "skip_back_15",
+                        modifier = Modifier.size(128.dp)
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        onTogglePlayPause()
+                    },
+                    modifier=Modifier.size(88.dp)
+                ) {
                     if (playbackState == PlaybackState.STATE_PLAYING) {
-                       Icon(
-                           painter=painterResource(R.drawable.ic_pause),
-                           "pause",
-                           modifier=Modifier.size(258.dp)
-                       )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_pause),
+                            "pause",
+                            modifier = Modifier.size(388.dp),
+                        )
                     } else {
                         Icon(
-                            painter=painterResource(R.drawable.ic_play),
+                            painter = painterResource(R.drawable.ic_play),
                             "play",
-                            modifier=Modifier.size(258.dp)
+                            modifier = Modifier.size(188.dp),
                         )
                     }
+                }
+                IconButton(
+                    onClick = {
+                        onSkipForward15()
+                    },
+                ) {
+                    Icon(
+                        painter=painterResource(R.drawable.ic_skip_forward_15),
+                        "skip_forward_15",
+                        modifier = Modifier.size(128.dp)
+                    )
                 }
             }
         }

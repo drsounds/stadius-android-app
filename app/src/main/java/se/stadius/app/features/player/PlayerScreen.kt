@@ -47,7 +47,13 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             },
             onSeeked = { p ->
                 playerViewModel.seekTo(p)
-            }
+            },
+            onSkipBack15 = {
+                playerViewModel.skip(-15L)
+            },
+            onSkipForward15 = {
+                playerViewModel.skip(+15L)
+            },
         )
     } else {
         CircularProgressIndicator()

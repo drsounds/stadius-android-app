@@ -192,6 +192,11 @@ class PlayerViewModel : ViewModel() {
             audioPlayerService!!.seek(pos)
         }
     }
+    fun skip(offset : Long) {
+        if (bound && audioPlayerService != null) {
+            audioPlayerService!!.seek(position.value!! + offset)
+        }
+    }
     fun resume() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.resume()

@@ -44,7 +44,9 @@ fun MiniPlayerView(
     duration: Long,
     position: Long,
     onTogglePlayPause : () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onSkipBack15 : () -> Unit,
+    onSkipForward15 : () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -63,15 +65,6 @@ fun MiniPlayerView(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {
-                onClose()
-            }) {
-                Icon(
-                    painter = painterResource(android.R.drawable.ic_menu_close_clear_cancel),
-                    "close",
-                    modifier = Modifier.size(258.dp)
-                )
-            }
             WebImage(
                 url = item.imageUrl!!
             )
@@ -86,6 +79,15 @@ fun MiniPlayerView(
                 Text(item.contextName, fontSize=10.sp, modifier=Modifier.padding(5.dp))
 
 
+            }
+            IconButton(onClick = {
+                onSkipBack15()
+            }) {
+                Icon(
+                    painter=painterResource(R.drawable.ic_skip_back_15),
+                    "skip_back_15",
+                    modifier=Modifier.size(258.dp)
+                )
             }
             IconButton(onClick = {
                 onTogglePlayPause()
@@ -103,6 +105,15 @@ fun MiniPlayerView(
                         modifier=Modifier.size(258.dp)
                     )
                 }
+            }
+            IconButton(onClick = {
+                onSkipForward15()
+            }) {
+                Icon(
+                    painter=painterResource(R.drawable.ic_skip_forward_15),
+                    "skip_forward_15",
+                    modifier=Modifier.size(258.dp)
+                )
             }
         }
         if (duration > 0 && position > 0) {

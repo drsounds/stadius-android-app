@@ -51,7 +51,13 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             },
             onClose = {
                 playerViewModel.closePlayer(context)
-            }
+            },
+            onSkipBack15 = {
+                playerViewModel.skip(-15L)
+            },
+            onSkipForward15 = {
+                playerViewModel.skip(+15L)
+            },
         )
     }
 }
