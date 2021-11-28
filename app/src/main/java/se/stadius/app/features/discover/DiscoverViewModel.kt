@@ -1,5 +1,6 @@
 package se.stadius.app.features.discover
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,11 +17,11 @@ class DiscoverViewModel : ViewModel() {
     var discover : MutableLiveData<Discover?> = MutableLiveData(null)
     var status : MutableLiveData<Int> = MutableLiveData(100)
     @DelicateCoroutinesApi
-    fun load(uriString : String) {
+    fun load(uriString: String, context : Context) {
         status.value = 100
         viewModelScope.launch(dispatcher) {
 
-            val obj = StadiusService().getDiscover(uriString)
+            val obj = StadiusService().getDiscover(uriString, context)
             GlobalScope.launch(Dispatchers.Main) {
                 discover.value = obj
                 if (discover.value != null) {

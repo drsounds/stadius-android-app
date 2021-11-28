@@ -31,8 +31,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
+import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
+import se.stadius.app.features.discover.DiscoverScreen
+import se.stadius.app.features.discover.DiscoverViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
@@ -114,7 +117,9 @@ var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
+val discoverViewModel = DiscoverViewModel()
 
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
 @ExperimentalAnimationApi
@@ -137,11 +142,20 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     ) {
         NavHost(
             navController = navController,
-            startDestination = "view/?uri={uri}&q={q}",
+            startDestination = "discover",
             modifier = Modifier
                 .background(backgroundColor)
                 .fillMaxSize(1f)
+        ) {composable(
+            "discover",
+            arguments = listOf(
+            )
         ) {
+            discoverViewModel.load("stadius:discover", LocalContext.current)
+            playerViewModel.showMiniPlayer()
+            storyletViewModel.showMiniPlayer()
+            DiscoverScreen(navController, discoverViewModel)
+        }
             composable(
                 "view/?uri={uri}&q={q}",
                 arguments = listOf(

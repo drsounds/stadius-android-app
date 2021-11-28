@@ -21,7 +21,11 @@ class StadiusService {
     suspend fun getDiscover(uriString: String, context : Context) : Discover? {
         val parts = uriString.split(':')
         if (parts[0] == "stadius") {
-            if (parts[1] == "feed") {
+            if (parts[1] == "discover") {
+                val discover = Discover(
+                    episodes= mutableListOf()
+                ) //DiscoverService().getDiscover("", "SV")
+
                 val feedUris : MutableList<String> = mutableListOf()
                 feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/autismpodden".toByteArray()))
                 val episodes : MutableList<Episode> = mutableListOf()
@@ -30,17 +34,16 @@ class StadiusService {
                     val show = this.getRSSFeed(feedUri, context)
                     if (show != null) {
                         val episode = show.episodes.random()
-                        episodes.add(episode)
+                        discover!!.episodes.add(episode)
                     }
                 }
-                return Discover(
-                    episodes=episodes
-                )
+                discover!!.episodes.shuffle()
+                return discover
             }
         }
         return null
     }
-    fun getBrowse(uriString: String): CanvasObject?  {
+    fun getBrowse(uriString: String, q : String = ""): CanvasObject?  {
         val parts = uriString.split(':')
         if (parts[0] == "stadius") {
             if (parts[1] == "view") {

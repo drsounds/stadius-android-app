@@ -15,7 +15,7 @@ import se.stadius.app.playerViewModel
 
 @ExperimentalPagerApi
 @Composable
-fun DiscoverPage(
+fun DiscoverScreen(
     navController: NavController,
     model: DiscoverViewModel = viewModel()
 ) {
