@@ -23,21 +23,32 @@ class StadiusService {
         if (parts[0] == "stadius") {
             if (parts[1] == "discover") {
                 val discover = Discover(
-                    episodes= mutableListOf()
-                ) //DiscoverService().getDiscover("", "SV")
+                    episodes=mutableListOf()
+                )
+
+                // TODO add saved podcasts
 
                 val feedUris : MutableList<String> = mutableListOf()
                 feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/autismpodden".toByteArray()))
+                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/astralpodden".toByteArray()))
                 val episodes : MutableList<Episode> = mutableListOf()
                 for (i in 0..feedUris.count()) {
                     val feedUri = feedUris.random()
                     val show = this.getRSSFeed(feedUri, context)
                     if (show != null) {
                         val episode = show.episodes.random()
-                        discover!!.episodes.add(episode)
+                        episodes.add(episode)
                     }
                 }
-                discover!!.episodes.shuffle()
+                discover.episodes.addAll(episodes)
+
+                if (false) {
+                    val externalDiscover = DiscoverService().getDiscover("", "SV")
+                    if (externalDiscover != null) {
+                        discover.episodes.addAll(externalDiscover!!.episodes)
+                    }
+                }
+                discover.episodes.shuffle()
                 return discover
             }
         }
