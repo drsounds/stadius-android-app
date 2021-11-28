@@ -29,6 +29,7 @@ class StadiusService {
                 // TODO add saved podcasts
 
                 val feedUris : MutableList<String> = mutableListOf()
+                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://feeds.soundcloud.com/users/soundcloud:users:1048076557/sounds.rss".toByteArray()))
                 feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/s/67950a8/podcast/rss".toByteArray()))
                 feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/s/57afcd8/podcast/rss".toByteArray()))
                 val episodes : MutableList<Episode> = mutableListOf()
