@@ -168,6 +168,7 @@ class AudioPlayerService() : Service()  {
                 )
                 notificationManager.createNotificationChannel(channel)
                 notificationBuilder.setChannelId(channelId)
+                notificationBuilder.setSilent(true)
             }
             val notification = notificationBuilder.build()
             notificationManager.notify(28, notification)

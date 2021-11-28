@@ -41,6 +41,7 @@ internal object RSSKeywords {
     const val RSS_ITEM_PUB_DATE = "pubDate"
     const val RSS_ITEM_TIME = "time"
     const val RSS_ITEM_URL = "url"
+    const val RSS_ITEM_LENGTH = "length"
     const val RSS_ITEM_TYPE = "type"
     const val RSS_ITEM_GUID = "guid"
     const val RSS_ITEM_SEASON = "podcast:season"

@@ -185,8 +185,13 @@ internal object CoreXMLParser {
                             currentEnclosure.url =
                                 xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_URL)
                             currentEnclosure.contentType = type
+                            val length = xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_LENGTH)
+                            if (length != null) {
+                                currentEnclosure.length = length.toLong()
+                            }
                             currentArticle.enclosures.add(currentEnclosure)
                         }
+
                         articleList.add(currentArticle)
                         if (currentSeason != null) {
                             currentSeason.articles.add(currentArticle)

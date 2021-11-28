@@ -61,7 +61,7 @@ fun EpisodeDetailsScreen(
 
                         when {
                             contentType.startsWith("audio/") -> {
-                                playerViewModel.playTrack(enclosure, context)
+                                playerViewModel.playTrack(enclosure, context, 0)
                                 navController.navigate("player")
                             }
                             enclosureUrl.endsWith(".json") -> {

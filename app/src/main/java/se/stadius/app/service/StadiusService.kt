@@ -12,7 +12,7 @@ class StadiusService {
         val parts = uriString.split(':')
         if (parts[0] == "stadius") {
             if (parts[1] == "show") {
-                val rssUrl = Base64.getDecoder().decode(parts[2].toByteArray()).toString(charset("uf8"))
+                val rssUrl = Base64.getDecoder().decode(parts[2].toByteArray()).toString(charset("utf8"))
                 return RSSFeedService().getPodcast(rssUrl, context)
             }
         }
@@ -29,11 +29,10 @@ class StadiusService {
                 // TODO add saved podcasts
 
                 val feedUris : MutableList<String> = mutableListOf()
-                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/autismpodden".toByteArray()))
-                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/astralpodden".toByteArray()))
+                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/s/67950a8/podcast/rss".toByteArray()))
+                feedUris.add("stadius:show:" + Base64.getEncoder().encodeToString("https://anchor.fm/s/57afcd8/podcast/rss".toByteArray()))
                 val episodes : MutableList<Episode> = mutableListOf()
-                for (i in 0..feedUris.count()) {
-                    val feedUri = feedUris.random()
+                for (feedUri in feedUris) {
                     val show = this.getRSSFeed(feedUri, context)
                     if (show != null) {
                         val episode = show.episodes.random()

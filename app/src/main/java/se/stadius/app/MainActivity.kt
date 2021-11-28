@@ -32,6 +32,7 @@ import androidx.navigation.navArgument
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.InternalCoroutinesApi
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.discover.DiscoverScreen
@@ -59,6 +60,7 @@ import se.stadius.app.ui.views.PlayerView
 var globalNavController : NavController? = null
 
 class MainActivity : ComponentActivity() {
+    @InternalCoroutinesApi
     @ExperimentalComposeUiApi
     @ExperimentalAnimationApi
     @ExperimentalPagerApi
@@ -119,6 +121,7 @@ val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 val discoverViewModel = DiscoverViewModel()
 
+@InternalCoroutinesApi
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
@@ -152,8 +155,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             )
         ) {
             discoverViewModel.load("stadius:discover", LocalContext.current)
-            playerViewModel.showMiniPlayer()
-            storyletViewModel.showMiniPlayer()
+            playerViewModel.hideMiniPlayer()
+            storyletViewModel.hideMiniPlayer()
             DiscoverScreen(navController, discoverViewModel)
         }
             composable(

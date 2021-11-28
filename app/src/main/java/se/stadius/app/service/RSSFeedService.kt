@@ -92,7 +92,8 @@ class RSSFeedService {
                             contentType = _enclosure.contentType,
                             url = _enclosure.url,
                             license = null,
-                            episode = episode
+                            episode = episode,
+                            duration = _enclosure.length
                         )
                         episode.enclosures.add(enclosure)
                     }
@@ -187,7 +188,8 @@ class RSSFeedService {
                         contentType = _enclosure.contentType,
                         url = _enclosure.url,
                         license = null,
-                        episode = episode
+                        episode = episode,
+                        duration = _enclosure.length
                     )
                     episode.enclosures.add(enclosure)
                 }

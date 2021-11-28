@@ -122,7 +122,7 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
-    fun playTrack(track : Enclosure?, context : Context) {
+    fun playTrack(track : Enclosure?, context : Context , pos: Long) {
         this.playerItem.value = PlayerItem(
             name = track!!.episode!!.name!!,
             authorName = "",
@@ -144,7 +144,10 @@ class PlayerViewModel : ViewModel() {
             audioPlayerService!!.load(playerItem.value)
             audioPlayerService!!.play()
             val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
-            val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
+            var position = pos
+            if (position == 0L) {
+                position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
+            }
             seekTo(position)
         }
 

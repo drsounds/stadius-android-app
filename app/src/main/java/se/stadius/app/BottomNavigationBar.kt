@@ -22,7 +22,6 @@ import androidx.navigation.NavController
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         NavigationItem.Discover,
-        NavigationItem.Browse,
         NavigationItem.Search,
         NavigationItem.Library
     )

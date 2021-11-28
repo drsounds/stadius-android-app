@@ -47,32 +47,29 @@ fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
         colorScheme = null,
         onVibrantColorPaletteGenerated = {},
     ) {
-        if (canvasObject != null) {
-            val canvasObject = canvasObject
-            if (canvasObject.name != null) {
-                Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
-                    Text(
-                        canvasObject.name!!,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color= Color(1f, 1f, 1f, .8f),
-                        modifier = Modifier.padding(vertical=20.dp)
-                    )
-                }
-            }
-            if (canvasObject.description != null) {
-                Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f))
-            }
-            var i : Long = 0
-            for (subObj in canvasObject.objects) {
-                CanvasObjectView(
-                    navController = navController,
-                    canvasObject = subObj,
-                    fillSize = 0.5f,
-                    delay = 10 * i
+        if (canvasObject.name != null) {
+            Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
+                Text(
+                    canvasObject.name!!,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color= Color(1f, 1f, 1f, .8f),
+                    modifier = Modifier.padding(vertical=20.dp)
                 )
-                i += 1
             }
+        }
+        if (canvasObject.description != null) {
+            Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f))
+        }
+        var i : Long = 0
+        for (subObj in canvasObject.objects) {
+            CanvasObjectView(
+                navController = navController,
+                canvasObject = subObj,
+                fillSize = 0.5f,
+                delay = 10 * i
+            )
+            i += 1
         }
     }
 }
