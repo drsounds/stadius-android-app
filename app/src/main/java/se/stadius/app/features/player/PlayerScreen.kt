@@ -60,8 +60,8 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    model.color.value = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
-                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Transparent.value.toInt()))
+           //         model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
                 }
             }
         )

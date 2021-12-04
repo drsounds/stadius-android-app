@@ -62,8 +62,8 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    model.color.value = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
-                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Transparent.value.toInt()))
+                 //   model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
                 }
             }
         )
