@@ -14,11 +14,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.WebImage
 
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
@@ -34,6 +36,14 @@ fun PlainCanvasObjectView(
 
      // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
     Column(modifier = Modifier.padding(13.dp)) {
+        if (canvasObject.imageUrl != null) {
+            WebImage(
+                canvasObject.imageUrl!!,
+                onVibrantPaletteReceived = { colors ->
+                    onVibrantPaletteReceived(colors)
+                }
+            )
+        }
         if (canvasObject.name != null) {
             Text(canvasObject.name!!, color=color)
         }

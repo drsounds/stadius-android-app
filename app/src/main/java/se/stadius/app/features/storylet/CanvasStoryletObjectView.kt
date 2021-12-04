@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.ui.component.WebImage
 import se.stadius.app.ui.views.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
 import se.stadius.app.utils.colorFromHTML
@@ -56,6 +57,17 @@ fun CanvasStoryletObjectView(
          ) {
              if (storyletObject.canvasObject != null) {
                  val canvasObject = storyletObject.canvasObject
+                 if (storyletObject.imageUrl != null) {
+                     WebImage(
+                         storyletObject.imageUrl,
+                         onVibrantPaletteReceived = { colors ->
+                             if (colors != null) {
+                                 darkMuted = Color(colors.getDarkMutedColor(darkMuted.toArgb()))
+                                 lightVibrant = Color(colors.getLightVibrantColor(lightVibrant.toArgb()))
+                             }
+                         }
+                     )
+                 }
                  if (canvasObject.name != null) {
                      Text(canvasObject.name!!,  color=lightVibrant, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
                  }

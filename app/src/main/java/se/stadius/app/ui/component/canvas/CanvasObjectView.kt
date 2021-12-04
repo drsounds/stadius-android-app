@@ -65,7 +65,6 @@ fun CanvasObjectView(
                     ImageCanvasObjectView(
                         navController,
                         canvasObject,
-
                         onVibrantPaletteReceived = { colors ->
                             onVibrantPaletteReceived(colors)
                         }

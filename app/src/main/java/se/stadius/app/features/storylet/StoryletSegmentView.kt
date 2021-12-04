@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.StoryletSegment
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable

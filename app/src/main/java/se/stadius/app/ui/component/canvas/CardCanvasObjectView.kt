@@ -18,8 +18,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject, delay : Long = 0) {
@@ -48,8 +50,8 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
                         CanvasObjectView(
                             navController = navController,
                             canvasObject = co,
-                            delay = delay + index * 10
-
+                            delay = delay + index * 10,
+                            color = Color.White
                         )
                     }
                 }
