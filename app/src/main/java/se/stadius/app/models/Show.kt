@@ -1,24 +1,22 @@
 package se.stadius.app.models
 
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-import androidx.room.Relation
+import androidx.room.*
 
 @Entity
 data class Show (
-    @PrimaryKey val uuid: Int,
+    @PrimaryKey val uuid: String,
     @ColumnInfo(name = "name")
     val name: String?,
     @ColumnInfo(name = "description")
     val description : String?,
-    @ColumnInfo(name =  "name")
+    @ColumnInfo(name =  "imageUrl")
     val imageUrl : String?,
     @ColumnInfo(name = "url")
     val url : String?,
     @ColumnInfo(name = "color")
     var color : String?,
+    @Ignore
     val image: ImageBitmap?,
 
     @ColumnInfo(name = "membershipUrl")
@@ -35,22 +33,22 @@ data class Show (
 
 ) {
     @Relation(
-        parentColumn = "id",
+        parentColumn = "uuid",
         entityColumn = "membershipId"
     )
     val memberships : MutableList<Membership> = mutableListOf()
     @Relation(
-        parentColumn = "id",
+        parentColumn = "uuid",
         entityColumn = "episodeId"
     )
     val episodes : MutableList<Episode> = mutableListOf()
     @Relation(
-        parentColumn = "id",
+        parentColumn = "uuid",
         entityColumn = "seasonId"
     )
     val seasons : MutableList<Season> = mutableListOf()
     @Relation(
-        parentColumn = "id",
+        parentColumn = "uuid",
         entityColumn = "personId"
     )
     val persons: MutableList<Person> = mutableListOf()

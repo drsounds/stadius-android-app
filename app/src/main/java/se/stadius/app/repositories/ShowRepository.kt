@@ -29,6 +29,7 @@ class ShowRepository {
         val imageUrl = channel.image?.url
         val image : ImageBitmap? = null
         val show = Show(
+            uuid=url,
             name = channel.title,
             description = channel.description,
             imageUrl = imageUrl,
