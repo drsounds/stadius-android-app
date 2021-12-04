@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
@@ -41,12 +42,14 @@ fun MiniPlayerView(
     playbackState: Int,
     item: PlayerItem,
     color: Color,
+    foreColor: Color,
     duration: Long,
     position: Long,
     onTogglePlayPause : () -> Unit,
     onClose: () -> Unit,
     onSkipBack15 : () -> Unit,
-    onSkipForward15 : () -> Unit
+    onSkipForward15 : () -> Unit,
+    onVibrantPaletteReceived : (Palette?) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -66,7 +69,10 @@ fun MiniPlayerView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             WebImage(
-                url = item.imageUrl!!
+                url = item.imageUrl!!,
+                onVibrantPaletteReceived = { colors ->
+                    onVibrantPaletteReceived(colors)
+                }
             )
             Column(
                 verticalArrangement = Arrangement.Center,
@@ -74,9 +80,9 @@ fun MiniPlayerView(
                     .padding(0.dp)
                     .weight(1f)
             ) {
-                Text(item.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+                Text(item.name, color=foreColor, fontSize=10.sp, modifier=Modifier.padding(5.dp))
 
-                Text(item.contextName, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+                Text(item.contextName, color=foreColor, fontSize=10.sp, modifier=Modifier.padding(5.dp))
 
 
             }

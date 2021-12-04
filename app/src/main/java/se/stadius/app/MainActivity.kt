@@ -29,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.features.browse.BrowseScreen
@@ -48,13 +49,16 @@ import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
+import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
+import se.stadius.app.utils.PaletteViewModel
 
 var globalNavController : NavController? = null
-
+val themeViewModel : ThemeViewModel = ThemeViewModel()
+var db : AppDatabase? = null
 class MainActivity : ComponentActivity() {
     @ExperimentalComposeUiApi
     @ExperimentalAnimationApi
@@ -64,6 +68,10 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java, "stadius"
+        ).build()
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")
             val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
@@ -106,6 +114,7 @@ val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeTo
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
+var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
@@ -139,7 +148,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             navController = navController,
             startDestination = "view/?uri={uri}&q={q}",
             modifier = Modifier
-                .background(backgroundColor)
+//                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
             composable(

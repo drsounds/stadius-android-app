@@ -45,7 +45,7 @@ fun EpisodeDetailsView(
     val context = LocalContext.current
     GenericView(
         color = color,
-        height = 8f,
+        height = 48f,
         imageUrl = null,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
@@ -62,28 +62,31 @@ fun EpisodeDetailsView(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            AnimatedComponent(10) {
+            AnimatedComponent(0) {
                 GenericHeader(
                     name = null,
-                    imageUrl = episode.imageUrl
+                    imageUrl = episode.imageUrl,
+                    onVibrantColorPaletteGenerated = { colors ->
+                        onVibrantColorPaletteGenerated(colors)
+                    }
                 )
             }
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
-                AnimatedComponent(40) {
-                    Button(
+                AnimatedComponent(0) {
+                   PrimaryButton(
+                        label = stringResource(R.string.play),
                         onClick = {
                             onPlayButtonClicked(episode)
                         },
+
                         modifier = Modifier.fillMaxWidth(1f)
-                    ) {
-                        Text(stringResource(R.string.play))
-                    }
+                    )
                 }
             }
             if (episode.name != null) {
-                AnimatedComponent(20) {
+                AnimatedComponent(0) {
                     Text(
                         episode.name,
                         modifier = Modifier.padding(13.dp),
@@ -94,7 +97,7 @@ fun EpisodeDetailsView(
             }
 
             if (show.name != null) {
-                AnimatedComponent(30) {
+                AnimatedComponent(0) {
                     Text(
                         show!!.name!!,
                         modifier = Modifier
@@ -113,7 +116,7 @@ fun EpisodeDetailsView(
             }
 
             if (episode.description != null) {
-                AnimatedComponent(50) {
+                AnimatedComponent(0) {
                     Text(
                         episode.description,
                         color = Color(1f, 1f, 1f, 0.5f),
@@ -121,7 +124,7 @@ fun EpisodeDetailsView(
                     )
                 }
             }
-            AnimatedComponent(60) {
+            AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
                         Text(

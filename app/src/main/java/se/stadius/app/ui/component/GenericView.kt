@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -18,11 +19,13 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import kotlinx.coroutines.launch
@@ -31,6 +34,7 @@ import se.stadius.app.models.ColorScheme
 import se.stadius.app.utils.PaletteViewModel
 
 
+@ExperimentalCoilApi
 @Composable
 fun GenericView(
     color: Color,
@@ -39,6 +43,7 @@ fun GenericView(
     colorScheme: ColorScheme?,
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel(),
+    backgroundImageBlur: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     var endColor by remember {mutableStateOf(color)}
@@ -66,7 +71,8 @@ fun GenericView(
         ) {
             Box(
                 modifier = Modifier
-                    .height(600.dp)
+
+                    .height(800.dp)
                     .graphicsLayer { alpha = 0.99F }
                     .drawWithContent {
                         if (imageUrl != null) {
@@ -108,7 +114,7 @@ fun GenericView(
                                 )
                             }
                         }
-                    }
+                    }.blur(backgroundImageBlur)
             ) {
                 if (imageUrl != null) {
                     WebImage(

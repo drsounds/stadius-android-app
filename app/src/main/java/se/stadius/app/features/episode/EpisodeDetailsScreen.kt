@@ -18,6 +18,7 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.EpisodeDetailsView
+import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 
 @ExperimentalCoilApi
@@ -26,69 +27,73 @@ import java.util.*
 fun EpisodeDetailsScreen(
     navController: NavController,
     model : EpisodeDetailsViewModel = viewModel(),
-    playerViewModel: PlayerViewModel = viewModel()
+    playerViewModel: PlayerViewModel = viewModel(),
+    paletteViewModel : PaletteViewModel = viewModel()
 ) {
     val color by model.color.observeAsState()
     val episode by model.episode.observeAsState()
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
-    val context = LocalContext.current
-    if (status == 200) {
-        if (episode != null && show != null) {
-            EpisodeDetailsView(
-                navController,
-                show = show!!,
-                episode = episode!!,
-                color = color!!,
-                selectedSeasonId = selectedSeasonId!!,
-                onSeasonIdSelected = { seasonId: String ->
-                    model.selectedSeasonId.value = seasonId
-                },
-                onVibrantColorPaletteGenerated = {
-                    colors : Palette? ->
-                    if (colors != null) {
-                        val c  = Color(colors.getDominantColor(Color.Transparent.value.toInt()))
-                        model.colorize(c)
 
-                    }
-                },
-                onPlayButtonClicked = { e ->
-                    if (e.enclosures.count() > 0) {
-                        val enclosure = e.enclosures[0]
-                        val enclosureUrl = enclosure!!.url!!
-                        val contentType = enclosure!!.contentType!!
+    if (episode != null) {
+        val context = LocalContext.current
+        if (status == 200) {
+            if (episode != null && show != null) {
+                EpisodeDetailsView(
+                    navController,
+                    show = show!!,
+                    episode = episode!!,
+                    color = color!!,
+                    selectedSeasonId = selectedSeasonId!!,
+                    onSeasonIdSelected = { seasonId: String ->
+                        model.selectedSeasonId.value = seasonId
+                    },
+                    onVibrantColorPaletteGenerated = {
+                            colors : Palette? ->
+                        if (colors != null) {
+                            val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                            model.colorize(c)
 
-                        when {
-                            contentType.startsWith("audio/") -> {
-                                playerViewModel.playTrack(enclosure, context)
-                                navController.navigate("player")
-                            }
-                            enclosureUrl.endsWith(".json") -> {
-                                navController.navigate(
-                                    "storylet/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
+                        }
+                    },
+                    onPlayButtonClicked = { e ->
+                        if (e.enclosures.count() > 0) {
+                            val enclosure = e.enclosures[0]
+                            val enclosureUrl = enclosure!!.url!!
+                            val contentType = enclosure!!.contentType!!
 
-                            }
-                            else -> {
-                                navController.navigate(
-                                    "enclosure/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
+                            when {
+                                contentType.startsWith("audio/") -> {
+                                    playerViewModel.playTrack(enclosure, context)
+                                    navController.navigate("player")
+                                }
+                                enclosureUrl.endsWith(".json") -> {
+                                    navController.navigate(
+                                        "storylet/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+
+                                }
+                                else -> {
+                                    navController.navigate(
+                                        "enclosure/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+                                }
                             }
                         }
                     }
+                )
+            } else {
+                Box(modifier= Modifier.fillMaxSize(1f)) {
+                    Text("Error")
                 }
-            )
+            }
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
-                Text("Error")
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-        }
-    } else {
-        Box(modifier= Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
     }
 }

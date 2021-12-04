@@ -35,6 +35,7 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
     val duration by model.duration.observeAsState(2)
     val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
+    val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current
@@ -44,6 +45,7 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             playbackState!!,
             item!!,
             color!!,
+            foreColor!!,
             duration!!,
             position!!,
             onTogglePlayPause = {
@@ -58,6 +60,12 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             onSkipForward15 = {
                 playerViewModel.skip(+15L)
             },
+            onVibrantPaletteReceived = { colors ->
+                if (colors != null) {
+                    model.color.value = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                }
+            }
         )
     }
 }

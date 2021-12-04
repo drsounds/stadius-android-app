@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.ui:ui-tooling:1.1.0-alpha03@aar">
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/b65960e422b12837db0b4874590ea309/transformed/jetified-ui-tooling-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b65960e422b12837db0b4874590ea309/transformed/jetified-ui-tooling-1.1.0-alpha03/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b65960e422b12837db0b4874590ea309/transformed/jetified-ui-tooling-1.1.0-alpha03/AndroidManifest.xml" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/androidx.compose.ui/ui-tooling/1.1.0-alpha03/77795c3f7c2c5b3b82dee710bbcb40368352be7f/ui-tooling-1.1.0-alpha03-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

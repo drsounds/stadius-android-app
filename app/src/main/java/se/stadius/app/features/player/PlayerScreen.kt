@@ -19,6 +19,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -27,12 +28,14 @@ import se.stadius.app.playerViewModel
 import se.stadius.app.service.AudioPlayerService
 import se.stadius.app.ui.views.PlayerView
 
+@ExperimentalCoilApi
 @Composable
 fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(0)
     val duration by model.duration.observeAsState(0)
     val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
+    val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     if (item != null && color != null) {
         PlayerView(
@@ -42,6 +45,7 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             position!!,
             item!!,
             color!!,
+            foreColor!!,
             onTogglePlayPause = {
                 playerViewModel.togglePlayPause()
             },
@@ -54,6 +58,12 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             onSkipForward15 = {
                 playerViewModel.skip(+15L)
             },
+            onVibrantPaletteReceived = { colors ->
+                if (colors != null) {
+                    model.color.value = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                }
+            }
         )
     } else {
         CircularProgressIndicator()

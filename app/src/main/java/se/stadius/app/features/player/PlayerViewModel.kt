@@ -35,6 +35,7 @@ class PlayerViewModel : ViewModel() {
     var startPosition : MutableLiveData<Long> = MutableLiveData(0)
     var duration : MutableLiveData<Long> = MutableLiveData(0)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Gray)
+    var foreColor : MutableLiveData<Color> = MutableLiveData(Color.White)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
@@ -123,6 +124,10 @@ class PlayerViewModel : ViewModel() {
 
     }
     fun playTrack(track : Enclosure?, context : Context) {
+        var imageUrl = track!!.episode!!.imageUrl
+        if (imageUrl == null) {
+            imageUrl = track!!.episode!!.season!!.show.imageUrl
+        }
         this.playerItem.value = PlayerItem(
             name = track!!.episode!!.name!!,
             authorName = "",
@@ -130,7 +135,7 @@ class PlayerViewModel : ViewModel() {
             uri = track.episode!!.uri!!,
             contextName =  track.episode!!.season!!.show!!.name!!,
             contextUri =  track.episode!!.season!!.show!!.name!!,
-            imageUrl = track.episode!!.season!!.show!!.imageUrl!!,
+            imageUrl = imageUrl!!,
             mediaUrl = track!!.url!!,
             mediaContentType = track!!.contentType
         )

@@ -11,5 +11,4 @@ data class ColorScheme(
     val primaryColor : Color get() = colorFromHTML(primary)
     val secondaryColor : Color get() = colorFromHTML(secondary)
     val tertiaryColor : Color get() = colorFromHTML(tertiary)
-
 }

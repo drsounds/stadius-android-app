@@ -46,6 +46,7 @@ fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
         height = 50f,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {},
+        backgroundImageBlur = 0.dp
     ) {
         if (canvasObject != null) {
             val canvasObject = canvasObject

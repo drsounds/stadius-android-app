@@ -41,7 +41,10 @@ fun WebImage(
         modifier = modifier
     )
     var color = Color.Gray
-    if (!paletteViewModel.palettes.value!!.containsKey(url)) {
+    if (paletteViewModel.palettes.value!!.containsKey(url)) {
+        val colors = paletteViewModel.palettes.value!![url]
+        onVibrantPaletteReceived(colors)
+    } else {
         (painter.state as? ImagePainter.State.Success)?.let { successState ->
             val image = successState.result.drawable
             val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)

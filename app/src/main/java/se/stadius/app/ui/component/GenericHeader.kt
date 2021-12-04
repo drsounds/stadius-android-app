@@ -18,7 +18,6 @@ import coil.compose.rememberImagePainter
 fun GenericHeader(
     name: String?,
     imageUrl: String?,
-
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
 ) {
 

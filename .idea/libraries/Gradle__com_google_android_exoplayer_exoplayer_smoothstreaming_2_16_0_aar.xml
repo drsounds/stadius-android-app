@@ -3,8 +3,9 @@
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/aa791a0986f7755d83b4b94a57bfe79f/transformed/jetified-exoplayer-smoothstreaming-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f6c6e96d9bed9d00bdae5815e48a871b/transformed/jetified-exoplayer-smoothstreaming-2.16.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/aa791a0986f7755d83b4b94a57bfe79f/transformed/jetified-exoplayer-smoothstreaming-2.16.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/aa791a0986f7755d83b4b94a57bfe79f/transformed/jetified-exoplayer-smoothstreaming-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/432050ed75f8d7d7c292cd0fbee8412d/transformed/jetified-exoplayer-smoothstreaming-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/432050ed75f8d7d7c292cd0fbee8412d/transformed/jetified-exoplayer-smoothstreaming-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/432050ed75f8d7d7c292cd0fbee8412d/transformed/jetified-exoplayer-smoothstreaming-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

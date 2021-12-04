@@ -18,10 +18,10 @@ data class Favorite(
     var description : String,
     @ColumnInfo(name = "imageUrl")
     var imageUrl : String,
-    @ColumnInfo(name = "pubDate")
+   /* @ColumnInfo(name = "pubDate")
     var pubDate : Date,
     @ColumnInfo(name = "added")
-    var added: Date,
+    var added: Date,*/
     @ColumnInfo(name = "number")
     var number: Int = 0,
     @ColumnInfo(name = "parentId")

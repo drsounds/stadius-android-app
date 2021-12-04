@@ -46,7 +46,7 @@ fun SeasonListView(
                     modifier = Modifier.padding(13.dp),
                     color = Color(1f, 1f, 1f, 0.5f)
                 )
-
+                Spacer(modifier=Modifier.weight(1.0f))
                 /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
                     onClick = {

@@ -20,15 +20,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.PlayerItem
+import se.stadius.app.playerViewModel
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
 
+@ExperimentalCoilApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun PlayerView(
@@ -38,10 +42,12 @@ fun PlayerView(
     position: Long,
     item: PlayerItem,
     color: Color,
+    foreColor: Color,
     onTogglePlayPause : () -> Unit,
     onSeeked : (Long) -> Unit,
     onSkipBack15 : () -> Unit,
-    onSkipForward15 : () -> Unit
+    onSkipForward15 : () -> Unit,
+    onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
@@ -68,24 +74,25 @@ fun PlayerView(
                 if (item.imageUrl != null) {
                     WebImage(
                         item.imageUrl!!,
-                        /*onVibrantPaletteReceived = { colors ->
+                        onVibrantPaletteReceived = { colors ->
                             if (colors != null) {
-                                playerViewModel.color.value = Color(colors.getDarkMutedColor(color!!.value.toInt()))
-
+                               onVibrantPaletteReceived(colors)
                             }
-                        }*/
+                        }
                     )
                 }
             }
             Row(
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
+                modifier=Modifier.padding(horizontal=33.dp)
             ) {
-                    Text(
-                        item.name,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
-                        modifier = Modifier.padding(3.dp)
-                    )
+                Text(
+                    item.name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    modifier = Modifier.padding(3.dp),
+                    color = foreColor
+                )
             }
             Row(
                 horizontalArrangement = Arrangement.Center,
@@ -101,7 +108,7 @@ fun PlayerView(
                     Text(
                         item.contextName,
                         modifier = Modifier.padding(3.dp),
-                        color=Color(1f, 1f, 1f, .5f)
+                        color=foreColor
                     )
                 }
             }
@@ -118,6 +125,7 @@ fun PlayerView(
                         pos = seekPosition.toFloat()
                     }
                 }
+                if (pos >= 0 && duration >= 0)
                 Slider(
                     value = pos,
                     valueRange=0f..duration.toFloat(),

@@ -39,13 +39,14 @@ fun ShowDetailsView(
         color = color,
         height = 8f,
         imageUrl = show.imageUrl,
-        colorScheme = null
+        colorScheme = null,
+        backgroundImageBlur = 30.dp
     ) {
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            AnimatedComponent(10) {
+            AnimatedComponent(0) {
 
 
                 GenericHeader(
@@ -54,7 +55,7 @@ fun ShowDetailsView(
                 )
             }
             if (show.name != null) {
-                AnimatedComponent(20) {
+                AnimatedComponent(0) {
 
 
                     Text(
@@ -65,7 +66,7 @@ fun ShowDetailsView(
                     )
                 }
             }
-            AnimatedComponent(20) {
+            AnimatedComponent(0) {
 
 
                 Text(
@@ -74,7 +75,7 @@ fun ShowDetailsView(
                     color = Color(1f, 1f, 1f, 0.5f)
                 )
             }
-            AnimatedComponent(30) {
+            AnimatedComponent(0) {
 
 
                 SeasonListView(
