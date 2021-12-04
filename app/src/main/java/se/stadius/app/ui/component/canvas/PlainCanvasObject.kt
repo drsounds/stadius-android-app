@@ -8,12 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -33,9 +34,29 @@ fun PlainCanvasObjectView(
     onVibrantPaletteReceived: (Palette?) -> Unit = {}
 ) {
 
+    var lightVibrant by remember {
+        mutableStateOf(Color.White)
+    }
+    var darkMuted by remember {
+        mutableStateOf(Color.Black)
+    }
+    var lightMuted by remember {
+        mutableStateOf(Color.White)
+    }
+    var darkVibrant by remember {
+        mutableStateOf(Color.Black)
+    }
+
+    var foregroundColor = darkVibrant
+    var backgroundColor = lightMuted
+
+    if (canvasObject.theme == "dark") {
+        foregroundColor = lightMuted
+        backgroundColor = darkVibrant
+    }
 
      // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
-    Column(modifier = Modifier.padding(13.dp)) {
+    Column(modifier = Modifier.padding(13.dp).background(SolidColor(backgroundColor))) {
         if (canvasObject.imageUrl != null) {
             WebImage(
                 canvasObject.imageUrl!!,
@@ -45,10 +66,10 @@ fun PlainCanvasObjectView(
             )
         }
         if (canvasObject.name != null) {
-            Text(canvasObject.name!!, color=color)
+            Text(canvasObject.name!!, color=foregroundColor)
         }
         if (canvasObject.description != null) {
-            Text(canvasObject.description!!, color=color)
+            Text(canvasObject.description!!, color=foregroundColor)
         }
         if (canvasObject.type == "carousel") {
             if (canvasObject.subType == "row") {

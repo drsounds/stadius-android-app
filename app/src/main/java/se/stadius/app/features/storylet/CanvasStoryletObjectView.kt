@@ -42,11 +42,25 @@ fun CanvasStoryletObjectView(
     var darkMuted by remember {
         mutableStateOf(androidx.compose.ui.graphics.Color.Black)
     }
+    var lightMuted by remember {
+        mutableStateOf(androidx.compose.ui.graphics.Color.White)
+    }
+    var darkVibrant by remember {
+        mutableStateOf(androidx.compose.ui.graphics.Color.Black)
+    }
+
+    var foregroundColor = darkVibrant
+    var backgroundColor = lightMuted
+
+    if (storyletObject.theme == "dark") {
+        foregroundColor = lightMuted
+        backgroundColor = darkVibrant
+    }
 
 
      GradientView(
         arrayOf(
-            darkMuted,
+            backgroundColor,
             androidx.compose.ui.graphics.Color.Transparent
         )
      ) {
@@ -64,15 +78,17 @@ fun CanvasStoryletObjectView(
                              if (colors != null) {
                                  darkMuted = Color(colors.getDarkMutedColor(darkMuted.toArgb()))
                                  lightVibrant = Color(colors.getLightVibrantColor(lightVibrant.toArgb()))
+                                 lightMuted = Color(colors.getLightMutedColor(darkMuted.toArgb()))
+                                 darkVibrant = Color(colors.getDarkVibrantColor(lightVibrant.toArgb()))
                              }
                          }
                      )
                  }
                  if (canvasObject.name != null) {
-                     Text(canvasObject.name!!,  color=lightVibrant, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
+                     Text(canvasObject.name!!,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
                  }
                  if (canvasObject.description != null) {
-                     Text(canvasObject.description!!, color=lightVibrant, modifier = Modifier.padding(26.dp))
+                     Text(canvasObject.description!!, color=foregroundColor, modifier = Modifier.padding(26.dp))
                  }
                  for (subObj in canvasObject.objects) {
                      Box(

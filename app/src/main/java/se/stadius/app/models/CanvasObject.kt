@@ -9,6 +9,7 @@ data class CanvasObject(
     var description: String?,
     var colorScheme: ColorScheme?,
     var subType: String?,
+    var theme : String? = "light",
     var imageUrl: String?,
     var uri: String?,
     var objects : MutableList<CanvasObject> = mutableListOf(),

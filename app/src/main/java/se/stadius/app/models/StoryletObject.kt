@@ -5,6 +5,7 @@ data class StoryletObject(
     val description: String?,
     val type: String?,
     val color : String?,
+    val theme : String? = "dark",
     val url: String?,
     val imageUrl: String?,
     val canvasObject: CanvasObject?,
