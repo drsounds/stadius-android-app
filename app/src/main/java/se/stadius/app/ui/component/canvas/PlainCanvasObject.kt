@@ -16,20 +16,29 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
-fun PlainCanvasObjectView(navController: NavController, canvasObject: CanvasObject, delay: Long = 0) {
+fun PlainCanvasObjectView(
+    navController: NavController,
+    canvasObject: CanvasObject,
+    color: Color,
+    delay: Long = 0,
+    onVibrantPaletteReceived: (Palette?) -> Unit = {}
+) {
 
 
      // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
     Column(modifier = Modifier.padding(13.dp)) {
         if (canvasObject.name != null) {
-            Text(canvasObject.name!!)
+            Text(canvasObject.name!!, color=color)
         }
         if (canvasObject.description != null) {
-            Text(canvasObject.description!!)
+            Text(canvasObject.description!!, color=color)
         }
         if (canvasObject.type == "carousel") {
             if (canvasObject.subType == "row") {
@@ -38,7 +47,11 @@ fun PlainCanvasObjectView(navController: NavController, canvasObject: CanvasObje
                         CanvasObjectView(
                             navController = navController,
                             canvasObject = co,
-                            delay = delay + 10 * index
+                            delay = delay + 10 * index,
+                            color = color,
+                            onVibrantPaletteReceived = { colors ->
+                                onVibrantPaletteReceived(colors)
+                            }
                         )
                     }
                 }
@@ -48,6 +61,7 @@ fun PlainCanvasObjectView(navController: NavController, canvasObject: CanvasObje
                         CanvasObjectView(
                             navController = navController,
                             canvasObject = co,
+                            color = color,
                             delay = delay + 10 * index
                         )
                     }

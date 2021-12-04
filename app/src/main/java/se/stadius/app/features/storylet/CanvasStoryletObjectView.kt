@@ -2,20 +2,26 @@ package se.stadius.app.features.storylet
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.ViewModel
 import android.annotation.SuppressLint
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import se.stadius.app.models.StoryletObject
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.MaterialTheme.colors
 import androidx.compose.material.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.BlendMode.Companion.Color
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.ui.views.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
 import se.stadius.app.utils.colorFromHTML
 
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -23,16 +29,25 @@ fun CanvasStoryletObjectView(
     navController: NavController,
     storyletObject: StoryletObject,
     isCurrent: Boolean,
-    onObjectFinished: () -> Unit
+    onObjectFinished: () -> Unit,
 ) {
     val color = storyletObject.color
-    var colors = arrayOf(colorFromHTML(color), colorFromHTML(color))
-    val colorScheme = storyletObject.colorScheme
-    if (colorScheme != null) {
-        colors = arrayOf(colorScheme.primaryColor, colorScheme.secondaryColor)
+    /*val colors by remember {
+        mutableListOf(colorFromHTML(color), colorFromHTML(color))
+    }*/
+    var lightVibrant by remember {
+        mutableStateOf(androidx.compose.ui.graphics.Color.White)
     }
+    var darkMuted by remember {
+        mutableStateOf(androidx.compose.ui.graphics.Color.Black)
+    }
+
+
      GradientView(
-        colors
+        arrayOf(
+            darkMuted,
+            androidx.compose.ui.graphics.Color.Transparent
+        )
      ) {
          Column(
              modifier=Modifier.fillMaxSize(1f),
@@ -42,10 +57,10 @@ fun CanvasStoryletObjectView(
              if (storyletObject.canvasObject != null) {
                  val canvasObject = storyletObject.canvasObject
                  if (canvasObject.name != null) {
-                     Text(canvasObject.name!!, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
+                     Text(canvasObject.name!!,  color=lightVibrant, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
                  }
                  if (canvasObject.description != null) {
-                     Text(canvasObject.description!!, modifier = Modifier.padding(26.dp))
+                     Text(canvasObject.description!!, color=lightVibrant, modifier = Modifier.padding(26.dp))
                  }
                  for (subObj in canvasObject.objects) {
                      Box(
@@ -55,7 +70,14 @@ fun CanvasStoryletObjectView(
                              navController = navController,
                              canvasObject = subObj,
                              fillSize = 0.5f,
-                             0
+                             0,
+                             lightVibrant,
+                             onVibrantPaletteReceived = { colors ->
+                                 if (colors != null) {
+                                     darkMuted = Color(colors.getDarkMutedColor(darkMuted.toArgb()))
+                                     lightVibrant = Color(colors.getLightVibrantColor(lightVibrant.toArgb()))
+                                 }
+                             }
                          )
                      }
                  }

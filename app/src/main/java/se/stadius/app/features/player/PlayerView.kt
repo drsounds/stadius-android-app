@@ -73,7 +73,7 @@ fun PlayerView(
             ) {
                 if (item.imageUrl != null) {
                     WebImage(
-                        item.imageUrl!!,
+                        item.imageUrl,
                         onVibrantPaletteReceived = { colors ->
                             if (colors != null) {
                                onVibrantPaletteReceived(colors)
@@ -129,6 +129,7 @@ fun PlayerView(
                 Slider(
                     value = pos,
                     valueRange=0f..duration.toFloat(),
+
                     onValueChange = {
                         value : Float ->
                         seekPosition = value
@@ -138,7 +139,11 @@ fun PlayerView(
                     onValueChangeFinished = {
                         onSeeked((seekPosition).toLong())
                         isSeeking = false
-                    }
+                    },
+                    colors=SliderDefaults.colors(
+                        thumbColor=foreColor,
+                        activeTrackColor=foreColor
+                    )
                 )
             }
             Row(
@@ -153,6 +158,7 @@ fun PlayerView(
                     Icon(
                         painter=painterResource(R.drawable.ic_skip_back_15),
                         "skip_back_15",
+                        tint = foreColor,
                         modifier = Modifier.size(128.dp)
                     )
                 }
@@ -166,12 +172,14 @@ fun PlayerView(
                         Icon(
                             painter = painterResource(R.drawable.ic_pause),
                             "pause",
+                            tint = foreColor,
                             modifier = Modifier.size(388.dp),
                         )
                     } else {
                         Icon(
                             painter = painterResource(R.drawable.ic_play),
                             "play",
+                            tint = foreColor,
                             modifier = Modifier.size(188.dp),
                         )
                     }
@@ -184,6 +192,7 @@ fun PlayerView(
                     Icon(
                         painter=painterResource(R.drawable.ic_skip_forward_15),
                         "skip_forward_15",
+                        tint = foreColor,
                         modifier = Modifier.size(128.dp)
                     )
                 }

@@ -3,13 +3,25 @@ package se.stadius.app.ui.component.canvas
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.ui.component.WebImage
 
+@ExperimentalCoilApi
 @Composable
-fun ImageCanvasObjectView(navController: NavController, canvasObject: CanvasObject) {
+fun ImageCanvasObjectView(
+    navController: NavController,
+    canvasObject: CanvasObject,
+    onVibrantPaletteReceived : (Palette?) -> Unit = {}
+) {
     if (canvasObject.imageUrl != null) {
-        WebImage(url = canvasObject.imageUrl!!)
+        WebImage(
+            url = canvasObject.imageUrl!!,
+            onVibrantPaletteReceived = { colors ->
+                onVibrantPaletteReceived(colors)
+            }
+        )
     } else {
         Text("Image URL missing")
     }

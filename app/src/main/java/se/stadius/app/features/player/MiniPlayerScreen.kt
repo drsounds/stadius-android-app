@@ -12,6 +12,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
@@ -30,12 +31,12 @@ import se.stadius.app.ui.views.PlayerView
 
 @ExperimentalCoilApi
 @Composable
-fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
+fun MiniPlayerScreen(navController: NavController, miniModel : MiniPlayerViewModel = viewModel(), model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(1)
     val duration by model.duration.observeAsState(2)
     val item by model.playerItem.observeAsState(null)
-    val color by model.color.observeAsState(Color.Transparent)
-    val foreColor by model.foreColor.observeAsState(Color.White)
+    val color by miniModel.color.observeAsState(Color.Gray)
+    val foreColor by miniModel.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current
@@ -62,8 +63,8 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    model.color.value = Color(colors.getDarkMutedColor(Color.Transparent.value.toInt()))
-                 //   model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                    miniModel.color.value = Color(colors.getDarkMutedColor(Color.Gray.toArgb()))
+                    miniModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
             }
         )

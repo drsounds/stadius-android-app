@@ -2,6 +2,7 @@ package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -92,6 +94,7 @@ fun MiniPlayerView(
                 Icon(
                     painter=painterResource(R.drawable.ic_skip_back_15),
                     "skip_back_15",
+                    tint = color,
                     modifier=Modifier.size(258.dp)
                 )
             }
@@ -102,12 +105,14 @@ fun MiniPlayerView(
                     Icon(
                         painter= painterResource(R.drawable.ic_pause),
                         "pause",
+                        tint = color,
                         modifier=Modifier.size(258.dp)
                     )
                 } else {
                     Icon(
                         painter= painterResource(R.drawable.ic_play),
                         "play",
+                        tint = color,
                         modifier=Modifier.size(258.dp)
                     )
                 }
@@ -118,6 +123,7 @@ fun MiniPlayerView(
                 Icon(
                     painter=painterResource(R.drawable.ic_skip_forward_15),
                     "skip_forward_15",
+                    tint = color,
                     modifier=Modifier.size(258.dp)
                 )
             }

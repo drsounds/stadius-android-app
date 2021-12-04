@@ -40,6 +40,7 @@ import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
+import se.stadius.app.features.player.MiniPlayerViewModel
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.search.SearchScreen
@@ -114,6 +115,8 @@ val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeTo
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
+
+var miniPlayerViewModel : MiniPlayerViewModel = MiniPlayerViewModel()
 var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
@@ -138,7 +141,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     MiniStoryletPlayerScreen(navController, storyletViewModel)
                 }
                 Box(modifier = Modifier.padding(13.dp)) {
-                    MiniPlayerScreen(navController, playerViewModel)
+                    MiniPlayerScreen(navController, miniPlayerViewModel, playerViewModel)
                 }
                 BottomNavigationBar(navController)
             }

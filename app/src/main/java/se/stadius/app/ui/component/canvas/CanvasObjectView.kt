@@ -16,19 +16,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.ui.component.AnimatedComponent
 import se.stadius.app.ui.component.canvas.DrawingCanvasObjectView
 import se.stadius.app.ui.component.canvas.ImageCanvasObjectView
 import se.stadius.app.utils.colorFromHTML
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun CanvasObjectView(
     navController: NavController,
     canvasObject: CanvasObject,
     fillSize: Float = 0f,
-    delay: Long = 0
+    delay: Long = 0,
+    color : Color,
+    onVibrantPaletteReceived : (Palette?) -> Unit = {}
 ) {
     AnimatedComponent(delay) {
         if (canvasObject.type != null) {
@@ -40,16 +45,31 @@ fun CanvasObjectView(
                     BlurbCanvasObjectView(navController, canvasObject)
                 }
                 "carousel" -> {
-                    CarouselCanvasObjectView(navController, canvasObject, delay + 10)
+                    CarouselCanvasObjectView(navController, canvasObject, color, delay = delay + 10)
                 }
                 "plain" -> {
-                    PlainCanvasObjectView(navController, canvasObject, delay + 10)
+                    PlainCanvasObjectView(
+                        navController,
+                        canvasObject,
+                        color,
+                        delay = delay + 10,
+                        onVibrantPaletteReceived = { colors ->
+                            onVibrantPaletteReceived(colors)
+                        }
+                    )
                 }
                 "block" -> {
-                    BlockCanvasObjectView(navController, canvasObject, delay + 10)
+                    BlockCanvasObjectView(navController, canvasObject, color,delay + 10)
                 }
                 "image" -> {
-                    ImageCanvasObjectView(navController, canvasObject)
+                    ImageCanvasObjectView(
+                        navController,
+                        canvasObject,
+
+                        onVibrantPaletteReceived = { colors ->
+                            onVibrantPaletteReceived(colors)
+                        }
+                    )
                 }
                 "button" -> {
                     ButtonCanvasObjectView(navController, canvasObject)

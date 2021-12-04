@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import se.stadius.app.models.CanvasObject
@@ -30,6 +31,7 @@ import se.stadius.app.service.StoryletService
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.utils.colorFromHTML
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
@@ -70,6 +72,7 @@ fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
                     navController = navController,
                     canvasObject = subObj,
                     fillSize = 0.5f,
+                    color=Color.White,
                     delay = 10 * i
                 )
                 i += 1

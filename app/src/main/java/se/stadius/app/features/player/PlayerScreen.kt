@@ -14,6 +14,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -60,8 +61,8 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    model.color.value = Color(colors.getDarkMutedColor(Color.Transparent.value.toInt()))
-           //         model.foreColor.value = Color(colors.getLightVibrantColor(Color.Transparent.value.toInt()))
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Gray.toArgb()))
+                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
             }
         )
