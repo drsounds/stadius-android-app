@@ -17,14 +17,11 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import se.stadius.app.themeViewModel
-import se.stadius.app.utils.colorFromHTML
-import se.stadius.app.utils.lightenColor
 
 @Composable
 fun PrimaryButton(
@@ -36,16 +33,7 @@ fun PrimaryButton(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).shadow(22.dp).background(
-            Brush.Companion.verticalGradient(
-                listOf(
-                    colorFromHTML("#ede5ba"),
-                    colorFromHTML("#fadc84"),
-                ),
-                startY = -140f,
-                endY = 111f
-            )
-        ).clickable {
+        modifier = modifier.clip(RoundedCornerShape(20.dp)).background(SolidColor(colorScheme!!.primaryColor)).clickable {
             onClick()
         }.padding(10.dp)
     ) {

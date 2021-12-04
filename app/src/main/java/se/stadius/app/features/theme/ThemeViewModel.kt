@@ -13,7 +13,7 @@ class ThemeViewModel : ViewModel() {
     init {
         this.setColorScheme(
             ColorScheme(
-            "#e6be8a",
+            "#e6ceae",
                 "#b6d0e0",
                 "#b2d6b0"
             )
