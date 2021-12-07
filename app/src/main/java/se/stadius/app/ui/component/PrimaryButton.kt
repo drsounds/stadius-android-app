@@ -37,6 +37,6 @@ fun PrimaryButton(
             onClick()
         }.padding(10.dp)
     ) {
-        Text(label, color = Color.Black)
+        Text(label.uppercase(), color = Color.Black)
     }
 }

@@ -4,6 +4,10 @@ import android.annotation.SuppressLint
 import android.graphics.ColorSpace
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -34,6 +38,7 @@ fun SeasonListView(
     onSeasonChange : (String) -> Unit = {}
 ) {
 
+    var offset by remember { mutableStateOf(0f) }
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == selectedSeasonId}))}
     Column {
@@ -46,7 +51,6 @@ fun SeasonListView(
                     modifier = Modifier.padding(13.dp),
                     color = Color(1f, 1f, 1f, 0.5f)
                 )
-                Spacer(modifier=Modifier.weight(1.0f))
                 /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
                     onClick = {
@@ -68,28 +72,55 @@ fun SeasonListView(
                     Text(season.name)
                 }
             }*/
-                Box(
-                    modifier = Modifier.padding(13.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            expanded = true
-                        }
+                if (false) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        /*modifier = Modifier.scrollable(
+                            state = rememberScrollableState { delta ->
+                                offset += delta
+                                delta
+                            }
+                        )*/
+
                     ) {
-                        Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-
-
-                        DropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false }
-                        ) {
-                            seasons.forEachIndexed { index, season ->
-                                DropdownMenuItem(onClick = {
+                        seasons.forEachIndexed { index, season ->
+                            Button(
+                                onClick = {
                                     selectedIndex = index
                                     onSeasonChange(season.id)
                                     expanded = false
-                                }) {
-                                    Text(season.name)
+                                }
+                            ) {
+                                Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                } else {
+                    Spacer(modifier=Modifier.weight(1.0f))
+                    Box(
+                        modifier = Modifier.padding(13.dp)
+                    ) {
+
+                        Button(
+                            onClick = {
+                                expanded = true
+                            }
+                        ) {
+                            Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                seasons.forEachIndexed { index, season ->
+                                    DropdownMenuItem(onClick = {
+                                        selectedIndex = index
+                                        onSeasonChange(season.id)
+                                        expanded = false
+                                    }) {
+                                        Text(season.name)
+                                    }
                                 }
                             }
                         }

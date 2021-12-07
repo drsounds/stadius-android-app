@@ -85,16 +85,6 @@ fun EpisodeDetailsView(
                     )
                 }
             }
-            if (episode.name != null) {
-                AnimatedComponent(0) {
-                    Text(
-                        episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
 
             if (show.name != null) {
                 AnimatedComponent(0) {
@@ -109,9 +99,21 @@ fun EpisodeDetailsView(
                                     context
                                 )
                             },
-                        fontSize = 14.sp,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.Black
                     )
+                }
+            }
+            if (episode.name != null) {
+                AnimatedComponent(0) {
+                    Row {
+                        Text(
+                            episode.name + " · ? min",
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Normal
+                        )
+                    }
                 }
             }
 
@@ -119,7 +121,7 @@ fun EpisodeDetailsView(
                 AnimatedComponent(0) {
                     Text(
                         episode.description,
-                        color = Color(1f, 1f, 1f, 0.5f),
+                        color = Color(1f, 1f, 1f, 0.9f),
                         modifier = Modifier.padding(13.dp)
                     )
                 }

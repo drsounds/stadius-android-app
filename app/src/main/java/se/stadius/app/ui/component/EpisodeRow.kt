@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -43,7 +44,8 @@ fun EpisodeRow(
     ){
         Row(
             modifier = Modifier.padding(13.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+
         ) {
             if (imageUrl != null) {
                 WebImage(imageUrl, modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
@@ -51,9 +53,9 @@ fun EpisodeRow(
                 Box(modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (name != null) {
-                    Text(name, fontWeight = FontWeight.Bold)
+                    Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
                 if (published != null) {
                     DateDisplay(published)
@@ -70,7 +72,7 @@ fun EpisodeRow(
                 )
             }
         }
-        if (description != null) {
+        if (description != null && false) {
 
             Text(description, fontSize=12.sp, modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
         }

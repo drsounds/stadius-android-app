@@ -23,7 +23,7 @@ import se.stadius.app.utils.PaletteViewModel
 @Composable
 fun WebImage(
     url: String,
-    modifier: Modifier = Modifier.aspectRatio(1f / 1f),
+    modifier: Modifier = Modifier,
     onVibrantPaletteReceived: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel()
 ) {
@@ -38,7 +38,7 @@ fun WebImage(
         painter = painter,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier
+        modifier = modifier.aspectRatio(1f / 1f)
     )
     var color = Color.Gray
     if (paletteViewModel.palettes.value!!.containsKey(url)) {

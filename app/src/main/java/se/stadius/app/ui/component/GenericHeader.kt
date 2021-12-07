@@ -2,9 +2,11 @@ package se.stadius.app.ui.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,13 +25,14 @@ fun GenericHeader(
 
         Spacer(modifier = Modifier.height(30.dp))
         if (imageUrl != null) {
-            Column(modifier = Modifier.padding(53.dp)) {
+            Column(modifier = Modifier.padding(13.dp)) {
                 WebImage(
                     url = imageUrl,
                     onVibrantPaletteReceived = {
                         colors ->
                         onVibrantColorPaletteGenerated(colors)
-                    }
+                    },
+                    modifier = Modifier.shadow(20.dp).clip(RoundedCornerShape(13.dp))
                 )
             }
         } else {
