@@ -37,6 +37,15 @@ fun navigateStadiusUri(
             } else {
                 navController.navigate("show/${showId}")
             }
+        } else if (parts[1] == "episode") {
+            if (parts.count() > 2) {
+                val encodedEpisodeId = parts[2]
+                val decodedEpisodePair = Base64.getDecoder().decode(encodedEpisodeId).toString(charset("UTF-8")).split(':')
+                val encodedFeedUrl = decodedEpisodePair[0]
+                val encodedEpisodeGuid = decodedEpisodePair[1]
+
+                navController.navigate("show/${encodedFeedUrl}/episode/$encodedEpisodeGuid")
+            }
         }
     } else {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
