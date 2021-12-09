@@ -21,11 +21,12 @@ class BrowseViewModel : ViewModel() {
     var q by mutableStateOf("")
     @DelicateCoroutinesApi
     fun load(uriString : String = "stadius:view:browse", q : String = "") {
-        status.value = 100;
 
         if (uriString == url && q == this.q) {
             return
         }
+        status.value = 100;
+
         url = uriString
         this.q = q
         val path = uriString.replaceFirst("stadius:view:", "").replace(":", "/")

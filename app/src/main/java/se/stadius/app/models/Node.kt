@@ -2,6 +2,7 @@ package se.stadius.app.models
 
 import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
+import se.stadius.app.db
 
 data class Node(
     @PrimaryKey
@@ -33,4 +34,5 @@ data class Node(
     var showId : String? = "",
     @ColumnInfo(name = "duration")
     var duration : Long = 0
-)
+) {
+}

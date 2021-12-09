@@ -83,6 +83,9 @@ fun EpisodeDetailsScreen(
                                 }
                             }
                         }
+                    },
+                    onSaveEpisodeClick = {
+                        model.saveEpisode()
                     }
                 )
             } else {

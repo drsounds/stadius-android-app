@@ -28,6 +28,11 @@ class EpisodeDetailsViewModel : ViewModel() {
     var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
     var selectedSeasonId : MutableLiveData<String?> = MutableLiveData("")
 
+    fun saveEpisode() {
+        episode.value!!.isSaved = true
+        episode.value!!.saveToLibrary()
+    }
+
     fun colorize(c: Color) {
         color.value = c
         AppState.backgroundColor.value = c.copy(alpha = 0.5f)
