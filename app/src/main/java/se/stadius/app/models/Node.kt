@@ -1,9 +1,11 @@
 package se.stadius.app.models
 
 import androidx.room.ColumnInfo
+import androidx.room.Entity
 import androidx.room.PrimaryKey
 import se.stadius.app.db
 
+@Entity(tableName = "nodes")
 data class Node(
     @PrimaryKey
     @ColumnInfo(name  = "uri")

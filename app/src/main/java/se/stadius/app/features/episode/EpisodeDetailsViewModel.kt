@@ -8,10 +8,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import se.stadius.app.AppState
+import se.stadius.app.db
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -19,18 +18,22 @@ import se.stadius.app.repositories.ShowRepository
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
-    var show : MutableLiveData<Show?> = MutableLiveData(null)
-    var episode : MutableLiveData<Episode?> = MutableLiveData(null)
-    var season : MutableLiveData<Season?> = MutableLiveData(null)
+    var show: MutableLiveData<Show?> = MutableLiveData(null)
+    var episode: MutableLiveData<Episode?> = MutableLiveData(null)
+    var season: MutableLiveData<Season?> = MutableLiveData(null)
     var showUrl by mutableStateOf("")
-    var status : MutableLiveData<Int> = MutableLiveData(100)
+    var status: MutableLiveData<Int> = MutableLiveData(100)
     var episodeId by mutableStateOf<String>("")
-    var color : MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
-    var selectedSeasonId : MutableLiveData<String?> = MutableLiveData("")
+    var color: MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
+    var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
 
+    @DelicateCoroutinesApi
     fun saveEpisode() {
         episode.value!!.isSaved = true
-        episode.value!!.saveToLibrary()
+        GlobalScope.launch(Dispatchers.IO) {
+            episode.value!!.saveToLibrary()
+
+        }
     }
 
     fun colorize(c: Color) {
