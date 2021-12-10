@@ -28,6 +28,7 @@ class StadiusClient(context: Context) {
         val okHttpClient : OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             val spiritualToken = getSavedSpiritualSessionId(context)
             val newRequest : Request = chain.request().newBuilder()
+                .addHeader("X-API-Key", "gDNz8Fyba3TeaG3p")
                 .addHeader("Authorization", "Bearer $spiritualToken")
                 .build();
             chain.proceed(newRequest);
