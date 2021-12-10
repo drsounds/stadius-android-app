@@ -1,7 +1,6 @@
 package se.stadius.app.models
 
 import androidx.compose.ui.graphics.ImageBitmap
-import se.stadius.app.db
 import java.util.*
 
 
@@ -40,11 +39,6 @@ data class Show (
             number = 0,
             episodeId = this.uri
         )
-        if (db != null) {
-            db!!.nodes().insertAll(
-                node
-            )
-        }
         return node
     }
 }

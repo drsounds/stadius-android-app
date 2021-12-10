@@ -1,6 +1,5 @@
 package se.stadius.app.models
 
-import se.stadius.app.db
 
 data class Season(
     val id: String,
@@ -29,12 +28,7 @@ data class Season(
             number = this.number,
             episodeId = this.uri
         )
-        if (db != null) {
-            db!!.nodes().insertAll(
-                node
-            )
             this.show.saveToLibrary()
-        }
         return node
     }
 }

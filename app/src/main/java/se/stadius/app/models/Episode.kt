@@ -1,7 +1,6 @@
 package se.stadius.app.models
 
 import androidx.compose.ui.graphics.ImageBitmap
-import se.stadius.app.db
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -48,12 +47,6 @@ data class Episode(
             number = this.number,
             episodeId = this.uri
         )
-        if (db != null) {
-            db!!.nodes().insertAll(
-                node
-            )
-            this.season.saveToLibrary()
-        }
         return node
     }
 }

@@ -23,7 +23,6 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
-import se.stadius.app.db
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Node
 import se.stadius.app.models.Show

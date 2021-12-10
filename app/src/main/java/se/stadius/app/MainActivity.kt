@@ -64,7 +64,6 @@ import se.stadius.app.utils.PaletteViewModel
 
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
-var db : AppDatabase? = null
 class MainActivity : ComponentActivity() {
     @DelicateCoroutinesApi
     @ExperimentalComposeUiApi
@@ -75,10 +74,7 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
-        db = Room.databaseBuilder(
-            applicationContext,
-            AppDatabase::class.java, "stadius"
-        ).build()
+
         /*val strUri = uri.toString().replaceFirst("rss:", "https:")
         val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
         if (encodedUri != null && encodedUri.isNotEmpty()){
