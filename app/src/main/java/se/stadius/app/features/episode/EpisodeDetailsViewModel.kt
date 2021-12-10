@@ -1,6 +1,7 @@
 package se.stadius.app.features.episode
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,7 +41,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 call: Call<Result<Favorite>>,
                 response: Response<Result<Favorite>>
             ) {
-
+                Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()
             }
 
             override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {

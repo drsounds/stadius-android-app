@@ -10,13 +10,13 @@ import retrofit2.http.POST
 import se.stadius.app.models.*
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-
+import retrofit2.http.Body
 
 interface SpiritualService {
     @POST("/spirits")
     fun createSpirit() : Call<Result<Spirit>>
     @POST("/spiritual/sessions")
-    fun createSession(body: CreateSessionBody) : Call<Result<SpiritualSession>>
+    fun createSession(@Body body: CreateSessionBody) : Call<Result<SpiritualSession>>
 
 }
 
