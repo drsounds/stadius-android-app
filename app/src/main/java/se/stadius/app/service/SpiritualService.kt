@@ -1,6 +1,9 @@
 package se.stadius.app.service
 
 import android.content.Context
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.http.POST
@@ -21,7 +24,14 @@ class SpiritualClient() {
     private var service: SpiritualService
     var retrofit : Retrofit
     init {
+        val okHttpClient : OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            val newRequest : Request = chain.request().newBuilder()
+                .addHeader("X-API-Key", "gDNz8Fyba3TeaG3p")
+                .build();
+            chain.proceed(newRequest);
+        }).build()
         retrofit = Retrofit.Builder()
+            .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .baseUrl("https://api.nplay.se/api/")
             .build()
