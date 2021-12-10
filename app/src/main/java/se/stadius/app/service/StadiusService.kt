@@ -1,0 +1,48 @@
+package se.stadius.app.service
+
+import android.content.Context
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Retrofit
+import retrofit2.http.*
+import se.stadius.app.models.*
+
+interface StadiusService {
+    @GET("/spirit/me/favorites")
+    fun getFavorites(@Query("q") q : String) : Call<Results<Favorite>>
+    @POST("/spirit/me/favorites")
+    fun toggleCreateFavorite(@Body body : CreateFavoriteBody) : Call<Result<Favorite>>
+    @DELETE("/spirit/me/favorites/{id}")
+    fun deleteFavorite(@Path("id") id : String) : Call<Result<Favorite>>
+}
+
+
+class StadiusClient(context: Context) {
+    private var service: StadiusService
+    var retrofit : Retrofit
+    init {
+        val okHttpClient : OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            val spiritualToken = getSavedSpiritualSessionId(context)
+            var newRequest : Request = chain.request().newBuilder()
+                .addHeader("Authorization", "Bearer $spiritualToken")
+                .build();
+            chain.proceed(newRequest);
+        }).build()
+        retrofit = Retrofit.Builder()
+            .client(okHttpClient)
+            .baseUrl("https://api.nplay.se/")
+            .build().also { retrofit = it }
+        service = retrofit.create(StadiusService::class.java)
+    }
+    fun getFavorites(q: String, callback: Callback<Results<Favorite>>) {
+        service.getFavorites(q).enqueue(callback)
+    }
+    fun toggleCreateFavorite(uri: String, callback: Callback<Result<Favorite>>) {
+        service.toggleCreateFavorite(CreateFavoriteBody(uri=uri)).enqueue(callback)
+    }
+
+}
