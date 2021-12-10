@@ -38,7 +38,7 @@ class StadiusClient(context: Context) {
             .build().also { retrofit = it }
         service = retrofit.create(StadiusService::class.java)
     }
-    fun getFavorites(q: String, callback: Callback<Results<Favorite>>) {
+    fun getFavorites(q: String, callback: Any) {
         service.getFavorites(q).enqueue(callback)
     }
     fun toggleCreateFavorite(uri: String, callback: Callback<Result<Favorite>>) {
