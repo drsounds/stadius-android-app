@@ -6,8 +6,7 @@ import retrofit2.Callback
 import retrofit2.http.POST
 import se.stadius.app.models.*
 import retrofit2.Retrofit
-
-
+import retrofit2.converter.gson.GsonConverterFactory
 
 
 interface SpiritualService {
@@ -23,8 +22,9 @@ class SpiritualClient() {
     var retrofit : Retrofit
     init {
         retrofit = Retrofit.Builder()
-            .baseUrl("https://api.nplay.se/")
-            .build().also { retrofit = it }
+            .addConverterFactory(GsonConverterFactory.create())
+            .baseUrl("https://api.nplay.se/api/")
+            .build()
         service = retrofit.create(SpiritualService::class.java)
 
     }

@@ -32,6 +32,8 @@ import androidx.navigation.navArgument
 import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
+import kotlinx.coroutines.DelicateCoroutinesApi
+import retrofit2.Callback
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
@@ -47,10 +49,13 @@ import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
+import se.stadius.app.features.spirit.SpiritViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
+import se.stadius.app.models.Favorite
+import se.stadius.app.models.Results
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
@@ -61,6 +66,7 @@ var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 var db : AppDatabase? = null
 class MainActivity : ComponentActivity() {
+    @DelicateCoroutinesApi
     @ExperimentalComposeUiApi
     @ExperimentalAnimationApi
     @ExperimentalPagerApi
@@ -73,14 +79,13 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java, "stadius"
         ).build()
-        if (uri != null) {
-            val strUri = uri.toString().replaceFirst("rss:", "https:")
-            val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
-            if (encodedUri != null){
-                startUri = "show/${encodedUri}";
-            }
-        }
+        /*val strUri = uri.toString().replaceFirst("rss:", "https:")
+        val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
+        if (encodedUri != null && encodedUri.isNotEmpty()){
+            startUri = "show/${encodedUri}";
+        }*/
         playerViewModel.loadState(this)
+        spiritViewModel.loadSpirits(applicationContext)
         setContent {
             StadiusTheme {
                 var bColor by remember { mutableStateOf(Color.Transparent) }
@@ -126,6 +131,7 @@ var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
+val spiritViewModel = SpiritViewModel()
 
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
@@ -184,7 +190,6 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             composable(
                 "library",
             ) {
-                libraryViewModel.load()
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 LibraryScreen(navController, libraryViewModel)

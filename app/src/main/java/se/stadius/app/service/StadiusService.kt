@@ -4,10 +4,10 @@ import android.content.Context
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.Response
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 import se.stadius.app.models.*
 
@@ -27,18 +27,19 @@ class StadiusClient(context: Context) {
     init {
         val okHttpClient : OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             val spiritualToken = getSavedSpiritualSessionId(context)
-            var newRequest : Request = chain.request().newBuilder()
+            val newRequest : Request = chain.request().newBuilder()
                 .addHeader("Authorization", "Bearer $spiritualToken")
                 .build();
             chain.proceed(newRequest);
         }).build()
         retrofit = Retrofit.Builder()
             .client(okHttpClient)
-            .baseUrl("https://api.nplay.se/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .baseUrl("https://api.nplay.se/api/")
             .build().also { retrofit = it }
         service = retrofit.create(StadiusService::class.java)
     }
-    fun getFavorites(q: String, callback: Any) {
+    fun getFavorites(q: String, callback: Callback<Results<Favorite>>) {
         service.getFavorites(q).enqueue(callback)
     }
     fun toggleCreateFavorite(uri: String, callback: Callback<Result<Favorite>>) {

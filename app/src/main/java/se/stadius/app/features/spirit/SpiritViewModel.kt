@@ -54,15 +54,17 @@ class SpiritViewModel : ViewModel() {
                 response: Response<Result<Spirit>>
             ) {
                 GlobalScope.launch(Dispatchers.Main) {
-                    spiritId.value = response.body()!!.data!!.id
-                    if (sessionId.value == null) {
-                        createSpiritualSession(context)
+                    if (response.body() != null && response.body()!!.data != null) {
+                        spiritId.value = response.body()!!.data!!.id
+                        if (sessionId.value == null) {
+                            createSpiritualSession(context)
+                        }
                     }
                 }
             }
 
             override fun onFailure(call: Call<Result<Spirit>>, t: Throwable) {
-                TODO("Not yet implemented")
+                t.printStackTrace()
             }
 
         })

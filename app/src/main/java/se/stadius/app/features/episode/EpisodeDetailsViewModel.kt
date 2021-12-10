@@ -9,12 +9,17 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import se.stadius.app.AppState
-import se.stadius.app.db
 import se.stadius.app.models.Episode
+import se.stadius.app.models.Result
+import se.stadius.app.models.Favorite
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.StadiusClient
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
@@ -28,12 +33,21 @@ class EpisodeDetailsViewModel : ViewModel() {
     var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
 
     @DelicateCoroutinesApi
-    fun saveEpisode() {
-        episode.value!!.isSaved = true
-        GlobalScope.launch(Dispatchers.IO) {
-            episode.value!!.saveToLibrary()
+    fun saveEpisode(context : Context) {
+        episode.value!!.isSaved = !episode.value!!.isSaved
+        StadiusClient(context).toggleCreateFavorite(episode.value!!.uri!!, object :  Callback<Result<Favorite>> {
+            override fun onResponse(
+                call: Call<Result<Favorite>>,
+                response: Response<Result<Favorite>>
+            ) {
 
-        }
+            }
+
+            override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
+                TODO("Not yet implemented")
+            }
+
+        })
     }
 
     fun colorize(c: Color) {

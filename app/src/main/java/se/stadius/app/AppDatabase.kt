@@ -11,10 +11,8 @@ import se.stadius.app.repositories.NodeDao
 import se.stadius.app.repositories.SpiritDao
 import se.stadius.app.repositories.SpiritualSessionDao
 
-@Database(entities = [Node::class, Spirit::class, SpiritualSession::class, Favorite::class], version = 1)
+@Database(entities = [Node::class, Favorite::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun favorites(): FavoriteDao
     abstract fun nodes(): NodeDao
-    abstract fun spirits(): SpiritDao
-    abstract fun spiritualSessions(): SpiritualSessionDao
 }

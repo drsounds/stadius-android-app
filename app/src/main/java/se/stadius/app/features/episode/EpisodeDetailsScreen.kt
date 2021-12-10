@@ -15,12 +15,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
@@ -35,7 +37,7 @@ fun EpisodeDetailsScreen(
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
-
+    val context = LocalContext.current
     if (episode != null) {
         val context = LocalContext.current
         if (status == 200) {
@@ -85,7 +87,7 @@ fun EpisodeDetailsScreen(
                         }
                     },
                     onSaveEpisodeClick = {
-                        model.saveEpisode()
+                        model.saveEpisode(context)
                     }
                 )
             } else {
