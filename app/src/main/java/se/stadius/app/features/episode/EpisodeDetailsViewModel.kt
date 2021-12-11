@@ -54,9 +54,10 @@ class EpisodeDetailsViewModel : ViewModel() {
     fun colorize(c: Color) {
         color.value = c
         AppState.backgroundColor.value = c.copy(alpha = 0.5f)
-
     }
-    fun loadEpisode(showUrl: String, id: String, context: Context) {
+
+    @DelicateCoroutinesApi
+    fun loadPodcastEpisodeByFeedUrl(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
         this.episodeId = id
@@ -76,13 +77,55 @@ class EpisodeDetailsViewModel : ViewModel() {
                                 episode.value = _episode
                                 season.value = _season
                                 selectedSeasonId.value = season.value!!.id
-                                
+
                                 status.value = 200
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    @DelicateCoroutinesApi
+    fun loadEpisodeById(id: String, context: Context) {
+        if (this.showUrl == showUrl && this.episodeId == id) return;
+        this.showUrl = showUrl
+        this.episodeId = id
+        viewModelScope.launch(dispatcher) {
+            GlobalScope.launch(Dispatchers.Main) {
+                status.value = 100
+            }
+            val stadiusService = StadiusClient(context)
+            stadiusService.getEpisode(id, object : Callback<Result<Episode>> {
+                override fun onResponse(
+                    call: Call<Result<Episode>>,
+                    response: Response<Result<Episode>>
+                ) {
+                    GlobalScope.launch(Dispatchers.Main) {
+                        episode.value = response.body()!!.data
+                        show.value = episode.value!!.season!!.show
+                        if (show.value != null) {
+                            for (_season in show.value!!.seasons) {
+                                for (_episode in _season.episodes) {
+                                    if (_episode.id == id) {
+                                        episode.value = _episode
+                                        season.value = _season
+                                        selectedSeasonId.value = season.value!!.id
+
+                                        status.value = 200
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<Result<Episode>>, t: Throwable) {
+                    TODO("Not yet implemented")
+                }
+
+            })
         }
     }
 }

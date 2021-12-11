@@ -129,6 +129,7 @@ val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 val spiritViewModel = SpiritViewModel()
 
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
 @ExperimentalAnimationApi
@@ -191,7 +192,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 LibraryScreen(navController, libraryViewModel)
             }
             composable(
-                "show/{url}",
+                "podcast/{url}",
                 arguments = listOf(
                     navArgument("url") {
                         defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
@@ -201,7 +202,24 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 var url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(charset("UTF-8"))
-                showDetailsViewModel.loadURL(url, LocalContext.current)
+                showDetailsViewModel.loadPodcastByFeedUrl(url, LocalContext.current)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ShowDetailsScreen(
+                    navController,
+                    showDetailsViewModel
+                )
+            }
+            composable(
+                "show/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                showDetailsViewModel.loadShowById(id!!, LocalContext.current)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 ShowDetailsScreen(
@@ -232,7 +250,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 )
             }
             composable(
-                "show/{url}/episode/{id}",
+                "podcast/{url}/episode/{id}",
                 arguments = listOf(
                     navArgument("url") {
                         defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
@@ -261,7 +279,33 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 Log.i("T", episodeId)
                 val context = LocalContext.current
                 LaunchedEffect(url) {
-                    episodeDetailsViewModel.loadEpisode(url, episodeId, context)
+                    episodeDetailsViewModel.loadPodcastEpisodeByFeedUrl(url, episodeId, context)
+                }
+                EpisodeDetailsScreen(
+                    navController = navController,
+                    model = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "episode/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = java.util.Base64.getEncoder()
+                            .encodeToString(testEpisodeId.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                val context = LocalContext.current
+                LaunchedEffect(url) {
+                    episodeDetailsViewModel.loadEpisodeById(id, context)
                 }
                 EpisodeDetailsScreen(
                     navController = navController,

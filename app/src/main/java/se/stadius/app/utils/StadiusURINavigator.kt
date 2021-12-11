@@ -28,6 +28,9 @@ fun navigateStadiusUri(
             navController.navigate("view/?uri=$encodedUri&q=$q")
         } else if (parts[1] == "show") {
             val showId = parts[2]
+            navController.navigate("show/${showId}")
+        } else if (parts[1] == "podcast") {
+            val showId = parts[2]
             if (parts.count() > 3) {
                 val subId = parts[4]
                 val subsystemId = parts[3]
@@ -39,12 +42,8 @@ fun navigateStadiusUri(
             }
         } else if (parts[1] == "episode") {
             if (parts.count() > 2) {
-                val encodedEpisodeId = parts[2]
-                val decodedEpisodePair = Base64.getDecoder().decode(encodedEpisodeId).toString(charset("UTF-8")).split(':')
-                val encodedFeedUrl = decodedEpisodePair[0]
-                val encodedEpisodeGuid = decodedEpisodePair[1]
-
-                navController.navigate("show/${encodedFeedUrl}/episode/$encodedEpisodeGuid")
+                val episodeId = parts[2]
+                navController.navigate("episode/$episodeId")
             }
         }
     } else {

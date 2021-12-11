@@ -12,8 +12,13 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import se.stadius.app.models.Show
+import se.stadius.app.models.Result
 import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.StadiusClient
 
 
 class ShowDetailsViewModel : ViewModel() {
@@ -22,9 +27,11 @@ class ShowDetailsViewModel : ViewModel() {
     var status : MutableLiveData<Int?> = MutableLiveData(100)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
+    var id by mutableStateOf("")
+
 
     @DelicateCoroutinesApi
-    fun loadURL(url: String, context: Context) {
+    fun loadPodcastByFeedUrl(url: String, context: Context) {
         if (this.url == url) return;
         this.url = url
         viewModelScope.launch {
@@ -44,6 +51,41 @@ class ShowDetailsViewModel : ViewModel() {
                     status.value = 500
                 }
             }
+        }
+    }
+
+    @DelicateCoroutinesApi
+    fun loadShowById(id: String, context: Context) {
+        if (this.id == id) return;
+        this.id = id
+        viewModelScope.launch {
+            GlobalScope.launch(Dispatchers.Main) {
+                status.value = 100
+            }
+            val stadiusService = StadiusClient(context)
+            stadiusService.getShow(id, object : Callback<Result<Show>> {
+                override fun onResponse(
+                    call: Call<Result<Show>>,
+                    response: Response<Result<Show>>
+                ) {
+                    GlobalScope.launch(Dispatchers.Main) {
+                        show.value = response.body()!!.data!!
+
+                        if (show.value != null) {
+                            selectedSeasonId.value = show.value!!.seasons[0].id!!
+
+                            status.value = 200
+                        } else {
+                            status.value = 500
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<Result<Show>>, t: Throwable) {
+                    TODO("Not yet implemented")
+                }
+
+            })
         }
     }
 }

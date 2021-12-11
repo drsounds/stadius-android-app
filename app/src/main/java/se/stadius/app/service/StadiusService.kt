@@ -18,6 +18,10 @@ interface StadiusService {
     fun toggleCreateFavorite(@Body body : CreateFavoriteBody) : Call<Result<Favorite>>
     @DELETE("/spirit/me/favorites/{id}")
     fun deleteFavorite(@Path("id") id : String) : Call<Result<Favorite>>
+    @GET("/api/show/id")
+    fun getShow(@Query("id") id : String) : Call<Result<Show>>
+    @GET("/episode/{id}")
+    fun getEpisode(@Path("id") id : String) : Call<Result<Episode>>
 }
 
 
@@ -42,6 +46,12 @@ class StadiusClient(context: Context) {
     }
     fun getFavorites(q: String, callback: Callback<Results<Favorite>>) {
         service.getFavorites(q).enqueue(callback)
+    }
+    fun getShow(id: String, callback: Callback<Result<Show>>) {
+        service.getShow(id).enqueue(callback)
+    }
+    fun getEpisode(id: String, callback: Callback<Result<Episode>>) {
+        service.getEpisode(id).enqueue(callback)
     }
     fun toggleCreateFavorite(uri: String, callback: Callback<Result<Favorite>>) {
         service.toggleCreateFavorite(CreateFavoriteBody(uri=uri)).enqueue(callback)
