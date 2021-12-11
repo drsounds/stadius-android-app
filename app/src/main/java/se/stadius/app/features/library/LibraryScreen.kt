@@ -29,7 +29,7 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
         onFavoriteClicked = { favorite ->
             navigateStadiusUri(
                 navController = navController,
-                uri = favorite.uri,
+                uri = favorite.uri!!,
                 context = context
             )
         },

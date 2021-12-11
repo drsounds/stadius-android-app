@@ -9,15 +9,15 @@ import java.util.*
 data class Favorite(
     @PrimaryKey
     @ColumnInfo(name  = "uri")
-    var uri : String = "",
+    var uri : String? = "",
     @ColumnInfo(name = "type")
-    var type : String = "",
+    var type : String? = "",
     @ColumnInfo(name = "name")
-    var name : String = "",
+    var name : String? = "",
     @ColumnInfo(name = "description")
     var description : String = "",
     @ColumnInfo(name = "imageUrl")
-    var imageUrl : String = "",
+    var imageUrl : String? = "",
    /* @ColumnInfo(name = "pubDate")
     var pubDate : Date,
     @ColumnInfo(name = "added")
@@ -25,7 +25,7 @@ data class Favorite(
     @ColumnInfo(name = "number")
     var number: Int = 0,
     @ColumnInfo(name = "parentId")
-    var parentId : String = "",
+    var parentId : String? = "",
     @ColumnInfo(name = "position")
     var position : Long = 0,
     @ColumnInfo(name = "duration")

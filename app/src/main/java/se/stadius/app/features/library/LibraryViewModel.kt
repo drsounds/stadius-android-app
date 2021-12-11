@@ -29,6 +29,7 @@ class LibraryViewModel : ViewModel() {
 
                 GlobalScope.launch(Dispatchers.Main) {
                     objects.value = response.body()!!.objects
+                    status.value = 200
                 }
             }
 

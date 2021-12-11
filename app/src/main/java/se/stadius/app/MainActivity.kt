@@ -192,6 +192,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             ) {
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
+                libraryViewModel.loadLibrary("", LocalContext.current)
                 LibraryScreen(navController, libraryViewModel)
             }
             composable(
