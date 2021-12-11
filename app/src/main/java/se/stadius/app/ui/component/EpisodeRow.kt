@@ -36,9 +36,7 @@ fun EpisodeRow(
     Column(
         modifier=Modifier.clickable {
             navController.navigate(
-                "show/" +
-                        Base64.getEncoder().encodeToString(showUrl!!.toByteArray()) +
-                        "/episode/" + Base64.getEncoder().encodeToString(id!!.toByteArray())
+                "episode/" + id!!
             )
         }
     ){

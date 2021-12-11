@@ -75,7 +75,7 @@ fun ShowDetailsView(
                     color = Color(1f, 1f, 1f, 0.5f)
                 )
             }
-            AnimatedComponent(0) {
+                AnimatedComponent(0) {
 
 
                 SeasonListView(

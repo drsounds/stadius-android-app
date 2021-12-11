@@ -13,9 +13,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 
 interface SpiritualService {
-    @POST("/spirits")
+    @POST("/api/spirits")
     fun createSpirit() : Call<Result<Spirit>>
-    @POST("/spiritual/sessions")
+    @POST("/api/spiritual/sessions")
     fun createSession(@Body body: CreateSessionBody) : Call<Result<SpiritualSession>>
 
 }

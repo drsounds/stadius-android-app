@@ -12,6 +12,7 @@ data class Season(
     var color : String?,
     var uri : String?
 ) {
+    var isExpanded: Boolean = true
     val episodes: MutableList<Episode> = mutableListOf()
     fun saveToLibrary() : Node {
         val node = Node(

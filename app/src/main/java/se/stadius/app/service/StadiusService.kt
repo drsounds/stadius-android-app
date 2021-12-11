@@ -12,16 +12,16 @@ import retrofit2.http.*
 import se.stadius.app.models.*
 
 interface StadiusService {
-    @GET("/spirit/me/favorites")
+    @GET("/api/spirit/me/favorites")
     fun getFavorites(@Query("q") q : String) : Call<Results<Favorite>>
-    @POST("/spirit/me/favorites")
+    @POST("/api/spirit/me/favorites")
     fun toggleCreateFavorite(@Body body : CreateFavoriteBody) : Call<Result<Favorite>>
-    @DELETE("/spirit/me/favorites/{id}")
+    @DELETE("/api/spirit/me/favorites/{id}")
     fun deleteFavorite(@Path("id") id : String) : Call<Result<Favorite>>
     @GET("/api/show/id")
     fun getShow(@Query("id") id : String) : Call<Result<Show>>
-    @GET("/episode/{id}")
-    fun getEpisode(@Path("id") id : String) : Call<Result<Episode>>
+    @GET("/api/episode/id")
+    fun getEpisode(@Query("id") id : String) : Call<Result<Episode>>
 }
 
 

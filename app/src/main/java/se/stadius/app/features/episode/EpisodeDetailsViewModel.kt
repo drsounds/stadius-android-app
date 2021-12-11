@@ -1,6 +1,7 @@
 package se.stadius.app.features.episode
 
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +90,7 @@ class EpisodeDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun loadEpisodeById(id: String, context: Context) {
+        Log.v("id", id)
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
         this.episodeId = id
@@ -122,7 +124,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 }
 
                 override fun onFailure(call: Call<Result<Episode>>, t: Throwable) {
-                    TODO("Not yet implemented")
+                    t.printStackTrace()
                 }
 
             })

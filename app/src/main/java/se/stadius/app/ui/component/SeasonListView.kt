@@ -14,8 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role.Companion.Button
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -35,23 +37,31 @@ fun SeasonListView(
     url: String,
     seasons: List<Season>,
     selectedSeasonId : String? = null,
-    onSeasonChange : (String) -> Unit = {}
+    onSeasonChange : (String) -> Unit = {},
+    mode : String = "television"
 ) {
 
     var offset by remember { mutableStateOf(0f) }
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == selectedSeasonId}))}
     Column {
-        Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
-        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        if (mode != "television") {
+            Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
 
-            Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.season),
-                    modifier = Modifier.padding(13.dp),
-                    color = Color(1f, 1f, 1f, 0.5f)
-                )
-                /*if ("${season.id}" == "${currentSeasonId.value}") {
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(R.string.season),
+                        modifier = Modifier.padding(13.dp),
+                        color = Color(1f, 1f, 1f, 0.5f)
+                    )
+                    /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
                     onClick = {
                         currentSeasonId.value = season.id
@@ -72,86 +82,115 @@ fun SeasonListView(
                     Text(season.name)
                 }
             }*/
-                if (false) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        /*modifier = Modifier.scrollable(
+                    if (mode == "commercial") {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            /*modifier = Modifier.scrollable(
                             state = rememberScrollableState { delta ->
                                 offset += delta
                                 delta
                             }
                         )*/
 
-                    ) {
-                        seasons.forEachIndexed { index, season ->
-                            Button(
-                                onClick = {
-                                    selectedIndex = index
-                                    onSeasonChange(season.id)
-                                    expanded = false
-                                }
-                            ) {
-                                Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                } else {
-                    Spacer(modifier=Modifier.weight(1.0f))
-                    Box(
-                        modifier = Modifier.padding(13.dp)
-                    ) {
-
-                        Button(
-                            onClick = {
-                                expanded = true
-                            }
                         ) {
-                            Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-
-
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
-                            ) {
-                                seasons.forEachIndexed { index, season ->
-                                    DropdownMenuItem(onClick = {
+                            seasons.forEachIndexed { index, season ->
+                                Button(
+                                    onClick = {
                                         selectedIndex = index
                                         onSeasonChange(season.id)
                                         expanded = false
-                                    }) {
-                                        Text(season.name)
+                                    }
+                                ) {
+                                    Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    } else if (mode == "television") {
+                    } else {
+                        Spacer(modifier = Modifier.weight(1.0f))
+                        Box(
+                            modifier = Modifier.padding(13.dp)
+                        ) {
+
+                            Button(
+                                onClick = {
+                                    expanded = true
+                                }
+                            ) {
+                                Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+
+
+                                DropdownMenu(
+                                    expanded = expanded,
+                                    onDismissRequest = { expanded = false }
+                                ) {
+                                    seasons.forEachIndexed { index, season ->
+                                        DropdownMenuItem(onClick = {
+                                            selectedIndex = index
+                                            onSeasonChange(season.id)
+                                            expanded = false
+                                        }) {
+                                            Text(season.name)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+                Spacer(modifier = Modifier.weight(1f))
             }
-            Spacer(modifier = Modifier.weight(1f))
         }
-        var i : Long = 0;
+        var i: Long = 0;
         for (season in seasons) {
-            if ("${season.id}" == "${selectedSeasonId}") {
-                for (episode in season.episodes) {
-                    AnimatedComponent(i *  10) {
-
-
-                        EpisodeRow(
-                            navController,
-                            id = episode.id,
-                            name = episode.name,
-                            description = episode.description,
-                            imageUrl = episode.imageUrl,
-                            published = episode.published,
-                            url = episode.url,
-                            showUrl = url,
-                            duration = episode.duration,
-                            position = episode.position
-                        )
+            if ("${season.id}" == "${selectedSeasonId}" || mode == "television") {
+                if (mode == "television") {
+                    Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier=Modifier.padding(13.dp)
+                    ) {
+                        /*IconButton(onClick={
+                           season.isExpanded = !season.isExpanded
+                        }) {
+                            if (season.isExpanded) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_up),
+                                    "pause",
+                                    modifier = Modifier.size(258.dp)
+                                )
+                            } else {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_down),
+                                    "pause",
+                                    modifier = Modifier.size(258.dp)
+                                )
+                            }
+                        }*/
+                        Text(season.name, fontWeight = FontWeight.Bold)
                     }
-                    i += 1
                 }
-            }
+                //if (season.isExpanded || mode != "television") {
+                    for (episode in season.episodes) {
+                        AnimatedComponent(i * 10) {
+                            EpisodeRow(
+                                navController,
+                                id = episode.id,
+                                name = episode.name,
+                                description = episode.description,
+                                imageUrl = episode.imageUrl,
+                                published = episode.published,
+                                url = episode.url,
+                                showUrl = url,
+                                duration = episode.duration,
+                                position = episode.position
+                            )
+                        }
+                        i += 1
+                    }
+                }
+            //}
         }
     }
 }
