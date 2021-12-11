@@ -73,8 +73,12 @@ class SpiritViewModel : ViewModel() {
     fun loadSpirits(context: Context) {
         spiritId.value = getSavedSpiritId(context)
         sessionId.value = getSavedSpiritualSessionId(context)
-
-        createSpirit(context)
+        if (spiritId.value == null) {
+            createSpirit(context)
+        }
+        if (sessionId.value == null) {
+            createSpiritualSession(context)
+        }
     }
 
 }
