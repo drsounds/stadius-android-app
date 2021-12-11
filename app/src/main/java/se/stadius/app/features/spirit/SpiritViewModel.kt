@@ -13,12 +13,9 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import se.stadius.app.models.Spirit
-import se.stadius.app.service.SpiritualClient
-import se.stadius.app.service.getSavedSpiritId
-import se.stadius.app.service.getSavedSpiritualSessionId
 import se.stadius.app.models.Result
 import se.stadius.app.models.SpiritualSession
-import se.stadius.app.service.saveSpiritualSessionId
+import se.stadius.app.service.*
 
 class SpiritViewModel : ViewModel() {
     private var spiritualClient: SpiritualClient
@@ -56,8 +53,11 @@ class SpiritViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     if (response.body() != null && response.body()!!.data != null) {
                         spiritId.value = response.body()!!.data!!.id
-                        if (sessionId.value == null) {
-                            createSpiritualSession(context)
+                        if (spiritId.value != null) {
+                            GlobalScope.launch(Dispatchers.Main) {
+                                saveSpiritId(spiritId.value!!, context)
+                                createSpiritualSession(context)
+                            }
                         }
                     }
                 }
@@ -73,11 +73,8 @@ class SpiritViewModel : ViewModel() {
     fun loadSpirits(context: Context) {
         spiritId.value = getSavedSpiritId(context)
         sessionId.value = getSavedSpiritualSessionId(context)
-       if (spiritId.value == null) {
-            createSpirit(context)
-        } else if (sessionId.value == null) {
-            createSpiritualSession(context)
-        }
+
+        createSpirit(context)
     }
 
 }

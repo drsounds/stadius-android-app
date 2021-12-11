@@ -42,7 +42,7 @@ class SpiritualClient() {
         service.createSpirit().enqueue(callback)
     }
     fun createSpiritualSession(spirit_id: String, callback: Callback<Result<SpiritualSession>>) {
-        service.createSession(CreateSessionBody(spirit_id = spirit_id))
+        service.createSession(CreateSessionBody(spirit_id = spirit_id)).enqueue(callback)
     }
 }
 
