@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,7 @@ import se.stadius.app.utils.PaletteViewModel
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
+    @ExperimentalFoundationApi
     @DelicateCoroutinesApi
     @ExperimentalComposeUiApi
     @ExperimentalAnimationApi
@@ -129,6 +131,7 @@ val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 val spiritViewModel = SpiritViewModel()
 
+@ExperimentalFoundationApi
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi

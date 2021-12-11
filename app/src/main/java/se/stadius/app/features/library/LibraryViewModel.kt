@@ -17,7 +17,7 @@ import se.stadius.app.service.StadiusClient
 
 class LibraryViewModel : ViewModel() {
     var status : MutableLiveData<Int> = MutableLiveData(0)
-    var objects : MutableLiveData<List<Favorite?>> = MutableLiveData(mutableListOf())
+    var objects : MutableLiveData<List<Favorite>> = MutableLiveData(mutableListOf())
     @DelicateCoroutinesApi
     fun loadLibrary(q: String, context : Context) {
         status.value = 100

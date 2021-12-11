@@ -96,6 +96,9 @@ class ShowDetailsViewModel : ViewModel() {
                     response: Response<Result<Show>>
                 ) {
                     GlobalScope.launch(Dispatchers.Main) {
+                        if (response.body()!!.data == null) {
+                            status.value = 500
+                        }
                         show.value = response.body()!!.data!!
                         isSaved.value = show.value!!.isSaved
 

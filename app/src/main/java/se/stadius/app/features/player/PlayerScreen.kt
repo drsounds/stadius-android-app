@@ -24,6 +24,7 @@ import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import se.stadius.app.miniPlayerViewModel
 import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import se.stadius.app.service.AudioPlayerService
@@ -61,8 +62,10 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    model.color.value = Color(colors.getDarkMutedColor(Color.Gray.toArgb()))
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                     model.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
+                    miniPlayerViewModel.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
+                    miniPlayerViewModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
             }
         )

@@ -63,7 +63,7 @@ fun MiniPlayerScreen(navController: NavController, miniModel : MiniPlayerViewMod
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
-                    miniModel.color.value = Color(colors.getDarkMutedColor(Color.Gray.toArgb()))
+                    miniModel.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                     miniModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
             }
