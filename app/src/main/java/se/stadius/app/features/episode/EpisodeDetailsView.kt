@@ -41,6 +41,7 @@ fun EpisodeDetailsView(
     color: Color,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
+    isSaved: Boolean = false,
     onPlayButtonClicked: (Episode) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onSaveEpisodeClick: () -> Unit
@@ -95,7 +96,7 @@ fun EpisodeDetailsView(
                     },
                 ) {
 
-                    if (episode.isSaved) {
+                    if (isSaved) {
                         Icon(
                             painter= painterResource(R.drawable.ic_heart_fill),
                             "heart_fill",

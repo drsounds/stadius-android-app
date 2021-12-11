@@ -37,6 +37,7 @@ fun EpisodeDetailsScreen(
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
+    val isSaved by model.isSaved.observeAsState(false)
     val context = LocalContext.current
     if (episode != null) {
         val context = LocalContext.current
@@ -48,6 +49,7 @@ fun EpisodeDetailsScreen(
                     episode = episode!!,
                     color = color!!,
                     selectedSeasonId = selectedSeasonId!!,
+                    isSaved = isSaved!!,
                     onSeasonIdSelected = { seasonId: String ->
                         model.selectedSeasonId.value = seasonId
                     },

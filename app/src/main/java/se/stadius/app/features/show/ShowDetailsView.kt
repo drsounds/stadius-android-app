@@ -29,6 +29,7 @@ fun ShowDetailsView(
     show: Show,
     color: Color,
     selectedSeasonId: String,
+    isSaved: Boolean = false,
     onSeasonSelected : (String) -> Unit
 ) {
 

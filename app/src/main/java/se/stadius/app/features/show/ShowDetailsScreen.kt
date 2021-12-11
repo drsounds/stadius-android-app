@@ -25,6 +25,7 @@ fun ShowDetailsScreen(
     val show by model.show.observeAsState()
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
+    val isSaved by model.isSaved.observeAsState(false)
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
@@ -32,6 +33,7 @@ fun ShowDetailsScreen(
                 show = show!!,
                 color = color!!,
                 selectedSeasonId = selectedSeasonId!!,
+                isSaved = isSaved!!,
                 onSeasonSelected = {
                     seasonId ->
                     model.selectedSeasonId.value = seasonId
