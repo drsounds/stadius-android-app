@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,20 +89,25 @@ fun EpisodeDetailsView(
                 }
             }
             Row {
-                if (episode.isSaved) {
-                    DefaultButton(
-                        label = "Saved",
-                        onClick = {
-                            onSaveEpisodeClick()
-                        }
-                    )
-                } else {
-                    PrimaryButton(
-                        label = "Save",
-                        onClick = {
-                            onSaveEpisodeClick()
-                        }
-                    )
+                IconButton(
+                    onClick = {
+                        onSaveEpisodeClick()
+                    },
+                ) {
+
+                    if (episode.isSaved) {
+                        Icon(
+                            painter= painterResource(R.drawable.ic_heart_fill),
+                            "heart_fill",
+                            modifier = Modifier.size(128.dp)
+                        )
+                    } else {
+                        Icon(
+                            painter= painterResource(R.drawable.ic_heart),
+                            "heart_fill",
+                            modifier = Modifier.size(128.dp)
+                        )
+                    }
                 }
             }
 

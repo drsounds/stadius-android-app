@@ -19,6 +19,7 @@ data class Show (
     val uri : String?,
     val received : Date = Date()
 ) {
+    var isSaved: Boolean = false
     val memberships : MutableList<Membership> = mutableListOf()
     val episodes : MutableList<Episode> = mutableListOf()
     val seasons : MutableList<Season> = mutableListOf()

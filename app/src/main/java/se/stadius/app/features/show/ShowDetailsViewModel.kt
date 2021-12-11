@@ -1,6 +1,7 @@
 package se.stadius.app.features.show
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import se.stadius.app.models.Favorite
 import se.stadius.app.models.Show
 import se.stadius.app.models.Result
 import se.stadius.app.repositories.ShowRepository
@@ -23,11 +25,30 @@ import se.stadius.app.service.StadiusClient
 
 class ShowDetailsViewModel : ViewModel() {
     var show : MutableLiveData<Show?> = MutableLiveData(null)
+    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var url by mutableStateOf("")
     var status : MutableLiveData<Int?> = MutableLiveData(100)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
+
+    @DelicateCoroutinesApi
+    fun saveShow(context : Context) {
+        StadiusClient(context).toggleCreateFavorite(show.value!!.uri!!, object :  Callback<Result<Favorite>> {
+            override fun onResponse(
+                call: Call<Result<Favorite>>,
+                response: Response<Result<Favorite>>
+            ) {
+                isSaved.value = !isSaved.value!!
+                Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()
+            }
+
+            override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
+                TODO("Not yet implemented")
+            }
+
+        })
+    }
 
 
     @DelicateCoroutinesApi
@@ -44,6 +65,7 @@ class ShowDetailsViewModel : ViewModel() {
                 show.value = podcast
 
                 if (show.value != null) {
+                    isSaved.value = show.value!!.isSaved
                     selectedSeasonId.value = show.value!!.seasons[0].id!!
 
                     status.value = 200
@@ -70,6 +92,7 @@ class ShowDetailsViewModel : ViewModel() {
                 ) {
                     GlobalScope.launch(Dispatchers.Main) {
                         show.value = response.body()!!.data!!
+                        isSaved.value = show.value!!.isSaved
 
                         if (show.value != null) {
                             selectedSeasonId.value = show.value!!.seasons[0].id!!
@@ -82,7 +105,7 @@ class ShowDetailsViewModel : ViewModel() {
                 }
 
                 override fun onFailure(call: Call<Result<Show>>, t: Throwable) {
-                    TODO("Not yet implemented")
+                    t.printStackTrace()
                 }
 
             })

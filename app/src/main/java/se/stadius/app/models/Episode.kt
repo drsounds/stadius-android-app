@@ -23,7 +23,6 @@ data class Episode(
     var duration : Long = 0
 
 ) {
-    
     var enclosures: MutableList<Enclosure> = mutableListOf()
     val segments : MutableList<Segment> = mutableListOf()
     val persons : MutableList<Person> = mutableListOf()

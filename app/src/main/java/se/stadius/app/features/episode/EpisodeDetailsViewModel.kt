@@ -27,6 +27,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var show: MutableLiveData<Show?> = MutableLiveData(null)
     var episode: MutableLiveData<Episode?> = MutableLiveData(null)
+    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
     var showUrl by mutableStateOf("")
     var status: MutableLiveData<Int> = MutableLiveData(100)
@@ -36,12 +37,12 @@ class EpisodeDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun saveEpisode(context : Context) {
-        episode.value!!.isSaved = !episode.value!!.isSaved
         StadiusClient(context).toggleCreateFavorite(episode.value!!.uri!!, object :  Callback<Result<Favorite>> {
             override fun onResponse(
                 call: Call<Result<Favorite>>,
                 response: Response<Result<Favorite>>
             ) {
+                isSaved.value = !isSaved.value!!
                 Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()
             }
 
@@ -106,6 +107,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 ) {
                     GlobalScope.launch(Dispatchers.Main) {
                         episode.value = response.body()!!.data
+                        isSaved.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
                         if (show.value != null) {
                             for (_season in show.value!!.seasons) {
