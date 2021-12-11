@@ -40,11 +40,16 @@ class ShowDetailsViewModel : ViewModel() {
                 response: Response<Result<Favorite>>
             ) {
                 isSaved.value = !isSaved.value!!
-                Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()
+                if (isSaved.value!!) {
+                    Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG).show()
+
+                }
             }
 
             override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
-                TODO("Not yet implemented")
+                Toast.makeText(context, "We are extremely sad something wrong happened", Toast.LENGTH_LONG).show()
             }
 
         })
