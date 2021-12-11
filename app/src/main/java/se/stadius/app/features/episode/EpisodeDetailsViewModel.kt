@@ -111,7 +111,6 @@ class EpisodeDetailsViewModel : ViewModel() {
                             for (_season in show.value!!.seasons) {
                                 for (_episode in _season.episodes) {
                                     if (_episode.id == id) {
-                                        episode.value = _episode
                                         season.value = _season
                                         selectedSeasonId.value = season.value!!.id
 
