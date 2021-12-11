@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role.Companion.Button
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
@@ -59,6 +60,7 @@ fun SeasonListView(
                     Text(
                         stringResource(R.string.season),
                         modifier = Modifier.padding(13.dp),
+                        fontSize = 19.sp,
                         color = Color(1f, 1f, 1f, 0.5f)
                     )
                     /*if ("${season.id}" == "${currentSeasonId.value}") {
@@ -168,7 +170,7 @@ fun SeasonListView(
                                 )
                             }
                         }*/
-                        Text(season.name, fontWeight = FontWeight.Bold)
+                        Text(season.name,  fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 //if (season.isExpanded || mode != "television") {

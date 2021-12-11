@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -82,9 +83,9 @@ fun MiniPlayerView(
                     .padding(0.dp)
                     .weight(1f)
             ) {
-                Text(item.name, color=foreColor, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+                Text(item.name, color=foreColor, fontWeight = FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(horizontal=12.dp))
 
-                Text(item.contextName, color=foreColor, fontSize=10.sp, modifier=Modifier.padding(5.dp))
+                Text(item.contextName, color=foreColor, fontSize=8.sp, modifier=Modifier.padding(horizontal=12.dp))
 
 
             }
@@ -94,8 +95,8 @@ fun MiniPlayerView(
                 Icon(
                     painter=painterResource(R.drawable.ic_skip_back_15),
                     "skip_back_15",
-                    tint = color,
-                    modifier=Modifier.size(258.dp)
+                    tint = foreColor,
+                    modifier=Modifier.size(35.dp)
                 )
             }
             IconButton(onClick = {
@@ -105,15 +106,15 @@ fun MiniPlayerView(
                     Icon(
                         painter= painterResource(R.drawable.ic_pause),
                         "pause",
-                        tint = color,
-                        modifier=Modifier.size(258.dp)
+                        tint = foreColor,
+                        modifier=Modifier.size(38.dp)
                     )
                 } else {
                     Icon(
                         painter= painterResource(R.drawable.ic_play),
                         "play",
-                        tint = color,
-                        modifier=Modifier.size(258.dp)
+                        tint = foreColor,
+                        modifier=Modifier.size(38.dp)
                     )
                 }
             }
@@ -123,8 +124,8 @@ fun MiniPlayerView(
                 Icon(
                     painter=painterResource(R.drawable.ic_skip_forward_15),
                     "skip_forward_15",
-                    tint = color,
-                    modifier=Modifier.size(258.dp)
+                    tint = foreColor,
+                    modifier=Modifier.size(35.dp)
                 )
             }
         }

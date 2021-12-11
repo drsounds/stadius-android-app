@@ -46,14 +46,14 @@ fun EpisodeRow(
 
         ) {
             if (imageUrl != null) {
-                WebImage(imageUrl, modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
+                WebImage(imageUrl, modifier=Modifier.width(128.dp).aspectRatio(1f/1f))
             } else {
                 Box(modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (name != null) {
-                    Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                    Text(name, maxLines = 1, fontSize = 20.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
                 if (published != null) {
                     DateDisplay(published)
