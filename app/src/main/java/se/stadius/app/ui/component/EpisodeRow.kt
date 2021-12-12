@@ -49,26 +49,12 @@ fun EpisodeRow(
 
         ) {
             Column(
-                modifier=Modifier.width(128.dp)
+                modifier=Modifier.width(56.dp)
             ) {
                 if (imageUrl != null) {
                     WebImage(imageUrl, modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f / 1f))
                 } else {
                     Box(modifier = Modifier.width(50.dp).aspectRatio(1f / 1f))
-                }
-
-                if (position > 0 && duration > 0) {
-                    Row(
-                        horizontalArrangement = Arrangement.Start,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(position.toFloat() / duration.toFloat())
-                                .background(Color.Green)
-                        ) {
-
-                        }
-                    }
                 }
             }
 

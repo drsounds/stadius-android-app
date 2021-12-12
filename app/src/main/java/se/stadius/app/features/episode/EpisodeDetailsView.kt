@@ -29,7 +29,9 @@ import se.stadius.app.models.Node
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
+import kotlin.time.ExperimentalTime
 
+@ExperimentalTime
 @ExperimentalCoilApi
 @SuppressLint("UnrememberedMutableState")
 @ExperimentalAnimationApi
@@ -45,6 +47,7 @@ fun EpisodeDetailsView(
     isSaved: Boolean = false,
     onPlayButtonClicked: (Episode, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
+    onRefreshClicked: () -> Unit,
     onSaveEpisodeClick: () -> Unit
 ) {
     val context = LocalContext.current
@@ -61,7 +64,42 @@ fun EpisodeDetailsView(
         Row(
             modifier=Modifier.height(80.dp)
         ) {
+            IconButton(
+                onClick = {
+                    onRefreshClicked()
+                },
+                modifier=Modifier.padding(13.dp)
+            ) {
 
+                if (isSaved) {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_refresh),
+                        "refresh",
+                        modifier = Modifier.size(128.dp)
+                    )
+                }
+            }
+            IconButton(
+                onClick = {
+                    onSaveEpisodeClick()
+                },
+                modifier=Modifier.padding(13.dp)
+            ) {
+
+                if (isSaved) {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_heart_fill),
+                        "heart_fill",
+                        modifier = Modifier.size(128.dp)
+                    )
+                } else {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_heart),
+                        "heart_fill",
+                        modifier = Modifier.size(128.dp)
+                    )
+                }
+            }
         }
         Column(
             modifier = Modifier.padding(3.dp),
@@ -88,28 +126,6 @@ fun EpisodeDetailsView(
 
                         modifier = Modifier.fillMaxWidth(1f)
                     )
-                }
-            }
-            Row {
-                IconButton(
-                    onClick = {
-                        onSaveEpisodeClick()
-                    },
-                ) {
-
-                    if (isSaved) {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_heart_fill),
-                            "heart_fill",
-                            modifier = Modifier.size(128.dp)
-                        )
-                    } else {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_heart),
-                            "heart_fill",
-                            modifier = Modifier.size(128.dp)
-                        )
-                    }
                 }
             }
 

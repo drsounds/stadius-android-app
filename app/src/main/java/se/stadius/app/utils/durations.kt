@@ -13,9 +13,9 @@ fun formatDuration(duration: Long) : String {
     val days = 0
 
     var output = seconds.toString().padStart(2, '0');
-    if (hours > 0) {
+    if (true) {
         output = minutes.toString().padStart(2, '0') + ":" + output
-        if (days > 0) {
+        if (hours > 0) {
             output = hours.toString().padStart(2, '0') + ":" + output
         } else {
             output = "$hours:$output"

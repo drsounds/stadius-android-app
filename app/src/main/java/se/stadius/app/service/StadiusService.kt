@@ -19,9 +19,9 @@ interface StadiusService {
     @DELETE("/api/spirit/me/favorites/{id}")
     fun deleteFavorite(@Path("id") id : String) : Call<Result<Favorite>>
     @GET("/api/show/id")
-    fun getShow(@Query("id") id : String) : Call<Result<Show>>
+    fun getShow(@Query("id") id : String, @Query("refresh") refresh : String) : Call<Result<Show>>
     @GET("/api/episode/id")
-    fun getEpisode(@Query("id") id : String) : Call<Result<Episode>>
+    fun getEpisode(@Query("id") id : String, @Query("refresh") refresh : String) : Call<Result<Episode>>
 }
 
 
@@ -47,11 +47,19 @@ class StadiusClient(context: Context) {
     fun getFavorites(q: String, callback: Callback<Results<Favorite>>) {
         service.getFavorites(q).enqueue(callback)
     }
-    fun getShow(id: String, callback: Callback<Result<Show>>) {
-        service.getShow(id).enqueue(callback)
+    fun getShow(id: String, refresh : Boolean = false, callback: Callback<Result<Show>>) {
+        var strRefresh = "false"
+        if (refresh) {
+            strRefresh = "true"
+        }
+        service.getShow(id, strRefresh).enqueue(callback)
     }
-    fun getEpisode(id: String, callback: Callback<Result<Episode>>) {
-        service.getEpisode(id).enqueue(callback)
+    fun getEpisode(id: String, refresh : Boolean = false, callback: Callback<Result<Episode>>) {
+        var strRefresh = "false"
+        if (refresh) {
+            strRefresh = "true"
+        }
+        service.getEpisode(id, strRefresh).enqueue(callback)
     }
     fun toggleCreateFavorite(uri: String, callback: Callback<Result<Favorite>>) {
         service.toggleCreateFavorite(CreateFavoriteBody(uri=uri)).enqueue(callback)

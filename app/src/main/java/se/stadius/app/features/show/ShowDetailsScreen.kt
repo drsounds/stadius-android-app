@@ -9,11 +9,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.ui.ShowDetailsView
 
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
@@ -26,6 +29,7 @@ fun ShowDetailsScreen(
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isSaved by model.isSaved.observeAsState(false)
+    val context = LocalContext.current
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
@@ -37,6 +41,9 @@ fun ShowDetailsScreen(
                 onSeasonSelected = {
                     seasonId ->
                     model.selectedSeasonId.value = seasonId
+                },
+                onRefreshClicked = {
+                    model.loadShowById(show!!.id!!, true, context)
                 }
             )
         } else {

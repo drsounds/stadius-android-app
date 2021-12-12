@@ -35,6 +35,7 @@ class ShowRepository {
         val imageUrl = channel.image?.url
         val image : ImageBitmap? = null
         val show = Show(
+            id = Base64.getEncoder().encodeToString(url.toByteArray()),
             name = channel.title,
             description = channel.description,
             imageUrl = imageUrl,

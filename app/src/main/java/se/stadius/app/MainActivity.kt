@@ -62,10 +62,12 @@ import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.utils.PaletteViewModel
+import kotlin.time.ExperimentalTime
 
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
+    @ExperimentalTime
     @ExperimentalFoundationApi
     @DelicateCoroutinesApi
     @ExperimentalComposeUiApi
@@ -131,6 +133,7 @@ val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 val spiritViewModel = SpiritViewModel()
 
+@ExperimentalTime
 @ExperimentalFoundationApi
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
@@ -139,7 +142,7 @@ val spiritViewModel = SpiritViewModel()
 @ExperimentalPagerApi
 @Composable
 fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
-
+    val context = LocalContext.current
     Scaffold(
         bottomBar = {
             Column {
@@ -153,6 +156,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             }
         }
     ) {
+
         NavHost(
             navController = navController,
             startDestination = "view/?uri={uri}&q={q}",
@@ -223,7 +227,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 )
             ) { navBackStackEntry ->
                 val id = navBackStackEntry.arguments?.getString("id")
-                showDetailsViewModel.loadShowById(id!!, LocalContext.current)
+                showDetailsViewModel.loadShowById(id!!, false, context)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 ShowDetailsScreen(
@@ -309,7 +313,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 Log.i("T", id)
                 val context = LocalContext.current
                 LaunchedEffect(url) {
-                    episodeDetailsViewModel.loadEpisodeById(id, context)
+                    episodeDetailsViewModel.loadEpisodeById(id, false, context)
                 }
                 EpisodeDetailsScreen(
                     navController = navController,

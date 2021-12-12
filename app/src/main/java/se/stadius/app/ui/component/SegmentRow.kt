@@ -64,7 +64,7 @@ fun SegmentRow(
                     Text(formatDuration(position), color = color.copy(0.5f), modifier=Modifier.padding(horizontal=3.dp))
                     Text("·", modifier=Modifier.padding(horizontal=3.dp))
                     if (name != null) {
-                        Text(name, color = color, maxLines = 1, fontSize = 20.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, modifier=Modifier.padding(horizontal=3.dp))
+                        Text(name, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier=Modifier.padding(horizontal=3.dp))
                     } else {
                         Text("Unknown segment")
                     }

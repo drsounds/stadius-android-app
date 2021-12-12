@@ -37,7 +37,7 @@
                                             <option name="values">
                                               <map>
                                                 <entry key="color" value="000000" />
-                                                <entry key="imagePath" value="$USER_HOME$/Downloads/heart-fill.svg" />
+                                                <entry key="imagePath" value="$USER_HOME$/Downloads/arrows-clockwise.svg" />
                                                 <entry key="opacityPercent" value="80" />
                                                 <entry key="paddingPercent" value="5" />
                                               </map>
@@ -72,8 +72,8 @@
                                   <option name="values">
                                     <map>
                                       <entry key="assetType" value="IMAGE" />
-                                      <entry key="imageAsset" value="$USER_HOME$/Downloads/heart-fill.svg" />
-                                      <entry key="outputName" value="ic_heart_fill" />
+                                      <entry key="imageAsset" value="$USER_HOME$/Downloads/arrows-clockwise.svg" />
+                                      <entry key="outputName" value="ic_refresh" />
                                       <entry key="theme" value="HOLO_DARK" />
                                     </map>
                                   </option>

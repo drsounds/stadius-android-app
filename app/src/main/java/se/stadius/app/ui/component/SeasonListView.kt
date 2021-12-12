@@ -39,7 +39,7 @@ fun SeasonListView(
     seasons: List<Season>,
     selectedSeasonId : String? = null,
     onSeasonChange : (String) -> Unit = {},
-    mode : String = "television"
+    mode : String = ""
 ) {
 
     var offset by remember { mutableStateOf(0f) }

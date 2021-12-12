@@ -5,6 +5,8 @@ import android.media.session.PlaybackState
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.material.Button
 import androidx.compose.material.icons.Icons
@@ -63,6 +65,7 @@ fun PlayerView(
     onSkipForward15 : () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
+    var segmentListScrollState = rememberScrollState()
     val pagerState = rememberPagerState()
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
@@ -86,51 +89,29 @@ fun PlayerView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-
-            if (segments != null && segments.count() > 0) {
-                Box(
-                    modifier = Modifier.padding(10.dp)
-                ) {
-                    /*HorizontalPager(
-                    count =  segments.count(),
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(1f)
-                ) { page ->*/
-                    for (segment in segments) {
-                        if (position >= segment.position && position <= segment.position + segment.duration) {
-                            SegmentView(
-                                navController = navController,
-                                segment = segment,
-                                isCurrent = true,
-                                onSegmentFinished = {},
-                                modifier = Modifier
-                                    .aspectRatio(1f / 1f)
-                                    .fillMaxWidth(1f)
-                            )
-                            isShowingSegment = true
-                        }
-                    }
-                    //}
-                    if (!isShowingSegment) {
-                        if (item.imageUrl != null) {
-                            WebImage(
-                                item.imageUrl,
-                                onVibrantPaletteReceived = { colors ->
-                                    if (colors != null) {
-                                        onVibrantPaletteReceived(colors)
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-            } else {
+            if (segments == null ||segments.count() < 1) {
                 Box(
                     modifier = Modifier.padding(50.dp)
                 ) {
                     if (item.imageUrl != null) {
                         WebImage(
                             item.imageUrl,
+                            onVibrantPaletteReceived = { colors ->
+                                if (colors != null) {
+                                    onVibrantPaletteReceived(colors)
+                                }
+                            }
+                        )
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.padding(3.dp)
+                ) {
+                    if (item.imageUrl != null) {
+                        WebImage(
+                            item.imageUrl,
+                            modifier=Modifier.fillMaxWidth(0.3f).aspectRatio(1f/1f),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     onVibrantPaletteReceived(colors)
@@ -172,6 +153,30 @@ fun PlayerView(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+            }
+            if (segments != null && segments.count() > 0) {
+                Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))
+                Column {
+                    for (segment in segments) {
+                        var foreColor = Color.White
+                        if (position >= segment.position && position <= segment.position + segment.duration) {
+                            foreColor = Color.Green
+                        }
+                        SegmentRow(
+                            navController = navController,
+                            name = segment.name,
+                            imageUrl = segment.imageUrl,
+                            color = foreColor,
+                            description = segment.description,
+                            position = segment.position,
+                            duration = segment.duration,
+                            id = segment.id,
+                            onClick = { position ->
+                                onSeeked(position)
+                            }
+                        )
+                    }
                 }
             }
             Row(
@@ -270,27 +275,29 @@ fun PlayerView(
 
         }
         if (segments != null && segments.count() > 0) {
-            Divider()
-            Text("Segments", modifier=Modifier.padding(13.dp))
-            for(segment in segments) {
-                var foreColor = Color.White
-                if (position >= segment.position && position <= segment.position + segment.duration) {
-                    foreColor = Color.Green
-                }
-                SegmentRow(
-                    navController = navController,
-                    name = segment.name,
-                    imageUrl = segment.imageUrl,
-                    color = foreColor,
-                    description = segment.description,
-                    position = segment.position,
-                    duration = segment.duration,
-                    id = segment.id,
-                    onClick = {
-                            position ->
-                        onSeeked(position)
+            Box(
+                modifier = Modifier.padding(10.dp)
+            ) {
+                /*HorizontalPager(
+                count =  segments.count(),
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(1f)
+            ) { page ->*/
+                for (segment in segments) {
+                    if (segment.isVisual && position >= segment.position && position <= segment.position + segment.duration) {
+                        SegmentView(
+                            navController = navController,
+                            segment = segment,
+                            isCurrent = true,
+                            onSegmentFinished = {},
+                            modifier = Modifier
+                                .aspectRatio(1f / 1f)
+                                .fillMaxWidth(1f)
+                        )
+                        isShowingSegment = true
                     }
-                )
+                }
+                //}
             }
         }
     }

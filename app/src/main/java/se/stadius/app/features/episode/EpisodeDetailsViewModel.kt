@@ -99,7 +99,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun loadEpisodeById(id: String, context: Context) {
+    fun loadEpisodeById(id: String, refresh : Boolean = false, context: Context) {
         Log.v("id", id)
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl
@@ -109,7 +109,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 status.value = 100
             }
             val stadiusService = StadiusClient(context)
-            stadiusService.getEpisode(id, object : Callback<Result<Episode>> {
+            stadiusService.getEpisode(id, refresh, object : Callback<Result<Episode>> {
                 override fun onResponse(
                     call: Call<Result<Episode>>,
                     response: Response<Result<Episode>>

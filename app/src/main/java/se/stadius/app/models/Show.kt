@@ -5,6 +5,7 @@ import java.util.*
 
 
 data class Show (
+    val id: String?,
     val name: String?,
     val description : String?,
     val imageUrl : String?,

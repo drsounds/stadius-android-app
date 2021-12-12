@@ -21,7 +21,9 @@ import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
+import kotlin.time.ExperimentalTime
 
+@ExperimentalTime
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
@@ -63,7 +65,10 @@ fun EpisodeDetailsScreen(
 
                         }
                     },
-                    onPlayButtonClicked = { e, position ->
+                    onRefreshClicked = {
+                       model.loadEpisodeById(episode!!.id!!, true, context)
+                    },
+                    onPlayButtonClicked = { e, pos ->
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
                             val enclosureUrl = enclosure!!.url!!
@@ -72,7 +77,7 @@ fun EpisodeDetailsScreen(
                             when {
                                 contentType.startsWith("audio/") -> {
 
-                                    playerViewModel.playTrack(enclosure, position, e.segments, context)
+                                    playerViewModel.playTrack(enclosure, pos, e.segments, context)
                                     navController.navigate("player")
                                 }
                                 enclosureUrl.endsWith(".json") -> {

@@ -3,6 +3,7 @@ package se.stadius.app.ui
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ fun ShowDetailsView(
     color: Color,
     selectedSeasonId: String,
     isSaved: Boolean = false,
+    onRefreshClicked: () -> Unit,
     onSeasonSelected : (String) -> Unit
 ) {
 
@@ -43,6 +45,15 @@ fun ShowDetailsView(
         colorScheme = null,
         backgroundImageBlur = 30.dp
     ) {
+        Row(
+            modifier=Modifier.padding(13.dp)
+        ) {
+            IconButton(onClick = {
+                onRefreshClicked()
+            }) {
+
+            }
+        }
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)

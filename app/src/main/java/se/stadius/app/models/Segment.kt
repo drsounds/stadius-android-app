@@ -10,6 +10,7 @@ data class Segment(
     var episode : Episode? = null,
     var episode_id: String? = null,
     var enclosure_id: String? = null,
+    var isVisual : Boolean = false,
     var duration: Long = 0,
     var segmentType : String? = "segment",
     var canvasObject: CanvasObject? = null

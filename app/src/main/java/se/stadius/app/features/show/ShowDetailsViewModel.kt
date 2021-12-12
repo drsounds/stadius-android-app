@@ -82,7 +82,7 @@ class ShowDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun loadShowById(id: String, context: Context) {
+    fun loadShowById(id: String, refresh : Boolean, context: Context) {
         if (this.id == id) return;
         this.id = id
         viewModelScope.launch {
@@ -90,7 +90,7 @@ class ShowDetailsViewModel : ViewModel() {
                 status.value = 100
             }
             val stadiusService = StadiusClient(context)
-            stadiusService.getShow(id, object : Callback<Result<Show>> {
+            stadiusService.getShow(id, refresh, object : Callback<Result<Show>> {
                 override fun onResponse(
                     call: Call<Result<Show>>,
                     response: Response<Result<Show>>
