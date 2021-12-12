@@ -1,6 +1,7 @@
 package se.stadius.app.features.spirit
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -31,6 +32,7 @@ class SpiritViewModel : ViewModel() {
                 call: Call<Result<SpiritualSession>>,
                 response: Response<Result<SpiritualSession>>
             ) {
+                Log.e("status", response.code().toString());
                 sessionId.value = response.body()!!.data!!.access_token
                 GlobalScope.launch(Dispatchers.Main) {
                     saveSpiritualSessionId(sessionId.value!!, context)
@@ -75,8 +77,7 @@ class SpiritViewModel : ViewModel() {
         sessionId.value = getSavedSpiritualSessionId(context)
         if (spiritId.value == null) {
             createSpirit(context)
-        }
-        if (sessionId.value == null) {
+        } else if (sessionId.value == null) {
             createSpiritualSession(context)
         }
     }
