@@ -38,6 +38,7 @@ fun EpisodeDetailsScreen(
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isSaved by model.isSaved.observeAsState(false)
+    val position by model.position.observeAsState(0)
     val context = LocalContext.current
     if (episode != null) {
         val context = LocalContext.current
@@ -48,6 +49,7 @@ fun EpisodeDetailsScreen(
                     show = show!!,
                     episode = episode!!,
                     color = color!!,
+                    position = position!!,
                     selectedSeasonId = selectedSeasonId!!,
                     isSaved = isSaved!!,
                     onSeasonIdSelected = { seasonId: String ->
@@ -61,7 +63,7 @@ fun EpisodeDetailsScreen(
 
                         }
                     },
-                    onPlayButtonClicked = { e ->
+                    onPlayButtonClicked = { e, position ->
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
                             val enclosureUrl = enclosure!!.url!!
@@ -69,7 +71,8 @@ fun EpisodeDetailsScreen(
 
                             when {
                                 contentType.startsWith("audio/") -> {
-                                    playerViewModel.playTrack(enclosure, context)
+
+                                    playerViewModel.playTrack(enclosure, position, e.segments, context)
                                     navController.navigate("player")
                                 }
                                 enclosureUrl.endsWith(".json") -> {

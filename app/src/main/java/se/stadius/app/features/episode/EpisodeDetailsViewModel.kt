@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import retrofit2.Call
 import retrofit2.Callback
@@ -26,6 +27,7 @@ import se.stadius.app.service.StadiusClient
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
     var show: MutableLiveData<Show?> = MutableLiveData(null)
+    var position: MutableLiveData<Long> = MutableLiveData(0)
     var episode: MutableLiveData<Episode?> = MutableLiveData(null)
     var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
@@ -86,6 +88,8 @@ class EpisodeDetailsViewModel : ViewModel() {
                                 selectedSeasonId.value = season.value!!.id
 
                                 status.value = 200
+                                val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+                                position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                             }
                         }
                     }
@@ -114,6 +118,8 @@ class EpisodeDetailsViewModel : ViewModel() {
                         episode.value = response.body()!!.data
                         isSaved.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
+                        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+                        position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         if (show.value != null) {
                             for (_season in show.value!!.seasons) {
                                 for (_episode in _season.episodes) {

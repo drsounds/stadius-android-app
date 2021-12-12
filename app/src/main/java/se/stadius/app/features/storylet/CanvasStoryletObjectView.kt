@@ -27,6 +27,7 @@ import se.stadius.app.utils.colorFromHTML
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun CanvasStoryletObjectView(
+    modifier: Modifier = Modifier,
     navController: NavController,
     storyletObject: StoryletObject,
     isCurrent: Boolean,
@@ -65,7 +66,7 @@ fun CanvasStoryletObjectView(
         )
      ) {
          Column(
-             modifier=Modifier.fillMaxSize(1f),
+             modifier=modifier.fillMaxSize(1f),
              verticalArrangement = Arrangement.Center,
              horizontalAlignment = Alignment.CenterHorizontally
          ) {

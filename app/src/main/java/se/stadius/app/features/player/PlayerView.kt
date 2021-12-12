@@ -2,6 +2,7 @@ package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -17,21 +18,34 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import com.google.accompanist.pager.ExperimentalPagerApi
+import com.google.accompanist.pager.HorizontalPager
+import com.google.accompanist.pager.rememberPagerState
 import se.stadius.app.AppState
 import se.stadius.app.R
+import se.stadius.app.features.storylet.SegmentView
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.PlayerItem
+import se.stadius.app.models.Segment
 import se.stadius.app.playerViewModel
 import se.stadius.app.ui.component.GenericView
+import se.stadius.app.ui.component.SegmentRow
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.formatDuration
 import se.stadius.app.utils.navigateStadiusUri
+import kotlin.time.Duration
+import kotlin.time.ExperimentalTime
 
+@ExperimentalTime
+@ExperimentalAnimationApi
+@ExperimentalPagerApi
 @ExperimentalCoilApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -49,9 +63,11 @@ fun PlayerView(
     onSkipForward15 : () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
+    val pagerState = rememberPagerState()
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
     var isSeeking by mutableStateOf(false)
+    val segments = item.segments
 
     GenericView(
         color = color,
@@ -64,22 +80,64 @@ fun PlayerView(
         ) {
 
         }
+        var isShowingSegment = false
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
-            Box(
-                modifier = Modifier.padding(50.dp)
-            ) {
-                if (item.imageUrl != null) {
-                    WebImage(
-                        item.imageUrl,
-                        onVibrantPaletteReceived = { colors ->
-                            if (colors != null) {
-                               onVibrantPaletteReceived(colors)
-                            }
+
+            if (segments != null && segments.count() > 0) {
+                Box(
+                    modifier = Modifier.padding(10.dp)
+                ) {
+                    /*HorizontalPager(
+                    count =  segments.count(),
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(1f)
+                ) { page ->*/
+                    for (segment in segments) {
+                        if (position >= segment.position && position <= segment.position + segment.duration) {
+                            SegmentView(
+                                navController = navController,
+                                segment = segment,
+                                isCurrent = true,
+                                onSegmentFinished = {},
+                                modifier = Modifier
+                                    .aspectRatio(1f / 1f)
+                                    .fillMaxWidth(1f)
+                            )
+                            isShowingSegment = true
                         }
-                    )
+                    }
+                    //}
+                    if (!isShowingSegment) {
+                        if (item.imageUrl != null) {
+                            WebImage(
+                                item.imageUrl,
+                                onVibrantPaletteReceived = { colors ->
+                                    if (colors != null) {
+                                        onVibrantPaletteReceived(colors)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.padding(50.dp)
+                ) {
+                    if (item.imageUrl != null) {
+                        WebImage(
+                            item.imageUrl,
+                            onVibrantPaletteReceived = { colors ->
+                                if (colors != null) {
+                                    onVibrantPaletteReceived(colors)
+                                }
+                            }
+                        )
+                    }
                 }
             }
             Row(
@@ -91,7 +149,9 @@ fun PlayerView(
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
                     modifier = Modifier.padding(3.dp),
-                    color = foreColor
+                    color = foreColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Row(
@@ -108,7 +168,9 @@ fun PlayerView(
                     Text(
                         item.contextName,
                         modifier = Modifier.padding(3.dp),
-                        color=foreColor
+                        color=foreColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -125,26 +187,34 @@ fun PlayerView(
                         pos = seekPosition.toFloat()
                     }
                 }
-                if (pos >= 0 && duration >= 0)
-                Slider(
-                    value = pos,
-                    valueRange=0f..duration.toFloat(),
+                if (pos >= 0 && duration >= 0) {
+                        Text(
+                            formatDuration(position),
+                            modifier=Modifier.padding(13.dp)
+                        )
+                        Slider(
+                            value = pos,
+                            valueRange = 0f..duration.toFloat(),
 
-                    onValueChange = {
-                        value : Float ->
-                        seekPosition = value
-                        isSeeking = true
+                            onValueChange = { value: Float ->
+                                seekPosition = value
+                                isSeeking = true
 
-                    },
-                    onValueChangeFinished = {
-                        onSeeked((seekPosition).toLong())
-                        isSeeking = false
-                    },
-                    colors=SliderDefaults.colors(
-                        thumbColor=foreColor,
-                        activeTrackColor=foreColor
-                    )
-                )
+                            },
+                            onValueChangeFinished = {
+                                onSeeked((seekPosition).toLong())
+                                isSeeking = false
+                            },
+                            colors = SliderDefaults.colors(
+                                thumbColor = foreColor,
+                                activeTrackColor = foreColor
+                            )
+                        )
+                        Text(
+                            formatDuration(duration),
+                            modifier=Modifier.padding(13.dp)
+                        )
+                }
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -196,6 +266,31 @@ fun PlayerView(
                         modifier = Modifier.size(128.dp)
                     )
                 }
+            }
+
+        }
+        if (segments != null && segments.count() > 0) {
+            Divider()
+            Text("Segments", modifier=Modifier.padding(13.dp))
+            for(segment in segments) {
+                var foreColor = Color.White
+                if (position >= segment.position && position <= segment.position + segment.duration) {
+                    foreColor = Color.Green
+                }
+                SegmentRow(
+                    navController = navController,
+                    name = segment.name,
+                    imageUrl = segment.imageUrl,
+                    color = foreColor,
+                    description = segment.description,
+                    position = segment.position,
+                    duration = segment.duration,
+                    id = segment.id,
+                    onClick = {
+                            position ->
+                        onSeeked(position)
+                    }
+                )
             }
         }
     }

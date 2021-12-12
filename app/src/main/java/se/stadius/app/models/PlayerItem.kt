@@ -7,7 +7,9 @@ data class PlayerItem(
     val contextName : String,
     val contextUri : String,
     val uri : String,
+
     val imageUrl : String?,
     val mediaUrl : String,
-    val mediaContentType : String?
+    val mediaContentType : String?,
+    var segments: MutableList<Segment> = mutableListOf()
 )

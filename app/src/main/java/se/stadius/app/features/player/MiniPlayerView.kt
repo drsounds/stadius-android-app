@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -83,9 +84,24 @@ fun MiniPlayerView(
                     .padding(0.dp)
                     .weight(1f)
             ) {
-                Text(item.name, color=foreColor, fontWeight = FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(horizontal=12.dp))
+                Text(
+                    item.name,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = foreColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
 
-                Text(item.contextName, color=foreColor, fontSize=8.sp, modifier=Modifier.padding(horizontal=12.dp))
+                Text(
+                    item.contextName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = foreColor,
+                    fontSize = 8.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
 
 
             }

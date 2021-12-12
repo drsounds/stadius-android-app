@@ -38,11 +38,12 @@ fun EpisodeDetailsView(
     navController : NavController,
     episode : Episode,
     show: Show,
+    position: Long = 0,
     color: Color,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
     isSaved: Boolean = false,
-    onPlayButtonClicked: (Episode) -> Unit,
+    onPlayButtonClicked: (Episode, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onSaveEpisodeClick: () -> Unit
 ) {
@@ -82,7 +83,7 @@ fun EpisodeDetailsView(
                    PrimaryButton(
                         label = stringResource(R.string.play),
                         onClick = {
-                            onPlayButtonClicked(episode)
+                            onPlayButtonClicked(episode, 0)
                         },
 
                         modifier = Modifier.fillMaxWidth(1f)
@@ -162,6 +163,35 @@ fun EpisodeDetailsView(
                         )
                         DateDisplay(date = episode.published)
                     }
+                }
+            }
+            val segments = episode.segments
+            if (segments != null && segments.count() > 0) {
+                Divider()
+                Text("Segments", modifier=Modifier.padding(13.dp))
+                for(segment in segments) {
+                    var foreColor = Color.White
+                    if (position >= segment.position && position <= segment.position + segment.duration) {
+                        foreColor = Color.Green
+
+
+                    }
+                    var currentPosition = position - segment.position
+                    SegmentRow(
+                        navController = navController,
+                        name = segment.name,
+                        imageUrl = segment.imageUrl,
+                        color = foreColor,
+                        description = segment.description,
+                        position = segment.position,
+                        currentPosition = currentPosition,
+                        duration = segment.duration,
+                        id = segment.id,
+                        onClick = {
+                                position ->
+
+                        }
+                    )
                 }
             }
 

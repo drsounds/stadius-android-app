@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -29,7 +31,11 @@ import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import se.stadius.app.service.AudioPlayerService
 import se.stadius.app.ui.views.PlayerView
+import kotlin.time.ExperimentalTime
 
+@ExperimentalTime
+@ExperimentalPagerApi
+@ExperimentalAnimationApi
 @ExperimentalCoilApi
 @Composable
 fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {

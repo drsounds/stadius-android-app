@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.PlayerItem
+import se.stadius.app.models.Segment
 import se.stadius.app.service.AudioPlayerService
 
 
@@ -123,21 +124,22 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
-    fun playTrack(track : Enclosure?, context : Context) {
+    fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
         var imageUrl = track!!.episode!!.imageUrl
         if (imageUrl == null) {
             imageUrl = track!!.episode!!.season!!.show.imageUrl
         }
         this.playerItem.value = PlayerItem(
-            name = track!!.episode!!.name!!,
+            name = track.episode!!.name!!,
             authorName = "",
             authorUri = "",
             uri = track.episode!!.uri!!,
-            contextName =  track.episode!!.season!!.show!!.name!!,
-            contextUri =  track.episode!!.season!!.show!!.name!!,
+            contextName =  track.episode.season!!.show.name!!,
+            contextUri =  track.episode.season.show.name!!,
             imageUrl = imageUrl!!,
-            mediaUrl = track!!.url!!,
-            mediaContentType = track!!.contentType
+            mediaUrl = track.url!!,
+            mediaContentType = track.contentType,
+            segments = segments
         )
 
         val i = Intent(context, AudioPlayerService::class.java)
@@ -148,8 +150,6 @@ class PlayerViewModel : ViewModel() {
         if (audioPlayerService != null && playerItem.value != null) {
             audioPlayerService!!.load(playerItem.value)
             audioPlayerService!!.play()
-            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
-            val position = sharedPref.getLong(playerItem.value!!.uri + ":position", 0)
             seekTo(position)
         }
 

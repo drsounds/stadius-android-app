@@ -26,7 +26,7 @@ fun StoryletSegmentView(
             if (i == index.value && isCurrent) {
                 if (obj.type == "youtube") {
                     YouTubeStoryletObjectView(
-                        navController,
+                        navController = navController,
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
@@ -40,7 +40,7 @@ fun StoryletSegmentView(
                     )
                 } else if ( obj.type == "canvas") {
                     CanvasStoryletObjectView(
-                        navController,
+                        navController = navController,
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
@@ -54,7 +54,7 @@ fun StoryletSegmentView(
                     )
                 } else if (obj.type == "html5") {
                     HTML5StoryletObjectView(
-                        navController,
+                        navController = navController,
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
@@ -68,7 +68,7 @@ fun StoryletSegmentView(
                     )
                 } else if (obj.type == "you") {
                     YouStoryletObjectView(
-                        navController,
+                        navController = navController,
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                     )

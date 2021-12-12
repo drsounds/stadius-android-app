@@ -1,12 +1,16 @@
 package se.stadius.app.models
 
 data class Segment(
+    var id: String = "",
     var name : String = "",
     var position: Long = 0,
     var enclosure : Enclosure? = null,
+    var description: String? = "",
+    var imageUrl: String? ="",
     var episode : Episode? = null,
     var episode_id: String? = null,
     var enclosure_id: String? = null,
     var duration: Long = 0,
+    var segmentType : String? = "segment",
     var canvasObject: CanvasObject? = null
 )

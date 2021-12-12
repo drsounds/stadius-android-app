@@ -1,6 +1,7 @@
 package se.stadius.app.ui.component
 
 import android.widget.ProgressBar
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Divider
@@ -14,12 +15,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
 
+@ExperimentalCoilApi
 @Composable
 fun EpisodeRow(
     navController: NavController,
@@ -34,7 +37,7 @@ fun EpisodeRow(
     showUrl: String?
 ) {
     Column(
-        modifier=Modifier.clickable {
+        modifier=Modifier.fillMaxWidth(1f).clickable {
             navController.navigate(
                 "episode/" + id!!
             )
@@ -45,10 +48,28 @@ fun EpisodeRow(
             horizontalArrangement = Arrangement.spacedBy(15.dp),
 
         ) {
-            if (imageUrl != null) {
-                WebImage(imageUrl, modifier=Modifier.width(128.dp).aspectRatio(1f/1f))
-            } else {
-                Box(modifier=Modifier.width(50.dp).aspectRatio(1f/1f))
+            Column(
+                modifier=Modifier.width(128.dp)
+            ) {
+                if (imageUrl != null) {
+                    WebImage(imageUrl, modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f / 1f))
+                } else {
+                    Box(modifier = Modifier.width(50.dp).aspectRatio(1f / 1f))
+                }
+
+                if (position > 0 && duration > 0) {
+                    Row(
+                        horizontalArrangement = Arrangement.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(position.toFloat() / duration.toFloat())
+                                .background(Color.Green)
+                        ) {
+
+                        }
+                    }
+                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
