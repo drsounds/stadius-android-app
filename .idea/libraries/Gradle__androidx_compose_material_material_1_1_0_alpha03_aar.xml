@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.material:material:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/998a9dfcc367a760211b47ff55533d6d/transformed/jetified-material-1.1.0-alpha03/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/998a9dfcc367a760211b47ff55533d6d/transformed/jetified-material-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/998a9dfcc367a760211b47ff55533d6d/transformed/jetified-material-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ed180130e179a4c1d6ec190df8b3f30d/transformed/jetified-material-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed180130e179a4c1d6ec190df8b3f30d/transformed/jetified-material-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed180130e179a4c1d6ec190df8b3f30d/transformed/jetified-material-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

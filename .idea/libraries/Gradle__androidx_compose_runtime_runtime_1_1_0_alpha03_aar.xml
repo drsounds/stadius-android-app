@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.runtime:runtime:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/38d91fd8e35910435da8aa156b76b36c/transformed/jetified-runtime-1.1.0-alpha03/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/38d91fd8e35910435da8aa156b76b36c/transformed/jetified-runtime-1.1.0-alpha03/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/38d91fd8e35910435da8aa156b76b36c/transformed/jetified-runtime-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d3bdda4933bfc18cede7862e04cd33f0/transformed/jetified-runtime-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/d3bdda4933bfc18cede7862e04cd33f0/transformed/jetified-runtime-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d3bdda4933bfc18cede7862e04cd33f0/transformed/jetified-runtime-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

@@ -210,7 +210,18 @@ fun EpisodeDetailsView(
                     )
                 }
             }
+            val links = episode.links
+            if (links != null && links.count() > 0) {
+                Divider()
+                Text("Segments", modifier=Modifier.padding(13.dp))
+                for (link in links) {
+                    Text(
+                        link.name!!, modifier=Modifier.padding(13.dp).clickable {
 
+                        }
+                    )
+                }
+            }
             if (show != null) {
                 SeasonListView(
                     navController,

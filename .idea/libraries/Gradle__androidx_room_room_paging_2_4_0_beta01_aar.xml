@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.room:room-paging:2.4.0-beta01@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7de3407ea0314fee7923dd2ef51de924/transformed/jetified-room-paging-2.4.0-beta01/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7de3407ea0314fee7923dd2ef51de924/transformed/jetified-room-paging-2.4.0-beta01/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7de3407ea0314fee7923dd2ef51de924/transformed/jetified-room-paging-2.4.0-beta01/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/88d725c88700e99e5acfe1927b152d35/transformed/jetified-room-paging-2.4.0-beta01/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/88d725c88700e99e5acfe1927b152d35/transformed/jetified-room-paging-2.4.0-beta01/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/88d725c88700e99e5acfe1927b152d35/transformed/jetified-room-paging-2.4.0-beta01/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

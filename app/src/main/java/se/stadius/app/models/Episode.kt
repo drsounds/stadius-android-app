@@ -26,6 +26,7 @@ data class Episode(
     var enclosures: MutableList<Enclosure> = mutableListOf()
     val segments : MutableList<Segment> = mutableListOf()
     val persons : MutableList<Person> = mutableListOf()
+    var links: MutableList<Link> = mutableListOf()
     var isSaved : Boolean = false
     var transcript : Transcript? = null
     fun removeFromLibrary() {
