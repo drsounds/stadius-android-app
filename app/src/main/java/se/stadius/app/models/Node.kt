@@ -7,6 +7,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "nodes")
 data class Node(
     @PrimaryKey
+    @ColumnInfo(name  = "id")
+    val id : String? = "",
     @ColumnInfo(name  = "uri")
     var uri : String? = "",
     @ColumnInfo(name = "type")

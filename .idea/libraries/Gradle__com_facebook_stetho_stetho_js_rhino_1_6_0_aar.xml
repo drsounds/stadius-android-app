@@ -1,0 +1,16 @@
+<component name="libraryTable">
+  <library name="Gradle: com.facebook.stetho:stetho-js-rhino:1.6.0@aar">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/89d221e51700035472fb782a0868155c/transformed/jetified-stetho-js-rhino-1.6.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/3be222ad9c12e54f6de1f1c1286740c0/transformed/jetified-stetho-js-rhino-1.6.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/3be222ad9c12e54f6de1f1c1286740c0/transformed/jetified-stetho-js-rhino-1.6.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/3be222ad9c12e54f6de1f1c1286740c0/transformed/jetified-stetho-js-rhino-1.6.0/AndroidManifest.xml" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.facebook.stetho/stetho-js-rhino/1.6.0/e98de160fb194627c2591837098c99e7bcb50b60/stetho-js-rhino-1.6.0-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.facebook.stetho/stetho-js-rhino/1.6.0/56960eba0840bf8b48f31bdefa3db9a5435b4792/stetho-js-rhino-1.6.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

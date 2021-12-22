@@ -4,8 +4,9 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8b05555b3127584c62a8e2e9221f9363/transformed/jetified-accompanist-pager-indicators-0.19.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1653a4facec83292394ef46970a8c662/transformed/jetified-accompanist-pager-indicators-0.19.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/76c7fb1d96c3eb40542e4fc899d94ab5/transformed/jetified-accompanist-pager-indicators-0.19.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/76c7fb1d96c3eb40542e4fc899d94ab5/transformed/jetified-accompanist-pager-indicators-0.19.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/76c7fb1d96c3eb40542e4fc899d94ab5/transformed/jetified-accompanist-pager-indicators-0.19.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f7b60b78e55fdd592d52aaefc5aa7740/transformed/jetified-accompanist-pager-indicators-0.19.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f7b60b78e55fdd592d52aaefc5aa7740/transformed/jetified-accompanist-pager-indicators-0.19.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/f7b60b78e55fdd592d52aaefc5aa7740/transformed/jetified-accompanist-pager-indicators-0.19.0/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.accompanist/accompanist-pager-indicators/0.19.0/b0dc19cc6a8dd3eb9510fa2b03d67c5afc311a96/accompanist-pager-indicators-0.19.0-javadoc.jar!/" />

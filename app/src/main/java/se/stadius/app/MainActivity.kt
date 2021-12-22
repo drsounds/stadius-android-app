@@ -32,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
+import com.facebook.stetho.Stetho
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import retrofit2.Callback
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
+        Stetho.initializeWithDefaults(this);
 
         /*val strUri = uri.toString().replaceFirst("rss:", "https:")
         val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
@@ -186,7 +188,6 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             composable(
                 "search",
             ) {
-                searchViewModel.load()
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 SearchScreen(navController, searchViewModel)

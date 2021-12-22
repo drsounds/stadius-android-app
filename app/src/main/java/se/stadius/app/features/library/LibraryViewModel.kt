@@ -28,13 +28,14 @@ class LibraryViewModel : ViewModel() {
             ) {
 
                 GlobalScope.launch(Dispatchers.Main) {
-                    objects.value = response.body()!!.objects
+                    objects.value = response.body()!!.data
                     status.value = 200
                 }
             }
 
             override fun onFailure(call: Call<Results<Favorite>>, t: Throwable) {
                 status.value = 500
+
             }
 
         })

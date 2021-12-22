@@ -15,7 +15,7 @@ data class Favorite(
     @ColumnInfo(name = "name")
     var name : String? = "",
     @ColumnInfo(name = "description")
-    var description : String = "",
+    var description : String? = "",
     @ColumnInfo(name = "imageUrl")
     var imageUrl : String? = "",
    /* @ColumnInfo(name = "pubDate")

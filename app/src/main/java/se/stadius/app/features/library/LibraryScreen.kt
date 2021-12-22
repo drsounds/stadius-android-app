@@ -14,18 +14,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.utils.navigateStadiusUri
 
+@ExperimentalCoilApi
 @ExperimentalFoundationApi
 @DelicateCoroutinesApi
 @Composable
 fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewModel = viewModel()) {
     val objects by libraryViewModel.objects.observeAsState()
+    val status by libraryViewModel.status.observeAsState(100)
     val context = LocalContext.current
+
     LibraryView(
         navController = navController,
         favorites = objects!!,
+        status = status,
         onFavoriteClicked = { favorite ->
             navigateStadiusUri(
                 navController = navController,
@@ -33,8 +38,7 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
                 context = context
             )
         },
-        onSearch = {
-            q ->
+        onSearch = { q ->
             libraryViewModel.loadLibrary(q, context)
         }
     )

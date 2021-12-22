@@ -1,6 +1,7 @@
 package se.stadius.app.service
 
 import android.content.Context
+import com.facebook.stetho.okhttp3.StethoInterceptor
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,6 +23,8 @@ interface StadiusService {
     fun getShow(@Query("id") id : String, @Query("refresh") refresh : String) : Call<Result<Show>>
     @GET("/api/episode/id")
     fun getEpisode(@Query("id") id : String, @Query("refresh") refresh : String) : Call<Result<Episode>>
+    @GET("/api/search")
+    fun search(@Query("q") q : String, @Query("type") type : String? = null) : Call<Results<Node>>
 }
 
 
@@ -36,7 +39,7 @@ class StadiusClient(context: Context) {
                 .addHeader("Authorization", "Bearer $spiritualToken")
                 .build();
             chain.proceed(newRequest);
-        }).build()
+        }).addNetworkInterceptor(StethoInterceptor()).build()
         retrofit = Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
@@ -53,6 +56,9 @@ class StadiusClient(context: Context) {
             strRefresh = "true"
         }
         service.getShow(id, strRefresh).enqueue(callback)
+    }
+    fun search(q: String, type: String? = null, callback: Callback<Results<Node>>) {
+        service.search(q, type).enqueue(callback)
     }
     fun getEpisode(id: String, refresh : Boolean = false, callback: Callback<Result<Episode>>) {
         var strRefresh = "false"
