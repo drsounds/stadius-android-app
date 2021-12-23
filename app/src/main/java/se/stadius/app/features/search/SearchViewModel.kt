@@ -18,7 +18,7 @@ import se.stadius.app.service.StadiusService
 
 class SearchViewModel : ViewModel() {
     var q : MutableLiveData<String> = MutableLiveData("")
-    var status : MutableLiveData<Int> = MutableLiveData(100)
+    var status : MutableLiveData<Int> = MutableLiveData(0)
     var nodes : MutableLiveData<MutableList<Node>> = MutableLiveData(mutableListOf())
     var types : MutableLiveData<MutableList<String>> = MutableLiveData(mutableListOf())
     var type : MutableLiveData<String?> = MutableLiveData(null)
@@ -26,13 +26,18 @@ class SearchViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun loadSearch(q : String, typ: String? = null, context: Context) {
         this.type.value = typ
+        this.q.value = q
         StadiusClient(context).search(q, typ, object : Callback<Results<Node>> {
             override fun onResponse(call: Call<Results<Node>>, response: Response<Results<Node>>) {
 
                 GlobalScope.launch(Dispatchers.Main) {
-                    nodes.value = response.body()!!.data
-                    types.value = response.body()!!.types
-                    status.value = 200
+                    if (response.body() != null) {
+                        nodes.value = response.body()!!.data
+                        types.value = response.body()!!.types
+                        status.value = 200
+                    } else {
+                        status.value = 500
+                    }
                 }
             }
 

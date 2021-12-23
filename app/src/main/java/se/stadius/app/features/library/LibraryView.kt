@@ -73,6 +73,11 @@ fun LibraryView(
                 position = 0,
                 duration = 0,
                 url = "",
+                type = item.type,
+                collection = null,
+                creators = mutableListOf(),
+                playlist = null,
+
                 published = null,
                 id = item.node!!.id!!,
                 showUrl = ""

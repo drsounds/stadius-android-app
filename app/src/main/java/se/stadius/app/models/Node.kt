@@ -38,4 +38,7 @@ data class Node(
     @ColumnInfo(name = "duration")
     var duration : Long = 0
 ) {
+    var collection : Node? = null
+    var creators : MutableList<Node> = mutableListOf()
+
 }

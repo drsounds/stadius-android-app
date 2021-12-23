@@ -8,6 +8,7 @@ import androidx.compose.material.Divider
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.models.Node
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -30,11 +32,15 @@ fun ItemRow(
     name: String?,
     description: String?,
     imageUrl: String?,
+    type: String?,
     published: Date?,
     uri: String,
     duration: Long,
     position: Long,
     url: String?,
+    creators: MutableList<Node> = mutableListOf(),
+    collection: Node?,
+    playlist: Node?,
     showUrl: String?
 ) {
     Column(
@@ -63,8 +69,22 @@ fun ItemRow(
                 if (name != null) {
                     Text(name, maxLines = 1, fontSize = 20.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
-                if (published != null) {
-                    DateDisplay(published)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    if (published != null) {
+                        DateDisplay(published)
+                    }
+                    if (type != null) {
+                        Text(type.uppercase(), color=Color(1f, 1f, 1f, 0.5f))
+                    }
+                    for(creator in creators) {
+                        Text(creator.name!!, color=Color(1f, 1f, 1f, 0.5f))
+                    }
+                    if (collection != null) {
+                        Text(collection.name!!, color=Color(1f, 1f, 1f, 0.5f))
+                    }
                 }
 
             }

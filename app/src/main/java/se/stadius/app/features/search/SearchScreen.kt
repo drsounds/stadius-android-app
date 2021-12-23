@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -33,10 +34,10 @@ import java.net.URLEncoder
 @Composable
 fun SearchScreen(navController: NavController, searchViewModel: SearchViewModel = viewModel()) {
     val q by searchViewModel.q.observeAsState()
-    val status by searchViewModel.status.observeAsState()
+    val status by searchViewModel.status.observeAsState(0)
     val type by searchViewModel.type.observeAsState()
     val types by searchViewModel.types.observeAsState()
-    val nodes by searchViewModel.nodes.observeAsState(null)
+    val nodes by searchViewModel.nodes.observeAsState(mutableListOf())
     val context = LocalContext.current
     SearchView(
         navController,

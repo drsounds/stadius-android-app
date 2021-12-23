@@ -2,8 +2,10 @@ package se.stadius.app.features.search
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,6 +43,7 @@ fun SearchView(
     val selectedType by remember {
         mutableStateOf(null)
     }
+    val verticalScrollState = rememberScrollState()
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember { mutableStateOf(types.indexOf(type)) }
     Column(
@@ -94,7 +97,11 @@ fun SearchView(
                                 expanded = true
                             }
                         ) {
-                            Text(types[selectedIndex], fontWeight = FontWeight.Bold)
+                            var type = ""
+                            if (selectedIndex < types.count() && selectedIndex > -1) {
+                                type = types[selectedIndex]
+                            }
+                            Text(type, fontWeight = FontWeight.Bold)
 
 
                             DropdownMenu(
@@ -135,20 +142,28 @@ fun SearchView(
                         )
                     }
                 }
-                for (node in nodes) {
-                    ItemRow(
-                        navController = navController,
-                        name = node.name,
-                        description = node.description,
-                        uri = node.uri!!,
-                        imageUrl = node.imageUrl,
-                        position = 0,
-                        duration = 0,
-                        url = "",
-                        published = null,
-                        id = node.id!!,
-                        showUrl = ""
-                    )
+                Column(
+                    modifier=Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
+                ) {
+                    for (node in nodes) {
+                        ItemRow(
+                            navController = navController,
+                            name = node.name,
+                            description = node.description,
+                            uri = node.uri!!,
+                            imageUrl = node.imageUrl,
+                            position = 0,
+                            duration = 0,
+                            type = node.type,
+                            url = "",
+                            creators = node.creators,
+                            collection = node.collection,
+                            playlist = null,
+                            published = null,
+                            id = node.id!!,
+                            showUrl = ""
+                        )
+                    }
                 }
             }
             100 -> {
