@@ -36,6 +36,10 @@ class StadiusClient(context: Context) {
             val spiritualToken = getSavedSpiritualSessionId(context)
             val newRequest : Request = chain.request().newBuilder()
                 .addHeader("X-API-Key", "gDNz8Fyba3TeaG3p")
+
+                .header("x-api-key", "gDNz8Fyba3TeaG3p")
+                .header("x-product-sku", "aquatify")
+
                 .addHeader("Authorization", "Bearer $spiritualToken")
                 .build();
             chain.proceed(newRequest);
