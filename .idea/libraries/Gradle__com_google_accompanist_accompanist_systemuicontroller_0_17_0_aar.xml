@@ -4,9 +4,12 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9865bdec1474b56c02e21cc1df6afcb6/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ef08f5d0aa1399739a9de1bb7ccc3c6f/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/a0ffd90c8425dddf67906eb1bc90db74/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8c14c0fe45cba9bf3d6d29e464878542/transformed/jetified-accompanist-systemuicontroller-0.17.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8c14c0fe45cba9bf3d6d29e464878542/transformed/jetified-accompanist-systemuicontroller-0.17.0/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8c14c0fe45cba9bf3d6d29e464878542/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9b9954bdad1b8730e034b7a8cdcfcea9/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f466616bcf82ff6de519c33fb5e752b1/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d9c4e76ad8f806159d396f1042dd68a4/transformed/jetified-accompanist-systemuicontroller-0.17.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d9c4e76ad8f806159d396f1042dd68a4/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/d9c4e76ad8f806159d396f1042dd68a4/transformed/jetified-accompanist-systemuicontroller-0.17.0/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.accompanist/accompanist-systemuicontroller/0.17.0/273d046e342b696ec63fd0583a0ad7806d4015ba/accompanist-systemuicontroller-0.17.0-javadoc.jar!/" />

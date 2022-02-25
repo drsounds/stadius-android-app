@@ -1,15 +1,18 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-database:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8cd30486bd8fc63203168357d3a39327/transformed/jetified-exoplayer-database-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c398a23888db4c11b14361abd82bb4ce/transformed/jetified-exoplayer-database-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/33293a7dc41fec3130ae5f762ab0ab30/transformed/jetified-exoplayer-database-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ad8783912e1e694db9737be99a067143/transformed/jetified-exoplayer-database-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed9704b6d0ef70b3326c6e7495b70618/transformed/jetified-exoplayer-database-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8cd30486bd8fc63203168357d3a39327/transformed/jetified-exoplayer-database-2.16.0/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8cd30486bd8fc63203168357d3a39327/transformed/jetified-exoplayer-database-2.16.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8cd30486bd8fc63203168357d3a39327/transformed/jetified-exoplayer-database-2.16.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7ee6b7d5bd977b671b560f3bc622afc1/transformed/jetified-exoplayer-database-2.16.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/949db7bd53513ef2d62fd331a426bcaf/transformed/jetified-exoplayer-database-2.16.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c398a23888db4c11b14361abd82bb4ce/transformed/jetified-exoplayer-database-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c398a23888db4c11b14361abd82bb4ce/transformed/jetified-exoplayer-database-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c398a23888db4c11b14361abd82bb4ce/transformed/jetified-exoplayer-database-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.material:material-ripple:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/5baaf92b1722e595708aa5e0830206c1/transformed/jetified-material-ripple-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5baaf92b1722e595708aa5e0830206c1/transformed/jetified-material-ripple-1.1.0-alpha03/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5baaf92b1722e595708aa5e0830206c1/transformed/jetified-material-ripple-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/0864b08a9031cdb043682e6b966ba6c4/transformed/jetified-material-ripple-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/0864b08a9031cdb043682e6b966ba6c4/transformed/jetified-material-ripple-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/0864b08a9031cdb043682e6b966ba6c4/transformed/jetified-material-ripple-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

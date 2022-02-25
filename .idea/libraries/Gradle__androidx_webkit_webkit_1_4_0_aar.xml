@@ -1,15 +1,18 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.webkit:webkit:1.4.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/eb2b0bcb7930e63e453edd34610d8853/transformed/webkit-1.4.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/a5ed9750f35d6d9cca3f7561b00e2625/transformed/webkit-1.4.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8fecf4a0dcdc64030e1af20e4b3f53f0/transformed/webkit-1.4.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/03019e5d473e86a4393d04fd78d9e062/transformed/webkit-1.4.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/472277fbb58d67fabc27e8fcf0b46fea/transformed/webkit-1.4.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/eb2b0bcb7930e63e453edd34610d8853/transformed/webkit-1.4.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/eb2b0bcb7930e63e453edd34610d8853/transformed/webkit-1.4.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/eb2b0bcb7930e63e453edd34610d8853/transformed/webkit-1.4.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/0ec9addaffd7c0ff4a26e6bd83cd2ec6/transformed/webkit-1.4.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/fc6f8996fc6f5281d44b1811179f47e4/transformed/webkit-1.4.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/a5ed9750f35d6d9cca3f7561b00e2625/transformed/webkit-1.4.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/a5ed9750f35d6d9cca3f7561b00e2625/transformed/webkit-1.4.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/a5ed9750f35d6d9cca3f7561b00e2625/transformed/webkit-1.4.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

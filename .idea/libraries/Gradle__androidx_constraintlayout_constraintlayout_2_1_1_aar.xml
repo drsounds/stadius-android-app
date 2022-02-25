@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.constraintlayout:constraintlayout:2.1.1@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d37e9be1b5113f92d2ea73d3596caefe/transformed/constraintlayout-2.1.1/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d37e9be1b5113f92d2ea73d3596caefe/transformed/constraintlayout-2.1.1/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/d37e9be1b5113f92d2ea73d3596caefe/transformed/constraintlayout-2.1.1/jars/classes.jar!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/122f3c528d33b7409d0bf24362435fae/transformed/constraintlayout-2.1.1/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/122f3c528d33b7409d0bf24362435fae/transformed/constraintlayout-2.1.1/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/122f3c528d33b7409d0bf24362435fae/transformed/constraintlayout-2.1.1/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

@@ -1,12 +1,12 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.room:room-runtime:2.4.0-beta01@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2e658c60f0e8dd4f9ce8b98389981053/transformed/room-runtime-2.4.0-beta01/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/721da02b8af5b901055c84f308b0d4cc/transformed/room-runtime-2.4.0-beta01/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2e658c60f0e8dd4f9ce8b98389981053/transformed/room-runtime-2.4.0-beta01/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2e658c60f0e8dd4f9ce8b98389981053/transformed/room-runtime-2.4.0-beta01/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2e658c60f0e8dd4f9ce8b98389981053/transformed/room-runtime-2.4.0-beta01/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/721da02b8af5b901055c84f308b0d4cc/transformed/room-runtime-2.4.0-beta01/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/721da02b8af5b901055c84f308b0d4cc/transformed/room-runtime-2.4.0-beta01/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/721da02b8af5b901055c84f308b0d4cc/transformed/room-runtime-2.4.0-beta01/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
