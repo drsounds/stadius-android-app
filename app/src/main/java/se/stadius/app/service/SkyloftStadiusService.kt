@@ -41,7 +41,42 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
     )
 }
 
+fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) {
+    val genericNodeFragment = episodeNodeFragment.genericNodeFragment
+    val episode = Episode(
+        id=genericNodeFragment.id,
+        name=genericNodeFragment.name!!,
+        description = genericNodeFragment.description!!,
+        imageUrl =  genericNodeFragment.imageUrl,
+        color = genericNodeFragment.colorHex,
+        url = "",
+        uri = "skyloft:season:${genericNodeFragment.id!!}",
+        season = createSeasonFromFragment(
+            episodeNodeFragment.season!!.
+        )
+    )
+}
 
+
+fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment) : Season {
+    val seasonNodeFragment = fullSeasonNodeFragment.seasonNodeFragment
+    val season = Season(
+        id=seasonNodeFragment.genericNodeFragment.id,
+        name=seasonNodeFragment.genericNodeFragment.name!!,
+        description = seasonNodeFragment.genericNodeFragment.description!!,
+        imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl,
+        color = seasonNodeFragment.genericNodeFragment.colorHex,
+        url = "",
+        uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}",
+        show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment),
+        number = seasonNodeFragment.number
+    )
+    for (episodeNode in fullSeasonNodeFragment.episodes!!) {
+        val episode = createEpisodeFromFragment(episodeNode.episodeNodeFragment)
+        season.episodes.add(episode)
+    }
+    
+}
 fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
     return Episode(
         id=fullEpisodeNodeFragment.genericNodeFragment.id,
@@ -54,9 +89,14 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
         season = createSeasonFromFragment(
             fullEpisodeNodeFragment.season!!.seasonNodeFragment
         ),
-        show = createShowFromFragment(
-
-        )
+        number = 0,
+        image = null,
+        location = null,
+        eligibility = null,
+        published = null,
+        position = 0,
+        duration = 0,
+        sponsor = null
     )
 }
 
@@ -79,35 +119,12 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun getShow(id: String, refresh: Boolean): Show? {
-        val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!.fullShowNode
-        var show = Show(
-            id=showNode.id,
-            name=showNode.name,
-            description=showNode.description,
-            imageUrl=showNode.imageUrl,
-            color="#888888",  // TODO Fix colors
-            uri="skyloft:show:${showNode.id}",
-            image = null,
-            membershipUrl = null,
-            privacyPolicyUrl = null,
-            publisher = null,
-            received = Date(),
-            termsOfUseUrl = null,
-            tokenUrl = null,
-            url = null
-        )
-        for (seasonNode in showNode.seasons!!) {
-            val season = Season(
-                number=seasonNode!!.number,
-                id=seasonNode!!.id,
-                name=seasonNode!!.name!!,
-                description = seasonNode!!.description!!,
-                imageUrl = seasonNode!!.imageUrl!!,
-                url = "",
-                uri = "",
-                color = null,
-                show = show
-            )
+        val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
+        val show = createShowFromFragment(showNode.fullShowNodeFragment)
+
+
+        for (seasonNode in showNode.fullShowNodeFragment.seasons!!) {
+            val season = createSeasonFromFragment(seasonNode.fullSeasonNodeFragment)
             for (episodeNode in seasonNode.episodes!!) {
                 val episode = Episode(
                     id=id,
@@ -140,42 +157,8 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
 
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? {
         val episodeNode = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
-        val seasonNode = episodeNode!!.season
-
-        val season = Season(
-            id=seasonNode!!.id,
-            name=seasonNode!!.name!!,
-            description=seasonNode.description!!,
-            imageUrl=null,
-            url = null,
-            color = null,
-            number = seasonNode.number!!,
-            show = Show(
-                id=seasonNode.show!!.id,
-                name=seasonNode.show!!.name,
-                description=seasonNode.show!!.description,
-
-            )
-        )
-        val episode = Episode(
-            id=id,
-            name=episodeNode!!.name,
-            description=episodeNode!!.description,
-            number = episodeNode!!.number,
-            imageUrl = episodeNode!!.imageUrl,
-            image = null,
-            color = episodeNode!!.colorHex,
-            duration = 0,
-            position = 0,
-            published = episodeNode!!.published,
-            eligibility = null,
-            location = null,
-            season =
-            sponsor = null,
-            url = null,
-            uri = "skyloft:episode:${episodeNode.id}"
-        )
-
+        val episode = createFullEpisodeFromFragment(episodeNode!!.fullEpisodeNodeFragment)
+        return episode
     }
 
     override suspend fun toggleCreateFavorite(uri: String): Favorite? {

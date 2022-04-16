@@ -59,7 +59,7 @@ fragment EpisodeNodeFragment on EpisodeNode {
         ...GenericNodeFragment
     }
     season {
-        ...GenericNodeFragment,
+        ...SeasonNodeFragment,
         show {
             ...ShowNodeFragment,
             seasons {
