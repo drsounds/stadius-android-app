@@ -3,8 +3,11 @@ plugins {
     id 'kotlin-android'
     id 'kotlin-kapt'
     id 'com.google.gms.google-services'
+    id "com.apollographql.apollo3" version "3.2.1"
+}
 
-
+apollo {
+    packageName.set("se.stadius.app")
 }
 
 android {
@@ -63,6 +66,12 @@ dependencies {
     // Add the dependency for the Firebase SDK for Google Analytics
     // When using the BoM, don't specify versions in Firebase dependencies
     implementation 'com.google.firebase:firebase-firestore'
+// Import the BoM for the Firebase platform
+    implementation platform('com.google.firebase:firebase-bom:29.0.0')
+
+    // Declare the dependency for the Cloud Firestore library
+    // When using the BoM, you don't specify versions in Firebase library dependencies
+    implementation 'com.google.firebase:firebase-firestore-ktx'
 
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-analytics'
@@ -121,7 +130,12 @@ dependencies {
     testImplementation "androidx.room:room-testing:$room_version"
     // optional - Paging 3 Integration
     implementation "androidx.room:room-paging:2.4.0-beta01"
+    implementation "com.apollographql.apollo3:apollo-runtime:3.2.1"
+    implementation "com.apollographql.apollo3:apollo-api:3.2.1"
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
     implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation "androidx.compose.runtime:runtime-livedata:$compose_version"
+}
+apollo {
+    packageName.set("se.stadius.app")
 }

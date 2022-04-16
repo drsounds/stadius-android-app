@@ -3,8 +3,9 @@
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c087cdf5083a3a3f351bec9eee998dd9/transformed/jetified-firebase-analytics-20.1.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7f03571307b546328c927b802197b7e8/transformed/jetified-firebase-analytics-20.1.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7f03571307b546328c927b802197b7e8/transformed/jetified-firebase-analytics-20.1.0/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7f03571307b546328c927b802197b7e8/transformed/jetified-firebase-analytics-20.1.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/50753e7442c58319b0b1df3c0743e933/transformed/jetified-firebase-analytics-20.1.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/50753e7442c58319b0b1df3c0743e933/transformed/jetified-firebase-analytics-20.1.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/50753e7442c58319b0b1df3c0743e933/transformed/jetified-firebase-analytics-20.1.0/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-analytics/20.1.0/ace98f39b262c59be4be4d52b871d1ba5dfff723/firebase-analytics-20.1.0-javadoc.jar!/" />

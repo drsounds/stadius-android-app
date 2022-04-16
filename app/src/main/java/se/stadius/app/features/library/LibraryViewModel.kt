@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import se.stadius.app.createStadiusService
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Results
 import se.stadius.app.service.StadiusClient
@@ -21,23 +23,12 @@ class LibraryViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun loadLibrary(q: String, context : Context) {
         status.value = 100
-        StadiusClient(context).getFavorites(q, object : Callback<Results<Favorite>> {
-            override fun onResponse(
-                call: Call<Results<Favorite>>,
-                response: Response<Results<Favorite>>
-            ) {
-
-                GlobalScope.launch(Dispatchers.Main) {
-                    objects.value = response.body()!!.data
-                    status.value = 200
-                }
+        viewModelScope.launch {
+            val favoritesResult = createStadiusService(context).getFavorites(q)
+            GlobalScope.launch(Dispatchers.Main) {
+                objects.value = favoritesResult
+                status.value = 200
             }
-
-            override fun onFailure(call: Call<Results<Favorite>>, t: Throwable) {
-                status.value = 500
-
-            }
-
-        })
+        }
     }
 }

@@ -7,9 +7,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/18372b4b74ce6249a0cb7ca61bbdaac0/transformed/palette-1.0.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/a3be1a4bbfc1d7cf5e65af96f9aabc45/transformed/palette-1.0.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7270c0333cb0d04d57ac275a04a9b1a7/transformed/palette-1.0.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c60354c5aa49c06e520ca07063ed0e7d/transformed/palette-1.0.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c60354c5aa49c06e520ca07063ed0e7d/transformed/palette-1.0.0/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c60354c5aa49c06e520ca07063ed0e7d/transformed/palette-1.0.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/616ac69e8f72190f6914bb64ef08c429/transformed/palette-1.0.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/616ac69e8f72190f6914bb64ef08c429/transformed/palette-1.0.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/616ac69e8f72190f6914bb64ef08c429/transformed/palette-1.0.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

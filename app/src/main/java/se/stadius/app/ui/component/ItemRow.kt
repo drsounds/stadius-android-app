@@ -10,19 +10,44 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.models.Creator
 import se.stadius.app.models.Node
+import se.stadius.app.utils.formatDate
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
+
+fun getDescription(published: Date?, type: String?, creators: List<Node>?, collection: Node?) : String {
+    val texts : MutableList<String> = MutableList(0 ) { index -> ""}
+    if (published != null) {
+        texts.add(formatDate(published))
+    }
+    if (type != null) {
+        texts.add(type.capitalize())
+    }
+    if (creators != null) {
+        for (creator in creators) {
+            if (creator.name != null) {
+                texts.add(creator.name!!)
+            }
+        }
+    }
+    if (collection?.name != null) {
+        texts.add(collection.name!!)
+    }
+    return texts.joinToString( " · ")
+}
 
 @ExperimentalCoilApi
 @Composable
@@ -67,25 +92,25 @@ fun ItemRow(
 
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (name != null) {
-                    Text(name, maxLines = 1, fontSize = 20.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                    Text(
+                        name,
+                        maxLines = 1,
+                        fontSize = 13.sp,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    if (published != null) {
-                        DateDisplay(published)
-                    }
-                    if (type != null) {
-                        Text(type.uppercase(), color=Color(1f, 1f, 1f, 0.5f))
-                    }
-                    for(creator in creators) {
-                        Text(creator.name!!, color=Color(1f, 1f, 1f, 0.5f))
-                    }
-                    if (collection != null) {
-                        Text(collection.name!!, color=Color(1f, 1f, 1f, 0.5f))
-                    }
-                }
+                Text(
+                    getDescription(
+                        published = published,
+                        type = type,
+                        creators = creators,
+                        collection = collection
+                    ),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    modifier = Modifier.alpha(0.75f)
+                )
 
             }
         }

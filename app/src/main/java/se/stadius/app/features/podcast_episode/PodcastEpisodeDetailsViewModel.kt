@@ -14,6 +14,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import se.stadius.app.AppState
+import se.stadius.app.createStadiusService
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Result
 import se.stadius.app.models.Favorite
@@ -35,20 +36,13 @@ class PodcastEpisodeDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun saveEpisode(context : Context) {
-        episode.value!!.isSaved = !episode.value!!.isSaved
-        StadiusClient(context).toggleCreateFavorite(episode.value!!.uri!!, object :  Callback<Result<Favorite>> {
-            override fun onResponse(
-                call: Call<Result<Favorite>>,
-                response: Response<Result<Favorite>>
-            ) {
+        viewModelScope.launch {
+            createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
+            GlobalScope.launch(Dispatchers.Main) {
+                episode.value!!.isSaved = !episode.value!!.isSaved
                 Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()
             }
-
-            override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
-                TODO("Not yet implemented")
-            }
-
-        })
+        }
     }
 
     fun colorize(c: Color) {
@@ -56,6 +50,7 @@ class PodcastEpisodeDetailsViewModel : ViewModel() {
         AppState.backgroundColor.value = c.copy(alpha = 0.5f)
 
     }
+    @OptIn(DelicateCoroutinesApi::class)
     fun loadEpisode(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return;
         this.showUrl = showUrl

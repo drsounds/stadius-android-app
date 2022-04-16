@@ -7,9 +7,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/6057f46355297a19f372bd42a7627df6/transformed/jetified-palette-ktx-1.0.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/216feff6c351cae2c4e25b9ffa9a702d/transformed/jetified-palette-ktx-1.0.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c5dc337f389962b811d058ac8482dcfd/transformed/jetified-palette-ktx-1.0.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7a15416b6906cbfd431960ff1a4068a4/transformed/jetified-palette-ktx-1.0.0/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7a15416b6906cbfd431960ff1a4068a4/transformed/jetified-palette-ktx-1.0.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7a15416b6906cbfd431960ff1a4068a4/transformed/jetified-palette-ktx-1.0.0/jars/classes.jar!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/05cace93c5c91230b40daea193b9f9ff/transformed/jetified-palette-ktx-1.0.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/05cace93c5c91230b40daea193b9f9ff/transformed/jetified-palette-ktx-1.0.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/05cace93c5c91230b40daea193b9f9ff/transformed/jetified-palette-ktx-1.0.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

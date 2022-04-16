@@ -1,0 +1,105 @@
+fragment GenericNodeFragment on GenericNode {
+    id,
+    name,
+    imageUrl,
+    description,
+    colorHex
+}
+
+
+query getShowById($id: String!) {
+    show(id: $id) {
+        ...FullShowNodeFragment
+    }
+}
+
+fragment SeasonNodeFragment on SeasonNode {
+    ...GenericNodeFragment,
+    show {
+        ...ShowNodeFragment
+    }
+    number
+}
+fragment FullSeasonNodeFragment on SeasonNode {
+    ...SeasonNodeFragment,
+    show {
+        ...ShowNodeFragment
+    },
+    episodes {
+        ...EpisodeNodeFragment
+    }
+
+}
+
+fragment ShowNodeFragment on ShowNode {
+    ...GenericNodeFragment
+}
+
+fragment FullShowNodeFragment on ShowNode {
+    ...GenericNodeFragment,
+    seasons {
+        ...FullSeasonNodeFragment
+    }
+}
+
+fragment EnclosureNodeFragment on EnclosureNode {
+    url,
+    contentType
+}
+
+fragment SegmentNodeFragment on SegmentNode {
+    ...GenericNodeFragment,
+    duration,
+    position
+}
+
+fragment EpisodeNodeFragment on EpisodeNode {
+    ...GenericNodeFragment,
+    show {
+        ...GenericNodeFragment
+    }
+    season {
+        ...GenericNodeFragment,
+        show {
+            ...ShowNodeFragment,
+            seasons {
+                ...SeasonNodeFragment
+            }
+        }
+    }
+    segments {
+        ...SegmentNodeFragment
+    },
+    enclosure {
+        ...EnclosureNodeFragment
+    }
+}
+
+
+fragment FullEpisodeNodeFragment on EpisodeNode {
+    ...GenericNodeFragment,
+    segments {
+        ...SegmentNodeFragment
+    }
+    season {
+        ...SeasonNodeFragment
+    }
+    enclosure {
+        ...EnclosureNodeFragment
+    }
+    show {
+        ...GenericNodeFragment,
+        seasons {
+            ...GenericNodeFragment,
+            episodes {
+                ...EpisodeNodeFragment
+            }
+        }
+    }
+}
+
+query getEpisodeById($id: String!) {
+    episode(id: $id) {
+        ...FullEpisodeNodeFragment
+    }
+}

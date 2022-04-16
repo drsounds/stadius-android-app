@@ -1,5 +1,9 @@
 package se.stadius.app.utils
 
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.*
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.ExperimentalTime
@@ -24,4 +28,16 @@ fun formatDuration(duration: Long) : String {
         output = "$minutes:$output"
     }
     return output
+}
+
+fun formatDate(date: Date?) : String {
+    var text = ""
+    if (date != null) {
+        val locale = Locale("sv")
+        val dateFormat = DateTimeFormatter.ofLocalizedDate( FormatStyle.FULL ).withLocale( locale );
+        text = dateFormat.format(date!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()!!)
+    } else {
+        text ="Unknown date"
+    }
+    return text
 }

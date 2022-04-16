@@ -1,7 +1,7 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-rtsp:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/566057b72ae4b5c5c23fc0ef09d1d840/transformed/jetified-exoplayer-rtsp-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7c64f6f6e54a932b20b96b2a9bc0d273/transformed/jetified-exoplayer-rtsp-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/70272e75a15c2c4116a17918db5d1128/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
@@ -10,9 +10,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/006facb8200b79228298a89d4a508cfc/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c9d405b6e505397d0f9bc57619ca31bc/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4664d392f33ac28b2041f174feb0b771/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/566057b72ae4b5c5c23fc0ef09d1d840/transformed/jetified-exoplayer-rtsp-2.16.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/566057b72ae4b5c5c23fc0ef09d1d840/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/566057b72ae4b5c5c23fc0ef09d1d840/transformed/jetified-exoplayer-rtsp-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7c64f6f6e54a932b20b96b2a9bc0d273/transformed/jetified-exoplayer-rtsp-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7c64f6f6e54a932b20b96b2a9bc0d273/transformed/jetified-exoplayer-rtsp-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7c64f6f6e54a932b20b96b2a9bc0d273/transformed/jetified-exoplayer-rtsp-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

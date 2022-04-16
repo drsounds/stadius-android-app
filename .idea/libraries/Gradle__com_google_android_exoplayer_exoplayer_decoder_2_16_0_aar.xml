@@ -1,7 +1,7 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-decoder:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/66e190667bf31694e1406cdbeea4206d/transformed/jetified-exoplayer-decoder-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/1e80f4bd54b99249a995f7eaa99d4f69/transformed/jetified-exoplayer-decoder-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/69dab4c4d18e9c4353b0176bbf31f04d/transformed/jetified-exoplayer-decoder-2.16.0/res" />
@@ -10,9 +10,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7bf2f1bf99724d1932b44aee6ac85d6d/transformed/jetified-exoplayer-decoder-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/10651f73007a41551e32aef544dfb02f/transformed/jetified-exoplayer-decoder-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/56ab6d1cd0d1f3e5ba6071705beb001a/transformed/jetified-exoplayer-decoder-2.16.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/66e190667bf31694e1406cdbeea4206d/transformed/jetified-exoplayer-decoder-2.16.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/66e190667bf31694e1406cdbeea4206d/transformed/jetified-exoplayer-decoder-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/66e190667bf31694e1406cdbeea4206d/transformed/jetified-exoplayer-decoder-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/1e80f4bd54b99249a995f7eaa99d4f69/transformed/jetified-exoplayer-decoder-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1e80f4bd54b99249a995f7eaa99d4f69/transformed/jetified-exoplayer-decoder-2.16.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1e80f4bd54b99249a995f7eaa99d4f69/transformed/jetified-exoplayer-decoder-2.16.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

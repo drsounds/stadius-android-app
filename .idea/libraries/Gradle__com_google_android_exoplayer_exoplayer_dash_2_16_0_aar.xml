@@ -1,7 +1,7 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-dash:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2b18465e871fac99e4928fd20b4012fd/transformed/jetified-exoplayer-dash-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/822ff8f84703aacc034c9a6a72f501a4/transformed/jetified-exoplayer-dash-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/e2b65a9ae1ab3212c95d4ebabc4a22cd/transformed/jetified-exoplayer-dash-2.16.0/res" />
@@ -10,9 +10,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/3251b971df5d40b3775548b66e31f3c2/transformed/jetified-exoplayer-dash-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d297fe4f7d2178bc2843dc850395c424/transformed/jetified-exoplayer-dash-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/82fd54e3878f29aa0b3a0f5d8bef2e87/transformed/jetified-exoplayer-dash-2.16.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2b18465e871fac99e4928fd20b4012fd/transformed/jetified-exoplayer-dash-2.16.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2b18465e871fac99e4928fd20b4012fd/transformed/jetified-exoplayer-dash-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2b18465e871fac99e4928fd20b4012fd/transformed/jetified-exoplayer-dash-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/822ff8f84703aacc034c9a6a72f501a4/transformed/jetified-exoplayer-dash-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/822ff8f84703aacc034c9a6a72f501a4/transformed/jetified-exoplayer-dash-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/822ff8f84703aacc034c9a6a72f501a4/transformed/jetified-exoplayer-dash-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

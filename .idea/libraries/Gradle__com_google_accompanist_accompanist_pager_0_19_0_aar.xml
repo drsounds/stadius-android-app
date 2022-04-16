@@ -8,8 +8,9 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b5b128848979e9f923aa8868954737f6/transformed/jetified-accompanist-pager-0.19.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/e136b6e89ed7011d738ec51a91f1c399/transformed/jetified-accompanist-pager-0.19.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/0a34320fca396666ed729dcb61d4f93c/transformed/jetified-accompanist-pager-0.19.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/0a34320fca396666ed729dcb61d4f93c/transformed/jetified-accompanist-pager-0.19.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/0a34320fca396666ed729dcb61d4f93c/transformed/jetified-accompanist-pager-0.19.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7cc6a2f50d00e7f593ca2d037c181d6c/transformed/jetified-accompanist-pager-0.19.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7cc6a2f50d00e7f593ca2d037c181d6c/transformed/jetified-accompanist-pager-0.19.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7cc6a2f50d00e7f593ca2d037c181d6c/transformed/jetified-accompanist-pager-0.19.0/res" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.accompanist/accompanist-pager/0.19.0/34280cce5a3483e6daba19cbac79daa96856b0bf/accompanist-pager-0.19.0-javadoc.jar!/" />

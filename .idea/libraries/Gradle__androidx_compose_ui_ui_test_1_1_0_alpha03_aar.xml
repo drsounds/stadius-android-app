@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.ui:ui-test:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d8ed67d0c67e5a552a769d10e5aa5cf3/transformed/jetified-ui-test-1.1.0-alpha03/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/d8ed67d0c67e5a552a769d10e5aa5cf3/transformed/jetified-ui-test-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d8ed67d0c67e5a552a769d10e5aa5cf3/transformed/jetified-ui-test-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8d1964a09d9c4e199ed285a03abb3ec5/transformed/jetified-ui-test-1.1.0-alpha03/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8d1964a09d9c4e199ed285a03abb3ec5/transformed/jetified-ui-test-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8d1964a09d9c4e199ed285a03abb3ec5/transformed/jetified-ui-test-1.1.0-alpha03/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

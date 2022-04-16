@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import se.stadius.app.createStadiusService
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Show
 import se.stadius.app.models.Result
@@ -34,11 +35,9 @@ class ShowDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun saveShow(context : Context) {
-        StadiusClient(context).toggleCreateFavorite(show.value!!.uri!!, object :  Callback<Result<Favorite>> {
-            override fun onResponse(
-                call: Call<Result<Favorite>>,
-                response: Response<Result<Favorite>>
-            ) {
+        viewModelScope.launch {
+            createStadiusService(context).toggleCreateFavorite(show.value!!.uri!!)
+            GlobalScope.launch(Dispatchers.Main) {
                 isSaved.value = !isSaved.value!!
                 if (isSaved.value!!) {
                     Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
@@ -47,12 +46,7 @@ class ShowDetailsViewModel : ViewModel() {
 
                 }
             }
-
-            override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
-                Toast.makeText(context, "We are extremely sad something wrong happened", Toast.LENGTH_LONG).show()
-            }
-
-        })
+        }
     }
 
 
@@ -89,34 +83,26 @@ class ShowDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val stadiusService = StadiusClient(context)
-            stadiusService.getShow(id, refresh, object : Callback<Result<Show>> {
-                override fun onResponse(
-                    call: Call<Result<Show>>,
-                    response: Response<Result<Show>>
-                ) {
-                    GlobalScope.launch(Dispatchers.Main) {
-                        if (response.body()!!.data == null) {
-                            status.value = 500
-                        }
-                        show.value = response.body()!!.data!!
-                        isSaved.value = show.value!!.isSaved
+            val stadiusService = createStadiusService(context)
+            viewModelScope.launch {
+                val showResult = stadiusService.getShow(id, refresh)
 
-                        if (show.value != null) {
-                            selectedSeasonId.value = show.value!!.seasons[0].id!!
+                GlobalScope.launch(Dispatchers.Main) {
+                    if (showResult == null) {
+                        status.value = 500
+                    }
+                    show.value = showResult!!
+                    isSaved.value = show.value!!.isSaved
 
-                            status.value = 200
-                        } else {
-                            status.value = 500
-                        }
+                    if (show.value != null) {
+                        selectedSeasonId.value = show.value!!.seasons[0].id!!
+
+                        status.value = 200
+                    } else {
+                        status.value = 500
                     }
                 }
-
-                override fun onFailure(call: Call<Result<Show>>, t: Throwable) {
-                    t.printStackTrace()
-                }
-
-            })
+            }
         }
     }
 }

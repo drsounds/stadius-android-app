@@ -1,7 +1,7 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-transformer:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/734831b7f7c505d560fe1919bde4add0/transformed/jetified-exoplayer-transformer-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/b24e3cb6da03779395a2f5a9d4ade0b1/transformed/jetified-exoplayer-transformer-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/57707aaf749d689bda1c93085225e3c3/transformed/jetified-exoplayer-transformer-2.16.0/res" />
@@ -11,8 +11,9 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/08a22184a9057ba71719432a5ac2b004/transformed/jetified-exoplayer-transformer-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/dd0a55c70c435419869815baeb9f21b2/transformed/jetified-exoplayer-transformer-2.16.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/734831b7f7c505d560fe1919bde4add0/transformed/jetified-exoplayer-transformer-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/734831b7f7c505d560fe1919bde4add0/transformed/jetified-exoplayer-transformer-2.16.0/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/734831b7f7c505d560fe1919bde4add0/transformed/jetified-exoplayer-transformer-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b24e3cb6da03779395a2f5a9d4ade0b1/transformed/jetified-exoplayer-transformer-2.16.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/b24e3cb6da03779395a2f5a9d4ade0b1/transformed/jetified-exoplayer-transformer-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b24e3cb6da03779395a2f5a9d4ade0b1/transformed/jetified-exoplayer-transformer-2.16.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

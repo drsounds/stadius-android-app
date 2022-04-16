@@ -1,5 +1,6 @@
 package se.stadius.app
 
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -58,12 +59,19 @@ import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Results
+import se.stadius.app.service.SkyloftStadiusService
+import se.stadius.app.service.StadiusService
+import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.utils.PaletteViewModel
 import kotlin.time.ExperimentalTime
+
+fun createStadiusService(context: Context) : SuspendStadiusService {
+    return SkyloftStadiusService(context)
+}
 
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
@@ -354,8 +362,4 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             }
         }
     }
-}
-@Composable
-fun Greeting(name: String) {
-    Text(text = "Hello $name!")
 }

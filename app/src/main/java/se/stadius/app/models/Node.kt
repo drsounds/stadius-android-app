@@ -41,4 +41,4 @@ data class Node(
     var collection : Node? = null
     var creators : MutableList<Node> = mutableListOf()
 
-}
+    }

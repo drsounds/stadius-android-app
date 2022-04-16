@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.animation:animation-core:1.0.1@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/053a79bd882e77d97c0b57cad11d9239/transformed/jetified-animation-core-1.0.1/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/053a79bd882e77d97c0b57cad11d9239/transformed/jetified-animation-core-1.0.1/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/053a79bd882e77d97c0b57cad11d9239/transformed/jetified-animation-core-1.0.1/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/161f1f89a54991226c836f64f5e4496d/transformed/jetified-animation-core-1.0.1/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/161f1f89a54991226c836f64f5e4496d/transformed/jetified-animation-core-1.0.1/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/161f1f89a54991226c836f64f5e4496d/transformed/jetified-animation-core-1.0.1/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

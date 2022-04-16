@@ -7,9 +7,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/39283f6bb42686ec6690a5a1267f0ea3/transformed/jetified-coil-compose-base-1.4.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/71dd8b8aa3b788b53f2d1f6417499fb1/transformed/jetified-coil-compose-base-1.4.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/90bb246b000d4f1e73913b6145a5aede/transformed/jetified-coil-compose-base-1.4.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/41f9e3aabdb29f6c3bf3ca012677b777/transformed/jetified-coil-compose-base-1.4.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/41f9e3aabdb29f6c3bf3ca012677b777/transformed/jetified-coil-compose-base-1.4.0/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/41f9e3aabdb29f6c3bf3ca012677b777/transformed/jetified-coil-compose-base-1.4.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9f1432c495c90deef39e5491acbbb003/transformed/jetified-coil-compose-base-1.4.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/9f1432c495c90deef39e5491acbbb003/transformed/jetified-coil-compose-base-1.4.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9f1432c495c90deef39e5491acbbb003/transformed/jetified-coil-compose-base-1.4.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.coil-kt/coil-compose-base/1.4.0/a3cc344d8f48ddc36f603d40a76a49af212c1d05/coil-compose-base-1.4.0-javadoc.jar!/" />

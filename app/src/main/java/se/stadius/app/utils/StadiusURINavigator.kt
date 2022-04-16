@@ -46,7 +46,9 @@ fun navigateStadiusUri(
                 navController.navigate("episode/$episodeId")
             }
         }
+    } else if (uri.startsWith("aquatify:")) {
     } else {
+
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
         context.startActivity(intent)
     }

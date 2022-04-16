@@ -3,6 +3,7 @@
     <ANNOTATIONS>
       <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8a4a4ae80a471508a7a7df8a141310d6/transformed/jetified-exoplayer-ui-2.16.0/annotations.zip!/" />
       <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c798e1d996febaf11dd2fa7840c561f6/transformed/jetified-exoplayer-ui-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c087b4a17e0dff9d27cdb83afd0d1238/transformed/jetified-exoplayer-ui-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
       <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8a4a4ae80a471508a7a7df8a141310d6/transformed/jetified-exoplayer-ui-2.16.0/jars/classes.jar!/" />
@@ -11,6 +12,9 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c798e1d996febaf11dd2fa7840c561f6/transformed/jetified-exoplayer-ui-2.16.0/res" />
       <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c798e1d996febaf11dd2fa7840c561f6/transformed/jetified-exoplayer-ui-2.16.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c798e1d996febaf11dd2fa7840c561f6/transformed/jetified-exoplayer-ui-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c087b4a17e0dff9d27cdb83afd0d1238/transformed/jetified-exoplayer-ui-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c087b4a17e0dff9d27cdb83afd0d1238/transformed/jetified-exoplayer-ui-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c087b4a17e0dff9d27cdb83afd0d1238/transformed/jetified-exoplayer-ui-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

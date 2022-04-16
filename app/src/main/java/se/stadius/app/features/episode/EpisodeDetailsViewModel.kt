@@ -16,6 +16,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import se.stadius.app.AppState
+import se.stadius.app.createStadiusService
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Result
 import se.stadius.app.models.Favorite
@@ -39,25 +40,19 @@ class EpisodeDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun saveEpisode(context : Context) {
-        StadiusClient(context).toggleCreateFavorite(episode.value!!.uri!!, object :  Callback<Result<Favorite>> {
-            override fun onResponse(
-                call: Call<Result<Favorite>>,
-                response: Response<Result<Favorite>>
-            ) {
+        viewModelScope.launch {
+            createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
+            GlobalScope.launch(Dispatchers.Main) {
                 isSaved.value = !isSaved.value!!
                 if (isSaved.value!!) {
                     Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG)
+                        .show()
 
                 }
             }
-
-            override fun onFailure(call: Call<Result<Favorite>>, t: Throwable) {
-                Toast.makeText(context, "We are extremely sad something wrong happened", Toast.LENGTH_LONG).show()
-            }
-
-        })
+        }
     }
 
     fun colorize(c: Color) {
@@ -108,14 +103,12 @@ class EpisodeDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val stadiusService = StadiusClient(context)
-            stadiusService.getEpisode(id, refresh, object : Callback<Result<Episode>> {
-                override fun onResponse(
-                    call: Call<Result<Episode>>,
-                    response: Response<Result<Episode>>
-                ) {
+            val stadiusService = createStadiusService(context)
+            viewModelScope.launch {
+                val episodeResult = stadiusService.getEpisode(id, false)
+                if (episodeResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
-                        episode.value = response.body()!!.data
+                        episode.value = episodeResult
                         isSaved.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
@@ -134,12 +127,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                         }
                     }
                 }
-
-                override fun onFailure(call: Call<Result<Episode>>, t: Throwable) {
-                    t.printStackTrace()
-                }
-
-            })
+            }
         }
     }
 }

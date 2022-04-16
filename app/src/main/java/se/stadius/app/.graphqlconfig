@@ -1,0 +1,8 @@
+{
+  "name": "Skyloft GraphQL Schema",
+  "schemaPath": "schema.graphqls",
+  "extensions": {
+    "endpoints": {
+    }
+  }
+}

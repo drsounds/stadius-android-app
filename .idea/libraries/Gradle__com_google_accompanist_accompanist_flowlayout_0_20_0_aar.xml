@@ -6,8 +6,9 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed1adef12c2c6058f1aba735ab7936ed/transformed/jetified-accompanist-flowlayout-0.20.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/faa29c8baaeb6b1906c9d889d7ab7dd0/transformed/jetified-accompanist-flowlayout-0.20.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1d11f65d65e3def390cbb0f2948966aa/transformed/jetified-accompanist-flowlayout-0.20.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/1d11f65d65e3def390cbb0f2948966aa/transformed/jetified-accompanist-flowlayout-0.20.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1d11f65d65e3def390cbb0f2948966aa/transformed/jetified-accompanist-flowlayout-0.20.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/009b9b8601ffc2bd27c01d610059f5cc/transformed/jetified-accompanist-flowlayout-0.20.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/009b9b8601ffc2bd27c01d610059f5cc/transformed/jetified-accompanist-flowlayout-0.20.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/009b9b8601ffc2bd27c01d610059f5cc/transformed/jetified-accompanist-flowlayout-0.20.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.accompanist/accompanist-flowlayout/0.20.0/a90c12399c7fd944b468e8a624a3d46029fe20a0/accompanist-flowlayout-0.20.0-javadoc.jar!/" />

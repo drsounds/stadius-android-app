@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.lifecycle:lifecycle-viewmodel-compose:2.4.0-rc01@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/5b1c329b397092115e085f1c7e0775ef/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5b1c329b397092115e085f1c7e0775ef/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5b1c329b397092115e085f1c7e0775ef/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2bf4a2a634b13469bb193eccd6851081/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2bf4a2a634b13469bb193eccd6851081/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2bf4a2a634b13469bb193eccd6851081/transformed/jetified-lifecycle-viewmodel-compose-2.4.0-rc01/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
