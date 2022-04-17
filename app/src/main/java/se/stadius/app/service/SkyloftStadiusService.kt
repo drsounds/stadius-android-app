@@ -141,8 +141,10 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         sponsor = null
     )
     if (episodeNodeFragment.enclosure != null) {
+        val enclosure = createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
+        enclosure.episode = episode
         episode.enclosures.add(
-            createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
+            enclosure
         )
     }
     if (episodeNodeFragment.segments != null) {

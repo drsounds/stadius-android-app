@@ -13,8 +13,6 @@ class EnclosureViewModel : ViewModel() {
     var enclosure : MutableLiveData<Enclosure?> = MutableLiveData(null)
     var status : MutableLiveData<Int> = MutableLiveData(0)
     fun loadUrl(url: String) {
-        viewModelScope.launch(dispatcher) {
-            status.value = 100
-        }
+        status.value = 100
     }
 }

@@ -114,15 +114,15 @@ class EpisodeDetailsViewModel : ViewModel() {
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         if (show.value != null) {
+                            if (episode.value != null) {
+                                status.value = 200
+                            }
                             for (_season in show.value!!.seasons) {
                                 for (_episode in _season.episodes) {
                                     if (_episode.id == id) {
                                         season.value = _season
                                         selectedSeasonId.value = season.value!!.id
 
-                                        status.value = 20
-                                    } else {
-                                        status.value = 500
                                     }
                                 }
                             }
