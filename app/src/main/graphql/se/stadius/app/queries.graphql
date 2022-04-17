@@ -38,7 +38,10 @@ fragment FullSeasonNodeFragment on SeasonNode {
 }
 
 fragment ShowNodeFragment on ShowNode {
-    ...GenericNodeFragment
+    ...GenericNodeFragment,
+    publisher {
+        ...PublisherNodeFragment
+    }
 }
 
 fragment FullShowNodeFragment on ShowNode {
@@ -89,6 +92,22 @@ fragment SegmentNodeFragment on SegmentNode {
     position
 }
 
+fragment CountryNodeFragment on CountryNode {
+    ...GenericNodeFragment
+}
+
+fragment CountyNodeFragment on CountyNode {
+    ...GenericNodeFragment
+}
+
+fragment CityNodeFragment on CityNode {
+    ...GenericNodeFragment
+}
+
+fragment RegionNodeFragment on RegionNode {
+    ...GenericNodeFragment
+}
+
 fragment EpisodeNodeFragment on EpisodeNode {
     ...GenericNodeFragment,
     show {
@@ -108,6 +127,16 @@ fragment EpisodeNodeFragment on EpisodeNode {
     }
 }
 
+fragment PublisherNodeFragment on PublisherNode {
+    ...GenericNodeFragment
+}
+
+fragment FullPublisherNodeFragment on PublisherNode {
+    ...PublisherNodeFragment,
+    shows {
+        ...ShowNodeFragment
+    }
+}
 
 fragment FullEpisodeNodeFragment on EpisodeNode {
     ...EpisodeNodeFragment
@@ -122,6 +151,19 @@ fragment FullEpisodeNodeFragment on EpisodeNode {
     }
 }
 
+fragment SearchNodeFragment on SearchNode {
+    q,
+    episodes {
+        ...EpisodeNodeFragment
+    },
+    shows {
+        ...ShowNodeFragment
+    },
+    publishers {
+        ...PublisherNodeFragment
+    }
+}
+
 query GetHubById($id: String!) {
     hub(id: $id) {
         ...FullHubNodeFragment
@@ -131,5 +173,19 @@ query GetHubById($id: String!) {
 query getEpisodeById($id: String!) {
     episode(id: $id) {
         ...FullEpisodeNodeFragment
+    }
+}
+
+
+query getPublisher($id: String!) {
+    publisher(id: $id) {
+        ...FullPublisherNodeFragment
+    }
+}
+
+
+query search($q: String!) {
+    search(q: $q) {
+        ...SearchNodeFragment
     }
 }

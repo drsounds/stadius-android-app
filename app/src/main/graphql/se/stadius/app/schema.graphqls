@@ -69,6 +69,7 @@ type BookNode {
   categories: [CategoryNode!]!
   parent: BookNode
   released: Date
+  publisher: PublisherNode!
   enclosure: EnclosureNode
   isbn: String
   books: [BookNode!]!
@@ -122,6 +123,18 @@ type ChannelNode {
   broadcastSet: [BroadcastNode!]!
   type: String
   broadcasts: [BroadcastNode]
+}
+
+type CityNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  county: CountyNode
+  type: String
 }
 
 type CommitmentNode {
@@ -178,6 +191,33 @@ type ContentNode implements GenericNode {
   type: String
   creators: [CreatorNode]
   enclosures: [EnclosureNode]
+}
+
+type CountryNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  region: RegionNode
+  publishers: [PublisherNode]
+  counties: [CountyNode]
+  type: String
+}
+
+type CountyNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  country: CountryNode
+  cities: CityNode
+  type: String
 }
 
 type CoverageNode implements GenericNode, CreatableNode {
@@ -373,6 +413,7 @@ type OrganizationNode {
   colorHex: String!
   externalUrl: String
   type: String
+  publishers: [PublisherNode]
 }
 
 type OutletNode implements GenericNode {
@@ -505,6 +546,20 @@ type ProjectNode {
   customer: CustomerNode
 }
 
+type PublisherNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  country: CountryNode
+  organization: OrganizationNode
+  shows: [ShowNode]
+  type: String
+}
+
 type Query {
   contents: [ContentNode]
   coverages: [CoverageNode]
@@ -538,6 +593,15 @@ type Query {
   playlist(id: String!): PlaylistNode
   posts: [PostNode]
   post(id: String!): PostNode
+  search(q: String!): SearchNode
+  country(q: String!): CountryNode
+  city(id: String!): CityNode
+  county(id: String!): CityNode
+  counties: [CountyNode]
+  regions: [RegionNode]
+  cities: [CityNode]
+  publishers: [PublisherNode]
+  publisher(id: String!): PublisherNode
 }
 
 type Refresh {
@@ -545,6 +609,29 @@ type Refresh {
   refreshExpiresIn: Int!
   token: String!
   refreshToken: String!
+}
+
+type RegionNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  countries: [CountryNode]
+  type: String
+}
+
+type SearchNode {
+  q: String
+  shows: [ShowNode]
+  episodes: [EpisodeNode]
+  publishers: [PublisherNode]
+  creators: [CreatorNode]
+  countries: [CountryNode]
+  counties: [CountyNode]
+  regions: [RegionNode]
 }
 
 type SeasonNode implements GenericNode, CreatableNode {
@@ -588,6 +675,7 @@ type ShowNode implements GenericNode, CreatableNode {
   type: String
   seasons: [SeasonNode]
   episodes: [EpisodeNode]
+  publisher: PublisherNode
 }
 
 type StateNode {

@@ -22,7 +22,7 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
         tokenUrl = null,
         termsOfUseUrl = null,
         received = Date(),
-        publisher = null,
+        publisher = createPublisherFromFragment(showNodeFragment.publisher!!.publisherNodeFragment),
         privacyPolicyUrl = null,
         membershipUrl = null
     )
@@ -216,6 +216,24 @@ fun createBlockItemFromFragment(blockItemNodeFragment: BlockItemNodeFragment) : 
     )
 }
 
+fun createPublisherFromFragment(publisherNodeFragment: PublisherNodeFragment) : Publisher {
+    val genericNodeFragment = publisherNodeFragment.genericNodeFragment
+    return Publisher(
+        id=genericNodeFragment.id,
+        name=genericNodeFragment.name,
+        privacyPolicyUrl = null,
+        termsOfUseUrl = null,
+        url = null,
+        email = null
+    )
+}
+
+fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) {
+    val searchResult = SearchResult(
+        q=searchNodeFragment.q
+}
+}
+
 class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
 
     private val apolloClient = ApolloClient.Builder()
@@ -262,6 +280,10 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun toggleCreateFavorite(uri: String): Favorite? {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getPublisherById(id: String): Publisher? {
         TODO("Not yet implemented")
     }
 

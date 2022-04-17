@@ -7,20 +7,20 @@ import java.util.*
 
 
 data class Show (
-    val id: String?,
-    val name: String?,
-    val description : String?,
-    val imageUrl : String?,
-    val url : String?,
+    var id: String?,
+    var name: String?,
+    var description : String?,
+    var imageUrl : String?,
+    var url : String?,
     var colorHex : String?,
-    val image: ImageBitmap?,
-    val membershipUrl : String?,
-    val tokenUrl : String?,
-    val publisher : Publisher?, // URL to
-    val privacyPolicyUrl: String?, // URL to privacy policy page
-    val termsOfUseUrl: String?, // URL to the publisher's terms of use
-    val uri : String?,
-    val received : Date = Date()
+    var image: ImageBitmap?,
+    var membershipUrl : String?,
+    var tokenUrl : String?,
+    var publisher : Publisher?, // URL to
+    var privacyPolicyUrl: String?, // URL to privacy policy page
+    var termsOfUseUrl: String?, // URL to the publisher's terms of use
+    var uri : String?,
+    var received : Date = Date()
 ) {
     var isSaved: Boolean = false
     val memberships : MutableList<Membership> = mutableListOf()

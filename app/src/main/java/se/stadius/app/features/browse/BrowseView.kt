@@ -44,7 +44,7 @@ fun BrowseView(navController: NavController, hub: Hub) {
         colors = arrayOf(colorScheme.primaryColor, colorScheme.secondaryColor)
     }
     GenericView(
-        color = colors[0],
+        color = Color.Transparent,
         imageUrl = null,
         height = 50f,
         colorScheme = null,
