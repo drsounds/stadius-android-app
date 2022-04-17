@@ -42,28 +42,18 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
     )
 }
 
-fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episode {
-    val genericNodeFragment = episodeNodeFragment.genericNodeFragment
-    return Episode(
-        id=genericNodeFragment.id,
-        name=genericNodeFragment.name!!,
-        description = genericNodeFragment.description!!,
-        imageUrl =  genericNodeFragment.imageUrl,
-        colorHex = genericNodeFragment.colorHex,
-        url = "",
-        uri = "skyloft:season:${genericNodeFragment.id}",
-        season = createSeasonFromFragment(
-            episodeNodeFragment.season!!.seasonNodeFragment
-        ),
-        eligibility = null,
-        sponsor = null,
-        duration = 0,
-        position = 0,
-        published = null,
-        location = null,
-        image = null,
-        number = 0
-    )
+fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
+    val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
+    episode.season = createFullSeasonFromFragment(fullEpisodeNodeFragment.season!!.fullSeasonNodeFragment)
+    for (seasonNode in fullEpisodeNodeFragment.season.fullSeasonNodeFragment.show!!.seasons!!) {
+        val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
+        for (episodeNode in seasonNode.episodes!!) {
+            val relatedEpisode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
+            season.episodes.add(relatedEpisode)
+        }
+        episode.season!!.show.seasons.add(season)
+    }
+    return episode
 }
 
 fun createFullShowFromFragment(fullShowNodeFragment: FullShowNodeFragment) : Show {
@@ -100,18 +90,46 @@ fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment)
     return season
 }
 
-
-fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
-    return Episode(
-        id=fullEpisodeNodeFragment.genericNodeFragment.id,
-        name=fullEpisodeNodeFragment.genericNodeFragment.name!!,
-        description = fullEpisodeNodeFragment.genericNodeFragment.description!!,
-        imageUrl =  fullEpisodeNodeFragment.genericNodeFragment.imageUrl,
-        colorHex = fullEpisodeNodeFragment.genericNodeFragment.colorHex,
+fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : Enclosure {
+    return Enclosure(
+        name="",
+        contentType = enclosureNodeFragment.contentType,
+        url=enclosureNodeFragment.url,
+        episode = null,
+        license = null
+    )
+}
+fun createSegmentFromFragment(segmentNodeFragment: SegmentNodeFragment) : Segment {
+    val genericNodeFragment = segmentNodeFragment.genericNodeFragment
+    return Segment(
+        name=genericNodeFragment.name!!,
+        position = segmentNodeFragment.position.toLong(),
+        imageUrl = genericNodeFragment.imageUrl,
+        description = genericNodeFragment.description,
+        duration = segmentNodeFragment.duration.toLong(),
+        canvasObject = null,
+        colorHex = genericNodeFragment.colorHex,
+        enclosure = null,
+        enclosure_id = null,
+        episode = null,
+        episode_id = null,
+        id = genericNodeFragment.id,
+        isVisual = false,
+        segmentType = "segment"
+    )
+}
+fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episode {
+    val genericNodeFragment = episodeNodeFragment.genericNodeFragment
+    val episode = Episode(
+        id=genericNodeFragment.id,
+        name=genericNodeFragment.name!!,
+        description = genericNodeFragment.description!!,
+        imageUrl =  genericNodeFragment.imageUrl,
+        colorHex =genericNodeFragment.colorHex,
         url = "",
-        uri = "skyloft:season:${fullEpisodeNodeFragment.genericNodeFragment.id}",
+        uri = "skyloft:season:${genericNodeFragment.id}",
         season = createSeasonFromFragment(
-            fullEpisodeNodeFragment.season!!.seasonNodeFragment
+            episodeNodeFragment.season!!.seasonNodeFragment
         ),
         number = 0,
         image = null,
@@ -122,7 +140,21 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
         duration = 0,
         sponsor = null
     )
+    if (episodeNodeFragment.enclosure != null) {
+        episode.enclosures.add(
+            createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
+        )
+    }
+    if (episodeNodeFragment.segments != null) {
+        for (segmentNode in episodeNodeFragment.segments) {
+            episode.segments.add(
+                createSegmentFromFragment(segmentNode!!.segmentNodeFragment)
+            )
+        }
+    }
+    return episode
 }
+
 
 fun createFullHubFromFragment(fullHubNodeFragment: FullHubNodeFragment) : Hub {
     val hub = createHubFromFragment(fullHubNodeFragment.hubNodeFragment)
@@ -159,11 +191,11 @@ fun createBlockFromFragment(blockNodeFragment: BlockNodeFragment) : CanvasObject
         colorScheme = null,
         imageUrl = blockNodeFragment.genericNodeFragment.imageUrl,
         description = blockNodeFragment.genericNodeFragment.description,
-        uri = "",
-        type = blockNodeFragment.type,
+        uri = "skyloft:block:${blockNodeFragment.genericNodeFragment.id}",
+        type = blockNodeFragment.blockType,
         name = blockNodeFragment.genericNodeFragment.name,
         objects = mutableListOf(),
-        subType = blockNodeFragment.blockType
+        subType = ""
     )
 }
 
@@ -174,8 +206,8 @@ fun createBlockItemFromFragment(blockItemNodeFragment: BlockItemNodeFragment) : 
         colorScheme = null,
         imageUrl = blockItemNodeFragment.genericNodeFragment.imageUrl,
         description = blockItemNodeFragment.genericNodeFragment.description,
-        uri = "",
-        type = blockItemNodeFragment.type,
+        uri = blockItemNodeFragment.uri,
+        type = blockItemNodeFragment.itemType,
         name = blockItemNodeFragment.genericNodeFragment.name,
         objects = mutableListOf(),
         subType = blockItemNodeFragment.itemType
@@ -185,12 +217,16 @@ fun createBlockItemFromFragment(blockItemNodeFragment: BlockItemNodeFragment) : 
 class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
 
     private val apolloClient = ApolloClient.Builder()
-        .serverUrl("https://www.alexfors.se/graphql")
+        .serverUrl("https://graph.alexfors.se/graphql/")
         .build()
 
     override suspend fun getHub(id: String): Hub? {
-        val hubNode = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
-        return createFullHubFromFragment(hubNode.hub!!.fullHubNodeFragment)
+        return try {
+            val hubNode = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
+            createFullHubFromFragment(hubNode.hub!!.fullHubNodeFragment)
+        } catch (e : Exception) {
+            return null
+        }
     }
 
     override suspend fun login(username: String, password: String): User? {
@@ -201,9 +237,13 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
         return mutableListOf()
     }
 
-    override suspend fun getShow(id: String, refresh: Boolean): Show {
-        val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
-        return createFullShowFromFragment(showNode.fullShowNodeFragment)
+    override suspend fun getShow(id: String, refresh: Boolean): Show? {
+        return try {
+            val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
+            return createFullShowFromFragment(showNode.fullShowNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun search(q: String, type: String?): Results<Node>? {
@@ -211,8 +251,12 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? {
-        val episodeNode = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
-        return createFullEpisodeFromFragment(episodeNode!!.fullEpisodeNodeFragment)
+        return try {
+            val episodeNode = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
+            return createFullEpisodeFromFragment(episodeNode!!.fullEpisodeNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun toggleCreateFavorite(uri: String): Favorite? {

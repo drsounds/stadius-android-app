@@ -3,9 +3,10 @@
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f4186261d241e3e083bf8e58f34f82b2/transformed/jetified-play-services-measurement-base-20.1.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9e70f0fd7e0ed81aebd8d63bdfc5049a/transformed/jetified-play-services-measurement-base-20.1.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7010345871e6afbd736408cc323fcd05/transformed/jetified-play-services-measurement-base-20.1.0/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/7010345871e6afbd736408cc323fcd05/transformed/jetified-play-services-measurement-base-20.1.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/7010345871e6afbd736408cc323fcd05/transformed/jetified-play-services-measurement-base-20.1.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/294ed32b1ca88173ec5c752d86033f7b/transformed/jetified-play-services-measurement-base-20.1.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/294ed32b1ca88173ec5c752d86033f7b/transformed/jetified-play-services-measurement-base-20.1.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/294ed32b1ca88173ec5c752d86033f7b/transformed/jetified-play-services-measurement-base-20.1.0/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.android.gms/play-services-measurement-base/20.1.0/ace98f39b262c59be4be4d52b871d1ba5dfff723/play-services-measurement-base-20.1.0-javadoc.jar!/" />

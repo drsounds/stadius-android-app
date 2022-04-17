@@ -3,9 +3,10 @@
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1025281f428f179c4a7a3cbd19a167eb/transformed/jetified-grpc-android-1.41.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/683ec752c91c3d28838c99a7ad41b25b/transformed/jetified-grpc-android-1.41.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ed79f19f157feab129ad0fab677ea64a/transformed/jetified-grpc-android-1.41.0/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed79f19f157feab129ad0fab677ea64a/transformed/jetified-grpc-android-1.41.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ed79f19f157feab129ad0fab677ea64a/transformed/jetified-grpc-android-1.41.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f024e751085ca6558eb6a65f15d2f30e/transformed/jetified-grpc-android-1.41.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f024e751085ca6558eb6a65f15d2f30e/transformed/jetified-grpc-android-1.41.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/f024e751085ca6558eb6a65f15d2f30e/transformed/jetified-grpc-android-1.41.0/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.grpc/grpc-android/1.41.0/cc329773bf6f7b88ebf9e9d5da32a7e42820f226/grpc-android-1.41.0-javadoc.jar!/" />

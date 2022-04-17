@@ -1,12 +1,12 @@
 <component name="libraryTable">
   <library name="Gradle: com.google.android.exoplayer:exoplayer-core:2.16.0@aar">
     <ANNOTATIONS>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ea5aa9788f07b96170fab5ff8908475c/transformed/jetified-exoplayer-core-2.16.0/annotations.zip!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2f33493ef5366a30c661065c34bb4d8d/transformed/jetified-exoplayer-core-2.16.0/annotations.zip!/" />
     </ANNOTATIONS>
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ea5aa9788f07b96170fab5ff8908475c/transformed/jetified-exoplayer-core-2.16.0/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ea5aa9788f07b96170fab5ff8908475c/transformed/jetified-exoplayer-core-2.16.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ea5aa9788f07b96170fab5ff8908475c/transformed/jetified-exoplayer-core-2.16.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2f33493ef5366a30c661065c34bb4d8d/transformed/jetified-exoplayer-core-2.16.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/2f33493ef5366a30c661065c34bb4d8d/transformed/jetified-exoplayer-core-2.16.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/2f33493ef5366a30c661065c34bb4d8d/transformed/jetified-exoplayer-core-2.16.0/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

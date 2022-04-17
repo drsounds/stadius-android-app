@@ -459,6 +459,18 @@ type PlaylistNode implements GenericNode {
   type: String
 }
 
+type PostNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  body: String!
+  type: String
+}
+
 type ProgrammingLanguageNode {
   id: String!
   name: String!
@@ -524,6 +536,8 @@ type Query {
   book(id: String!): BookNode
   channel(id: String!): [ChannelNode]
   playlist(id: String!): PlaylistNode
+  posts: [PostNode]
+  post(id: String!): PostNode
 }
 
 type Refresh {

@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Dispatchers.Main
@@ -27,14 +28,15 @@ import se.stadius.app.models.CanvasObject
 import se.stadius.app.service.BrowseService
 import se.stadius.app.ui.views.BrowseView
 
+@OptIn(ExperimentalCoilApi::class)
 @ExperimentalAnimationApi
 @Composable
 fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewModel()) {
     val status by model.status.observeAsState()
-    val canvasObject by model.canvasObject.observeAsState()
+    val hub by model.hub.observeAsState()
     if (status == 200) {
-        if (canvasObject != null) {
-            BrowseView(navController, canvasObject!!)
+        if (hub != null) {
+            BrowseView(navController, hub!!)
         } else {
             Text("Error")
         }

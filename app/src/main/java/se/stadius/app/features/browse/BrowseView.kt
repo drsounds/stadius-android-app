@@ -25,6 +25,7 @@ import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.models.Hub
 import se.stadius.app.models.Storylet
 import se.stadius.app.service.BrowseService
 import se.stadius.app.service.StoryletService
@@ -34,11 +35,11 @@ import se.stadius.app.utils.colorFromHTML
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
-fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
+fun BrowseView(navController: NavController, hub: Hub) {
     var scrollState = rememberScrollState(0)
-    val color = canvasObject.color
-    var colors = arrayOf(colorFromHTML(color), colorFromHTML(color))
-    val colorScheme = canvasObject.colorScheme
+    val colorHex = hub.colorHex
+    var colors = arrayOf(colorFromHTML(colorHex), colorFromHTML(colorHex))
+    val colorScheme = hub.colorScheme
     if (colorScheme != null) {
         colors = arrayOf(colorScheme.primaryColor, colorScheme.secondaryColor)
     }
@@ -49,34 +50,31 @@ fun BrowseView(navController: NavController, canvasObject: CanvasObject) {
         colorScheme = null,
         onVibrantColorPaletteGenerated = {},
         backgroundImageBlur = 0.dp
-    ) {
-        if (canvasObject != null) {
-            val canvasObject = canvasObject
-            if (canvasObject.name != null) {
-                Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
-                    Text(
-                        canvasObject.name!!,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color= Color(1f, 1f, 1f, .8f),
-                        modifier = Modifier.padding(vertical=20.dp)
-                    )
-                }
-            }
-            if (canvasObject.description != null) {
-                Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f))
-            }
-            var i : Long = 0
-            for (subObj in canvasObject.objects) {
-                CanvasObjectView(
-                    navController = navController,
-                    canvasObject = subObj,
-                    fillSize = 0.5f,
-                    color=Color.White,
-                    delay = 10 * i
+)    {
+        if (hub.name != null) {
+            Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
+                Text(
+                    hub.name!!,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color= Color(1f, 1f, 1f, .8f),
+                    modifier = Modifier.padding(vertical=20.dp)
                 )
-                i += 1
             }
+        }
+        if (hub.description != null) {
+            Text(hub.description!!, color= Color(1f, 1f, 1f, 0.5f))
+        }
+        var i : Long = 0
+        for (subObj in hub.objects) {
+            CanvasObjectView(
+                navController = navController,
+                canvasObject = subObj,
+                fillSize = 0.5f,
+                color=Color.White,
+                delay = 10 * i
+            )
+            i += 1
         }
     }
 }

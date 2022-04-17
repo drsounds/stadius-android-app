@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.foundation:foundation-layout:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/c9a741cd8d8ecc3d5a71ae4e466dcd8d/transformed/jetified-foundation-layout-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c9a741cd8d8ecc3d5a71ae4e466dcd8d/transformed/jetified-foundation-layout-1.1.0-alpha03/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/c9a741cd8d8ecc3d5a71ae4e466dcd8d/transformed/jetified-foundation-layout-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4971ca9f16984d02319f6f62365c3fd6/transformed/jetified-foundation-layout-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/4971ca9f16984d02319f6f62365c3fd6/transformed/jetified-foundation-layout-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4971ca9f16984d02319f6f62365c3fd6/transformed/jetified-foundation-layout-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

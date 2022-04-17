@@ -3,9 +3,10 @@
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/b20561aea1f017375f015a0aa5d40a42/transformed/jetified-firebase-firestore-24.0.1/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/92ad334ba3a556bee5367e36d5cbb5a0/transformed/jetified-firebase-firestore-24.0.1/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1cf50338329ec998882af1fa1b18ca64/transformed/jetified-firebase-firestore-24.0.1/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/1cf50338329ec998882af1fa1b18ca64/transformed/jetified-firebase-firestore-24.0.1/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/1cf50338329ec998882af1fa1b18ca64/transformed/jetified-firebase-firestore-24.0.1/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/864a6349c4c4fdde17df423c1d066983/transformed/jetified-firebase-firestore-24.0.1/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/864a6349c4c4fdde17df423c1d066983/transformed/jetified-firebase-firestore-24.0.1/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/864a6349c4c4fdde17df423c1d066983/transformed/jetified-firebase-firestore-24.0.1/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-firestore/24.0.1/179cd0c39fa9a22c7386208da8aab9939ee17260/firebase-firestore-24.0.1-javadoc.jar!/" />

@@ -8,9 +8,10 @@
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/9b9954bdad1b8730e034b7a8cdcfcea9/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f466616bcf82ff6de519c33fb5e752b1/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/d9c4e76ad8f806159d396f1042dd68a4/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f893f7386043d591f26c226554d11091/transformed/jetified-accompanist-systemuicontroller-0.17.0/AndroidManifest.xml" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f893f7386043d591f26c226554d11091/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/f893f7386043d591f26c226554d11091/transformed/jetified-accompanist-systemuicontroller-0.17.0/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4ee894164c8b57d052f869da6c8fc0c2/transformed/jetified-accompanist-systemuicontroller-0.17.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/4ee894164c8b57d052f869da6c8fc0c2/transformed/jetified-accompanist-systemuicontroller-0.17.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/4ee894164c8b57d052f869da6c8fc0c2/transformed/jetified-accompanist-systemuicontroller-0.17.0/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.accompanist/accompanist-systemuicontroller/0.17.0/273d046e342b696ec63fd0583a0ad7806d4015ba/accompanist-systemuicontroller-0.17.0-javadoc.jar!/" />

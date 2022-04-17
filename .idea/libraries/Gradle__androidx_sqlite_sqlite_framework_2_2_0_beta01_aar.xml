@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.sqlite:sqlite-framework:2.2.0-beta01@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/35398204be0c5ee98b2e8b1a3dffbe00/transformed/sqlite-framework-2.2.0-beta01/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/35398204be0c5ee98b2e8b1a3dffbe00/transformed/sqlite-framework-2.2.0-beta01/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/35398204be0c5ee98b2e8b1a3dffbe00/transformed/sqlite-framework-2.2.0-beta01/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/71a8056c8006b72c07f3809d94b428bf/transformed/sqlite-framework-2.2.0-beta01/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/71a8056c8006b72c07f3809d94b428bf/transformed/sqlite-framework-2.2.0-beta01/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/71a8056c8006b72c07f3809d94b428bf/transformed/sqlite-framework-2.2.0-beta01/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

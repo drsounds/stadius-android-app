@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.ui:ui-tooling-preview:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/5971eb7d53d37748639d5b53b4a19d15/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5971eb7d53d37748639d5b53b4a19d15/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/5971eb7d53d37748639d5b53b4a19d15/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ceb4cf1263282a9615b06a67b673b6f5/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ceb4cf1263282a9615b06a67b673b6f5/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ceb4cf1263282a9615b06a67b673b6f5/transformed/jetified-ui-tooling-preview-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

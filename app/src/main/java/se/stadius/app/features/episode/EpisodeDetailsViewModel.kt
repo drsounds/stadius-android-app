@@ -120,7 +120,9 @@ class EpisodeDetailsViewModel : ViewModel() {
                                         season.value = _season
                                         selectedSeasonId.value = season.value!!.id
 
-                                        status.value = 200
+                                        status.value = 20
+                                    } else {
+                                        status.value = 500
                                     }
                                 }
                             }

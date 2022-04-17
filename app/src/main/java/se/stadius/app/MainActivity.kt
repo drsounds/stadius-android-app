@@ -177,7 +177,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             composable(
                 "view/?uri={uri}&q={q}",
                 arguments = listOf(
-                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:browse".toByteArray()) },
+                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:start".toByteArray()) },
                     navArgument("q") { defaultValue = "" }
                 )
             ) {
@@ -188,7 +188,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     charset("UTF-8")
                 )
 
-                browseViewModel.load(decodedUri, q!!)
+                browseViewModel.load(context, decodedUri, q!!)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)
@@ -320,7 +320,6 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
 
                 Log.i("T", url)
                 Log.i("T", id)
-                val context = LocalContext.current
                 LaunchedEffect(url) {
                     episodeDetailsViewModel.loadEpisodeById(id, false, context)
                 }

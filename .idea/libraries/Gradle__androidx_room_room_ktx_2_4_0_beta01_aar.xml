@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.room:room-ktx:2.4.0-beta01@aar">
     <CLASSES>
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/159b9ca862991c4f72aa85bda26fdf4f/transformed/jetified-room-ktx-2.4.0-beta01/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/159b9ca862991c4f72aa85bda26fdf4f/transformed/jetified-room-ktx-2.4.0-beta01/AndroidManifest.xml" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/159b9ca862991c4f72aa85bda26fdf4f/transformed/jetified-room-ktx-2.4.0-beta01/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ffd19a707ff161c0e0e01c3cbe42e2c9/transformed/jetified-room-ktx-2.4.0-beta01/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/ffd19a707ff161c0e0e01c3cbe42e2c9/transformed/jetified-room-ktx-2.4.0-beta01/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/ffd19a707ff161c0e0e01c3cbe42e2c9/transformed/jetified-room-ktx-2.4.0-beta01/jars/classes.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

@@ -18,7 +18,7 @@ fun navigateStadiusUri(
         val rssHttp = uri.replaceFirst("rss:", "https:")
         val navUri = Base64.getEncoder().encodeToString(rssHttp.toByteArray())
         navController.navigate(navUri)
-    } else if (uri.startsWith("stadius:")) {
+    } else if (uri.startsWith("stadius:") || uri.startsWith("skyloft:")) {
         val parts = uri.split(':')
         if (parts[1] == "search") {
             val query = uri.replaceFirst("stadius:search:", "")
@@ -47,9 +47,13 @@ fun navigateStadiusUri(
             }
         }
     } else if (uri.startsWith("aquatify:")) {
-    } else {
+    } else if (uri.startsWith("http:")) {
 
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
         context.startActivity(intent)
+    } else {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+        context.startActivity(intent)
+
     }
 }

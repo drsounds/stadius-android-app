@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.launch
 import okhttp3.Dispatcher
 import se.stadius.app.R
@@ -30,6 +31,7 @@ import se.stadius.app.models.Season
 import java.util.*
 
 
+@OptIn(ExperimentalCoilApi::class)
 @ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
@@ -84,55 +86,60 @@ fun SeasonListView(
                     Text(season.name)
                 }
             }*/
-                    if (mode == "commercial") {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            /*modifier = Modifier.scrollable(
+                    if (seasons.count() > 0) {
+                        if (mode == "commercial") {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                /*modifier = Modifier.scrollable(
                             state = rememberScrollableState { delta ->
                                 offset += delta
                                 delta
                             }
                         )*/
 
-                        ) {
-                            seasons.forEachIndexed { index, season ->
-                                Button(
-                                    onClick = {
-                                        selectedIndex = index
-                                        onSeasonChange(season.id)
-                                        expanded = false
-                                    }
-                                ) {
-                                    Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    } else if (mode == "television") {
-                    } else {
-                        Spacer(modifier = Modifier.weight(1.0f))
-                        Box(
-                            modifier = Modifier.padding(13.dp)
-                        ) {
-
-                            Button(
-                                onClick = {
-                                    expanded = true
-                                }
                             ) {
-                                Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-
-
-                                DropdownMenu(
-                                    expanded = expanded,
-                                    onDismissRequest = { expanded = false }
-                                ) {
-                                    seasons.forEachIndexed { index, season ->
-                                        DropdownMenuItem(onClick = {
+                                seasons.forEachIndexed { index, season ->
+                                    Button(
+                                        onClick = {
                                             selectedIndex = index
                                             onSeasonChange(season.id)
                                             expanded = false
-                                        }) {
-                                            Text(season.name)
+                                        }
+                                    ) {
+                                        Text(
+                                            seasons[selectedIndex].name,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        } else if (mode == "television") {
+                        } else {
+                            Spacer(modifier = Modifier.weight(1.0f))
+                            Box(
+                                modifier = Modifier.padding(13.dp)
+                            ) {
+
+                                Button(
+                                    onClick = {
+                                        expanded = true
+                                    }
+                                ) {
+                                    Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
+
+
+                                    DropdownMenu(
+                                        expanded = expanded,
+                                        onDismissRequest = { expanded = false }
+                                    ) {
+                                        seasons.forEachIndexed { index, season ->
+                                            DropdownMenuItem(onClick = {
+                                                selectedIndex = index
+                                                onSeasonChange(season.id)
+                                                expanded = false
+                                            }) {
+                                                Text(season.name)
+                                            }
                                         }
                                     }
                                 }

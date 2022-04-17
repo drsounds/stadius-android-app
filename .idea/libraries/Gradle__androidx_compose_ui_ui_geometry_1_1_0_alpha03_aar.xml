@@ -1,9 +1,9 @@
 <component name="libraryTable">
   <library name="Gradle: androidx.compose.ui:ui-geometry:1.1.0-alpha03@aar">
     <CLASSES>
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/3270ce080a56929427ead636c7a2634d/transformed/jetified-ui-geometry-1.1.0-alpha03/jars/classes.jar!/" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/3270ce080a56929427ead636c7a2634d/transformed/jetified-ui-geometry-1.1.0-alpha03/AndroidManifest.xml" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/3270ce080a56929427ead636c7a2634d/transformed/jetified-ui-geometry-1.1.0-alpha03/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/99e54604a51ba3f76741376dd1fb65fc/transformed/jetified-ui-geometry-1.1.0-alpha03/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/99e54604a51ba3f76741376dd1fb65fc/transformed/jetified-ui-geometry-1.1.0-alpha03/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/99e54604a51ba3f76741376dd1fb65fc/transformed/jetified-ui-geometry-1.1.0-alpha03/res" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>

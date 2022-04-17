@@ -163,7 +163,7 @@ fun EpisodeDetailsView(
             if (episode.description != null) {
                 AnimatedComponent(0) {
                     Text(
-                        episode.description,
+                        episode.description!!,
                         color = Color(1f, 1f, 1f, 0.9f),
                         modifier = Modifier.padding(13.dp)
                     )

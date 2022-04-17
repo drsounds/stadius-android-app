@@ -95,8 +95,10 @@ class ShowDetailsViewModel : ViewModel() {
                     isSaved.value = show.value!!.isSaved
 
                     if (show.value != null) {
-                        selectedSeasonId.value = show.value!!.seasons[0].id!!
-
+                        selectedSeasonId.value = ""
+                        if (show.value!!.seasons.count() > 0) {
+                            selectedSeasonId.value = show.value!!.seasons[0].id
+                        }
                         status.value = 200
                     } else {
                         status.value = 500

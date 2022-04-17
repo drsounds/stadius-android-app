@@ -135,7 +135,7 @@ class PlayerViewModel : ViewModel() {
             authorUri = "",
             uri = track.episode!!.uri!!,
             contextName =  track.episode.season!!.show.name!!,
-            contextUri =  track.episode.season.show.name!!,
+            contextUri =  track.episode.season!!.show.name!!,
             imageUrl = imageUrl!!,
             mediaUrl = track.url!!,
             mediaContentType = track.contentType,
