@@ -53,8 +53,6 @@ class SearchViewModel : ViewModel() {
                     nodes.value = objects
                     types.value = objectTypes
                     status.value = 200
-                } else {
-                    status.value = 500
                 }
             }
         }

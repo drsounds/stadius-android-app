@@ -50,7 +50,7 @@ fun SearchView(
     ) {
         Spacer(modifier = Modifier.size(50.dp))
         Box(
-            modifier = Modifier.padding(13.dp)
+            modifier = Modifier.padding(0.dp)
         ) {
             TextField(
                 value = q,
