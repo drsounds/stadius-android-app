@@ -20,6 +20,7 @@ import se.stadius.app.createStadiusService
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Show
 import se.stadius.app.models.Result
+import se.stadius.app.models.Season
 import se.stadius.app.repositories.ShowRepository
 import se.stadius.app.service.StadiusClient
 
@@ -29,6 +30,7 @@ class ShowDetailsViewModel : ViewModel() {
     var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var url by mutableStateOf("")
     var status : MutableLiveData<Int?> = MutableLiveData(100)
+    var season: MutableLiveData<Season?> = MutableLiveData(null)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
@@ -65,8 +67,7 @@ class ShowDetailsViewModel : ViewModel() {
 
                 if (show.value != null) {
                     isSaved.value = show.value!!.isSaved
-                    selectedSeasonId.value = show.value!!.seasons[0].id!!
-
+                    selectedSeasonId.value = ""
                     status.value = 200
                 } else {
                     status.value = 500
@@ -75,6 +76,23 @@ class ShowDetailsViewModel : ViewModel() {
         }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
+    fun loadSeasonById(id: String, context: Context) {
+        season.value = null
+        viewModelScope.launch(Dispatchers.Main) {
+            val stadiusService = createStadiusService(context)
+            viewModelScope.launch {
+                val seasonResult = stadiusService.getSeasonById(id)
+                GlobalScope.launch(Dispatchers.Main) {
+                    if (seasonResult != null) {
+                        season.value = seasonResult
+                        selectedSeasonId.value = seasonResult.id
+                        status.value = 200
+                    }
+                }
+            }
+        }
+    }
     @DelicateCoroutinesApi
     fun loadShowById(id: String, refresh : Boolean, context: Context) {
         if (this.id == id) return;
@@ -95,9 +113,8 @@ class ShowDetailsViewModel : ViewModel() {
                         if (show.value != null) {
                             selectedSeasonId.value = ""
                             if (show.value!!.seasons.count() > 0) {
-                                selectedSeasonId.value = show.value!!.seasons[0].id
+                                loadSeasonById(show.value!!.seasons[0].id, context)
                             }
-                            status.value = 200
                         } else {
                             status.value = 500
                         }

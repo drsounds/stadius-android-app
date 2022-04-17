@@ -26,6 +26,7 @@ type BlockItemNode implements GenericNode {
   externalUrl: String
   itemType: String
   uri: String
+  published: DateTime
   type: String
   block: BlockNode
 }
@@ -41,6 +42,7 @@ type BlockNode implements GenericNode {
   hub: [HubNode]
   blockType: String
   items: [BlockItemNode]
+  published: DateTime
   type: String
 }
 
@@ -134,6 +136,7 @@ type CityNode implements GenericNode {
   colorHex: String
   externalUrl: String
   county: CountyNode
+  published: DateTime
   type: String
 }
 
@@ -188,6 +191,7 @@ type ContentNode implements GenericNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  published: DateTime
   type: String
   creators: [CreatorNode]
   enclosures: [EnclosureNode]
@@ -204,6 +208,7 @@ type CountryNode implements GenericNode {
   region: RegionNode
   publishers: [PublisherNode]
   counties: [CountyNode]
+  published: DateTime
   type: String
 }
 
@@ -217,6 +222,7 @@ type CountyNode implements GenericNode {
   externalUrl: String
   country: CountryNode
   cities: CityNode
+  published: DateTime
   type: String
 }
 
@@ -229,6 +235,7 @@ type CoverageNode implements GenericNode, CreatableNode {
   colorHex: String
   externalUrl: String
   subType: CoverageSubType!
+  published: DateTime
   creators: [CreatorNode]
   type: String
   contents: [ContentNode]
@@ -256,6 +263,7 @@ type CreatorNode implements GenericNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  published: DateTime
   type: String
   contents: [ContentNode]
   coverages: [CoverageNode]
@@ -273,6 +281,7 @@ type CustomerNode implements GenericNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  published: DateTime
   type: String
   projects: [ProjectNode]
 }
@@ -374,6 +383,7 @@ interface GenericNode {
   colorHex: String
   imageUrl: String
   headerImageUrl: String
+  published: DateTime
 }
 
 scalar GenericScalar
@@ -387,6 +397,7 @@ type HubNode implements GenericNode {
   colorHex: String
   externalUrl: String
   blocks: [BlockNode]
+  published: DateTime
   type: String
 }
 
@@ -424,6 +435,7 @@ type OutletNode implements GenericNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  published: DateTime
   type: String
 }
 
@@ -509,6 +521,7 @@ type PostNode implements GenericNode {
   colorHex: String
   externalUrl: String
   body: String!
+  published: DateTime
   type: String
 }
 
@@ -557,6 +570,7 @@ type PublisherNode implements GenericNode {
   country: CountryNode
   organization: OrganizationNode
   shows: [ShowNode]
+  published: DateTime
   type: String
 }
 
@@ -620,6 +634,7 @@ type RegionNode implements GenericNode {
   colorHex: String
   externalUrl: String
   countries: [CountryNode]
+  published: DateTime
   type: String
 }
 
@@ -645,6 +660,7 @@ type SeasonNode implements GenericNode, CreatableNode {
   number: Int!
   show: ShowNode
   episodes: [EpisodeNode]
+  published: DateTime
   creators: [CreatorNode]
   type: String
 }
@@ -659,6 +675,7 @@ type SegmentNode implements GenericNode {
   externalUrl: String
   position: Int!
   duration: Int!
+  published: DateTime
   type: String
   episode: SegmentNode
 }
@@ -671,6 +688,7 @@ type ShowNode implements GenericNode, CreatableNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  published: DateTime
   creators: [CreatorNode]
   type: String
   seasons: [SeasonNode]
@@ -701,6 +719,7 @@ type StoryNode implements GenericNode {
   externalUrl: String
   creators: [CreatorNode]
   segments: [StorySegmentNode]
+  published: DateTime
   type: String
   episode: EpisodeNode
 }
@@ -716,6 +735,7 @@ type StorySegmentNode implements GenericNode {
   story: StoryNode
   storySegmentType: String!
   objects: StorySegmentObjectNode
+  published: DateTime
   type: String
 }
 
@@ -728,6 +748,7 @@ type StorySegmentObjectItemNode implements GenericNode {
   colorHex: String
   externalUrl: String
   storySegmentObject: StorySegmentObjectNode
+  published: DateTime
   type: String
 }
 
@@ -742,6 +763,7 @@ type StorySegmentObjectNode implements GenericNode {
   segment: StorySegmentNode
   segmentType: String!
   items: [StorySegmentObjectItemNode]
+  published: DateTime
   type: String
 }
 

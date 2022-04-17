@@ -27,6 +27,7 @@ abstract class StadiusService {
 abstract class SuspendStadiusService {
     abstract suspend fun logout()
     abstract suspend fun getMe(): User?
+    abstract suspend fun getSeasonById(id: String) : Season?
     abstract suspend fun getHub(id: String): Hub?
     abstract suspend fun login(username : String, password: String) : User?
     abstract suspend fun getFavorites(q: String) : MutableList<Favorite>?

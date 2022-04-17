@@ -93,6 +93,24 @@ class EpisodeDetailsViewModel : ViewModel() {
         }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
+    fun loadSeasonById(id: String, context: Context) {
+        season.value = null
+        viewModelScope.launch(dispatcher) {
+            val stadiusService = createStadiusService(context)
+            viewModelScope.launch {
+                val seasonResult = stadiusService.getSeasonById(id)
+                GlobalScope.launch(Dispatchers.Main) {
+                    if (seasonResult != null) {
+                        season.value = seasonResult
+                        selectedSeasonId.value = seasonResult.id
+                        status.value = 200
+                    }
+                }
+            }
+        }
+    }
+
     @DelicateCoroutinesApi
     fun loadEpisodeById(id: String, refresh : Boolean = false, context: Context) {
         Log.v("id", id)
@@ -113,20 +131,8 @@ class EpisodeDetailsViewModel : ViewModel() {
                         show.value = episode.value!!.season!!.show
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
-                        if (show.value != null) {
-                            if (episode.value != null) {
-                                status.value = 200
-                            }
-                            for (_season in show.value!!.seasons) {
-                                for (_episode in _season.episodes) {
-                                    if (_episode.id == id) {
-                                        season.value = _season
-                                        selectedSeasonId.value = season.value!!.id
-
-                                    }
-                                }
-                            }
-                        }
+                        season.value = episode.value!!.season
+                        loadSeasonById(season.value!!.id, context)
                     }
                 }
             }

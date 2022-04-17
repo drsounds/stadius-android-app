@@ -3,13 +3,21 @@ fragment GenericNodeFragment on GenericNode {
     name,
     imageUrl,
     description,
-    colorHex
+    colorHex,
+    published
 }
 
 
 query getShowById($id: String!) {
     show(id: $id) {
         ...FullShowNodeFragment
+    }
+}
+
+
+query getSeasonById($id: String!) {
+    season(id: $id) {
+        ...FullSeasonNodeFragment
     }
 }
 
@@ -25,10 +33,7 @@ fragment FullSeasonNodeFragment on SeasonNode {
     show {
         ...ShowNodeFragment,
         seasons {
-            ...SeasonNodeFragment,
-            episodes {
-                ...EpisodeNodeFragment
-            }
+            ...SeasonNodeFragment
         }
     },
     episodes {
@@ -140,13 +145,19 @@ fragment FullPublisherNodeFragment on PublisherNode {
 fragment FullEpisodeNodeFragment on EpisodeNode {
     ...EpisodeNodeFragment
     season {
-        ...FullSeasonNodeFragment
+        ...SeasonNodeFragment,
+        show {
+            ...ShowNodeFragment,
+            seasons {
+                ...SeasonNodeFragment
+            }
+        }
     }
     enclosure {
         ...EnclosureNodeFragment
     }
     show {
-        ...FullShowNodeFragment
+        ...ShowNodeFragment
     }
 }
 

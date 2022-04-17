@@ -45,13 +45,9 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
 
 fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
     val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
-    episode.season = createFullSeasonFromFragment(fullEpisodeNodeFragment.season!!.fullSeasonNodeFragment)
-    for (seasonNode in fullEpisodeNodeFragment.season.fullSeasonNodeFragment.show!!.seasons!!) {
+    episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
+    for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
         val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
-        for (episodeNode in seasonNode.episodes!!) {
-            val relatedEpisode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
-            season.episodes.add(relatedEpisode)
-        }
         episode.season!!.show.seasons.add(season)
     }
     return episode
@@ -311,6 +307,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun getMe(): User? {
         val userNode = apolloClient.query(GetMeQuery()).execute().data!!.me
         return createUserFromFragment(userNode!!.userNodeFragment)
+    }
+
+    override suspend fun getSeasonById(id: String): Season? {
+        val seasonNode = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
+        return createFullSeasonFromFragment(seasonNode!!.fullSeasonNodeFragment)
     }
 
     override suspend fun login(username: String, password: String): User? {

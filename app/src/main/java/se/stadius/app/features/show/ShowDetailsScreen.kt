@@ -41,6 +41,7 @@ fun ShowDetailsScreen(
                 onSeasonSelected = {
                     seasonId ->
                     model.selectedSeasonId.value = seasonId
+                    model.loadSeasonById(seasonId, context)
                 },
                 onRefreshClicked = {
                     model.loadShowById(show!!.id!!, true, context)
