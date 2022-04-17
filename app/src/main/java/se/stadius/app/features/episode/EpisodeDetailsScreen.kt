@@ -41,12 +41,14 @@ fun EpisodeDetailsScreen(
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isSaved by model.isSaved.observeAsState(false)
     val position by model.position.observeAsState(0)
+    val season by model.season.observeAsState()
     val context = LocalContext.current
     if (episode != null) {
         if (status == 200) {
             if (episode != null && show != null) {
                 EpisodeDetailsView(
                     navController,
+                    season = season,
                     show = show!!,
                     episode = episode!!,
                     color = color!!,
@@ -54,6 +56,7 @@ fun EpisodeDetailsScreen(
                     selectedSeasonId = selectedSeasonId!!,
                     isSaved = isSaved!!,
                     onSeasonIdSelected = { seasonId: String ->
+                        model.loadSeasonById(seasonId, context)
                         model.selectedSeasonId.value = seasonId
                     },
                     onVibrantColorPaletteGenerated = {

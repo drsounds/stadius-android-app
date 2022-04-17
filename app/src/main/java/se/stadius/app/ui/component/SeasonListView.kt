@@ -27,6 +27,7 @@ import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.launch
 import okhttp3.Dispatcher
 import se.stadius.app.R
+import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import java.util.*
 
@@ -39,6 +40,7 @@ fun SeasonListView(
     navController: NavController,
     url: String,
     seasons: List<Season>,
+    episodes: List<Episode>,
     selectedSeasonId : String? = null,
     onSeasonChange : (String) -> Unit = {},
     mode : String = ""
@@ -181,7 +183,7 @@ fun SeasonListView(
                     }
                 }
                 //if (season.isExpanded || mode != "television") {
-                    for (episode in season.episodes) {
+                    for (episode in episodes) {
                         AnimatedComponent(i * 10) {
                             EpisodeRow(
                                 navController,

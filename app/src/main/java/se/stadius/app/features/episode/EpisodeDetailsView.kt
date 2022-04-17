@@ -26,6 +26,7 @@ import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Node
+import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
@@ -42,6 +43,7 @@ fun EpisodeDetailsView(
     show: Show,
     position: Long = 0,
     color: Color,
+    season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
     isSaved: Boolean = false,
@@ -211,11 +213,12 @@ fun EpisodeDetailsView(
                 }
             }
 
-            if (show != null) {
+            if (season != null) {
                 SeasonListView(
                     navController,
-                    url = show!!.url!!,
-                    seasons = show!!.seasons,
+                    url = show.url!!,
+                    seasons = show.seasons,
+                    episodes = season.episodes,
                     selectedSeasonId = selectedSeasonId,
                     onSeasonChange = { sId ->
                         onSeasonIdSelected(sId)

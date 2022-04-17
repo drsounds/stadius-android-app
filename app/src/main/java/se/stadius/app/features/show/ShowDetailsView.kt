@@ -18,6 +18,7 @@ import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
+import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.colorFromHTML
@@ -30,6 +31,7 @@ fun ShowDetailsView(
     show: Show,
     color: Color,
     selectedSeasonId: String,
+    season: Season? = null,
     isSaved: Boolean = false,
     onRefreshClicked: () -> Unit,
     onSeasonSelected : (String) -> Unit
@@ -89,18 +91,18 @@ fun ShowDetailsView(
             }
                 AnimatedComponent(0) {
 
-
-                SeasonListView(
-                    navController,
-                    url = show.url!!,
-                    seasons = show.seasons,
-                    selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = {
-                        selectedSeasonId ->
-                        onSeasonSelected(selectedSeasonId)
-                    }
-                )
-
+                if (season != null) {
+                    SeasonListView(
+                        navController,
+                        url = show.url!!,
+                        seasons = show.seasons,
+                        episodes = season.episodes,
+                        selectedSeasonId = selectedSeasonId,
+                        onSeasonChange = { selectedSeasonId ->
+                            onSeasonSelected(selectedSeasonId)
+                        }
+                    )
+                }
             }
         }
     }

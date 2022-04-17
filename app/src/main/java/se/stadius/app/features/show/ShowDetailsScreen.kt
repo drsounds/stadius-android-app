@@ -29,11 +29,13 @@ fun ShowDetailsScreen(
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isSaved by model.isSaved.observeAsState(false)
+    val season by model.season.observeAsState()
     val context = LocalContext.current
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
                 navController,
+                season = season,
                 show = show!!,
                 color = color!!,
                 selectedSeasonId = selectedSeasonId!!,
