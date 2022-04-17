@@ -71,7 +71,7 @@ fun ShowDetailsView(
 
 
                     Text(
-                        show.name,
+                        show.name!!,
                         modifier = Modifier.padding(13.dp),
                         fontSize=35.sp,
                         fontWeight = FontWeight.Bold

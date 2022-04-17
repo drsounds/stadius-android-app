@@ -88,18 +88,19 @@ class ShowDetailsViewModel : ViewModel() {
                 val showResult = stadiusService.getShow(id, refresh)
 
                 GlobalScope.launch(Dispatchers.Main) {
-                    if (showResult == null) {
-                        status.value = 500
-                    }
-                    show.value = showResult!!
-                    isSaved.value = show.value!!.isSaved
+                    if (showResult != null) {
+                        show.value = showResult!!
+                        isSaved.value = show.value!!.isSaved
 
-                    if (show.value != null) {
-                        selectedSeasonId.value = ""
-                        if (show.value!!.seasons.count() > 0) {
-                            selectedSeasonId.value = show.value!!.seasons[0].id
+                        if (show.value != null) {
+                            selectedSeasonId.value = ""
+                            if (show.value!!.seasons.count() > 0) {
+                                selectedSeasonId.value = show.value!!.seasons[0].id
+                            }
+                            status.value = 200
+                        } else {
+                            status.value = 500
                         }
-                        status.value = 200
                     } else {
                         status.value = 500
                     }

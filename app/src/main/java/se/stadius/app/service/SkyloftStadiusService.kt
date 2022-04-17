@@ -5,6 +5,7 @@ import android.content.Context
 import se.stadius.app.GetEpisodeByIdQuery
 import se.stadius.app.GetHubByIdQuery
 import se.stadius.app.GetShowByIdQuery
+import se.stadius.app.SearchQuery
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import java.util.*
@@ -228,10 +229,19 @@ fun createPublisherFromFragment(publisherNodeFragment: PublisherNodeFragment) : 
     )
 }
 
-fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) {
+fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : SearchResult {
     val searchResult = SearchResult(
         q=searchNodeFragment.q
-}
+    )
+    for (showNode in searchNodeFragment.shows!!) {
+        val show = createShowFromFragment(showNode!!.showNodeFragment)
+        searchResult.shows.add(show)
+    }
+    for (episodeNode in searchNodeFragment.episodes!!) {
+        val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
+        searchResult.episodes.add(episode)
+    }
+    return searchResult
 }
 
 class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
@@ -266,8 +276,13 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun search(q: String, type: String?): Results<Node>? {
-        TODO("Not yet implemented")
+    override suspend fun search(q: String, type: String?): SearchResult? {
+        return try {
+            val searchResultNode = apolloClient.query(SearchQuery(q)).execute().data!!
+            return createSearchResultFromFragment(searchResultNode.search!!.searchNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? {

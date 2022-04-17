@@ -1,6 +1,5 @@
 package se.stadius.app.service
 
-import android.app.appsearch.SearchResult
 import android.content.Context
 import retrofit2.Callback
 import se.stadius.app.models.*

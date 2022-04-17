@@ -24,11 +24,27 @@ class SearchViewModel : ViewModel() {
         this.q.value = q
         viewModelScope.launch {
             val result = createStadiusService(context).search(q, typ)
-
             GlobalScope.launch(Dispatchers.Main) {
                 if (result != null) {
-                    nodes.value = result.data
-                    types.value = result.types
+                    for (episode in result.episodes) {
+                        nodes.value!!.add(
+                            Node(
+                                uri="stadius:episode:${episode.id}",
+                                name=episode.name,
+                                type="episode",
+                                id = episode.id,
+                                duration = 0,
+                                description = episode.description,
+                                imageUrl = episode.imageUrl,
+                                position = 0,
+                                number = 0,
+                                episodeId = episode.id,
+                                parentId = null,
+                                seasonId = null,
+                                showId = null
+                            )
+                        )
+                    }
                     status.value = 200
                 } else {
                     status.value = 500

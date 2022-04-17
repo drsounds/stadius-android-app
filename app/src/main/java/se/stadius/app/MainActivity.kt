@@ -88,12 +88,20 @@ class MainActivity : ComponentActivity() {
         val uri: Uri? = intent.data
         var startUri : String? = null
         Stetho.initializeWithDefaults(this);
-
-        /*val strUri = uri.toString().replaceFirst("rss:", "https:")
-        val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
-        if (encodedUri != null && encodedUri.isNotEmpty()){
-            startUri = "show/${encodedUri}";
-        }*/
+        if (uri != null) {
+            val strUri = uri.toString().replaceFirst("rss:", "https:")
+            val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
+            if (encodedUri != null && encodedUri.isNotEmpty()) {
+                if (strUri.startsWith("stadius:")) {
+                    val path = strUri!!.split(":")
+                    if (strUri.startsWith("stadius:episode")) {
+                        startUri = "episode/${path[2]}"
+                    } else if (strUri.startsWith("stadius:show")) {
+                        startUri = "show/${path[2]}"
+                    }
+                }
+            }
+        }
         playerViewModel.loadState(this)
         spiritViewModel.loadSpirits(applicationContext)
         setContent {
