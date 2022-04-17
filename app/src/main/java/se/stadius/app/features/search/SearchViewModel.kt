@@ -14,8 +14,8 @@ import se.stadius.app.models.Node
 class SearchViewModel : ViewModel() {
     var q : MutableLiveData<String> = MutableLiveData("")
     var status : MutableLiveData<Int> = MutableLiveData(0)
-    var nodes : MutableLiveData<MutableList<Node>> = MutableLiveData(mutableListOf())
-    var types : MutableLiveData<MutableList<String>> = MutableLiveData(mutableListOf())
+    var nodes : MutableLiveData<List<Node>> = MutableLiveData(listOf())
+    var types : MutableLiveData<List<String>> = MutableLiveData(listOf())
     var type : MutableLiveData<String?> = MutableLiveData(null)
 
     @DelicateCoroutinesApi
@@ -26,8 +26,13 @@ class SearchViewModel : ViewModel() {
             val result = createStadiusService(context).search(q, typ)
             GlobalScope.launch(Dispatchers.Main) {
                 if (result != null) {
+                    val objects = mutableListOf<Node>()
+                    val objectTypes = mutableListOf<String>()
                     for (episode in result.episodes) {
-                        nodes.value!!.add(
+                        if (!objectTypes.contains("episode")) {
+                            objectTypes.add("episode")
+                        }
+                        objects.add(
                             Node(
                                 uri="stadius:episode:${episode.id}",
                                 name=episode.name,
@@ -45,6 +50,8 @@ class SearchViewModel : ViewModel() {
                             )
                         )
                     }
+                    nodes.value = objects
+                    types.value = objectTypes
                     status.value = 200
                 } else {
                     status.value = 500

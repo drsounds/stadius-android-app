@@ -34,7 +34,6 @@ fragment FullSeasonNodeFragment on SeasonNode {
     episodes {
         ...EpisodeNodeFragment
     }
-
 }
 
 fragment ShowNodeFragment on ShowNode {
@@ -183,9 +182,31 @@ query getPublisher($id: String!) {
     }
 }
 
+fragment UserNodeFragment on UserNode {
+    id,
+    username,
+    email
+}
 
 query search($q: String!) {
     search(q: $q) {
         ...SearchNodeFragment
+    }
+}
+
+
+
+query getMe {
+    me {
+        ...UserNodeFragment
+    }
+}
+
+mutation login($username: String!, $password: String!) {
+    tokenAuth(username: $username, password: $password) {
+        token,
+        refreshToken,
+        payload,
+        refreshExpiresIn
     }
 }

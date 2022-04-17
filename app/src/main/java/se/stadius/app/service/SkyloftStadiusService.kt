@@ -2,10 +2,10 @@ package se.stadius.app.service
 import com.apollographql.apollo3.ApolloClient
 
 import android.content.Context
-import se.stadius.app.GetEpisodeByIdQuery
-import se.stadius.app.GetHubByIdQuery
-import se.stadius.app.GetShowByIdQuery
-import se.stadius.app.SearchQuery
+import com.apollographql.apollo3.network.okHttpClient
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import java.util.*
@@ -241,14 +241,59 @@ fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : Sea
         val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
         searchResult.episodes.add(episode)
     }
+    for (publisherNode in searchNodeFragment.publishers!!) {
+        val publisher = createPublisherFromFragment(publisherNode!!.publisherNodeFragment)
+        searchResult.publishers.add(publisher)
+    }
     return searchResult
 }
 
-class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
 
-    private val apolloClient = ApolloClient.Builder()
-        .serverUrl("https://graph.alexfors.se/graphql/")
-        .build()
+fun getSavedJSONWebToken(context: Context): String? {
+    val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
+    return prefs.getString("jwt", null)
+}
+fun saveJSONWebToken(value : String, context : Context) {
+    val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
+    with (prefs.edit()) {
+        putString("jwt", value)
+        apply()
+    }
+}
+
+fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
+    return User(
+        id=userNodeFragment.id,
+        username=userNodeFragment.username,
+        imageUrl = ""
+    )
+}
+
+class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
+    private val apolloClient : ApolloClient
+
+    init {
+        val accessToken = getSavedJSONWebToken(context)
+        val logging = HttpLoggingInterceptor()
+        logging.level = (HttpLoggingInterceptor.Level.BODY)
+        val okHttpClient = OkHttpClient.Builder()
+            /*.addNetworkInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    .addHeader(
+                        "Authorization",
+                        "jwt ${accessToken}"
+                    ).build()
+
+                chain.proceed(request)
+            }*/
+            .addInterceptor(logging)
+            .build()
+        apolloClient = ApolloClient
+            .Builder()
+            .serverUrl("https://graph.alexfors.se/graphql/")
+            .okHttpClient(okHttpClient)
+            .build()
+    }
 
     override suspend fun getHub(id: String): Hub? {
         return try {
@@ -259,8 +304,25 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun login(username: String, password: String): User? {
+    override suspend fun logout() {
         TODO("Not yet implemented")
+    }
+
+    override suspend fun getMe(): User? {
+        val userNode = apolloClient.query(GetMeQuery()).execute().data!!.me
+        return createUserFromFragment(userNode!!.userNodeFragment)
+    }
+
+    override suspend fun login(username: String, password: String): User? {
+        return try {
+            val loginResult = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
+
+            val token = loginResult.tokenAuth!!.token
+            saveJSONWebToken(token, context)
+            return this.getMe()
+        } catch (e :Exception) {
+            null
+        }
     }
 
     override suspend fun getFavorites(q: String): MutableList<Favorite>? {

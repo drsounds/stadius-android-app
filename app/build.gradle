@@ -135,6 +135,7 @@ dependencies {
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
     implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation "androidx.compose.runtime:runtime-livedata:$compose_version"
+    implementation "com.squareup.okhttp3:logging-interceptor:4.9.0"
 }
 apollo {
     packageName.set("se.stadius.app")

@@ -89,7 +89,7 @@ class ShowDetailsViewModel : ViewModel() {
 
                 GlobalScope.launch(Dispatchers.Main) {
                     if (showResult != null) {
-                        show.value = showResult!!
+                        show.value = showResult
                         isSaved.value = show.value!!.isSaved
 
                         if (show.value != null) {

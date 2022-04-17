@@ -15,14 +15,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.Node
-import se.stadius.app.models.Results
 import se.stadius.app.ui.component.ItemRow
 import se.stadius.app.utils.navigateStadiusUri
 import java.util.*
@@ -33,8 +31,8 @@ fun SearchView(
     navController: NavController,
     q: String,
     status : Int,
-    nodes: MutableList<Node> = mutableListOf(),
-    types: MutableList<String> = mutableListOf(),
+    nodes: List<Node> = listOf(),
+    types: List<String> = listOf(),
     type: String? = null,
     context: Context,
     onTypeChange: (String?) -> Unit,
@@ -97,24 +95,24 @@ fun SearchView(
                                 expanded = true
                             }
                         ) {
-                            var type = ""
+                            var nodeType = ""
                             if (selectedIndex < types.count() && selectedIndex > -1) {
-                                type = types[selectedIndex]
+                                nodeType = types[selectedIndex]
                             }
-                            Text(type, fontWeight = FontWeight.Bold)
+                            Text(nodeType, fontWeight = FontWeight.Bold)
 
 
                             DropdownMenu(
                                 expanded = expanded,
                                 onDismissRequest = { expanded = false }
                             ) {
-                                for (type in types) {
+                                for (rowType in types) {
                                     DropdownMenuItem(onClick = {
-                                        selectedIndex = types.indexOf(type)
-                                        onTypeChange(type)
+                                        selectedIndex = types.indexOf(rowType)
+                                        onTypeChange(rowType)
                                         expanded = false
                                     }) {
-                                        Text(type.uppercase(Locale.getDefault()))
+                                        Text(rowType.uppercase(Locale.getDefault()))
                                     }
                                 }
                             }
@@ -132,7 +130,7 @@ fun SearchView(
                     }
                 }
 
-                if (!q.isEmpty() && nodes.count() < 1) {
+                if (q.isNotEmpty() && nodes.count() < 1) {
                     Row(
                         modifier = Modifier.padding(20.dp),
                         horizontalArrangement = Arrangement.Center

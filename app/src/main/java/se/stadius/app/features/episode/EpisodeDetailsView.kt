@@ -79,7 +79,7 @@ fun EpisodeDetailsView(
                     )
                 }
             }
-            IconButton(
+            /*IconButton(
                 onClick = {
                     onSaveEpisodeClick()
                 },
@@ -99,7 +99,7 @@ fun EpisodeDetailsView(
                         modifier = Modifier.size(128.dp)
                     )
                 }
-            }
+            }*/
         }
         Column(
             modifier = Modifier.padding(3.dp),
