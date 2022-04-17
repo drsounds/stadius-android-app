@@ -1,5 +1,8 @@
 package se.stadius.app.models
 
+import androidx.compose.ui.graphics.Color
+import se.stadius.app.utils.colorFromHTML
+
 
 data class Season(
     val id: String,
@@ -9,9 +12,13 @@ data class Season(
     val number: Int,
     val show: Show,
     val url : String?,
-    var color : String?,
+    var colorHex : String?,
     var uri : String?
 ) {
+    val color : Color
+        get() : Color {
+        return colorFromHTML(colorHex)
+    }
     var isExpanded: Boolean = true
     val episodes: MutableList<Episode> = mutableListOf()
     fun saveToLibrary() : Node {

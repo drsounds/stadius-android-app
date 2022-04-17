@@ -39,7 +39,7 @@ class ShowRepository {
             name = channel.title,
             description = channel.description,
             imageUrl = imageUrl,
-            color = channel.color,
+            colorHex = channel.colorHex,
             url = url,
             uri = "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray()),
             membershipUrl = "",
@@ -67,7 +67,7 @@ class ShowRepository {
                     id = _season.number.toString(),
                     imageUrl = channel.image?.url,
                     show = show,
-                    color = _season.color,
+                    colorHex = _season.colorHex,
                     url = "${url}#season=1",
                     uri = show.uri + ":season:" + _season.number.toString()
                 )
@@ -87,7 +87,7 @@ class ShowRepository {
                         id = item.guid,
                         name = item.title,
                         description = item.description,
-                        color = item.color,
+                        colorHex = item.colorHex,
                         imageUrl = imageUrl2,
                         season = season,
                         url = "${url}#episode=" + item.guid,
@@ -122,7 +122,7 @@ class ShowRepository {
                 id = "0",
                 imageUrl = channel.image?.url,
                 show = show,
-                color = "#0077ff",
+                colorHex = "#0077ff",
                 url = "${url}#season=1",
                 uri = show.uri + ":season:0"
             )
@@ -152,7 +152,7 @@ class ShowRepository {
                             id =  seasonId,
                             imageUrl = channel.image?.url,
                             show = show,
-                            color = "#0077ff",
+                            colorHex = "#0077ff",
                             url = "${url}#season=" + seasonId,
                             uri = show.uri + ":season:" + seasonId
                         )
@@ -174,7 +174,7 @@ class ShowRepository {
                     id = item.guid,
                     name = item.title,
                     description = item.description,
-                    color = item.color,
+                    colorHex = item.colorHex,
                     imageUrl = imageUrl2,
                     season = season,
                     url = "${url}#episode=" + item.guid,

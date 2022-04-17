@@ -33,7 +33,7 @@ fun SegmentView(
         colorScheme = null,
         theme = theme,
         type = segment.segmentType!!,
-        color = color,
+        colorHex = color,
         url = ""
     )
     Box(

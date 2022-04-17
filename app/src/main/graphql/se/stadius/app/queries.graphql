@@ -47,6 +47,36 @@ fragment EnclosureNodeFragment on EnclosureNode {
     contentType
 }
 
+fragment BlockNodeFragment on BlockNode {
+    ...GenericNodeFragment,
+    blockType,
+    type
+}
+
+fragment BlockItemNodeFragment on BlockItemNode {
+    ...GenericNodeFragment,
+    type,
+    itemType,
+    uri
+}
+
+fragment HubNodeFragment on HubNode {
+    ...GenericNodeFragment,
+    type
+}
+
+fragment FullHubNodeFragment on HubNode {
+    ...HubNodeFragment,
+    blocks {
+        ...BlockNodeFragment,
+        items {
+            ...BlockItemNodeFragment,
+            type,
+            uri
+        }
+    }
+}
+
 fragment SegmentNodeFragment on SegmentNode {
     ...GenericNodeFragment,
     duration,
@@ -95,6 +125,12 @@ fragment FullEpisodeNodeFragment on EpisodeNode {
                 ...EpisodeNodeFragment
             }
         }
+    }
+}
+
+query GetHubById($id: String!) {
+    hub(id: $id) {
+        ...FullHubNodeFragment
     }
 }
 

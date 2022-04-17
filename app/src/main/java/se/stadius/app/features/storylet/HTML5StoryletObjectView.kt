@@ -29,7 +29,7 @@ fun HTML5StoryletObjectView(
     isCurrent: Boolean,
     onObjectFinished: () -> Unit
 ) {
-    val color = storyletObject.color
+    val color = storyletObject.colorHex
     var colors = arrayOf(colorFromHTML(color), colorFromHTML(color))
     val colorScheme = storyletObject.colorScheme
     if (colorScheme != null) {

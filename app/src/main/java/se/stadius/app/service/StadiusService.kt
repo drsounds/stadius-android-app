@@ -26,7 +26,7 @@ abstract class StadiusService {
 }
 
 abstract class SuspendStadiusService {
-    abstract suspend fun getHub(id: String): CanvasObject?
+    abstract suspend fun getHub(id: String): Hub?
     abstract suspend fun login(username : String, password: String) : User?
     abstract suspend fun getFavorites(q: String) : MutableList<Favorite>?
     abstract suspend fun getShow(id: String, refresh : Boolean) : Show?

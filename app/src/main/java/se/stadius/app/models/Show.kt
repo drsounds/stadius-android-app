@@ -1,6 +1,8 @@
 package se.stadius.app.models
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import se.stadius.app.utils.colorFromHTML
 import java.util.*
 
 
@@ -10,7 +12,7 @@ data class Show (
     val description : String?,
     val imageUrl : String?,
     val url : String?,
-    var color : String?,
+    var colorHex : String?,
     val image: ImageBitmap?,
     val membershipUrl : String?,
     val tokenUrl : String?,
@@ -42,5 +44,9 @@ data class Show (
             episodeId = this.uri
         )
         return node
+    }
+    val color : Color
+        get() : Color {
+        return colorFromHTML(colorHex)
     }
 }

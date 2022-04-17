@@ -1,6 +1,8 @@
 package se.stadius.app.models
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import se.stadius.app.utils.colorFromHTML
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -10,7 +12,7 @@ data class Episode(
     val name: String?,
     val description: String?,
     val imageUrl: String?,
-    val color: String?,
+    val colorHex: String?,
     val season: Season?,
     val url : String?,
     val published : Date?,
@@ -47,5 +49,9 @@ data class Episode(
             episodeId = this.uri
         )
         return node
+    }
+    val color : Color
+        get() : Color {
+        return colorFromHTML(colorHex)
     }
 }

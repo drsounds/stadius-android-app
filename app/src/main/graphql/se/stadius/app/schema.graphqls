@@ -16,6 +16,34 @@ type ApplicationNode {
   programmingLanguages: [ProgrammingLanguageNode]
 }
 
+type BlockItemNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  itemType: String
+  uri: String
+  type: String
+  block: BlockNode
+}
+
+type BlockNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  hub: [HubNode]
+  blockType: String
+  items: [BlockItemNode]
+  type: String
+}
+
 type BookNode {
   id: String!
   created: DateTime!
@@ -44,6 +72,7 @@ type BookNode {
   enclosure: EnclosureNode
   isbn: String
   books: [BookNode!]!
+  stories: [StoryNode!]!
   type: String
 }
 
@@ -284,6 +313,7 @@ type EpisodeNode implements GenericNode, CreatableNode {
   creators: [CreatorNode]
   type: String
   season: SeasonNode
+  stories: [StoryNode]
 }
 
 type FrameworkNode {
@@ -307,6 +337,18 @@ interface GenericNode {
 }
 
 scalar GenericScalar
+
+type HubNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  blocks: [BlockNode]
+  type: String
+}
 
 type Mutation {
   tokenAuth(username: String!, password: String!): ObtainJSONWebToken
@@ -469,6 +511,8 @@ type Query {
   playlists: [PlaylistNode]
   me: UserNode
   days: [StateNode]
+  hub(id: String!): HubNode
+  story(id: String!): StoryNode
   category(id: String!): CategoryNode
   content(id: String!): ContentNode
   page(id: String!): PageNode
@@ -542,6 +586,60 @@ type StateNode {
   recorded: DateTime!
   imageUrl: String
   headerImageUrl: String
+  type: String
+}
+
+type StoryNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  creators: [CreatorNode]
+  segments: [StorySegmentNode]
+  type: String
+  episode: EpisodeNode
+}
+
+type StorySegmentNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  story: StoryNode
+  storySegmentType: String!
+  objects: StorySegmentObjectNode
+  type: String
+}
+
+type StorySegmentObjectItemNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  storySegmentObject: StorySegmentObjectNode
+  type: String
+}
+
+type StorySegmentObjectNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  segment: StorySegmentNode
+  segmentType: String!
+  items: [StorySegmentObjectItemNode]
   type: String
 }
 

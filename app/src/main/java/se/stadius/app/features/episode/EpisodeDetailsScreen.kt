@@ -43,7 +43,6 @@ fun EpisodeDetailsScreen(
     val position by model.position.observeAsState(0)
     val context = LocalContext.current
     if (episode != null) {
-        val context = LocalContext.current
         if (status == 200) {
             if (episode != null && show != null) {
                 EpisodeDetailsView(

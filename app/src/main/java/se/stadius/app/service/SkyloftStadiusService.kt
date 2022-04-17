@@ -3,6 +3,7 @@ import com.apollographql.apollo3.ApolloClient
 
 import android.content.Context
 import se.stadius.app.GetEpisodeByIdQuery
+import se.stadius.app.GetHubByIdQuery
 import se.stadius.app.GetShowByIdQuery
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
@@ -14,7 +15,7 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
         name=showNodeFragment.genericNodeFragment.name,
         description = showNodeFragment.genericNodeFragment.description,
         imageUrl =  showNodeFragment.genericNodeFragment.imageUrl,
-        color = showNodeFragment.genericNodeFragment.colorHex,
+        colorHex = showNodeFragment.genericNodeFragment.colorHex,
         url = "",
         uri = "skyloft:show:${showNodeFragment.genericNodeFragment.id}",
         image = null,
@@ -33,7 +34,7 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
         name=seasonNodeFragment.genericNodeFragment.name!!,
         description = seasonNodeFragment.genericNodeFragment.description!!,
         imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl,
-        color = seasonNodeFragment.genericNodeFragment.colorHex,
+        colorHex = seasonNodeFragment.genericNodeFragment.colorHex,
         url = "",
         uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}",
         show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment),
@@ -48,7 +49,7 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         name=genericNodeFragment.name!!,
         description = genericNodeFragment.description!!,
         imageUrl =  genericNodeFragment.imageUrl,
-        color = genericNodeFragment.colorHex,
+        colorHex = genericNodeFragment.colorHex,
         url = "",
         uri = "skyloft:season:${genericNodeFragment.id}",
         season = createSeasonFromFragment(
@@ -86,7 +87,7 @@ fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment)
         name=seasonNodeFragment.genericNodeFragment.name!!,
         description = seasonNodeFragment.genericNodeFragment.description!!,
         imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl,
-        color = seasonNodeFragment.genericNodeFragment.colorHex,
+        colorHex = seasonNodeFragment.genericNodeFragment.colorHex,
         url = "",
         uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}",
         show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment),
@@ -106,7 +107,7 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
         name=fullEpisodeNodeFragment.genericNodeFragment.name!!,
         description = fullEpisodeNodeFragment.genericNodeFragment.description!!,
         imageUrl =  fullEpisodeNodeFragment.genericNodeFragment.imageUrl,
-        color = fullEpisodeNodeFragment.genericNodeFragment.colorHex,
+        colorHex = fullEpisodeNodeFragment.genericNodeFragment.colorHex,
         url = "",
         uri = "skyloft:season:${fullEpisodeNodeFragment.genericNodeFragment.id}",
         season = createSeasonFromFragment(
@@ -123,14 +124,73 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
     )
 }
 
+fun createFullHubFromFragment(fullHubNodeFragment: FullHubNodeFragment) : Hub {
+    val hub = createHubFromFragment(fullHubNodeFragment.hubNodeFragment)
+    for (blockNode in fullHubNodeFragment.blocks!!) {
+        val block = createBlockFromFragment(blockNode!!.blockNodeFragment)
+        for (blockItemNode in blockNode.items!!) {
+            val blockItem = createBlockItemFromFragment(blockItemNode!!.blockItemNodeFragment)
+            block.objects.add(blockItem)
+        }
+        hub.objects.add(block)
+    }
+    return hub
+}
+
+fun createHubFromFragment(hubNodeFragment: HubNodeFragment) : Hub {
+    val genericNodeFragment = hubNodeFragment.genericNodeFragment
+    return Hub(
+        name = genericNodeFragment.name,
+        description = genericNodeFragment.description,
+        subType = hubNodeFragment.type,
+        uri = "skyloft:hub:${genericNodeFragment.id}",
+        imageUrl = genericNodeFragment.imageUrl,
+        colorScheme = null,
+        colorHex = genericNodeFragment.colorHex,
+        sponsor = null,
+        type = "hub"
+    )
+}
+
+fun createBlockFromFragment(blockNodeFragment: BlockNodeFragment) : CanvasObject {
+    return CanvasObject(
+        sponsor = null,
+        color = null,
+        colorScheme = null,
+        imageUrl = blockNodeFragment.genericNodeFragment.imageUrl,
+        description = blockNodeFragment.genericNodeFragment.description,
+        uri = "",
+        type = blockNodeFragment.type,
+        name = blockNodeFragment.genericNodeFragment.name,
+        objects = mutableListOf(),
+        subType = blockNodeFragment.blockType
+    )
+}
+
+fun createBlockItemFromFragment(blockItemNodeFragment: BlockItemNodeFragment) : CanvasObject {
+    return CanvasObject(
+        sponsor = null,
+        color = null,
+        colorScheme = null,
+        imageUrl = blockItemNodeFragment.genericNodeFragment.imageUrl,
+        description = blockItemNodeFragment.genericNodeFragment.description,
+        uri = "",
+        type = blockItemNodeFragment.type,
+        name = blockItemNodeFragment.genericNodeFragment.name,
+        objects = mutableListOf(),
+        subType = blockItemNodeFragment.itemType
+    )
+}
+
 class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
 
     private val apolloClient = ApolloClient.Builder()
         .serverUrl("https://www.alexfors.se/graphql")
         .build()
 
-    override suspend fun getHub(id: String): CanvasObject? {
-        TODO("Not yet implemented")
+    override suspend fun getHub(id: String): Hub? {
+        val hubNode = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
+        return createFullHubFromFragment(hubNode.hub!!.fullHubNodeFragment)
     }
 
     override suspend fun login(username: String, password: String): User? {
@@ -138,7 +198,7 @@ class SkyloftStadiusService(context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun getFavorites(q: String): MutableList<Favorite>? {
-        TODO("Not yet implemented")
+        return mutableListOf()
     }
 
     override suspend fun getShow(id: String, refresh: Boolean): Show {

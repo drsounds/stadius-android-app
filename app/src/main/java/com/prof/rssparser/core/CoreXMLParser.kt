@@ -236,7 +236,7 @@ internal object CoreXMLParser {
 
                 } else if (xmlPullParser.name.equals(StadiusKeywords.STADIUS_ITEM_COLOR, ignoreCase = true)) {
                     if (insideItem) {
-                        currentArticle.color = xmlPullParser.nextText()
+                        currentArticle.colorHex = xmlPullParser.nextText()
                     }
 
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_GUID, ignoreCase = true)) {
