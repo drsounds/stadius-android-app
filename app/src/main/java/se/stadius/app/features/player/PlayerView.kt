@@ -91,7 +91,7 @@ fun PlayerView(
         ) {
             if (segments == null ||segments.count() < 1) {
                 Box(
-                    modifier = Modifier.padding(50.dp)
+                    modifier = Modifier.padding(13.dp)
                 ) {
                     if (item.imageUrl != null) {
                         WebImage(
@@ -123,7 +123,7 @@ fun PlayerView(
             }
             Row(
                 horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(horizontal=33.dp)
+                modifier=Modifier.padding(horizontal=13.dp)
             ) {
                 Text(
                     item.name,
@@ -179,6 +179,33 @@ fun PlayerView(
                     }
                 }
             }
+            var pos : Float = 0.0f
+            if (duration > 0 && position > 0) {
+                pos = position.toFloat()
+                if (isSeeking) {
+                    pos = seekPosition.toFloat()
+                }
+            }
+            if (pos > 0 && duration >= 0) {
+                Slider(
+                    value = pos,
+                    valueRange = 0f..duration.toFloat(),
+
+                    onValueChange = { value: Float ->
+                        seekPosition = value
+                        isSeeking = true
+
+                    },
+                    onValueChangeFinished = {
+                        onSeeked((seekPosition).toLong())
+                        isSeeking = false
+                    },
+                    colors = SliderDefaults.colors(
+                        thumbColor = foreColor,
+                        activeTrackColor = foreColor
+                    )
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -193,32 +220,14 @@ fun PlayerView(
                     }
                 }
                 if (pos >= 0 && duration >= 0) {
-                        Text(
-                            formatDuration(position),
-                            modifier=Modifier.padding(13.dp)
-                        )
-                        Slider(
-                            value = pos,
-                            valueRange = 0f..duration.toFloat(),
-
-                            onValueChange = { value: Float ->
-                                seekPosition = value
-                                isSeeking = true
-
-                            },
-                            onValueChangeFinished = {
-                                onSeeked((seekPosition).toLong())
-                                isSeeking = false
-                            },
-                            colors = SliderDefaults.colors(
-                                thumbColor = foreColor,
-                                activeTrackColor = foreColor
-                            )
-                        )
-                        Text(
-                            formatDuration(duration),
-                            modifier=Modifier.padding(13.dp)
-                        )
+                    Text(
+                        formatDuration(position),
+                        modifier=Modifier.padding(13.dp)
+                    )
+                    Text(
+                        formatDuration(duration),
+                        modifier=Modifier.padding(13.dp)
+                    )
                 }
             }
             Row(

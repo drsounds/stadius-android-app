@@ -1,6 +1,6 @@
 package se.stadius.app.models
 
-data class Person(
+class Person(
     val firstName : String?,
     val lastName: String?,
     val name : String?

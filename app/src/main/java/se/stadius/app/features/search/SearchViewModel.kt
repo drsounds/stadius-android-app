@@ -28,6 +28,28 @@ class SearchViewModel : ViewModel() {
                 if (result != null) {
                     val objects = mutableListOf<Node>()
                     val objectTypes = mutableListOf<String>()
+                    for (show in result.shows) {
+                        if (!objectTypes.contains("show")) {
+                            objectTypes.add("show")
+                        }
+                        objects.add(
+                            Node(
+                                uri="stadius:show:${show.id}",
+                                name=show.name,
+                                type="show",
+                                id = show.id,
+                                duration = 0,
+                                description = show.description,
+                                imageUrl = show.imageUrl,
+                                position = 0,
+                                number = 0,
+                                episodeId = show.id,
+                                parentId = null,
+                                seasonId = null,
+                                showId = null
+                            )
+                        )
+                    }
                     for (episode in result.episodes) {
                         if (!objectTypes.contains("episode")) {
                             objectTypes.add("episode")
