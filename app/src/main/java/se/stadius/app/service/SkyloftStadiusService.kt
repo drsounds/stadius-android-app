@@ -246,6 +246,12 @@ fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
     )
 }
 
+fun createSpiritFromFragment(spiritNodeFragment: SpiritNodeFragment) : Spirit {
+    val spirit = Spirit()
+    spirit.id = spiritNodeFragment.id
+    return spirit
+}
+
 class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     private val apolloClient : ApolloClient
 
@@ -344,6 +350,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getPublisherById(id: String): Publisher? {
         TODO("Not yet implemented")
+    }
+
+    override suspend fun spiritualLogin(): Spirit? {
+        val spiritualNode = apolloClient.mutation(CreateSpiritMutation("fes")).execute().data!!
+        val spirit = createSpiritFromFragment(spiritualNode.generateSpirit!!.spirit.spiritFragment)
     }
 
 }

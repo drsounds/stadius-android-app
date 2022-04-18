@@ -25,6 +25,7 @@ abstract class StadiusService {
 }
 
 abstract class SuspendStadiusService {
+    abstract suspend fun spiritualLogin() : Spirit?
     abstract suspend fun logout()
     abstract suspend fun getMe(): User?
     abstract suspend fun getSeasonById(id: String) : Season?

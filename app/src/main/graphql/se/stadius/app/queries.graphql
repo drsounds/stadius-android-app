@@ -222,14 +222,14 @@ mutation login($username: String!, $password: String!) {
     }
 }
 
-fragment SpiritFragment on SpiritNode {
+fragment SpiritNodeFragment on SpiritNode {
     id
 }
 
 mutation createSpirit($nonce: String!) {
     generateSpirit(nonce: $nonce) {
         spirit {
-            id
+            ...SpiritNodeFragment
         }
     }
 }
@@ -261,6 +261,7 @@ fragment PlaylistNodeFragment on PlaylistNode {
         ...PlaylistEntryNodeFragment
     }
 }
+
 
 mutation followNode($spiritId: String!, $uri: String!) {
     followNode(
