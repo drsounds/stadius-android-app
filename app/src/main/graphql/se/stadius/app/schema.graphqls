@@ -3,6 +3,14 @@ schema {
   mutation: Mutation
 }
 
+type AddNodeToFavorites {
+  favorite: FavoriteNode
+}
+
+type AddNodeToPlaylist {
+  playlistEntry: PlaylistEntryNode
+}
+
 type ApplicationNode {
   id: String!
   name: String!
@@ -183,6 +191,10 @@ type CommitmentTypeNode {
   type: String
 }
 
+interface ContainerNode {
+  node: GenericNode
+}
+
 type ContentNode implements GenericNode {
   id: ID!
   name: String
@@ -236,8 +248,8 @@ type CoverageNode implements GenericNode, CreatableNode {
   externalUrl: String
   subType: CoverageSubType!
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  creators: [CreatorNode]
   contents: [ContentNode]
   outlet: OutletNode
 }
@@ -359,10 +371,34 @@ type EpisodeNode implements GenericNode, CreatableNode {
   show: ShowNode
   enclosure: EnclosureNode
   segments: [SegmentNode]
-  creators: [CreatorNode]
   type: String
+  creators: [CreatorNode]
   season: SeasonNode
   stories: [StoryNode]
+}
+
+type FavoriteNode implements ContainerNode {
+  id: String!
+  deleted: DateTime
+  spirit: SpiritNode
+  node: GenericNode
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+}
+
+type FollowNode {
+  follower: FollowerNode
+}
+
+type FollowerNode implements ContainerNode {
+  id: String!
+  deleted: DateTime
+  spirit: SpiritNode
+  node: GenericNode
+  imageUrl: String
+  headerImageUrl: String
+  type: String
 }
 
 type FrameworkNode {
@@ -376,6 +412,10 @@ type FrameworkNode {
   type: String
 }
 
+type GenerateSpirit {
+  spirit: SpiritNode
+}
+
 interface GenericNode {
   id: ID!
   name: String
@@ -384,6 +424,7 @@ interface GenericNode {
   imageUrl: String
   headerImageUrl: String
   published: DateTime
+  type: String
 }
 
 scalar GenericScalar
@@ -405,7 +446,14 @@ type Mutation {
   tokenAuth(username: String!, password: String!): ObtainJSONWebToken
   verifyToken(token: String): Verify
   refreshToken(refreshToken: String): Refresh
-  createPlaylist(id: String, name: String): CreatePlaylist
+  createPlaylist(description: String, name: String, spiritId: String): CreatePlaylist
+  generateSpirit(nonce: String!): GenerateSpirit
+  followNode(spiritId: String, uri: String!): FollowNode
+  unfollowNode(spiritId: String, uri: String!): UnfollowNode
+  addNodeToFavorites(spiritId: String, uri: String!): AddNodeToFavorites
+  addNodeToPlaylist(playlistId: String!, position: Int!, spiritId: String!, uri: String!): AddNodeToPlaylist
+  removeNodeFromFavorites(spiritId: String, uri: String!): RemoveNodeFromFavorites
+  removeNodeFromPlaylist(id: String!, spiritId: String): RemoveNodeFromPlaylist
 }
 
 type ObtainJSONWebToken {
@@ -449,11 +497,11 @@ type PageNode implements GenericNode, CreatableNode {
   externalUrl: String
   body: String!
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  creators: [CreatorNode]
 }
 
-type PlaylistEntryNode implements GenericNode {
+type PlaylistEntryNode implements GenericNode, ContainerNode {
   id: ID!
   created: DateTime!
   updated: DateTime!
@@ -480,8 +528,10 @@ type PlaylistEntryNode implements GenericNode {
   user: UserNode
   added: DateTime!
   playlist: PlaylistNode
+  number: Int!
+  spirit: SpiritNode
   type: String
-  node: [GenericNode]
+  node: GenericNode
 }
 
 type PlaylistNode implements GenericNode {
@@ -508,8 +558,10 @@ type PlaylistNode implements GenericNode {
   creators: [CreatorNode!]!
   categories: [CategoryNode!]!
   user: UserNode
-  items: [PlaylistEntryNode]
+  spirit: SpiritNode
+  entries: [PlaylistEntryNode!]!
   type: String
+  items: [PlaylistEntryNode]
 }
 
 type PostNode implements GenericNode {
@@ -609,6 +661,7 @@ type Query {
   post(id: String!): PostNode
   search(q: String!): SearchNode
   country(q: String!): CountryNode
+  spirit(id: String!): SpiritNode
   city(id: String!): CityNode
   county(id: String!): CityNode
   counties: [CountyNode]
@@ -638,6 +691,14 @@ type RegionNode implements GenericNode {
   type: String
 }
 
+type RemoveNodeFromFavorites {
+  favorite: FavoriteNode
+}
+
+type RemoveNodeFromPlaylist {
+  playlistEntry: PlaylistEntryNode
+}
+
 type SearchNode {
   q: String
   shows: [ShowNode]
@@ -661,8 +722,8 @@ type SeasonNode implements GenericNode, CreatableNode {
   show: ShowNode
   episodes: [EpisodeNode]
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  creators: [CreatorNode]
 }
 
 type SegmentNode implements GenericNode {
@@ -689,11 +750,21 @@ type ShowNode implements GenericNode, CreatableNode {
   colorHex: String
   externalUrl: String
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  creators: [CreatorNode]
   seasons: [SeasonNode]
   episodes: [EpisodeNode]
   publisher: PublisherNode
+}
+
+type SpiritNode {
+  id: String!
+  following: [FollowerNode]
+  favorites: [FavoriteNode]
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+  playlists: [PlaylistNode]
 }
 
 type StateNode {
@@ -792,6 +863,10 @@ type TeamNode {
   creators: [CreatorNode]
 }
 
+type UnfollowNode {
+  follower: FollowerNode
+}
+
 type UserNode {
   id: ID!
   password: String!
@@ -808,6 +883,8 @@ type UserNode {
   playlistSet: [PlaylistNode!]!
   playlistentrySet: [PlaylistEntryNode!]!
   states: [StateNode!]!
+  followerSet: [FollowerNode!]!
+  favoriteSet: [FavoriteNode!]!
   playlists: [PlaylistNode]
 }
 
