@@ -63,7 +63,7 @@ fun ItemRow(
     duration: Long,
     position: Long,
     url: String?,
-    creators: MutableList<Node> = mutableListOf(),
+    creators: MutableList<Creator> = mutableListOf(),
     collection: Node?,
     playlist: Node?,
     showUrl: String?

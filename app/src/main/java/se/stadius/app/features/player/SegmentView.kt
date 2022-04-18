@@ -21,21 +21,19 @@ fun SegmentView(
     navController: NavController,
     segment: Segment,
     theme: String = "dark",
-    color: String? = "#ffffff",
+    color: String = "#ffffff",
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {
-    val storyletObject = StoryletObject(
-        name=segment.name,
-        description = segment.description,
-        canvasObject = segment.canvasObject,
-        imageUrl = segment.imageUrl,
-        colorScheme = null,
-        theme = theme,
-        type = segment.segmentType!!,
-        colorHex = color,
-        url = ""
-    )
+    val storyletObject = StoryletObject()
+    storyletObject.name=segment.name
+    storyletObject.description = segment.description
+    storyletObject.canvasObject = segment.canvasObject
+    storyletObject.imageUrl = segment.imageUrl
+    storyletObject.theme = theme
+    storyletObject.type = segment.segmentType
+    storyletObject.colorHex = color
+    storyletObject.url = ""
     Box(
         modifier = modifier
     ) {

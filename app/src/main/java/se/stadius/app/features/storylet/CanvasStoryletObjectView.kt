@@ -71,10 +71,10 @@ fun CanvasStoryletObjectView(
              horizontalAlignment = Alignment.CenterHorizontally
          ) {
              if (storyletObject.canvasObject != null) {
-                 val canvasObject = storyletObject.canvasObject
+                 val canvasObject = storyletObject.canvasObject!!
                  if (storyletObject.imageUrl != null) {
                      WebImage(
-                         storyletObject.imageUrl,
+                         storyletObject.imageUrl!!,
                          onVibrantPaletteReceived = { colors ->
                              if (colors != null) {
                                  darkMuted = Color(colors.getDarkMutedColor(darkMuted.toArgb()))
@@ -85,12 +85,10 @@ fun CanvasStoryletObjectView(
                          }
                      )
                  }
-                 if (canvasObject.name != null) {
-                     Text(canvasObject.name!!,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
-                 }
-                 if (canvasObject.description != null) {
-                     Text(canvasObject.description!!, color=foregroundColor, modifier = Modifier.padding(26.dp))
-                 }
+                 Text(canvasObject.name,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
+
+                 Text(canvasObject.description, color=foregroundColor, modifier = Modifier.padding(26.dp))
+
                  for (subObj in canvasObject.objects) {
                      Box(
                          modifier=Modifier.padding(26.dp)

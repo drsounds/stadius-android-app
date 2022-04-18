@@ -1,5 +1,6 @@
 package se.stadius.app.models
 
-data class Creator(
-    val name : String?
-)
+class Creator : Node() {
+    var shows : MutableList<Show> = mutableListOf()
+    var episodes: MutableList<Episode> = mutableListOf()
+}

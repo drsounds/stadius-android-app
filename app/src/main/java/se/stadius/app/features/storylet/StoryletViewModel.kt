@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -37,6 +38,7 @@ class StoryletViewModel() : ViewModel() {
     fun closePlayer() {
         this.storylet.value = null
     }
+    @OptIn(DelicateCoroutinesApi::class)
     fun loadStorylet(url: String, pos: Int = 0, context: Context) {
         status.value = 100
         playerViewModel.closePlayer(context)
@@ -44,17 +46,16 @@ class StoryletViewModel() : ViewModel() {
             val story = StoryletService().getStorylet(url)
             GlobalScope.launch(Dispatchers.Main) {
                 storylet.value = story
-                playerItem.value = PlayerItem(
-                    name = storylet.value!!.name!!,
-                    authorName = "",
-                    uri = "stadius:storylet:" + Base64.getEncoder().encodeToString(url.toByteArray()),
-                    contextName = "",
-                    contextUri = "",
-                    imageUrl = "",
-                    authorUri = "",
-                    mediaContentType = "application/json",
-                    mediaUrl = url
-                )
+                playerItem.value = PlayerItem()
+                playerItem.value!!.name = storylet.value!!.name
+                playerItem.value!!.authorName = ""
+                playerItem.value!!.uri = "stadius:storylet:" + Base64.getEncoder().encodeToString(url.toByteArray())
+                playerItem.value!!.contextName = ""
+                playerItem.value!!.contextUri = ""
+                playerItem.value!!.imageUrl = ""
+                playerItem.value!!.authorUri = ""
+                playerItem.value!!.mediaContentType = "application/json"
+                playerItem.value!!.mediaUrl = url
                 duration.value = storylet.value!!.segments.count()
                 position.value = pos
                 if (storylet.value != null) {

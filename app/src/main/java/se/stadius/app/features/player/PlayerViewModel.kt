@@ -127,20 +127,19 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
         var imageUrl = track!!.episode!!.imageUrl
         if (imageUrl == null) {
-            imageUrl = track!!.episode!!.season!!.show.imageUrl
+            imageUrl = track.episode!!.season!!.show!!.imageUrl
         }
-        this.playerItem.value = PlayerItem(
-            name = track.episode!!.name!!,
-            authorName = "",
-            authorUri = "",
-            uri = track.episode!!.uri!!,
-            contextName =  track.episode!!.season!!.show.name!!,
-            contextUri =  track.episode!!.season!!.show.name!!,
-            imageUrl = imageUrl!!,
-            mediaUrl = track.url!!,
-            mediaContentType = track.contentType,
-            segments = segments
-        )
+        this.playerItem.value = PlayerItem()
+        this.playerItem.value!!.name = track.episode!!.name
+        this.playerItem.value!!.authorName = ""
+        this.playerItem.value!!.authorUri = ""
+        this.playerItem.value!!.uri = track.episode!!.uri!!
+        this.playerItem.value!!.contextName =  track.episode!!.season!!.show!!.name
+        this.playerItem.value!!.contextUri =  track.episode!!.season!!.show!!.name
+        this.playerItem.value!!.imageUrl = imageUrl
+        this.playerItem.value!!.mediaUrl = track.url
+        this.playerItem.value!!.mediaContentType = track.contentType
+        this.playerItem.value!!.segments = segments
 
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
