@@ -238,6 +238,21 @@ fun saveJSONWebToken(value : String, context : Context) {
     }
 }
 
+fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Node {
+    var node = Node()
+    node.id = nodeFragment.id
+    node.name = nodeFragment.name!!
+    node.description = nodeFragment.description!!
+    node.type = nodeFragment.type!!
+
+}
+
+fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) {
+    val favorite = Favorite()
+    favorite.id = favoriteNodeFragment.containerNodeFragment.id
+    favorite.node = favoriteNodeFragment.no
+}
+
 fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
     return User(
         id=userNodeFragment.id,
@@ -344,8 +359,13 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun toggleCreateFavorite(uri: String): Favorite? {
-        TODO("Not yet implemented")
+    override suspend fun addToFavorites(uri: String): Favorite? {
+        val spiritId = getSavedSpiritId(context)
+        if (spiritId == null) {
+            return null
+        }
+        val favoriteNode = apolloClient.mutation(AddToFavoritesMutation(uri, spiritId)).execute().data!!
+        return createFavoriteFromFragment(favoriteNode.addNodeToFavorites!!.favorite!!.favoriteNodeFragment)
     }
 
     override suspend fun getPublisherById(id: String): Publisher? {
@@ -354,7 +374,9 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun spiritualLogin(): Spirit? {
         val spiritualNode = apolloClient.mutation(CreateSpiritMutation("fes")).execute().data!!
-        val spirit = createSpiritFromFragment(spiritualNode.generateSpirit!!.spirit.spiritFragment)
+        val spirit = createSpiritFromFragment(spiritualNode.generateSpirit!!.spirit!!.spiritNodeFragment)
+        saveSpiritId(spirit.id)
+        return spirit
     }
 
 }

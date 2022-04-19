@@ -227,19 +227,55 @@ fragment SpiritNodeFragment on SpiritNode {
 }
 
 mutation createSpirit($nonce: String!) {
-    generateSpirit(nonce: $nonce) {
+    generateSpirit(
+        nonce: $nonce
+    ) {
         spirit {
             ...SpiritNodeFragment
         }
     }
 }
 
-fragment FollowerNodeFragment on FollowerNode {
-    id,
+fragment FavoriteNodeFragment on FavoriteNode {
+
     ...ContainerNodeFragment
 }
 
-fragment FavoriteNodeFragment on FavoriteNode {
+mutation addToFavorites($uri: String!, $spiritId: String!) {
+    addNodeToFavorites(
+        uri: $uri,
+        spiritId: $spiritId
+    ) {
+        favorite {
+            ...FavoriteNodeFragment
+        }
+    }
+}
+
+mutation addToPlaylist(
+    $position: Int!,
+    $uri: String!,
+    $playlistId: String!,
+    $spiritId: String!
+) {
+    addNodeToPlaylist(position: $position, uri: $uri, playlistId: $playlistId, spiritId: $spiritId) {
+        playlistEntry {
+            ...PlaylistEntryNodeFragment
+        }
+    }
+}
+mutation removeFromFavorites(
+    $uri: String!,
+    $spiritId: String!
+) {
+    removeNodeFromFavorites(uri: $uri, spiritId: $spiritId) {
+        favorite {
+            ...FavoriteNodeFragment
+        }
+    }
+}
+
+fragment FollowerNodeFragment on FollowerNode {
     id,
     ...ContainerNodeFragment
 }
@@ -250,6 +286,7 @@ fragment PlaylistEntryNodeFragment on PlaylistEntryNode {
 }
 
 fragment ContainerNodeFragment on ContainerNode {
+    id,
     node {
         ...GenericNodeFragment
     }
@@ -263,7 +300,7 @@ fragment PlaylistNodeFragment on PlaylistNode {
 }
 
 
-mutation followNode($spiritId: String!, $uri: String!) {
+mutation follow($spiritId: String!, $uri: String!) {
     followNode(
         spiritId: $spiritId,
         uri: $uri
@@ -274,7 +311,7 @@ mutation followNode($spiritId: String!, $uri: String!) {
     }
 }
 
-mutation unfollowNode($spiritId: String!, $uri: String!) {
+mutation unfollow($spiritId: String!, $uri: String!) {
     unfollowNode(
         spiritId: $spiritId,
         uri: $uri

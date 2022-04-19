@@ -192,6 +192,7 @@ type CommitmentTypeNode {
 }
 
 interface ContainerNode {
+  id: ID!
   node: GenericNode
 }
 
@@ -375,10 +376,11 @@ type EpisodeNode implements GenericNode, CreatableNode {
   creators: [CreatorNode]
   season: SeasonNode
   stories: [StoryNode]
+  isSaved(spiritId: String): Boolean
 }
 
 type FavoriteNode implements ContainerNode {
-  id: String!
+  id: ID!
   deleted: DateTime
   spirit: SpiritNode
   node: GenericNode
@@ -392,7 +394,7 @@ type FollowNode {
 }
 
 type FollowerNode implements ContainerNode {
-  id: String!
+  id: ID!
   deleted: DateTime
   spirit: SpiritNode
   node: GenericNode
@@ -755,6 +757,7 @@ type ShowNode implements GenericNode, CreatableNode {
   seasons: [SeasonNode]
   episodes: [EpisodeNode]
   publisher: PublisherNode
+  isFollowing(spiritId: String): Boolean
 }
 
 type SpiritNode {

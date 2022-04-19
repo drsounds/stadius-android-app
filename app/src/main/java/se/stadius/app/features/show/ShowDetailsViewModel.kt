@@ -60,7 +60,7 @@ class ShowDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = ShowRepository()
+            val showService = ShowRepository()
             val podcast =  showService.loadPodcast(url, context)
             GlobalScope.launch(Dispatchers.Main) {
                 show.value = podcast
