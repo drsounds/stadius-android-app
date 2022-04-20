@@ -51,7 +51,7 @@ fragment ShowNodeFragment on ShowNode {
 fragment FullShowNodeFragment on ShowNode {
     ...ShowNodeFragment,
     seasons {
-        ...FullSeasonNodeFragment
+        ...SeasonNodeFragment
     }
 }
 
@@ -114,6 +114,8 @@ fragment RegionNodeFragment on RegionNode {
 
 fragment EpisodeNodeFragment on EpisodeNode {
     ...GenericNodeFragment,
+    published,
+    duration,
     show {
         ...ShowNodeFragment
     }

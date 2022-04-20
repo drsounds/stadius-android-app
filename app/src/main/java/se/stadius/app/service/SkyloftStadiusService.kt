@@ -132,9 +132,9 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         image = null,
         location = null,
         eligibility = null,
-        published = null,
+        published = episodeNodeFragment.published,
         position = 0,
-        duration = 0,
+        duration = episodeNodeFragment.duration.toLong(),
         sponsor = null
     )
     if (episodeNodeFragment.enclosure != null) {

@@ -356,6 +356,7 @@ type EpisodeNode implements GenericNode, CreatableNode {
   colorHex: String
   externalUrl: String
   number: Int!
+  duration: Int!
   show: ShowNode
   enclosure: EnclosureNode
   segments: [SegmentNode]
