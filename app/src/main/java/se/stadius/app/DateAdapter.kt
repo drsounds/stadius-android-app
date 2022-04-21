@@ -4,8 +4,7 @@ import com.apollographql.apollo3.api.Adapter
 import com.apollographql.apollo3.api.CustomScalarAdapters
 import com.apollographql.apollo3.api.json.JsonReader
 import com.apollographql.apollo3.api.json.JsonWriter
-import kotlinx.datetime.Instant.Companion.fromEpochMilliseconds
-import java.time.Instant
+import kotlinx.datetime.Instant
 import java.util.*
 
 /**

@@ -1,29 +1,46 @@
 package se.stadius.app.ui.component
 
+import android.annotation.SuppressLint
+import android.text.method.LinkMovementMethod
+import android.util.Log
 import android.widget.TextView
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.HtmlCompat
+import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.colorToHTML
 
+@SuppressLint("ResourceAsColor")
 @Composable
 fun HtmlText(
-    html: String,
     modifier: Modifier = Modifier,
-    color: String = "#ffffff",
+    html: String,
+    color: Color? = null,
     fontSize: Dp = 10.dp
 ) {
+    Log.v("html", html)
+    var foregroundColor = colorResource(id = android.R.color.white)
+    var textColor = foregroundColor
+    if (color != null) {
+        textColor = color
+    }
     AndroidView(
         modifier = modifier,
         factory = { context -> TextView(context) },
         update = {
-            it.setTextColor(android.R.color.white)
+            it.setTextColor(textColor.toArgb())
             it.text = HtmlCompat.fromHtml(
-            "<span style=\"color: " + color + "; font-size: " + fontSize.toString() + "dp\">" + html + "</span>",
-            HtmlCompat.FROM_HTML_MODE_COMPACT
-        ) }
+                "<p style=\"color: white; font-size: " + fontSize.toString() + "dp\">" + html + "</p>",
+                HtmlCompat.FROM_HTML_MODE_LEGACY
+            )
+            it.movementMethod = LinkMovementMethod.getInstance()
+            it.setLinkTextColor(foregroundColor.toArgb())
+        },
     )
 }

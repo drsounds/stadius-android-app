@@ -8,9 +8,14 @@ import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
+import se.stadius.app.type.DateTime
 import java.util.*
 
 fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
+    var publisher : Publisher? = null
+    if (showNodeFragment.publisher != null) {
+        publisher = createPublisherFromFragment(showNodeFragment.publisher.publisherNodeFragment)
+    }
     return Show(
         id=showNodeFragment.genericNodeFragment.id,
         name=showNodeFragment.genericNodeFragment.name,
@@ -23,7 +28,7 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
         tokenUrl = null,
         termsOfUseUrl = null,
         received = Date(),
-        publisher = createPublisherFromFragment(showNodeFragment.publisher!!.publisherNodeFragment),
+        publisher = publisher,
         privacyPolicyUrl = null,
         membershipUrl = null
     )
@@ -56,12 +61,8 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
 fun createFullShowFromFragment(fullShowNodeFragment: FullShowNodeFragment) : Show {
     val show = createShowFromFragment(fullShowNodeFragment.showNodeFragment)
     for (seasonNode in fullShowNodeFragment.seasons!!) {
-        val season = createFullSeasonFromFragment(seasonNode!!.fullSeasonNodeFragment)
+        val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
         show.seasons.add(season)
-        for (episodeNode in seasonNode.fullSeasonNodeFragment.episodes!!) {
-            val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
-            season.episodes.add(episode)
-        }
     }
     return show
 }
@@ -288,6 +289,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .Builder()
             .serverUrl("https://graph.alexfors.se/graphql/")
             .okHttpClient(okHttpClient)
+            .addCustomScalarAdapter(DateTime.type, DateAdapter())
             .build()
     }
 
@@ -344,7 +346,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val searchResultNode = apolloClient.query(SearchQuery(q)).execute().data!!
             return createSearchResultFromFragment(searchResultNode.search!!.searchNodeFragment)
         } catch (e: Exception) {
-            null
+            throw e
         }
     }
 

@@ -1,2 +1,4 @@
 .idea/
-.greadle/
+.gradle/
+.env
+.env*.local

@@ -71,7 +71,7 @@ fun ItemRow(
     Column(
         modifier=Modifier.fillMaxWidth(1f).clickable {
             navController.navigate(
-                "episode/" + id!!
+                "$type/" + id!!
             )
         }
     ){

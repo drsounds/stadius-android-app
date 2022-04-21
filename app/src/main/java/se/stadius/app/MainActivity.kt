@@ -177,7 +177,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
 
         NavHost(
             navController = navController,
-            startDestination = "view/?uri={uri}&q={q}",
+            startDestination = "episode/{id}", //"view/?uri={uri}&q={q}",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
@@ -316,8 +316,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 "episode/{id}",
                 arguments = listOf(
                     navArgument("id") {
-                        defaultValue = java.util.Base64.getEncoder()
-                            .encodeToString(testEpisodeId.toByteArray())
+                        defaultValue = "MsiLyzJVE5DnlpUtEPjfyhT"
                     }
                 )
             ) { navBackStackEntry ->

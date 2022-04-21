@@ -22,6 +22,7 @@ class SearchViewModel : ViewModel() {
     fun loadSearch(q : String, typ: String? = null, context: Context) {
         this.type.value = typ
         this.q.value = q
+        this.status.value = 100
         viewModelScope.launch {
             val result = createStadiusService(context).search(q, typ)
             GlobalScope.launch(Dispatchers.Main) {
@@ -75,6 +76,8 @@ class SearchViewModel : ViewModel() {
                     nodes.value = objects
                     types.value = objectTypes
                     status.value = 200
+                } else {
+                    status.value = 500
                 }
             }
         }
