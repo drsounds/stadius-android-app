@@ -349,7 +349,16 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun getFavorites(q: String): MutableList<Favorite>? {
-        return mutableListOf()
+        return try {
+            val spiritNode = apolloClient.query(GetSpiritualFavoritesQuery(getSavedSpiritId(context)!!)).execute().data!!
+            val favorites : MutableList<Favorite> = mutableListOf()
+            for (favorite in spiritNode.spirit!!.favorites!!) {
+                favorites.add(createFavoriteFromFragment(favorite!!.favoriteNodeFragment))
+            }
+            return favorites
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun getShow(id: String, refresh: Boolean): Show? {

@@ -22,7 +22,8 @@ import androidx.navigation.NavController
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         NavigationItem.Browse,
-        NavigationItem.Search
+        NavigationItem.Search,
+        NavigationItem.Library
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }
     AppState.backgroundColor.observe(LocalLifecycleOwner.current) {

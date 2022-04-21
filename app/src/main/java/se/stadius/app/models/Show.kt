@@ -9,6 +9,7 @@ import java.util.*
 class Show : Node() {
     var publisher : Publisher? = null // URL to
     var isSaved: Boolean = false
+    var isFollowing : Boolean = false
     var memberships : MutableList<Membership> = mutableListOf()
     var episodes : MutableList<Episode> = mutableListOf()
     var seasons : MutableList<Season> = mutableListOf()

@@ -17,35 +17,34 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import se.stadius.app.createStadiusService
-import se.stadius.app.models.Favorite
-import se.stadius.app.models.Show
-import se.stadius.app.models.Result
-import se.stadius.app.models.Season
+import se.stadius.app.models.*
 import se.stadius.app.repositories.ShowRepository
 import se.stadius.app.service.StadiusClient
 
 
 class ShowDetailsViewModel : ViewModel() {
     var show : MutableLiveData<Show?> = MutableLiveData(null)
-    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var url by mutableStateOf("")
     var status : MutableLiveData<Int?> = MutableLiveData(100)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
-
     @DelicateCoroutinesApi
-    fun saveShow(context : Context) {
+    fun toggleFollow(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(show.value!!.uri!!)
-            GlobalScope.launch(Dispatchers.Main) {
-                isSaved.value = !isSaved.value!!
-                if (isSaved.value!!) {
-                    Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG).show()
-
+            var follower : Follower? = null
+            if (show.value!!.isSaved) {
+                follower = createStadiusService(context).follow(show.value!!.uri!!)
+                GlobalScope.launch(Dispatchers.Main) {
+                    show.value!!.isFollowing = true
+                    Toast.makeText(context, "You are following this show", Toast.LENGTH_LONG).show()
+                }
+            } else {
+                follower = createStadiusService(context).unfollow(show.value!!.uri!!)
+                GlobalScope.launch(Dispatchers.Main) {
+                    show.value!!.isFollowing = false
+                    Toast.makeText(context, "You no longer following this show", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -66,7 +65,6 @@ class ShowDetailsViewModel : ViewModel() {
                 show.value = podcast
 
                 if (show.value != null) {
-                    isSaved.value = show.value!!.isSaved
                     selectedSeasonId.value = ""
                     status.value = 200
                 } else {
@@ -108,7 +106,6 @@ class ShowDetailsViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     if (showResult != null) {
                         show.value = showResult
-                        isSaved.value = show.value!!.isSaved
 
                         if (show.value != null) {
                             selectedSeasonId.value = ""

@@ -28,7 +28,6 @@ fun ShowDetailsScreen(
     val show by model.show.observeAsState()
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
-    val isSaved by model.isSaved.observeAsState(false)
     val season by model.season.observeAsState()
     val context = LocalContext.current
     if (status == 200) {
@@ -39,7 +38,9 @@ fun ShowDetailsScreen(
                 show = show!!,
                 color = color!!,
                 selectedSeasonId = selectedSeasonId!!,
-                isSaved = isSaved!!,
+                onToggleFollowClicked = {
+                    model.toggleFollow(context)
+                },
                 onSeasonSelected = {
                     seasonId ->
                     model.selectedSeasonId.value = seasonId
