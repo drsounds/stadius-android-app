@@ -39,6 +39,7 @@ abstract class SuspendStadiusService {
     abstract suspend fun removeFromFavorites(uri: String) : Favorite?
     abstract suspend fun follow(uri: String) : Follower?
     abstract suspend fun unfollow(uri: String) : Follower?
-
+    abstract suspend fun addNodeToPlaylist(uri: String, position: Int, playlistId: String, spiritId: String) : PlaylistEntry?
+    abstract suspend fun removeNodeFromPlaylist(id: String, spiritId: String) : PlaylistEntry?
     abstract suspend fun getPublisherById(id: String) : Publisher?
 }

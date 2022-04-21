@@ -127,6 +127,7 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
         var imageUrl = track!!.episode!!.imageUrl
         if (imageUrl == null) {
+<<<<<<< HEAD
             imageUrl = track.episode!!.season!!.show!!.imageUrl
         }
         this.playerItem.value = PlayerItem()
@@ -140,6 +141,22 @@ class PlayerViewModel : ViewModel() {
         this.playerItem.value!!.mediaUrl = track.url
         this.playerItem.value!!.mediaContentType = track.contentType
         this.playerItem.value!!.segments = segments
+=======
+            imageUrl = track!!.episode!!.season!!.show.imageUrl
+        }
+        this.playerItem.value = PlayerItem(
+            name = track.episode!!.name!!,
+            authorName = "",
+            authorUri = "",
+            uri = track.episode!!.uri!!,
+            contextName =  track.episode!!.season!!.show.name!!,
+            contextUri =  track.episode!!.season!!.show.uri!!,
+            imageUrl = imageUrl!!,
+            mediaUrl = track.url!!,
+            mediaContentType = track.contentType,
+            segments = segments
+        )
+>>>>>>> firebase
 
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context

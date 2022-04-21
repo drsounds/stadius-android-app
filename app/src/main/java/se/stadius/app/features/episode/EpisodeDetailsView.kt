@@ -116,6 +116,39 @@ fun EpisodeDetailsView(
                     }
                 )
             }
+
+            if (episode.name != null) {
+                AnimatedComponent(0) {
+                    Row {
+                        Text(
+                            episode.name!!,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+
+            if (show.name != null) {
+                AnimatedComponent(0) {
+                    Text(
+                        show.name!!,
+                        modifier = Modifier
+                            .padding(13.dp)
+                            .clickable {
+                                navigateStadiusUri(
+                                    navController,
+                                    show.uri!!,
+                                    context
+                                )
+                            },
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+            }
+
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
@@ -131,41 +164,9 @@ fun EpisodeDetailsView(
                 }
             }
 
-            if (show.name != null) {
-                AnimatedComponent(0) {
-                    Text(
-                        show!!.name!!,
-                        modifier = Modifier
-                            .padding(13.dp)
-                            .clickable {
-                                navigateStadiusUri(
-                                    navController,
-                                    show!!.uri!!,
-                                    context
-                                )
-                            },
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
-            if (episode.name != null) {
-                AnimatedComponent(0) {
-                    Row {
-                        Text(
-                            episode.name + " · ? min",
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Normal
-                        )
-                    }
-                }
-            }
-
             if (episode.description != null) {
                 AnimatedComponent(0) {
-                    Text(
-                        episode.description!!,
+                    HtmlText(html = episode.description!!,
                         color = Color(1f, 1f, 1f, 0.9f),
                         modifier = Modifier.padding(13.dp)
                     )

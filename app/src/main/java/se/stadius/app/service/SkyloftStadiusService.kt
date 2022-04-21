@@ -8,9 +8,14 @@ import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
+import se.stadius.app.type.DateTime
 import java.util.*
 
 fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
+    var publisher : Publisher? = null
+    if (showNodeFragment.publisher != null) {
+        publisher = createPublisherFromFragment(showNodeFragment.publisher.publisherNodeFragment)
+    }
     val show = Show()
     show.id=showNodeFragment.genericNodeFragment.id
     show.name=showNodeFragment.genericNodeFragment.name!!
@@ -19,7 +24,7 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
     show.colorHex = showNodeFragment.genericNodeFragment.colorHex!!
     show.url = ""
     show.uri = "skyloft:show:${showNodeFragment.genericNodeFragment.id}"
-    show.publisher = createPublisherFromFragment(showNodeFragment.publisher!!.publisherNodeFragment)
+    show.publisher = publisher
     return show
 }
 
@@ -50,12 +55,8 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
 fun createFullShowFromFragment(fullShowNodeFragment: FullShowNodeFragment) : Show {
     val show = createShowFromFragment(fullShowNodeFragment.showNodeFragment)
     for (seasonNode in fullShowNodeFragment.seasons!!) {
-        val season = createFullSeasonFromFragment(seasonNode!!.fullSeasonNodeFragment)
+        val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
         show.seasons.add(season)
-        for (episodeNode in seasonNode.fullSeasonNodeFragment.episodes!!) {
-            val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
-            season.episodes.add(episode)
-        }
     }
     return show
 }
@@ -121,7 +122,7 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
     )
     episode.number = 0
     episode.published = null
-    episode.position = 0
+    episode.position = episodeNodeFragment.duration.toLong()
     episode.duration = 0
     if (episodeNodeFragment.enclosure != null) {
         val enclosure = createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
@@ -238,19 +239,28 @@ fun saveJSONWebToken(value : String, context : Context) {
     }
 }
 
+fun createFollowerFromNodeFragment(followerNodeFragment: FollowerNodeFragment) : Follower {
+    val follower = Follower()
+    val containerNodeFragment = followerNodeFragment.containerNodeFragment
+    follower.node = createNodeFromFragment(containerNodeFragment.node!!.genericNodeFragment)
+    follower.id = containerNodeFragment.id
+    return follower
+}
+
 fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Node {
     var node = Node()
     node.id = nodeFragment.id
     node.name = nodeFragment.name!!
     node.description = nodeFragment.description!!
-    node.type = nodeFragment.type!!
-
+    node.type = "node"
+    return node
 }
 
-fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) {
+fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) : Favorite {
     val favorite = Favorite()
     favorite.id = favoriteNodeFragment.containerNodeFragment.id
-    favorite.node = favoriteNodeFragment.no
+    favorite.node = createNodeFromFragment(favoriteNodeFragment.containerNodeFragment.node!!.genericNodeFragment)
+    return favorite
 }
 
 fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
@@ -259,6 +269,13 @@ fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
         username=userNodeFragment.username,
         imageUrl = ""
     )
+}
+
+fun createPlaylistEntryFromFragment(playlistEntryNodeFragment: PlaylistEntryNodeFragment) : PlaylistEntry {
+    val playlistEntry = PlaylistEntry()
+    playlistEntry.id = playlistEntryNodeFragment.containerNodeFragment.id
+    playlistEntry.node = createNodeFromFragment(playlistEntryNodeFragment.containerNodeFragment.node!!.genericNodeFragment)
+    return playlistEntry
 }
 
 fun createSpiritFromFragment(spiritNodeFragment: SpiritNodeFragment) : Spirit {
@@ -290,8 +307,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .Builder()
             .serverUrl("https://graph.alexfors.se/graphql/")
             .okHttpClient(okHttpClient)
+            .addCustomScalarAdapter(DateTime.type, DateAdapter())
             .build()
     }
+
+
 
     override suspend fun getHub(id: String): Hub? {
         return try {
@@ -344,9 +364,9 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun search(q: String, type: String?): SearchResult? {
         return try {
             val searchResultNode = apolloClient.query(SearchQuery(q)).execute().data!!
-            return createSearchResultFromFragment(searchResultNode.search!!.searchNodeFragment)
+            createSearchResultFromFragment(searchResultNode.search!!.searchNodeFragment)
         } catch (e: Exception) {
-            null
+            throw e
         }
     }
 
@@ -360,12 +380,58 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun addToFavorites(uri: String): Favorite? {
-        val spiritId = getSavedSpiritId(context)
-        if (spiritId == null) {
-            return null
+        return try {
+            val spiritId = getSavedSpiritId(context) ?: return null
+
+            val favoriteNode =
+                apolloClient.mutation(AddToFavoritesMutation(uri, spiritId)).execute().data!!
+            return createFavoriteFromFragment(favoriteNode.addNodeToFavorites!!.favorite!!.favoriteNodeFragment)
+        } catch (e : Exception) {
+            null
         }
-        val favoriteNode = apolloClient.mutation(AddToFavoritesMutation(uri, spiritId)).execute().data!!
-        return createFavoriteFromFragment(favoriteNode.addNodeToFavorites!!.favorite!!.favoriteNodeFragment)
+    }
+
+    override suspend fun addNodeToPlaylist(uri: String, position: Int, playlistId: String, spiritId: String) : PlaylistEntry? {
+        return try {
+            val playlistEntryNode = apolloClient.mutation(AddToPlaylistMutation( position,uri, playlistId, spiritId)).execute().data!!
+            return createPlaylistEntryFromFragment(playlistEntryNode.addNodeToPlaylist!!.playlistEntry!!.playlistEntryNodeFragment)
+        } catch (e : Exception) {
+            null
+        }
+    }
+
+    override suspend fun removeNodeFromPlaylist(id: String, spiritId: String) : PlaylistEntry? {
+        return try {
+            val playlistEntryNode = apolloClient.mutation(RemoveFromPlaylistMutation(id, spiritId)).execute().data!!
+            return createPlaylistEntryFromFragment(playlistEntryNode.removeNodeFromPlaylist!!.playlistEntry!!.playlistEntryNodeFragment)
+        } catch (e : Exception) {
+            null
+        }
+    }
+    override suspend fun removeFromFavorites(uri: String): Favorite? {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun follow(uri: String): Follower? {
+        return try {
+            val followerNode =
+                apolloClient.mutation(FollowMutation(uri, getSavedSpiritId(context)!!))
+                    .execute().data!!
+            return createFollowerFromNodeFragment(followerNode.followNode!!.follower!!.followerNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun unfollow(uri: String): Follower? {
+        return try {
+            val followerNode =
+                apolloClient.mutation(UnfollowMutation(uri, getSavedSpiritId(context)!!))
+                    .execute().data!!
+            return createFollowerFromNodeFragment(followerNode.unfollowNode!!.follower!!.followerNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun getPublisherById(id: String): Publisher? {
@@ -375,7 +441,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun spiritualLogin(): Spirit? {
         val spiritualNode = apolloClient.mutation(CreateSpiritMutation("fes")).execute().data!!
         val spirit = createSpiritFromFragment(spiritualNode.generateSpirit!!.spirit!!.spiritNodeFragment)
-        saveSpiritId(spirit.id)
+        saveSpiritId(spirit.id, context)
         return spirit
     }
 

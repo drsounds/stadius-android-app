@@ -51,7 +51,7 @@ fragment ShowNodeFragment on ShowNode {
 fragment FullShowNodeFragment on ShowNode {
     ...ShowNodeFragment,
     seasons {
-        ...FullSeasonNodeFragment
+        ...SeasonNodeFragment
     }
 }
 
@@ -114,6 +114,8 @@ fragment RegionNodeFragment on RegionNode {
 
 fragment EpisodeNodeFragment on EpisodeNode {
     ...GenericNodeFragment,
+    published,
+    duration,
     show {
         ...ShowNodeFragment
     }
@@ -264,6 +266,23 @@ mutation addToPlaylist(
         }
     }
 }
+
+
+
+mutation removeFromPlaylist(
+    $id: String!,
+    $spiritId: String!
+) {
+    removeNodeFromPlaylist(
+        spiritId: $spiritId,
+        id: $id
+    ) {
+        playlistEntry {
+            ...PlaylistEntryNodeFragment
+        }
+    }
+}
+
 mutation removeFromFavorites(
     $uri: String!,
     $spiritId: String!
@@ -306,7 +325,7 @@ mutation follow($spiritId: String!, $uri: String!) {
         uri: $uri
     ) {
         follower {
-            ...ContainerNodeFragment
+            ...FollowerNodeFragment
         }
     }
 }

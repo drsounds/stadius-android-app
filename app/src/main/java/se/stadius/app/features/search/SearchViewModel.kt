@@ -20,8 +20,14 @@ class SearchViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun loadSearch(q : String, typ: String? = null, context: Context) {
+
         this.type.value = typ
         this.q.value = q
+        if (q.length < 2) {
+            this.status.value = 0
+            return
+        }
+        this.status.value = 100
         viewModelScope.launch {
             val result = createStadiusService(context).search(q, typ)
             GlobalScope.launch(Dispatchers.Main) {
@@ -33,7 +39,25 @@ class SearchViewModel : ViewModel() {
                             objectTypes.add("show")
                         }
                         objects.add(
+<<<<<<< HEAD
                             show
+=======
+                            Node(
+                                uri="stadius:show:${show.id}",
+                                name=show.name,
+                                type="show",
+                                id = show.id,
+                                duration = 0,
+                                description = show.description,
+                                imageUrl = show.imageUrl,
+                                position = 0,
+                                number = 0,
+                                episodeId = show.id,
+                                parentId = null,
+                                seasonId = null,
+                                showId = null
+                            )
+>>>>>>> firebase
                         )
                     }
                     for (episode in result.episodes) {
@@ -47,6 +71,8 @@ class SearchViewModel : ViewModel() {
                     nodes.value = objects
                     types.value = objectTypes
                     status.value = 200
+                } else {
+                    status.value = 500
                 }
             }
         }
