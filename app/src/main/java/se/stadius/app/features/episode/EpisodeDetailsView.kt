@@ -117,6 +117,21 @@ fun EpisodeDetailsView(
                 )
             }
 
+            Column(
+                modifier = Modifier.padding(13.dp)
+            ) {
+                AnimatedComponent(0) {
+                    PrimaryButton(
+                        label = stringResource(R.string.play),
+                        onClick = {
+                            onPlayButtonClicked(episode, 0)
+                        },
+
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                }
+            }
+
             if (episode.name != null) {
                 AnimatedComponent(0) {
                     Row {
@@ -149,20 +164,6 @@ fun EpisodeDetailsView(
                 }
             }
 
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                AnimatedComponent(0) {
-                   PrimaryButton(
-                        label = stringResource(R.string.play),
-                        onClick = {
-                            onPlayButtonClicked(episode, 0)
-                        },
-
-                        modifier = Modifier.fillMaxWidth(1f)
-                    )
-                }
-            }
 
             if (episode.description != null) {
                 AnimatedComponent(0) {
