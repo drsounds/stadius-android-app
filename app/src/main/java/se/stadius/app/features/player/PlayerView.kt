@@ -2,6 +2,7 @@ package se.stadius.app.ui.views
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
+import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -123,13 +124,25 @@ fun PlayerView(
             }
             Row(
                 horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(horizontal=13.dp)
+                modifier=Modifier.padding(horizontal=13.dp).clickable {
+                    navigateStadiusUri(
+                        navController,
+                        item.uri,
+                        context
+                    )
+                }
             ) {
                 Text(
                     item.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
-                    modifier = Modifier.padding(3.dp),
+                    modifier = Modifier.padding(3.dp).clickable {
+                        navigateStadiusUri(
+                            navController,
+                            item.uri,
+                            context
+                        )
+                    },
                     color = foreColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -140,20 +153,25 @@ fun PlayerView(
                 modifier = Modifier.clickable {
                     navigateStadiusUri(
                         navController,
-                        item!!.uri!!,
+                        item.contextUri,
                         context
                     )
                 }
             ) {
-                if (item.contextName != null) {
                     Text(
                         item.contextName,
-                        modifier = Modifier.padding(3.dp),
+                        modifier = Modifier.padding(3.dp).clickable {
+                            Log.v("contextUri", item.contextUri)
+                            navigateStadiusUri(
+                                navController,
+                                item.contextUri,
+                                context
+                            )
+                        },
                         color=foreColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                }
             }
             if (segments != null && segments.count() > 0) {
                 Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))

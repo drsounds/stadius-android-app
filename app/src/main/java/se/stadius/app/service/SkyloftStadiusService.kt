@@ -125,7 +125,7 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         imageUrl =  genericNodeFragment.imageUrl,
         colorHex =genericNodeFragment.colorHex,
         url = "",
-        uri = "skyloft:season:${genericNodeFragment.id}",
+        uri = "skyloft:episode:${genericNodeFragment.id}",
         season = createSeasonFromFragment(
             episodeNodeFragment.season!!.seasonNodeFragment
         ),

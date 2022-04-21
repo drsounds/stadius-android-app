@@ -177,7 +177,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
 
         NavHost(
             navController = navController,
-            startDestination = "episode/{id}", //"view/?uri={uri}&q={q}",
+            startDestination = /*"episode/{id}",*/"view/?uri={uri}&q={q}",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
