@@ -73,7 +73,7 @@ fun SearchView(
                 })
             )
         }
-        if (q.length > 3 && status != 0) {
+        if (q.length > 1 && status != 0) {
 
             when (status) {
                 200 -> {
