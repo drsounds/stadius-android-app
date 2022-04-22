@@ -1,5 +1,7 @@
 package se.stadius.app.ui.screen
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,11 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat.startActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import se.skyloft.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.EpisodeDetailsView
@@ -81,6 +85,14 @@ fun EpisodeDetailsScreen(
 
                                     playerViewModel.playTrack(enclosure, pos, e.segments, context)
                                     navController.navigate("player")
+                                }
+                                contentType.startsWith("video/") -> {
+                                    val i = Intent(context, VideoPlayerActivity::class.java)
+                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
+                                    context.startActivity(i)
+
+                                    playerViewModel.playTrack(enclosure, pos, e.segments, context)
+                                    navController.navigate("video/" + enclosure.id)
                                 }
                                 enclosureUrl.endsWith(".json") -> {
                                     navController.navigate(
