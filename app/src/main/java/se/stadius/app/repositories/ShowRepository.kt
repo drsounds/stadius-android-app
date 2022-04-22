@@ -100,6 +100,7 @@ class ShowRepository {
                     )
                     for (_enclosure in item.enclosures) {
                         val enclosure = Enclosure(
+                            id=_enclosure.url,
                             name = "",
                             contentType = _enclosure.contentType,
                             url = _enclosure.url,
@@ -195,6 +196,7 @@ class ShowRepository {
                 }
                 for (_enclosure in item.enclosures) {
                     val enclosure = Enclosure(
+                        id=_enclosure.url,
                         name = "",
                         contentType = _enclosure.contentType,
                         url = _enclosure.url,

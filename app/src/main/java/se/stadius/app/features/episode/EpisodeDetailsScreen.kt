@@ -19,7 +19,7 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
-import se.skyloft.app.features.player.VideoPlayerActivity
+import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.EpisodeDetailsView
@@ -90,9 +90,6 @@ fun EpisodeDetailsScreen(
                                     val i = Intent(context, VideoPlayerActivity::class.java)
                                     i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
                                     context.startActivity(i)
-
-                                    playerViewModel.playTrack(enclosure, pos, e.segments, context)
-                                    navController.navigate("video/" + enclosure.id)
                                 }
                                 enclosureUrl.endsWith(".json") -> {
                                     navController.navigate(

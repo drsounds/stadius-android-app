@@ -1,4 +1,4 @@
-package se.skyloft.app.features.player
+package se.stadius.app.features.player
 
 import android.widget.ImageButton
 import android.widget.LinearLayout

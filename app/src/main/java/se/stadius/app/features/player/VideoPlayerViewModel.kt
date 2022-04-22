@@ -1,7 +1,8 @@
-package se.skyloft.app.features.player
+package se.stadius.app.features.player
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,9 +43,11 @@ class VideoPlayerViewModel : ViewModel() {
     @OptIn(DelicateCoroutinesApi::class)
     fun loadEnclosureByUri(uri: Uri, context: Context) {
         val strUri = uri.toString()
+        Log.v("uri", strUri)
         val parts = strUri.split(":")
         if (parts.count() > 2) {
             val contentId = parts[2]
+
             loadEnclosureById(contentId, context)
         } else {
             throw Error("Invalid content uri")

@@ -15,6 +15,10 @@
         <activity
             android:name=".MediaPlayerActivity"
             android:exported="false"
+            android:label="@string/title_activity_media_player" />
+        <activity
+            android:name=".features.player.VideoPlayerActivity"
+            android:exported="false"
             android:label="@string/title_activity_media_player"
             android:theme="@style/Theme.Stadius.NoActionBar" />
         <activity

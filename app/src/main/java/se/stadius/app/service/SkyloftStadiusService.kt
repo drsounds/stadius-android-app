@@ -2,6 +2,7 @@ package se.stadius.app.service
 import com.apollographql.apollo3.ApolloClient
 
 import android.content.Context
+import android.util.Log
 import com.apollographql.apollo3.network.okHttpClient
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -91,6 +92,7 @@ fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment)
 fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : Enclosure {
     return Enclosure(
         name="",
+        id=enclosureNodeFragment.id,
         contentType = enclosureNodeFragment.contentType,
         url=enclosureNodeFragment.url,
         episode = null,
@@ -330,6 +332,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getEnclosure(id: String): Enclosure? {
         val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
+        Log.v("enclosureId", id)
         return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
     }
 
