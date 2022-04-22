@@ -154,19 +154,20 @@ class PlayerViewModel : ViewModel() {
         }
 
     }
+    @OptIn(DelicateCoroutinesApi::class)
     fun loadState(context: Context) {
 
         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPref != null) {
-            val jsonPlayerState = sharedPref!!.getString("stadius:player", null)
+            val jsonPlayerState = sharedPref.getString("stadius:player", null)
             if (jsonPlayerState != null) {
                 val gson = Gson()
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
                 if (playerState != null) {
-                    loadPlayerItem(playerState!!.item, playerState.position, context)
-                    startPosition.value = playerState!!.position
-                    position.value = playerState!!.position
-                    duration.value = playerState!!.duration
+                    loadPlayerItem(playerState.item, playerState.position, context)
+                    startPosition.value = playerState.position
+                    position.value = playerState.position
+                    duration.value = playerState.duration
                     playbackState.value = PlaybackState.STATE_PAUSED
 
                 }
