@@ -116,6 +116,7 @@ dependencies {
     implementation 'com.google.android.exoplayer:extension-mediasession:2.16.0'
     implementation 'com.google.android.exoplayer:exoplayer:2.16.0'
     implementation "androidx.room:room-runtime:$room_version"
+    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:11.0.1'
     kapt "androidx.room:room-compiler:$room_version"
 
     // optional - RxJava2 support for Room

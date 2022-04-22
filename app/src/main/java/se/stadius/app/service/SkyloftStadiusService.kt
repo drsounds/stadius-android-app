@@ -135,7 +135,7 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         eligibility = null,
         published = episodeNodeFragment.published,
         position = 0,
-        duration = episodeNodeFragment.duration.toLong(),
+        duration = episodeNodeFragment.duration!!.toLong(),
         sponsor = null
     )
     if (episodeNodeFragment.enclosure != null) {
@@ -326,6 +326,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         } catch (e :Exception) {
             null
         }
+    }
+
+    override suspend fun getEnclosure(id: String): Enclosure? {
+        val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
+        return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
     }
 
     override suspend fun getFavorites(q: String): MutableList<Favorite>? {

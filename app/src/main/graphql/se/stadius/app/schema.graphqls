@@ -97,6 +97,8 @@ type CategoryNode {
   externalUrl: String
   type: String
   contents: [ContentNode]
+  shows: [ShowNode]
+  episodes: [EpisodeNode]
 }
 
 type ChannelNode {
@@ -356,14 +358,15 @@ type EpisodeNode implements GenericNode, CreatableNode {
   colorHex: String
   externalUrl: String
   number: Int!
-  duration: Int!
   show: ShowNode
   enclosure: EnclosureNode
+  episodeType: String!
   segments: [SegmentNode]
   creators: [CreatorNode]
   type: String
   season: SeasonNode
   stories: [StoryNode]
+  duration: Int
 }
 
 type FrameworkNode {
@@ -602,6 +605,7 @@ type Query {
   show(id: String!): ShowNode
   season(id: String!): SeasonNode
   episode(id: String!): EpisodeNode
+  enclosure(id: String!): EnclosureNode
   segment(id: String!): SegmentNode
   book(id: String!): BookNode
   channel(id: String!): [ChannelNode]

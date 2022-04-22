@@ -24,5 +24,6 @@
     <string name="login">Log in</string>
     <string name="register">Register</string>
     <string name="recover_password">Recover password</string>
+    <string name="player_position_text">%1$s / %2$s</string>
     <string name="invalid_username_or_password">Invalid username or password</string>
 </resources>

@@ -36,4 +36,5 @@ abstract class SuspendStadiusService {
     abstract suspend fun getEpisode(id: String, refresh : Boolean) : Episode?
     abstract suspend fun toggleCreateFavorite(uri: String) : Favorite?
     abstract suspend fun getPublisherById(id: String) : Publisher?
+    abstract suspend fun getEnclosure(id: String) : Enclosure?
 }

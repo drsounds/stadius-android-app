@@ -207,7 +207,11 @@ query search($q: String!) {
     }
 }
 
-
+query getEnclosureById($id: String!) {
+    enclosure (id: $id) {
+        ...EnclosureNodeFragment
+    }
+}
 
 query getMe {
     me {
