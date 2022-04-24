@@ -238,6 +238,7 @@ fun EpisodeDetailsView(
                     }
                 )
             }
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

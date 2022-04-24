@@ -4,8 +4,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.GridCells
 import androidx.compose.foundation.lazy.LazyVerticalGrid
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.TextField
 import androidx.compose.runtime.*
@@ -41,6 +43,7 @@ fun LibraryView(
     status: Int = 100
 ) {
     var q by remember { mutableStateOf("") }
+    val verticalScrollState = rememberScrollState()
     val context = LocalContext.current
     Column(modifier= Modifier.fillMaxSize(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.size(50.dp))
@@ -62,26 +65,31 @@ fun LibraryView(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
         }
-        for (item in favorites) {
+        Column(
+            modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
+        ) {
+            for (item in favorites) {
 
-            ItemRow(
-                navController = navController,
-                name = item.node!!.name,
-                description = item.node!!.description,
-                uri = item.node!!.uri!!,
-                imageUrl = item.node!!.imageUrl,
-                position = 0,
-                duration = 0,
-                url = "",
-                type = item.node!!.type,
-                collection = null,
-                creators = mutableListOf(),
-                playlist = null,
+                ItemRow(
+                    navController = navController,
+                    name = item.node!!.name,
+                    description = item.node!!.description,
+                    uri = item.node!!.uri!!,
+                    imageUrl = item.node!!.imageUrl,
+                    position = 0,
+                    duration = 0,
+                    url = "",
+                    type = item.node!!.type,
+                    collection = null,
+                    creators = mutableListOf(),
+                    playlist = null,
 
-                published = null,
-                id = item.node!!.id!!,
-                showUrl = ""
-            )
+                    published = null,
+                    id = item.node!!.id!!,
+                    showUrl = ""
+                )
+            }
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
