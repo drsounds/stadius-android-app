@@ -22,7 +22,8 @@ data class Episode(
     var location: Location?,
     var uri : String?,
     var position : Long = 0,
-    var duration : Long = 0
+    var duration : Long = 0,
+    var isFavorite: Boolean = false
 
 ) {
     var enclosures: MutableList<Enclosure> = mutableListOf()

@@ -20,7 +20,8 @@ data class Show (
     var privacyPolicyUrl: String?, // URL to privacy policy page
     var termsOfUseUrl: String?, // URL to the publisher's terms of use
     var uri : String?,
-    var received : Date = Date()
+    var received : Date = Date(),
+    var isFollowing: Boolean = false
 ) {
     var isSaved: Boolean = false
     val memberships : MutableList<Membership> = mutableListOf()

@@ -150,7 +150,8 @@ fun SearchView(
                                 playlist = null,
                                 published = null,
                                 id = node.id!!,
-                                showUrl = ""
+                                showUrl = "",
+                                isExpanded = true
                             )
                         }
                     }

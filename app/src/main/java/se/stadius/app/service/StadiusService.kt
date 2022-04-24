@@ -31,11 +31,14 @@ abstract class SuspendStadiusService {
     abstract suspend fun getHub(id: String): Hub?
     abstract suspend fun login(username : String, password: String) : User?
     abstract suspend fun getCurrentUser() : User?
-    abstract suspend fun getFavorites(q: String) : MutableList<Favorite>?
     abstract suspend fun getShow(id: String, refresh : Boolean) : Show?
     abstract suspend fun search(q: String, type: String?) : SearchResult?
     abstract suspend fun getEpisode(id: String, refresh : Boolean) : Episode?
     abstract suspend fun toggleCreateFavorite(uri: String) : Favorite?
     abstract suspend fun getPublisherById(id: String) : Publisher?
     abstract suspend fun getEnclosure(id: String) : Enclosure?
+    abstract suspend fun toggleFollowNode(uri: String) : Follower?
+    abstract suspend fun toggleFavoriteNode(uri: String) : Favorite?
+    abstract suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>?
+    abstract suspend fun getFollowingShows(q: String): MutableList<Follower>?
 }

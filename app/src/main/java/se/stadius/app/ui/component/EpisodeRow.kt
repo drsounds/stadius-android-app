@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.utils.substring
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -34,7 +35,8 @@ fun EpisodeRow(
     duration: Long,
     position: Long,
     url: String?,
-    showUrl: String?
+    showUrl: String?,
+    isExpanded: Boolean = false
 ) {
     Column(
         modifier=Modifier.fillMaxWidth(1f).clickable {
@@ -77,9 +79,8 @@ fun EpisodeRow(
                 )
             }
         }
-        if (description != null && false) {
-
-            Text(description, fontSize=12.sp, modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
+        if (description != null && isExpanded) {
+            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
         }
     }
 }

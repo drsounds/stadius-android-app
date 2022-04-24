@@ -51,6 +51,20 @@ class ShowDetailsViewModel : ViewModel() {
         }
     }
 
+    @DelicateCoroutinesApi
+    fun toggleFollow(context: Context) {
+        viewModelScope.launch {
+
+            val stadiusService = createStadiusService(context)
+            val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.id}")
+            if (follower != null) {
+                GlobalScope.launch(Dispatchers.Main) {
+
+                }
+            }
+        }
+    }
+
 
     @DelicateCoroutinesApi
     fun loadPodcastByFeedUrl(url: String, context: Context) {

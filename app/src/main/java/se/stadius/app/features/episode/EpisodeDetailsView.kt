@@ -132,6 +132,17 @@ fun EpisodeDetailsView(
                 }
             }
 
+            Column(
+                modifier = Modifier.padding(13.dp)
+            ) {
+                AnimatedComponent(0) {
+                    FavoriteButton(
+                        uri = "stadius:episode:${episode.id}",
+                        defaultIsFavorite = episode.isFavorite
+                    )
+                }
+            }
+
             if (episode.name != null) {
                 AnimatedComponent(0) {
                     Row {

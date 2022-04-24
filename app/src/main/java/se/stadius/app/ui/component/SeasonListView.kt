@@ -195,7 +195,8 @@ fun SeasonListView(
                                 url = episode.url,
                                 showUrl = url,
                                 duration = episode.duration,
-                                position = episode.position
+                                position = episode.position,
+                                isExpanded = true
                             )
                         }
                         i += 1

@@ -8,6 +8,13 @@ import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.ExperimentalTime
 
+fun substring(str: String, length: Int) : String {
+    if (str.length <= length) {
+        return str
+    }
+    return str.substring(0, length) + "..."
+}
+
 @ExperimentalTime
 fun formatDuration(duration: Long) : String {
     val totalSeconds = duration / 1000

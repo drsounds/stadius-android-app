@@ -31,7 +31,8 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
         received = Date(),
         publisher = publisher,
         privacyPolicyUrl = null,
-        membershipUrl = null
+        membershipUrl = null,
+        isFollowing = showNodeFragment.isFollowing!!
     )
 }
 
@@ -138,7 +139,8 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         published = episodeNodeFragment.published,
         position = 0,
         duration = episodeNodeFragment.duration!!.toLong(),
-        sponsor = null
+        sponsor = null,
+        isFavorite = episodeNodeFragment.isFavorite!!
     )
     if (episodeNodeFragment.enclosure != null) {
         val enclosure = createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
@@ -247,6 +249,40 @@ fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : Sea
     return searchResult
 }
 
+fun createNodeFromFragment(genericNodeFragment: GenericNodeFragment) : Node {
+    return Node(
+        id=genericNodeFragment.id,
+        name = genericNodeFragment.name,
+        description = genericNodeFragment.description,
+        imageUrl = genericNodeFragment.imageUrl,
+        type = genericNodeFragment.type,
+        showId = null,
+        seasonId = null,
+        parentId = null,
+        episodeId = null,
+        number = 0,
+        position = 0,
+        duration = 0,
+        uri = "skyloft:${genericNodeFragment.type}:${genericNodeFragment.id}"
+    )
+}
+
+fun createFollowerFromFragment(followerNodeFragment: FollowerNodeFragment) : Follower {
+    return Follower(
+        id = followerNodeFragment.id,
+        deleted = followerNodeFragment.deleted,
+        node = createNodeFromFragment(followerNodeFragment.node!!.genericNodeFragment)
+    )
+}
+
+fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) : Favorite {
+    return Favorite(
+        id = favoriteNodeFragment.id,
+        deleted = favoriteNodeFragment.deleted,
+        node = createNodeFromFragment(favoriteNodeFragment.node!!.genericNodeFragment!!)
+    )
+}
+
 
 fun getSavedJSONWebToken(context: Context): String? {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
@@ -276,7 +312,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         val logging = HttpLoggingInterceptor()
         logging.level = (HttpLoggingInterceptor.Level.BODY)
         val okHttpClient = OkHttpClient.Builder()
-            /*.addNetworkInterceptor { chain ->
+            .addNetworkInterceptor { chain ->
                 val request = chain.request().newBuilder()
                     .addHeader(
                         "Authorization",
@@ -284,7 +320,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
                     ).build()
 
                 chain.proceed(request)
-            }*/
+            }
             .addInterceptor(logging)
             .build()
         apolloClient = ApolloClient
@@ -306,6 +342,16 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun logout() {
         TODO("Not yet implemented")
+    }
+
+    override suspend fun toggleFollowNode(uri: String) : Follower? {
+        val followerNode = apolloClient.mutation(ToggleFollowNodeMutation(uri)).execute().data!!.toggleFollowNode
+        return createFollowerFromFragment(followerNode!!.follower!!.followerNodeFragment)
+    }
+
+    override suspend fun toggleFavoriteNode(uri: String) : Favorite? {
+        val favoriteNode = apolloClient.mutation(ToggleFavoriteNodeMutation(uri)).execute().data!!.toggleFavoriteNode
+        return createFavoriteFromFragment(favoriteNode!!.favorite!!.favoriteNodeFragment)
     }
 
     override suspend fun getMe(): User? {
@@ -335,8 +381,32 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
     }
 
-    override suspend fun getFavorites(q: String): MutableList<Favorite>? {
-        return mutableListOf()
+    override suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>? {
+        return try {
+            val libraryNode = apolloClient.query(GetFavoriteEpisodesQuery()).execute().data!!
+            val favorites : MutableList<Favorite> = mutableListOf()
+            for (favoriteNode in libraryNode.me!!.episodes!!) {
+                val favorite = createFavoriteFromFragment(favoriteNode!!.favoriteNodeFragment!!)
+                favorites.add(favorite)
+            }
+            favorites
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun getFollowingShows(q: String): MutableList<Follower>? {
+        return try {
+            val libraryNode = apolloClient.query(GetFollowingShowsQuery()).execute().data!!
+            val shows : MutableList<Follower> = mutableListOf()
+            for (showNode in libraryNode.me!!.shows!!) {
+                val follower = createFollowerFromFragment(showNode!!.followerNodeFragment)
+                shows.add(follower)
+            }
+            shows
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun getShow(id: String, refresh: Boolean): Show? {

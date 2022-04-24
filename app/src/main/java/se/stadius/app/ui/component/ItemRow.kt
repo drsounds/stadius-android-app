@@ -22,6 +22,7 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Creator
 import se.stadius.app.models.Node
 import se.stadius.app.utils.formatDate
+import se.stadius.app.utils.substring
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -66,14 +67,17 @@ fun ItemRow(
     creators: MutableList<Node> = mutableListOf(),
     collection: Node?,
     playlist: Node?,
-    showUrl: String?
+    showUrl: String?,
+    isExpanded: Boolean = false
 ) {
     Column(
-        modifier=Modifier.fillMaxWidth(1f).clickable {
-            navController.navigate(
-                "$type/" + id!!
-            )
-        }
+        modifier= Modifier
+            .fillMaxWidth(1f)
+            .clickable {
+                navController.navigate(
+                    "$type/" + id!!
+                )
+            }
     ){
         Row(
             modifier = Modifier.padding(13.dp),
@@ -84,9 +88,13 @@ fun ItemRow(
                 modifier=Modifier.width(56.dp)
             ) {
                 if (imageUrl != null) {
-                    WebImage(imageUrl, modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f / 1f))
+                    WebImage(imageUrl, modifier = Modifier
+                        .fillMaxWidth(1f)
+                        .aspectRatio(1f / 1f))
                 } else {
-                    Box(modifier = Modifier.width(50.dp).aspectRatio(1f / 1f))
+                    Box(modifier = Modifier
+                        .width(50.dp)
+                        .aspectRatio(1f / 1f))
                 }
             }
 
@@ -123,9 +131,9 @@ fun ItemRow(
                 )
             }
         }
-        if (description != null && false) {
+        if (description != null && isExpanded) {
 
-            Text(description, fontSize=12.sp, modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
+            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
         }
     }
 }

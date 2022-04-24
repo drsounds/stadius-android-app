@@ -24,7 +24,7 @@ class LibraryViewModel : ViewModel() {
     fun loadLibrary(q: String, context : Context) {
         status.value = 100
         viewModelScope.launch {
-            val favoritesResult = createStadiusService(context).getFavorites(q)
+            val favoritesResult = createStadiusService(context).getFavoriteEpisodes(q)
             GlobalScope.launch(Dispatchers.Main) {
                 objects.value = favoritesResult
                 status.value = 200
