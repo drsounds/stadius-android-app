@@ -269,7 +269,7 @@ fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
 }
 
 class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
-    private val apolloClient : ApolloClient
+    val apolloClient : ApolloClient
 
     init {
         val accessToken = getSavedJSONWebToken(context)
@@ -321,12 +321,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun login(username: String, password: String): User? {
         return try {
             val loginResult = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
-
             val token = loginResult.tokenAuth!!.token
             saveJSONWebToken(token, context)
             return this.getMe()
         } catch (e :Exception) {
-            null
+            throw e
         }
     }
 
@@ -344,6 +343,20 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         return try {
             val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
             return createFullShowFromFragment(showNode.fullShowNodeFragment)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun getCurrentUser(): User? {
+        return try {
+            val token = getSavedJSONWebToken(context)
+
+            if (token != null) {
+                val userNode = apolloClient.query(GetMeQuery()).execute().data!!
+                createUserFromFragment(userNode.me!!.userNodeFragment)
+            }
+            null
         } catch (e: Exception) {
             null
         }

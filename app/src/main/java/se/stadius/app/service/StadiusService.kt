@@ -30,6 +30,7 @@ abstract class SuspendStadiusService {
     abstract suspend fun getSeasonById(id: String) : Season?
     abstract suspend fun getHub(id: String): Hub?
     abstract suspend fun login(username : String, password: String) : User?
+    abstract suspend fun getCurrentUser() : User?
     abstract suspend fun getFavorites(q: String) : MutableList<Favorite>?
     abstract suspend fun getShow(id: String, refresh : Boolean) : Show?
     abstract suspend fun search(q: String, type: String?) : SearchResult?

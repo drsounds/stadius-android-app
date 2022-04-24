@@ -50,6 +50,12 @@ fragment ShowNodeFragment on ShowNode {
 
 fragment FullShowNodeFragment on ShowNode {
     ...ShowNodeFragment,
+    season {
+        ...SeasonNodeFragment,
+        episodes {
+            ...EpisodeNodeFragment
+        }
+    }
     seasons {
         ...SeasonNodeFragment
     }

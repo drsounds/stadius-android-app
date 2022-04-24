@@ -18,8 +18,8 @@ import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
+import se.stadius.app.fragment.FullShowNodeFragment
 import se.stadius.app.models.Season
-import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.colorFromHTML
 
@@ -28,22 +28,13 @@ import se.stadius.app.utils.colorFromHTML
 @Composable
 fun ShowDetailsView(
     navController: NavController,
-    show: Show,
-    color: Color,
-    selectedSeasonId: String,
-    season: Season? = null,
-    isSaved: Boolean = false,
-    onRefreshClicked: () -> Unit,
-    onSeasonSelected : (String) -> Unit
+    show: FullShowNodeFragment,
+    onRefreshClicked: () -> Unit
 ) {
-
-    if (show.color != null) {
-    //    color = colorFromHTML(show.color!!)
-    }
     GenericView(
-        color = color,
+        color = colorFromHTML(show.showNodeFragment.genericNodeFragment.colorHex),
         height = 8f,
-        imageUrl = show.imageUrl,
+        imageUrl = show.showNodeFragment.genericNodeFragment.imageUrl,
         colorScheme = null,
         backgroundImageBlur = 30.dp
     ) {
@@ -64,16 +55,14 @@ fun ShowDetailsView(
 
 
                 GenericHeader(
-                    name = show.name,
-                    imageUrl = show.imageUrl
+                    name = show.showNodeFragment.genericNodeFragment.name,
+                    imageUrl = show.showNodeFragment.genericNodeFragment.imageUrl
                 )
             }
-            if (show.name != null) {
+            if (show.showNodeFragment.genericNodeFragment != null) {
                 AnimatedComponent(0) {
-
-
                     Text(
-                        show.name!!,
+                        show.showNodeFragment.genericNodeFragment.name!!,
                         modifier = Modifier.padding(13.dp),
                         fontSize=35.sp,
                         fontWeight = FontWeight.Bold
@@ -91,11 +80,10 @@ fun ShowDetailsView(
             }
                 AnimatedComponent(0) {
 
-                if (season != null) {
                     SeasonListView(
                         navController,
                         url = show.url!!,
-                        seasons = show.seasons,
+                        seasons = show.season,
                         episodes = season.episodes,
                         selectedSeasonId = selectedSeasonId,
                         onSeasonChange = { selectedSeasonId ->

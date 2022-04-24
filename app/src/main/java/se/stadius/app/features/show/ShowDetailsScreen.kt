@@ -1,5 +1,6 @@
 package se.stadius.app.features.show
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,46 +15,34 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.flow.map
+import se.stadius.app.GetShowByIdQuery
+import se.stadius.app.createStadiusService
 import se.stadius.app.ui.ShowDetailsView
 
+@SuppressLint("RememberReturnType")
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
-    model: ShowDetailsViewModel = viewModel()
+    id: String
 ) {
-    val status by model.status.observeAsState()
-    val show by model.show.observeAsState()
-    val color by model.color.observeAsState()
-    val selectedSeasonId by model.selectedSeasonId.observeAsState()
-    val isSaved by model.isSaved.observeAsState(false)
-    val season by model.season.observeAsState()
     val context = LocalContext.current
-    if (status == 200) {
-        if (show != null) {
-            ShowDetailsView(
-                navController,
-                season = season,
-                show = show!!,
-                color = color!!,
-                selectedSeasonId = selectedSeasonId!!,
-                isSaved = isSaved!!,
-                onSeasonSelected = {
-                    seasonId ->
-                    model.selectedSeasonId.value = seasonId
-                    model.loadSeasonById(seasonId, context)
-                },
-                onRefreshClicked = {
-                    model.loadShowById(show!!.id!!, true, context)
-                }
-            )
-        } else {
-            Box(modifier= Modifier.fillMaxSize(1f)) {
-                Text("An error occurred")
+    val show = remember {
+        createStadiusService(context).apolloClient.query(GetShowByIdQuery(id)).toFlow()
+            .map {
+              it.data?.show
+
+
             }
-        }
+    }.collectAsState(initial = null)
+    if (show.value != null) {
+        ShowDetailsView(
+            navController,
+            show = show.value!!.fullShowNodeFragment
+        )
     } else {
         Box(modifier= Modifier.fillMaxSize(1f)) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))

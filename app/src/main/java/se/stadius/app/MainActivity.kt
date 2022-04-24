@@ -37,6 +37,7 @@ import com.facebook.stetho.Stetho
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import retrofit2.Callback
+import se.skyloft.app.features.account.AccountScreen
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
@@ -44,6 +45,8 @@ import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
+import se.stadius.app.features.login.LoginMode
+import se.stadius.app.features.login.LoginScreen
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.MiniPlayerViewModel
 import se.stadius.app.features.player.PlayerScreen
@@ -62,6 +65,7 @@ import se.stadius.app.models.Results
 import se.stadius.app.service.SkyloftStadiusService
 import se.stadius.app.service.StadiusService
 import se.stadius.app.service.SuspendStadiusService
+import se.stadius.app.service.getSavedJSONWebToken
 import se.stadius.app.ui.screen.*
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
@@ -69,7 +73,7 @@ import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.utils.PaletteViewModel
 import kotlin.time.ExperimentalTime
 
-fun createStadiusService(context: Context) : SuspendStadiusService {
+fun createStadiusService(context: Context) : SkyloftStadiusService {
     return SkyloftStadiusService(context)
 }
 
@@ -161,6 +165,24 @@ val spiritViewModel = SpiritViewModel()
 @Composable
 fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     val context = LocalContext.current
+    val session = getSavedJSONWebToken(context)
+    if (session == null) {
+        NavHost(
+            navController = navController,
+            startDestination = /*"episode/{id}",*/"login",
+            modifier = Modifier
+//                .background(backgroundColor)
+                .fillMaxSize(1f)
+        ) {
+           composable("login") {
+               LoginScreen(
+                   navController,
+                   LoginMode.LOGIN
+               )
+           }
+        }
+        return
+    }
     Scaffold(
         bottomBar = {
             Column {
@@ -342,6 +364,13 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
                 PlayerScreen(navController, playerViewModel)
+            }
+            composable(
+                "account",
+            ) { navBackStackEntry ->
+                AccountScreen(
+                    navController = navController
+                )
             }
             composable(
                 "storylet/{url}",

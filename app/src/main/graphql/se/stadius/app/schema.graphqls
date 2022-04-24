@@ -3,6 +3,14 @@ schema {
   mutation: Mutation
 }
 
+type AddNodeToFavorites {
+  favorite: FavoriteNode
+}
+
+type AddNodeToPlaylist {
+  playlistEntry: PlaylistEntryNode
+}
+
 type ApplicationNode {
   id: String!
   name: String!
@@ -28,6 +36,9 @@ type BlockItemNode implements GenericNode {
   uri: String
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   block: BlockNode
 }
 
@@ -44,6 +55,9 @@ type BlockNode implements GenericNode {
   items: [BlockItemNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type BookNode {
@@ -79,11 +93,20 @@ type BookNode {
   type: String
 }
 
-type BroadcastNode {
-  broadcasted: DateTime!
+type BroadcastNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
   imageUrl: String
   headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  broadcasted: DateTime!
+  published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   episode: EpisodeNode
 }
 
@@ -99,32 +122,21 @@ type CategoryNode {
   contents: [ContentNode]
   shows: [ShowNode]
   episodes: [EpisodeNode]
+  creators: [CreatorNode]
+  publishers: [PublisherNode]
+  categories: [CategoryNode]
+  events: [EventNode]
 }
 
 type ChannelNode {
   id: String!
-  created: DateTime!
-  updated: DateTime!
-  deleted: DateTime
-  published: DateTime
-  unpublished: DateTime
   name: String!
   description: String
-  slug: String
   imageUrl: String
-  image: String
   headerImageUrl: String
-  headerImage: String
   colorHex: String!
-  popularity: Float!
-  streams: Float!
-  followers: Float!
-  consumers: Float!
-  consumes: Float!
   externalUrl: String
-  shows: [ShowNode!]!
-  episodes: [EpisodeNode!]!
-  broadcastSet: [BroadcastNode!]!
+  number: Int!
   type: String
   broadcasts: [BroadcastNode]
 }
@@ -140,6 +152,9 @@ type CityNode implements GenericNode {
   county: CountyNode
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type CommitmentNode {
@@ -185,6 +200,18 @@ type CommitmentTypeNode {
   type: String
 }
 
+interface ContainerCreatableNode {
+  id: ID!
+  node: GenericCreatableNode
+  type: String
+}
+
+interface ContainerNode {
+  id: ID!
+  node: GenericNode
+  type: String
+}
+
 type ContentNode implements GenericNode {
   id: ID!
   name: String
@@ -195,6 +222,9 @@ type ContentNode implements GenericNode {
   externalUrl: String
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   creators: [CreatorNode]
   enclosures: [EnclosureNode]
 }
@@ -212,6 +242,9 @@ type CountryNode implements GenericNode {
   counties: [CountyNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type CountyNode implements GenericNode {
@@ -226,6 +259,9 @@ type CountyNode implements GenericNode {
   cities: CityNode
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type CoverageNode implements GenericNode, CreatableNode {
@@ -238,8 +274,11 @@ type CoverageNode implements GenericNode, CreatableNode {
   externalUrl: String
   subType: CoverageSubType!
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
   contents: [ContentNode]
   outlet: OutletNode
 }
@@ -257,6 +296,10 @@ type CreatePlaylist {
   playlist: PlaylistNode
 }
 
+type CreateSearch {
+  search: LoggedSearchNode
+}
+
 type CreatorNode implements GenericNode {
   id: ID!
   name: String
@@ -267,6 +310,9 @@ type CreatorNode implements GenericNode {
   externalUrl: String
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   contents: [ContentNode]
   coverages: [CoverageNode]
   commitments: [CommitmentNode]
@@ -285,6 +331,9 @@ type CustomerNode implements GenericNode {
   externalUrl: String
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   projects: [ProjectNode]
 }
 
@@ -334,21 +383,25 @@ type EducationTypeNode {
   type: String
 }
 
-type EnclosureNode {
-  id: String!
+type EnclosureNode implements GenericNode {
+  id: ID!
   description: String
   imageUrl: String
   headerImageUrl: String
-  colorHex: String!
+  colorHex: String
   externalUrl: String
   url: String!
   name: String
   duration: Int!
   contentType: String!
+  published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
-type EpisodeNode implements GenericNode, CreatableNode {
+type EpisodeNode implements GenericNode, GenericCreatableNode, CreatableNode {
   id: ID!
   published: DateTime
   name: String
@@ -360,13 +413,69 @@ type EpisodeNode implements GenericNode, CreatableNode {
   number: Int!
   show: ShowNode
   enclosure: EnclosureNode
-  episodeType: String!
   segments: [SegmentNode]
-  creators: [CreatorNode]
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
   season: SeasonNode
   stories: [StoryNode]
   duration: Int
+  isSaved(spiritId: String): Boolean
+  isFavorite: Boolean
+}
+
+type EventNode implements CreatableNode, GenericCreatableNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  start: DateTime!
+  end: DateTime!
+  bookingUrl: String!
+  creators: [CreatorNode]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  enclosure: EnclosureNode
+  ticketTypes: [TicketTypeNode]
+  organizers: [OrganizationNode]
+  publishers: [PublisherNode]
+  isFavorite: Boolean
+}
+
+type FavoriteNode implements ContainerCreatableNode {
+  id: ID!
+  deleted: DateTime
+  nodeType: String
+  nodeId: String
+  spirit: SpiritNode
+  node: GenericCreatableNode
+  type: String
+  imageUrl: String
+  headerImageUrl: String
+}
+
+type FollowNode {
+  follower: FollowerNode
+}
+
+type FollowerNode implements ContainerNode {
+  id: ID!
+  deleted: DateTime
+  nodeType: String
+  nodeId: String
+  spirit: SpiritNode
+  node: GenericNode
+  type: String
+  imageUrl: String
+  headerImageUrl: String
 }
 
 type FrameworkNode {
@@ -380,6 +489,26 @@ type FrameworkNode {
   type: String
 }
 
+type GenerateSpirit {
+  spirit: SpiritNode
+}
+
+interface GenericCreatableNode {
+  id: ID!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
+  enclosure: EnclosureNode
+}
+
 interface GenericNode {
   id: ID!
   name: String
@@ -388,6 +517,10 @@ interface GenericNode {
   imageUrl: String
   headerImageUrl: String
   published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 scalar GenericScalar
@@ -403,13 +536,51 @@ type HubNode implements GenericNode {
   blocks: [BlockNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+}
+
+type LoggedSearchNode {
+  id: String!
+  q: String
+  searched: DateTime!
+  imageUrl: String
+  headerImageUrl: String
+  shows: [ShowNode]
+  episodes: [EpisodeNode]
+  publishers: [PublisherNode]
+  creators: [CreatorNode]
+  countries: [CountryNode]
+  counties: [CountyNode]
+  regions: [RegionNode]
 }
 
 type Mutation {
   tokenAuth(username: String!, password: String!): ObtainJSONWebToken
   verifyToken(token: String): Verify
   refreshToken(refreshToken: String): Refresh
-  createPlaylist(id: String, name: String): CreatePlaylist
+  updateNode(data: NodeInput!, id: String!, type: String!): UpdateNode
+  createPlaylist(description: String, name: String, spiritId: String): CreatePlaylist
+  generateSpirit(nonce: String!): GenerateSpirit
+  followNode(spiritId: String, uri: String!): FollowNode
+  unfollowNode(spiritId: String, uri: String!): UnfollowNode
+  addNodeToFavorites(spiritId: String, uri: String!): AddNodeToFavorites
+  addNodeToPlaylist(playlistId: String!, position: Int!, spiritId: String!, uri: String!): AddNodeToPlaylist
+  removeNodeFromFavorites(spiritId: String, uri: String!): RemoveNodeFromFavorites
+  removeNodeFromPlaylist(id: String!, spiritId: String): RemoveNodeFromPlaylist
+  reorderNodeInPlaylist(id: String!, position: Int!): ReorderNodeInPlaylist
+  toggleFollowNode(uri: String): ToggleFollowNode
+  toggleFavoriteNode(uri: String): ToggleFavoriteNode
+  registerStream(uri: String): RegisterStream
+  updateStream(duration: Int!, id: String!): UpdateStream
+  createSearch(q: String): CreateSearch
+  registerVisit(uri: String): RegisterVisit
+}
+
+input NodeInput {
+  name: String!
+  description: String!
 }
 
 type ObtainJSONWebToken {
@@ -441,6 +612,9 @@ type OutletNode implements GenericNode {
   externalUrl: String
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type PageNode implements GenericNode, CreatableNode {
@@ -453,79 +627,63 @@ type PageNode implements GenericNode, CreatableNode {
   externalUrl: String
   body: String!
   published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   creators: [CreatorNode]
-  type: String
 }
 
-type PlaylistEntryNode implements GenericNode {
+type PlaylistEntryNode implements GenericNode, ContainerCreatableNode {
   id: ID!
-  created: DateTime!
-  updated: DateTime!
   deleted: DateTime
-  published: DateTime
-  unpublished: DateTime
   name: String
   description: String
-  slug: String
   imageUrl: String
-  image: String
   headerImageUrl: String
-  headerImage: String
   colorHex: String
-  popularity: Float!
-  streams: Float!
-  followers: Float!
-  consumers: Float!
-  consumes: Float!
   externalUrl: String
-  nodeId: String!
-  nodeType: String!
-  nodeUri: String!
-  user: UserNode
-  added: DateTime!
+  nodeId: String
+  nodeType: String
+  number: Int!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  node: GenericCreatableNode
   playlist: PlaylistNode
-  type: String
-  node: [GenericNode]
 }
 
-type PlaylistNode implements GenericNode {
+type PlaylistNode implements GenericNode, GenericCreatableNode {
   id: ID!
-  created: DateTime!
-  updated: DateTime!
-  deleted: DateTime
-  published: DateTime
-  unpublished: DateTime
   name: String
   description: String
-  slug: String
   imageUrl: String
-  image: String
   headerImageUrl: String
-  headerImage: String
   colorHex: String
-  popularity: Float!
-  streams: Float!
-  followers: Float!
-  consumers: Float!
-  consumes: Float!
   externalUrl: String
-  creators: [CreatorNode!]!
-  categories: [CategoryNode!]!
-  user: UserNode
-  items: [PlaylistEntryNode]
+  entries: [PlaylistEntryNode]
+  published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
+  enclosure: EnclosureNode
 }
 
-type PostNode implements GenericNode {
+type PostNode implements ContainerNode {
   id: ID!
-  name: String
+  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
-  colorHex: String
+  colorHex: String!
   externalUrl: String
   body: String!
-  published: DateTime
+  posted: DateTime!
+  node: GenericNode
   type: String
 }
 
@@ -576,6 +734,11 @@ type PublisherNode implements GenericNode {
   shows: [ShowNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  episodes: [EpisodeNode]
+  events: [EventNode]
 }
 
 type Query {
@@ -586,6 +749,7 @@ type Query {
   apps: [ApplicationNode]
   customers: [CustomerNode]
   projects: [ProjectNode]
+  events: [EventNode]
   programmingLanguages: [ProgrammingLanguageNode]
   pages: [PageNode]
   books: [BookNode]
@@ -594,6 +758,7 @@ type Query {
   episodes: [EpisodeNode]
   channels: [BroadcastNode]
   playlists: [PlaylistNode]
+  categories: [CategoryNode]
   me: UserNode
   days: [StateNode]
   hub(id: String!): HubNode
@@ -614,13 +779,35 @@ type Query {
   post(id: String!): PostNode
   search(q: String!): SearchNode
   country(q: String!): CountryNode
+  spirit(id: String!): SpiritNode
   city(id: String!): CityNode
   county(id: String!): CityNode
   counties: [CountyNode]
+  station(id: String!): StationNode
+  stations: [StationNode]
+  event(id: String): EventNode
   regions: [RegionNode]
   cities: [CityNode]
   publishers: [PublisherNode]
   publisher(id: String!): PublisherNode
+  recording(id: String!): RecordingNode
+}
+
+type RecordingNode implements GenericCreatableNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
+  enclosure: EnclosureNode
 }
 
 type Refresh {
@@ -641,6 +828,29 @@ type RegionNode implements GenericNode {
   countries: [CountryNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+}
+
+type RegisterStream {
+  stream: StreamNode
+}
+
+type RegisterVisit {
+  visit: VisitNode
+}
+
+type RemoveNodeFromFavorites {
+  favorite: FavoriteNode
+}
+
+type RemoveNodeFromPlaylist {
+  playlistEntry: PlaylistEntryNode
+}
+
+type ReorderNodeInPlaylist {
+  playlistEntry: PlaylistEntryNode
 }
 
 type SearchNode {
@@ -666,8 +876,11 @@ type SeasonNode implements GenericNode, CreatableNode {
   show: ShowNode
   episodes: [EpisodeNode]
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
 }
 
 type SegmentNode implements GenericNode {
@@ -682,10 +895,13 @@ type SegmentNode implements GenericNode {
   duration: Int!
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   episode: SegmentNode
 }
 
-type ShowNode implements GenericNode, CreatableNode {
+type ShowNode implements GenericNode, GenericCreatableNode, CreatableNode {
   id: ID!
   name: String
   description: String
@@ -694,11 +910,27 @@ type ShowNode implements GenericNode, CreatableNode {
   colorHex: String
   externalUrl: String
   published: DateTime
-  creators: [CreatorNode]
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
+  enclosure: EnclosureNode
   seasons: [SeasonNode]
   episodes: [EpisodeNode]
   publisher: PublisherNode
+  season(id: String): SeasonNode
+  isFollowing(spiritId: String): Boolean
+}
+
+type SpiritNode {
+  id: String!
+  following: [FollowerNode]
+  favorites: [FavoriteNode]
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+  playlists: [PlaylistNode]
 }
 
 type StateNode {
@@ -714,6 +946,22 @@ type StateNode {
   type: String
 }
 
+type StationNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  channels: [ChannelNode]
+}
+
 type StoryNode implements GenericNode {
   id: ID!
   name: String
@@ -726,6 +974,9 @@ type StoryNode implements GenericNode {
   segments: [StorySegmentNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
   episode: EpisodeNode
 }
 
@@ -742,6 +993,9 @@ type StorySegmentNode implements GenericNode {
   objects: StorySegmentObjectNode
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type StorySegmentObjectItemNode implements GenericNode {
@@ -755,6 +1009,9 @@ type StorySegmentObjectItemNode implements GenericNode {
   storySegmentObject: StorySegmentObjectNode
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type StorySegmentObjectNode implements GenericNode {
@@ -770,6 +1027,18 @@ type StorySegmentObjectNode implements GenericNode {
   items: [StorySegmentObjectItemNode]
   published: DateTime
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+}
+
+type StreamNode implements ContainerNode {
+  id: ID!
+  streamed: DateTime!
+  node: GenericNode
+  type: String
+  imageUrl: String
+  headerImageUrl: String
 }
 
 type TeamNode {
@@ -797,6 +1066,43 @@ type TeamNode {
   creators: [CreatorNode]
 }
 
+type TicketTypeNode implements GenericNode {
+  id: ID!
+  name: String
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  price: Float!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  event: EventNode
+}
+
+type ToggleFavoriteNode {
+  favorite: FavoriteNode
+}
+
+type ToggleFollowNode {
+  follower: FollowerNode
+}
+
+type UnfollowNode {
+  follower: FollowerNode
+}
+
+type UpdateNode {
+  node: GenericNode
+}
+
+type UpdateStream {
+  stream: StreamNode
+}
+
 type UserNode {
   id: ID!
   password: String!
@@ -809,13 +1115,32 @@ type UserNode {
   isStaff: Boolean!
   isActive: Boolean!
   dateJoined: DateTime!
+  visits: [VisitNode!]!
+  searches: [LoggedSearchNode!]!
   teams: [TeamNode]
   playlistSet: [PlaylistNode!]!
   playlistentrySet: [PlaylistEntryNode!]!
   states: [StateNode!]!
+  streams: [StreamNode]
+  posts: [PostNode!]!
+  followerSet: [FollowerNode!]!
+  favoriteSet: [FavoriteNode!]!
   playlists: [PlaylistNode]
+  shows: [FollowerNode]
+  episodes: [FavoriteNode]
+  type: String
+  newsFeed: [PostNode]
 }
 
 type Verify {
   payload: GenericScalar!
+}
+
+type VisitNode implements ContainerNode {
+  id: ID!
+  visited: DateTime!
+  node: GenericNode
+  type: String
+  imageUrl: String
+  headerImageUrl: String
 }
