@@ -375,6 +375,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+
+
     override suspend fun getEnclosure(id: String): Enclosure? {
         val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
         Log.v("enclosureId", id)
@@ -390,6 +392,16 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
                 favorites.add(favorite)
             }
             favorites
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment? {
+        return try {
+            val createSegmentResult = apolloClient.mutation(CreateSegmentMutation(episodeId, pos.toInt(), duration.toInt(), name)).execute().data!!
+            val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentNodeFragment)
+            segment
         } catch (e: Exception) {
             null
         }

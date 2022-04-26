@@ -300,6 +300,10 @@ type CreateSearch {
   search: LoggedSearchNode
 }
 
+type CreateSegment {
+  segment: SegmentNode
+}
+
 type CreatorNode implements GenericNode {
   id: ID!
   name: String
@@ -576,6 +580,7 @@ type Mutation {
   updateStream(duration: Int!, id: String!): UpdateStream
   createSearch(q: String): CreateSearch
   registerVisit(uri: String): RegisterVisit
+  createSegment(duration: Int!, episodeId: String!, name: String!, position: Int!): CreateSegment
 }
 
 input NodeInput {
@@ -663,6 +668,7 @@ type PlaylistNode implements GenericNode, GenericCreatableNode {
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  parent: [PlaylistNode]
   entries: [PlaylistEntryNode]
   published: DateTime
   type: String
@@ -671,6 +677,7 @@ type PlaylistNode implements GenericNode, GenericCreatableNode {
   belongsTo: GenericNode
   creators: [CreatorNode]
   enclosure: EnclosureNode
+  playlists: [PlaylistNode]
 }
 
 type PostNode implements ContainerNode {
@@ -1117,6 +1124,7 @@ type UserNode {
   dateJoined: DateTime!
   visits: [VisitNode!]!
   searches: [LoggedSearchNode!]!
+  segments: [SegmentNode!]!
   teams: [TeamNode]
   playlistSet: [PlaylistNode!]!
   playlistentrySet: [PlaylistEntryNode!]!

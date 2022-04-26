@@ -32,4 +32,6 @@
     <string name="follow">Follow</string>
     <string name="saved">Saved</string>
     <string name="save">Save</string>
+    <string name="create_segment">Create segment</string>
+    <string name="segment_name">Segment name</string>
 </resources>

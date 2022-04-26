@@ -121,6 +121,7 @@ fragment RegionNodeFragment on RegionNode {
     ...GenericNodeFragment
 }
 
+
 fragment EpisodeNodeFragment on EpisodeNode {
     ...GenericNodeFragment,
     published,
@@ -281,6 +282,19 @@ mutation toggleFavoriteNode($uri: String!) {
     toggleFavoriteNode(uri: $uri) {
         favorite {
             ...FavoriteNodeFragment
+        }
+    }
+}
+
+mutation createSegment($episodeId: String!, $position: Int!, $duration: Int!, $name: String!) {
+    createSegment(
+        episodeId: $episodeId,
+        position: $position,
+        duration: $duration,
+        name: $name
+    ) {
+        segment {
+            ...SegmentNodeFragment
         }
     }
 }

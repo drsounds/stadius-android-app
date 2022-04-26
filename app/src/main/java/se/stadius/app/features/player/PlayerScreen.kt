@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -45,6 +46,7 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
     val color by model.color.observeAsState(Color.Transparent)
     val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
+    val context = LocalContext.current
     if (item != null && color != null) {
         PlayerView(
             navController,
@@ -73,6 +75,10 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
                     miniPlayerViewModel.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                     miniPlayerViewModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
+            },
+            onCreateSegmentClicked = {
+                pos, duration, name ->
+                model.createSegment(pos,duration, name, context)
             }
         )
     } else {

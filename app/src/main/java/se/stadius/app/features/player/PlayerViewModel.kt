@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import se.stadius.app.createStadiusService
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.PlayerItem
 import se.stadius.app.models.Segment
@@ -122,8 +124,37 @@ class PlayerViewModel : ViewModel() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.load(playerItem)
         }
-
     }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun createSegment(position: Long, duration: Long, name: String, context: Context) {
+        if (this.playerItem.value != null) {
+            val playerItem = this.playerItem.value!!
+            val segments = playerItem.uri.split(":")
+            if (segments[1] == "episode") {
+                val episodeId = segments[2]
+                viewModelScope.launch {
+                    val stadiusService = createStadiusService(context)
+                    val segment = stadiusService.createSegmentFromPosition(
+                        episodeId,
+                        name,
+                        position,
+                        duration
+                    )
+                    if (segment != null) {
+                        GlobalScope.launch(Dispatchers.Main) {
+                            playerItem.segments.add(segment)
+                            playerItem.segments.sortBy {
+                                it -> it.position
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
     fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
         var imageUrl = track!!.episode!!.imageUrl
         if (imageUrl == null) {

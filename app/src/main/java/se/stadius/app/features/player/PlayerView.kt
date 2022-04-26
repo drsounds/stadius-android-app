@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,7 @@ fun PlayerView(
     foreColor: Color,
     onTogglePlayPause : () -> Unit,
     onSeeked : (Long) -> Unit,
+    onCreateSegmentClicked: (Long, Long, String) -> Unit,
     onSkipBack15 : () -> Unit,
     onSkipForward15 : () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
@@ -72,6 +74,7 @@ fun PlayerView(
     var seekPosition by mutableStateOf(0.0f)
     var isSeeking by mutableStateOf(false)
     val segments = item.segments
+    val segmentName = remember { mutableStateOf("") }
 
     GenericView(
         color = color,
@@ -112,7 +115,9 @@ fun PlayerView(
                     if (item.imageUrl != null) {
                         WebImage(
                             item.imageUrl,
-                            modifier=Modifier.fillMaxWidth(0.3f).aspectRatio(1f/1f),
+                            modifier= Modifier
+                                .fillMaxWidth(0.3f)
+                                .aspectRatio(1f / 1f),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     onVibrantPaletteReceived(colors)
@@ -124,25 +129,29 @@ fun PlayerView(
             }
             Row(
                 horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(horizontal=13.dp).clickable {
-                    navigateStadiusUri(
-                        navController,
-                        item.uri,
-                        context
-                    )
-                }
-            ) {
-                Text(
-                    item.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    modifier = Modifier.padding(3.dp).clickable {
+                modifier= Modifier
+                    .padding(horizontal = 13.dp)
+                    .clickable {
                         navigateStadiusUri(
                             navController,
                             item.uri,
                             context
                         )
-                    },
+                    }
+            ) {
+                Text(
+                    item.name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    modifier = Modifier
+                        .padding(3.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                item.uri,
+                                context
+                            )
+                        },
                     color = foreColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -160,14 +169,16 @@ fun PlayerView(
             ) {
                     Text(
                         item.contextName,
-                        modifier = Modifier.padding(3.dp).clickable {
-                            Log.v("contextUri", item.contextUri)
-                            navigateStadiusUri(
-                                navController,
-                                item.contextUri,
-                                context
-                            )
-                        },
+                        modifier = Modifier
+                            .padding(3.dp)
+                            .clickable {
+                                Log.v("contextUri", item.contextUri)
+                                navigateStadiusUri(
+                                    navController,
+                                    item.contextUri,
+                                    context
+                                )
+                            },
                         color=foreColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -197,6 +208,7 @@ fun PlayerView(
                     }
                 }
             }
+
             var pos : Float = 0.0f
             if (duration > 0 && position > 0) {
                 pos = position.toFloat()
@@ -226,17 +238,33 @@ fun PlayerView(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(horizontal=50.dp)
+                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
+            ) {
+                TextField(
+                    value = segmentName.value,
+                    onValueChange = { value: String ->
+                        segmentName.value = value
+                    },
+                    placeholder = { Text(stringResource(R.string.segment_name)) },
+                    modifier = Modifier.fillMaxWidth(0.8f)
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
+            ) {
+                Button(onClick = {
+                    onCreateSegmentClicked(pos.toLong(), 1, segmentName.value)
+                }) {
+                    Text(stringResource(R.string.create_segment))
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
 
             ) {
-                var pos : Float = 0.0f
-                if (duration > 0 && position > 0) {
-                    pos = position.toFloat()
-                    if (isSeeking) {
-                        pos = seekPosition.toFloat()
-                    }
-                }
+
                 if (pos >= 0 && duration >= 0) {
                     Text(
                         formatDuration(position),
