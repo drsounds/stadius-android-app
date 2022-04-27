@@ -130,7 +130,7 @@ class PlayerViewModel : ViewModel() {
     fun createSegment(position: Long, duration: Long, name: String, context: Context) {
         if (this.playerItem.value != null) {
             val playerItem = this.playerItem.value!!
-            val segments = playerItem.uri.split(":")
+            val segments = playerItem.uri!!.split(":")
             if (segments[1] == "episode") {
                 val episodeId = segments[2]
                 viewModelScope.launch {
@@ -158,20 +158,21 @@ class PlayerViewModel : ViewModel() {
     fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
         var imageUrl = track!!.episode!!.imageUrl
         if (imageUrl == null) {
-            imageUrl = track!!.episode!!.season!!.show.imageUrl
+            imageUrl = track.episode!!.season!!.show!!.imageUrl
         }
-        this.playerItem.value = PlayerItem(
-            name = track.episode!!.name!!,
-            authorName = "",
-            authorUri = "",
-            uri = track.episode!!.uri!!,
-            contextName =  track.episode!!.season!!.show.name!!,
-            contextUri =  track.episode!!.season!!.show.uri!!,
-            imageUrl = imageUrl!!,
-            mediaUrl = track.url!!,
-            mediaContentType = track.contentType,
-            segments = segments
-        )
+        this.playerItem.value = PlayerItem()
+        this.playerItem.value?.apply {
+            name = track.episode!!.name
+            authorName = ""
+            authorUri = ""
+            uri = track.episode!!.uri!!
+            contextName = track.episode!!.season!!.show!!.name
+            contextUri = track.episode!!.season!!.show!!.uri!!
+            this.imageUrl = imageUrl!!
+            mediaUrl = track.url!!
+            mediaContentType = track.contentType
+            this.segments = segments
+        }
 
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context

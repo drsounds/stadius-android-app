@@ -21,26 +21,27 @@ fun SegmentView(
     navController: NavController,
     segment: Segment,
     theme: String = "dark",
-    color: String? = "#ffffff",
+    colorHex: String = "#ffffff",
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {
-    val storyletObject = StoryletObject(
-        name=segment.name,
-        description = segment.description,
-        canvasObject = segment.canvasObject,
-        imageUrl = segment.imageUrl,
-        colorScheme = null,
-        theme = theme,
-        type = segment.segmentType!!,
-        colorHex = color,
+    val storyletObject = StoryletObject()
+    storyletObject.apply {
+        name = segment.name
+        description = segment.description
+        canvasObject = segment.canvasObject
+        imageUrl = segment.imageUrl
+        colorScheme = null
+        this.theme = theme
+        type = segment.segmentType
+        this.colorHex = colorHex
         url = ""
-    )
+    }
     Box(
         modifier = modifier
     ) {
         when {
-            segment.segmentType!! == "canvas" -> {
+            segment.segmentType == "canvas" -> {
                 CanvasStoryletObjectView(
                     navController = navController,
                     storyletObject = storyletObject,
@@ -50,7 +51,7 @@ fun SegmentView(
                     }
                 )
             }
-            segment.segmentType!! == "html5" -> {
+            segment.segmentType == "html5" -> {
                 HTML5StoryletObjectView(
                     navController,
                     storyletObject = storyletObject,
