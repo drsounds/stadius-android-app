@@ -34,4 +34,5 @@
     <string name="save">Save</string>
     <string name="create_segment">Create segment</string>
     <string name="segment_name">Segment name</string>
+    <string name="play_latest">Play latest</string>
 </resources>

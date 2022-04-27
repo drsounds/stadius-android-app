@@ -73,7 +73,7 @@ fun GenericView(
                 modifier = Modifier
 
                     .height(800.dp)
-                    .graphicsLayer { alpha = 0.70F }
+                    .graphicsLayer { alpha = 0.30F }
                     .drawWithContent {
                         if (imageUrl != null) {
                             val colors = listOf(Color.Black, Color.Transparent)

@@ -1,6 +1,7 @@
 package se.stadius.app.ui
 
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.IconButton
@@ -9,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +25,7 @@ import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.navigateStadiusUri
 
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
@@ -36,8 +39,10 @@ fun ShowDetailsView(
     isSaved: Boolean = false,
     onRefreshClicked: () -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
-    onSeasonSelected : (String) -> Unit
+    onSeasonSelected : (String) -> Unit,
+    onPlayButtonClicked: () -> Unit
 ) {
+    val context = LocalContext.current
     GenericView(
         color = color,
         height = 8f,
@@ -62,6 +67,7 @@ fun ShowDetailsView(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
+
             AnimatedComponent(0) {
 
 
@@ -72,34 +78,50 @@ fun ShowDetailsView(
             }
 
             AnimatedComponent(0) {
-                FollowButton(
-                    uri = "stadius:show:${show.id}",
-                    defaultIsFollowing = show.isFollowing
+                PrimaryButton(
+                    label = stringResource(R.string.play_latest),
+                    onClick = {
+                        onPlayButtonClicked()
+                    },
+                    modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
                 )
             }
-            if (show.name != null) {
-                AnimatedComponent(0) {
 
+            AnimatedComponent(0) {
+                Text(
+                    show.name!!,
+                    modifier = Modifier
+                        .padding(13.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                show.uri!!,
+                                context
+                            )
+                        },
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
 
-                    Text(
-                        show.name!!,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize=35.sp,
-                        fontWeight = FontWeight.Bold
+            AnimatedComponent(0) {
+                Text(
+                    show.description!!,
+                    color = Color(1f, 1f, 1f, 0.8f),
+                    modifier = Modifier.padding(13.dp)
+                )
+            }
+            AnimatedComponent(0) {
+                Row(
+                    modifier=Modifier.padding(13.dp)
+                ) {
+                    FollowButton(
+                        uri = "stadius:show:${show.id}",
+                        defaultIsFollowing = show.isFollowing
                     )
                 }
             }
             AnimatedComponent(0) {
-
-
-                Text(
-                    stringResource(R.string.description),
-                    modifier = Modifier.padding(13.dp),
-                    color = Color(1f, 1f, 1f, 0.5f)
-                )
-            }
-                AnimatedComponent(0) {
-
                 if (season != null) {
                     SeasonListView(
                         navController,

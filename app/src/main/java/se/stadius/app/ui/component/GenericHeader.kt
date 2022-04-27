@@ -32,7 +32,7 @@ fun GenericHeader(
                         colors ->
                         onVibrantColorPaletteGenerated(colors)
                     },
-                    modifier = Modifier.shadow(20.dp).clip(RoundedCornerShape(0.dp))
+                    modifier = Modifier.shadow(20.dp).clip(RoundedCornerShape(0.dp)).aspectRatio(16f/9f)
                 )
             }
         } else {

@@ -133,20 +133,6 @@ fun EpisodeDetailsView(
                 }
             }
 
-
-            if (episode.name != null) {
-                AnimatedComponent(0) {
-                    Row {
-                        Text(
-                            episode.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
-            }
-
             if (show.name != null) {
                 AnimatedComponent(0) {
                     Text(
@@ -160,8 +146,21 @@ fun EpisodeDetailsView(
                                     context
                                 )
                             },
-                        fontSize = 18.sp
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold
                     )
+                }
+            }
+
+            if (episode.name != null) {
+                AnimatedComponent(0) {
+                    Row {
+                        Text(
+                            episode.name!!,
+                            modifier = Modifier.padding(13.dp),
+                            fontSize = 18.sp
+                        )
+                    }
                 }
             }
 

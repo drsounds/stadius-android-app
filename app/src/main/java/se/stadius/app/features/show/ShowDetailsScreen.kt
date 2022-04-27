@@ -1,5 +1,7 @@
 package se.stadius.app.features.show
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +18,10 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.ui.ShowDetailsView
+import java.util.*
 
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
@@ -24,7 +29,8 @@ import se.stadius.app.ui.ShowDetailsView
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
-    model: ShowDetailsViewModel = viewModel()
+    model: ShowDetailsViewModel = viewModel(),
+    playerViewModel : PlayerViewModel = viewModel()
 ) {
     val status by model.status.observeAsState()
     val show by model.show.observeAsState()
@@ -49,6 +55,42 @@ fun ShowDetailsScreen(
                 },
                 onRefreshClicked = {
                     model.loadShowById(show!!.id, true, context)
+                },
+                onPlayButtonClicked = {
+                    if (model.season.value!!.episodes.count() > 0) {
+                        val latestEpisode = model.season.value!!.episodes.first()
+                        if (latestEpisode.enclosures.count() > 0) {
+                            val enclosure = latestEpisode.enclosures[0]
+                            val enclosureUrl = enclosure.url!!
+                            val contentType = enclosure.contentType
+
+                            when {
+                                contentType.startsWith("audio/") -> {
+
+                                    playerViewModel.playTrack(enclosure, 0, latestEpisode.segments, context)
+                                    navController.navigate("player")
+                                }
+                                contentType.startsWith("video/") -> {
+                                    val i = Intent(context, VideoPlayerActivity::class.java)
+                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
+                                    context.startActivity(i)
+                                }
+                                enclosureUrl.endsWith(".json") -> {
+                                    navController.navigate(
+                                        "storylet/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+
+                                }
+                                else -> {
+                                    navController.navigate(
+                                        "enclosure/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+                                }
+                            }
+                        }
+                    }
                 },
                 onVibrantColorPaletteGenerated = {
                         colors : Palette? ->
