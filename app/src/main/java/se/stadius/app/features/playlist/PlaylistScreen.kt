@@ -35,28 +35,25 @@ import kotlin.time.ExperimentalTime
 @Composable
 fun PlaylistScreen(
     navController: NavController,
-    model : EpisodeDetailsViewModel = viewModel(),
-    playerViewModel: PlayerViewModel = viewModel(),
-    model : PlaylistViewModel = viewModel()
+    model : PlaylistViewModel = viewModel(),
+    playerViewModel: PlayerViewModel = viewModel()
 ) {
     val playlist by model.playlist.observeAsState()
     val context = LocalContext.current
-    if (episode != null) {
-        if (status == 200) {
-            if (episode != null && show != null) {
-                PlaylistView(
-                    navController,
-                    playlist=playlist
-                )
-            } else {
-                Box(modifier= Modifier.fillMaxSize(1f)) {
-                    Text("Error")
-                }
+    if (playlist != null) {
+        PlaylistView(
+            navController,
+                playlist=playlist!!,
+             onPlayButtonClicked = {
+
+             },
+            onVibrantColorPaletteGenerated = {
+                palette ->
             }
-        } else {
-            Box(modifier= Modifier.fillMaxSize(1f)) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
+        )
+    } else {
+        Box(modifier= Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
     }
 }

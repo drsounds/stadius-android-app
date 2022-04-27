@@ -39,21 +39,7 @@ class SearchViewModel : ViewModel() {
                             objectTypes.add("show")
                         }
                         objects.add(
-                            Node(
-                                uri="stadius:show:${show.id}",
-                                name=show.name,
-                                type="show",
-                                id = show.id,
-                                duration = 0,
-                                description = show.description,
-                                imageUrl = show.imageUrl,
-                                position = 0,
-                                number = 0,
-                                episodeId = show.id,
-                                parentId = null,
-                                seasonId = null,
-                                showId = null
-                            )
+                            show
                         )
                     }
                     for (episode in result.episodes) {
@@ -61,21 +47,7 @@ class SearchViewModel : ViewModel() {
                             objectTypes.add("episode")
                         }
                         objects.add(
-                            Node(
-                                uri="stadius:episode:${episode.id}",
-                                name=episode.name,
-                                type="episode",
-                                id = episode.id,
-                                duration = 0,
-                                description = episode.description,
-                                imageUrl = episode.imageUrl,
-                                position = 0,
-                                number = 0,
-                                episodeId = episode.id,
-                                parentId = null,
-                                seasonId = null,
-                                showId = null
-                            )
+                            episode
                         )
                     }
                     nodes.value = objects

@@ -1,10 +1,7 @@
 package se.stadius.app.models
 
-data class Enclosure(
-    var id: String?,
-    var name : String?,
-    var contentType : String?,
-    var url: String?,
-    var episode: Episode?,
-    var license: License?
-)
+class Enclosure : Node() {
+    var contentType : String = ""
+    var episode: Episode? = null
+    var license: License? = null
+}

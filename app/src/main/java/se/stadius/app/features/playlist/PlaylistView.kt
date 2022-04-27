@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import java.util.Base64
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -37,8 +39,10 @@ import kotlin.time.ExperimentalTime
 fun PlaylistView(
     navController : NavController,
     playlist: Playlist,
-
+    onPlayButtonClicked: () -> Unit,
+    onVibrantColorPaletteGenerated: (Palette?) -> Unit
 ) {
+    val verticalScrollState = rememberScrollState()
     val context = LocalContext.current
     GenericView(
         color = playlist.color,
@@ -50,46 +54,6 @@ fun PlaylistView(
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
-        Row(
-            modifier=Modifier.height(80.dp)
-        ) {
-            IconButton(
-                onClick = {
-                    onRefreshClicked()
-                },
-                modifier=Modifier.padding(13.dp)
-            ) {
-
-                if (isSaved) {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_refresh),
-                        "refresh",
-                        modifier = Modifier.size(128.dp)
-                    )
-                }
-            }
-            /*IconButton(
-                onClick = {
-                    onSaveEpisodeClick()
-                },
-                modifier=Modifier.padding(13.dp)
-            ) {
-
-                if (isSaved) {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_heart_fill),
-                        "heart_fill",
-                        modifier = Modifier.size(128.dp)
-                    )
-                } else {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_heart),
-                        "heart_fill",
-                        modifier = Modifier.size(128.dp)
-                    )
-                }
-            }*/
-        }
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -97,7 +61,7 @@ fun PlaylistView(
             AnimatedComponent(0) {
                 GenericHeader(
                     name = null,
-                    imageUrl = episode.imageUrl,
+                    imageUrl = playlist.imageUrl,
                     onVibrantColorPaletteGenerated = { colors ->
                         onVibrantColorPaletteGenerated(colors)
                     }
@@ -111,7 +75,7 @@ fun PlaylistView(
                     PrimaryButton(
                         label = stringResource(R.string.play),
                         onClick = {
-                            onPlayButtonClicked(episode, 0)
+                            onPlayButtonClicked()
                         },
 
                         modifier = Modifier.fillMaxWidth(1f)
@@ -124,52 +88,27 @@ fun PlaylistView(
             ) {
                 AnimatedComponent(0) {
                     FavoriteButton(
-                        uri = "stadius:episode:${episode.id}",
-                        defaultIsFavorite = episode.isFavorite
+                        uri = "stadius:playlist:${playlist.id}",
+                        defaultIsFavorite = playlist.isFavorite
                     )
                 }
             }
 
-            if (episode.name != null) {
-                AnimatedComponent(0) {
-                    Row {
-                        Text(
-                            episode.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
-            }
-
-            if (show.name != null) {
-                AnimatedComponent(0) {
+             AnimatedComponent(0) {
+                Row {
                     Text(
-                        show.name!!,
-                        modifier = Modifier
-                            .padding(13.dp)
-                            .clickable {
-                                navigateStadiusUri(
-                                    navController,
-                                    show.uri!!,
-                                    context
-                                )
-                            },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black
+                        playlist.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold
                     )
                 }
             }
-
-
-            if (episode.description != null) {
-                AnimatedComponent(0) {
-                    HtmlText(html = episode.description!!,
-                        color = Color(1f, 1f, 1f, 0.9f),
-                        modifier = Modifier.padding(13.dp)
-                    )
-                }
+            AnimatedComponent(0) {
+                HtmlText(html = playlist.description,
+                    color = Color(1f, 1f, 1f, 0.9f),
+                    modifier = Modifier.padding(13.dp)
+                )
             }
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
@@ -179,53 +118,38 @@ fun PlaylistView(
                             modifier = Modifier.padding(0.dp),
                             color = Color(1f, 1f, 1f, 0.4f)
                         )
-                        DateDisplay(date = episode.published)
+                        DateDisplay(date = playlist.published)
                     }
                 }
             }
-            val segments = episode.segments
-            if (segments != null && segments.count() > 0) {
-                Divider()
-                Text("Segments", modifier=Modifier.padding(13.dp))
-                for(segment in segments) {
-                    var foreColor = Color.White
-                    if (position >= segment.position && position <= segment.position + segment.duration) {
-                        foreColor = Color.Green
-
-
+            Column(
+                modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
+            ) {
+                for (playlistEntry in playlist.items) {
+                    if (playlistEntry.node != null) {
+                        val node = playlistEntry.node!!
+                        ItemRow(
+                            navController = navController,
+                            name = node.name,
+                            description = node.description,
+                            uri = node.uri!!,
+                            imageUrl = node.imageUrl,
+                            position = 0,
+                            duration = 0,
+                            type = node.type,
+                            url = "",
+                            creators = node.creators,
+                            collection = node.collection,
+                            playlist = null,
+                            published = null,
+                            id = node.id,
+                            showUrl = "",
+                            isExpanded = true
+                        )
                     }
-                    var currentPosition = position - segment.position
-                    SegmentRow(
-                        navController = navController,
-                        name = segment.name,
-                        imageUrl = segment.imageUrl,
-                        color = foreColor,
-                        description = segment.description,
-                        position = segment.position,
-                        currentPosition = currentPosition,
-                        duration = segment.duration,
-                        id = segment.id,
-                        onClick = {
-                                position ->
-
-                        }
-                    )
                 }
+                Spacer(modifier = Modifier.height(100.dp))
             }
-
-            if (season != null) {
-                SeasonListView(
-                    navController,
-                    url = show.url!!,
-                    seasons = show.seasons,
-                    episodes = season.episodes,
-                    selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = { sId ->
-                        onSeasonIdSelected(sId)
-                    }
-                )
-            }
-            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

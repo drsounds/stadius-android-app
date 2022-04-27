@@ -42,7 +42,9 @@ import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
+import se.stadius.app.features.episode.EpisodeDetailsScreen
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import se.stadius.app.features.episode.PlaylistViewModel
 import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.login.LoginMode
@@ -51,6 +53,7 @@ import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.MiniPlayerViewModel
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.playlist.PlaylistScreen
 import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
@@ -146,6 +149,7 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 var miniPlayerViewModel : MiniPlayerViewModel = MiniPlayerViewModel()
 var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
+var playlistViewModel = PlaylistViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
 var browseViewModel = BrowseViewModel()
@@ -355,6 +359,27 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 EpisodeDetailsScreen(
                     navController = navController,
                     model = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "playlist/{id}",
+                arguments = listOf(
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    playlistViewModel.loadPlaylistById(id, context)
+                }
+                PlaylistScreen(
+                    navController = navController,
+                    model = playlistViewModel,
                     playerViewModel = playerViewModel
                 )
             }

@@ -28,10 +28,10 @@ class FavoriteButtonViewModel : ViewModel() {
     fun toggleFavoriteNode(uri : String, context: Context) {
         val stadiusService = createStadiusService(context)
         viewModelScope.launch {
-            val favoriteer = stadiusService.toggleFavoriteNode(uri)
-            if (favoriteer != null) {
+            val favorite = stadiusService.toggleFavoriteNode(uri)
+            if (favorite != null) {
                 GlobalScope.launch(Dispatchers.Main) {
-                    isFavorite.value = favoriteer.deleted != null
+                    isFavorite.value = favorite.deleted != null
                 }
             }
         }

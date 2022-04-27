@@ -1,44 +1,39 @@
 package se.stadius.app.models
 
+import java.util.Date
+import androidx.compose.ui.graphics.Color
 import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import se.stadius.app.utils.colorFromHTML
 
-@Entity(tableName = "nodes")
-data class Node(
-    @PrimaryKey
-    @ColumnInfo(name  = "id")
-    val id : String? = "",
-    @ColumnInfo(name  = "uri")
-    var uri : String? = "",
-    @ColumnInfo(name = "type")
-    var type : String? = "",
-    @ColumnInfo(name = "name")
-    var name : String? = "",
-    @ColumnInfo(name = "description")
-    var description : String?,
-    @ColumnInfo(name = "imageUrl")
-    var imageUrl : String? = "",
-    /* @ColumnInfo(name = "pubDate")
-     var pubDate : Date,
-     @ColumnInfo(name = "added")
-     var added: Date,*/
-    @ColumnInfo(name = "number")
-    var number: Int = 0,
-    @ColumnInfo(name = "parentId")
-    var parentId : String? = "",
-    @ColumnInfo(name = "position")
-    var position : Long = 0L,
-    @ColumnInfo(name = "episodeId")
-    var episodeId : String? = "",
-    @ColumnInfo(name = "SeasonId")
-    var seasonId : String? = "",
-    @ColumnInfo(name = "showId")
-    var showId : String? = "",
-    @ColumnInfo(name = "duration")
-    var duration : Long = 0
-) {
+open class Node : BaseNode() {
+    var colorScheme: ColorScheme? = null
+    private var _uri : String? = null
+    var type : String = ""
+    var colorHex: String = "#888888"
+    var name : String = ""
+    var description : String = ""
+    var imageUrl : String? = null
+    var showId : String? = null
+    val color : Color
+        get() : Color {
+            return colorFromHTML(colorHex)
+        }
+    var url : String? = null
+    var externalUrl : String? = null
+    var uri : String?
+        get() : String? {
+            if (_uri != null) {
+                return _uri;
+            } else {
+                return "stadius:${type}:${id}"
+            }
+        }
+        set(value) {
+            _uri = value
+        }
+    var published: Date? = null
+    var isFavorite: Boolean = false
     var collection : Node? = null
-    var creators : MutableList<Node> = mutableListOf()
-
-    }
+    var belongsTo: Node? = null
+    var creators : MutableList<Creator> = mutableListOf()
+}

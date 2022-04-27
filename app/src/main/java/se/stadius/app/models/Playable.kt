@@ -1,9 +1,10 @@
 package se.stadius.app.models
 
-data class Playable(
-    var name : String? = null,
-    var url : String? = null,
-    var duration: Int = 0
-) {
-
+open class Playable : Node() {
+    var enclosure: Enclosure? = null
+    var enclosures: MutableList<Enclosure> = mutableListOf()
+    var isSaved : Boolean = false
+    var number: Int = 0
+    var position : Long = 0L
+    var duration : Long = 0L
 }

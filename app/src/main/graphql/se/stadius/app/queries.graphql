@@ -246,27 +246,27 @@ query getFollowingShows {
     }
 }
 
-fragment PlaylistEntryNode on PlaylistEntryNode {
+fragment ContainerNodeFragment on ContainerNode {
     id,
-    nodeId,
-    nodeType,
-    type,
     node {
-        id,
-        name
+        ...GenericNodeFragment
+    }
+}
+
+fragment FullPlaylistNodeFragment on PlaylistNode {
+    ...GenericNodeFragment,
+    entries {
+        ...PlaylistEntryNodeFragment
     }
 }
 
 fragment PlaylistNodeFragment on PlaylistNode {
-    ...GenericNodeFragment,
-    entries {
-        ...PlaylistEntryNode
-    }
+    ...GenericNodeFragment
 }
 
 query getPlaylistById($id: String!) {
     playlist(id: $id) {
-        ...PlaylistNodeFragment
+        ...FullPlaylistNodeFragment
     }
 }
 
@@ -280,10 +280,28 @@ mutation login($username: String!, $password: String!) {
 }
 
 fragment FollowerNodeFragment on FollowerNode {
+    ...ContainerNodeFragment
+}
+
+fragment PlaylistEntryNodeFragment on PlaylistEntryNode {
     id,
-    deleted,
+    name,
+    type,
     node {
-        ...GenericNodeFragment
+        id,
+        name,
+        creators {
+            id,
+            name,
+            type
+        },
+        colorHex,
+        type,
+        imageUrl,
+        belongsTo {
+            id,
+            name
+        }
     }
 }
 

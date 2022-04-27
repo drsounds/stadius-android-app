@@ -1,10 +1,8 @@
 package se.stadius.app.models
 
-import androidx.room.ColumnInfo
-import androidx.room.PrimaryKey
+import java.util.Date
 
 open class BaseNode {
-    @PrimaryKey
-    @ColumnInfo(name  = "id")
-    var id: String = ""
+  var id: String = ""
+  var deleted: Date? = null
 }

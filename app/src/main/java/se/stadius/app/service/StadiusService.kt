@@ -41,5 +41,6 @@ abstract class SuspendStadiusService {
     abstract suspend fun toggleFavoriteNode(uri: String) : Favorite?
     abstract suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>?
     abstract suspend fun getFollowingShows(q: String): MutableList<Follower>?
+    abstract suspend fun getPlaylist(id: String): Playlist?
     abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment?
 }

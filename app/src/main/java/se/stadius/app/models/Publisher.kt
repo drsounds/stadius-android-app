@@ -1,12 +1,9 @@
 package se.stadius.app.models
 
-data class Publisher(
-    var id: String?,
-    var name : String?,
-    var url : String?,
-    var email : String?,
-    var termsOfUseUrl: String?,
-    var privacyPolicyUrl: String?
-) {
+class Publisher(
+) : Node() {
     var shows: MutableList<Show> = mutableListOf()
+    var email : String? = null
+    var termsOfUseUrl: String? = null
+    var privacyPolicyUrl: String? = null
 }

@@ -33,10 +33,7 @@ class SpiritViewModel : ViewModel() {
                 response: Response<Result<SpiritualSession>>
             ) {
                 Log.e("status", response.code().toString());
-                sessionId.value = response.body()!!.data!!.access_token
-                GlobalScope.launch(Dispatchers.Main) {
-                    saveSpiritualSessionId(sessionId.value!!, context)
-                }
+                
             }
 
             override fun onFailure(call: Call<Result<SpiritualSession>>, t: Throwable) {

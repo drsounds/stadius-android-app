@@ -11,12 +11,14 @@ class ThemeViewModel : ViewModel() {
         this.colorScheme.value = colorScheme
     }
     init {
+        val colorScheme = ColorScheme()
+        colorScheme.apply {
+            primary = "#e6ceae"
+            secondary = "#b6d0e0"
+            tertiary = "#b2d6b0"
+        }
         this.setColorScheme(
-            ColorScheme(
-            "#e6ceae",
-                "#b6d0e0",
-                "#b2d6b0"
-            )
+            colorScheme = colorScheme
         )
     }
 }

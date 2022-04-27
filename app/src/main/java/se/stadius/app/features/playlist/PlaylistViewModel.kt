@@ -28,7 +28,7 @@ class PlaylistViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun savePlaylist(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(playlist.value!!.uri)
+            createStadiusService(context).toggleCreateFavorite(playlist.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
 
             }
@@ -36,24 +36,19 @@ class PlaylistViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun loadElaylistById(id: String, refresh : Boolean = false, context: Context) {
+    fun loadPlaylistById(id: String, context: Context) {
         status.value = 100
         viewModelScope.launch(dispatcher) {
-            GlobalScope.launch(Dispatchers.Main) {
-            }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val episodeResult = stadiusService.getPlaylist(id, false)
-                if (episodeResult != null) {
+                val playlistResult = stadiusService.getPlaylist(id)
+                if (playlistResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
-                        episode.value = episodeResult
-                        isSaved.value = episode.value!!.isSaved
-                        show.value = episode.value!!.season!!.show
-                        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
-                        position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
-                        season.value = episode.value!!.season
-                        loadSeasonById(season.value!!.id, context)
+                        playlist.value = playlistResult
+                        status.value = 200
                     }
+                } else {
+                    status.value = 500
                 }
             }
         }

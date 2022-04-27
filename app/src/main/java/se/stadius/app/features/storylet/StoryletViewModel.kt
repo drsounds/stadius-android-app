@@ -44,17 +44,19 @@ class StoryletViewModel() : ViewModel() {
             val story = StoryletService().getStorylet(url)
             GlobalScope.launch(Dispatchers.Main) {
                 storylet.value = story
-                playerItem.value = PlayerItem(
-                    name = storylet.value!!.name!!,
-                    authorName = "",
-                    uri = "stadius:storylet:" + Base64.getEncoder().encodeToString(url.toByteArray()),
-                    contextName = "",
-                    contextUri = "",
-                    imageUrl = "",
-                    authorUri = "",
-                    mediaContentType = "application/json",
+                playerItem.value = PlayerItem()
+                playerItem.value?.apply {
+                    name = storylet.value!!.name!!
+                    authorName = ""
+                    uri =
+                        "stadius:storylet:" + Base64.getEncoder().encodeToString(url.toByteArray())
+                    contextName = ""
+                    contextUri = ""
+                    imageUrl = ""
+                    authorUri = ""
+                    mediaContentType = "application/json"
                     mediaUrl = url
-                )
+                }
                 duration.value = storylet.value!!.segments.count()
                 position.value = pos
                 if (storylet.value != null) {
