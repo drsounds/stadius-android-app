@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Show
@@ -34,6 +35,11 @@ class ShowDetailsViewModel : ViewModel() {
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
+
+    fun colorize(c: Color) {
+        color.value = c
+        AppState.backgroundColor.value = c.copy(alpha = 0.5f)
+    }
 
     @DelicateCoroutinesApi
     fun saveShow(context : Context) {

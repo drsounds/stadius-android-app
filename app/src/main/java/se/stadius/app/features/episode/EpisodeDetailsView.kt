@@ -105,7 +105,7 @@ fun EpisodeDetailsView(
             }*/
         }
         Column(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier.padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             AnimatedComponent(0) {
@@ -133,16 +133,6 @@ fun EpisodeDetailsView(
                 }
             }
 
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                AnimatedComponent(0) {
-                    FavoriteButton(
-                        uri = "stadius:episode:${episode.id}",
-                        defaultIsFavorite = episode.isFavorite
-                    )
-                }
-            }
 
             if (episode.name != null) {
                 AnimatedComponent(0) {
@@ -150,7 +140,7 @@ fun EpisodeDetailsView(
                         Text(
                             episode.name!!,
                             modifier = Modifier.padding(13.dp),
-                            fontSize = 24.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -170,8 +160,7 @@ fun EpisodeDetailsView(
                                     context
                                 )
                             },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black
+                        fontSize = 18.sp
                     )
                 }
             }
@@ -180,8 +169,18 @@ fun EpisodeDetailsView(
             if (episode.description != null) {
                 AnimatedComponent(0) {
                     HtmlText(html = episode.description!!,
-                        color = Color(1f, 1f, 1f, 0.9f),
+                        color = Color(1f, 1f, 1f, 0.8f),
                         modifier = Modifier.padding(13.dp)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.padding(13.dp)
+            ) {
+                AnimatedComponent(0) {
+                    FavoriteButton(
+                        uri = "stadius:episode:${episode.id}",
+                        defaultIsFavorite = episode.isFavorite
                     )
                 }
             }

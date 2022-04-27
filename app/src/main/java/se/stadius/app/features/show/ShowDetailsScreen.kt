@@ -9,9 +9,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.ui.ShowDetailsView
@@ -46,8 +48,16 @@ fun ShowDetailsScreen(
                     model.loadSeasonById(seasonId, context)
                 },
                 onRefreshClicked = {
-                    model.loadShowById(show!!.id!!, true, context)
-                }
+                    model.loadShowById(show!!.id, true, context)
+                },
+                onVibrantColorPaletteGenerated = {
+                        colors : Palette? ->
+                    if (colors != null) {
+                        val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                        model.colorize(c)
+
+                    }
+                },
             )
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {

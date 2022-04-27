@@ -25,14 +25,14 @@ fun GenericHeader(
 
         Spacer(modifier = Modifier.height(30.dp))
         if (imageUrl != null) {
-            Column(modifier = Modifier.padding(13.dp)) {
+            Column(modifier = Modifier.padding(0.dp)) {
                 WebImage(
                     url = imageUrl,
                     onVibrantPaletteReceived = {
                         colors ->
                         onVibrantColorPaletteGenerated(colors)
                     },
-                    modifier = Modifier.shadow(20.dp).clip(RoundedCornerShape(13.dp))
+                    modifier = Modifier.shadow(20.dp).clip(RoundedCornerShape(0.dp))
                 )
             }
         } else {

@@ -33,7 +33,7 @@ fun PrimaryButton(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).background(SolidColor(colorScheme!!.primaryColor)).clickable {
+        modifier = modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).clickable {
             onClick()
         }.padding(10.dp)
     ) {

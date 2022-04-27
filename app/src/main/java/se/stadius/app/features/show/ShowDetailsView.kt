@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
@@ -34,18 +35,19 @@ fun ShowDetailsView(
     season: Season? = null,
     isSaved: Boolean = false,
     onRefreshClicked: () -> Unit,
+    onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onSeasonSelected : (String) -> Unit
 ) {
-
-    if (show.color != null) {
-    //    color = colorFromHTML(show.color!!)
-    }
     GenericView(
         color = color,
         height = 8f,
-        imageUrl = show.imageUrl,
+        imageUrl = null,
         colorScheme = null,
-        backgroundImageBlur = 30.dp
+        backgroundImageBlur = 30.dp,
+        onVibrantColorPaletteGenerated = {
+            palette ->
+            onVibrantColorPaletteGenerated(palette)
+        }
     ) {
         Row(
             modifier=Modifier.padding(13.dp)
