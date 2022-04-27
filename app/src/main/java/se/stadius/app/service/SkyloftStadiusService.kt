@@ -331,6 +331,16 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .build()
     }
 
+    override suspend fun getPlaylist(id: String): Playlist? {
+        return try {
+            val playlistNode = apolloClient.query(GetPlaylistByIdQuery(id)).execute().data!!
+            createFullPlaylistFromFragment(playlistNode.hub!!.fullHubNodeFragment)
+        } catch (e : Exception) {
+            return null
+        }
+    }
+
+
     override suspend fun getHub(id: String): Hub? {
         return try {
             val hubNode = apolloClient.query(GetHubByIdQuery(id)).execute().data!!

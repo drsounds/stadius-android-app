@@ -1,4 +1,5 @@
-package se.stadius.app.ui
+package se.stadius.app.features.episode
+
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi

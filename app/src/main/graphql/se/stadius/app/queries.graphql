@@ -246,6 +246,30 @@ query getFollowingShows {
     }
 }
 
+fragment PlaylistEntryNode on PlaylistEntryNode {
+    id,
+    nodeId,
+    nodeType,
+    type,
+    node {
+        id,
+        name
+    }
+}
+
+fragment PlaylistNodeFragment on PlaylistNode {
+    ...GenericNodeFragment,
+    entries {
+        ...PlaylistEntryNode
+    }
+}
+
+query getPlaylistById($id: String!) {
+    playlist(id: $id) {
+        ...PlaylistNodeFragment
+    }
+}
+
 mutation login($username: String!, $password: String!) {
     tokenAuth(username: $username, password: $password) {
         token,

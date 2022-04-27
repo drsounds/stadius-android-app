@@ -1,4 +1,4 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.episode
 
 import android.content.Intent
 import android.net.Uri
@@ -20,9 +20,7 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
-import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.player.PlayerViewModel
-import se.stadius.app.ui.EpisodeDetailsView
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 import kotlin.time.ExperimentalTime
