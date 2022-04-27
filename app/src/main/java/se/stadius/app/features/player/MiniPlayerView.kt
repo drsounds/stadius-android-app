@@ -105,7 +105,7 @@ fun MiniPlayerView(
 
 
             }
-            IconButton(onClick = {
+            /*IconButton(onClick = {
                 onSkipBack15()
             }) {
                 Icon(
@@ -114,7 +114,7 @@ fun MiniPlayerView(
                     tint = foreColor,
                     modifier=Modifier.size(35.dp)
                 )
-            }
+            }*/
             IconButton(onClick = {
                 onTogglePlayPause()
             }) {
@@ -134,7 +134,7 @@ fun MiniPlayerView(
                     )
                 }
             }
-            IconButton(onClick = {
+            /*IconButton(onClick = {
                 onSkipForward15()
             }) {
                 Icon(
@@ -143,7 +143,7 @@ fun MiniPlayerView(
                     tint = foreColor,
                     modifier=Modifier.size(35.dp)
                 )
-            }
+            }*/
         }
         if (duration > 0 && position > 0) {
             LinearProgressIndicator(

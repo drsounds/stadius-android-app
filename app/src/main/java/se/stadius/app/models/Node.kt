@@ -8,17 +8,17 @@ import se.stadius.app.utils.colorFromHTML
 open class Node : BaseNode() {
     var colorScheme: ColorScheme? = null
     private var _uri : String? = null
-    var type : String = ""
-    var colorHex: String = "#888888"
+    private var _url: String? = null
+    var type : String = "node"
+    var colorHex: String? = "#888888"
     var name : String = ""
-    var description : String = ""
+    var description : String? = ""
     var imageUrl : String? = null
     var showId : String? = null
     val color : Color
         get() : Color {
             return colorFromHTML(colorHex)
         }
-    var url : String? = null
     var externalUrl : String? = null
     var uri : String?
         get() : String? {
@@ -30,6 +30,17 @@ open class Node : BaseNode() {
         }
         set(value) {
             _uri = value
+        }
+    var url : String?
+        get() : String? {
+            if (_url != null) {
+                return _url;
+            } else {
+                return "https://open.alexfors.se/${type}/${id}"
+            }
+        }
+        set(value) {
+            _url = value
         }
     var published: Date? = null
     var isFavorite: Boolean = false

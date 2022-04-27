@@ -104,11 +104,14 @@ fun PlaylistView(
                     )
                 }
             }
-            AnimatedComponent(0) {
-                HtmlText(html = playlist.description,
-                    color = Color(1f, 1f, 1f, 0.9f),
-                    modifier = Modifier.padding(13.dp)
-                )
+            if (playlist.description != null) {
+                AnimatedComponent(0) {
+                    HtmlText(
+                        html = playlist.description!!,
+                        color = Color(1f, 1f, 1f, 0.9f),
+                        modifier = Modifier.padding(13.dp)
+                    )
+                }
             }
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {

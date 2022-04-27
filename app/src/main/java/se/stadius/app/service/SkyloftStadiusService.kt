@@ -20,9 +20,10 @@ fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
     val show = Show()
     show.id=showNodeFragment.genericNodeFragment.id
     show.name=showNodeFragment.genericNodeFragment.name!!
-    show.description = showNodeFragment.genericNodeFragment.description!!
+    show.type = "show"
+    show.description = showNodeFragment.genericNodeFragment.description
     show.imageUrl =  showNodeFragment.genericNodeFragment.imageUrl
-    show.colorHex = showNodeFragment.genericNodeFragment.colorHex!!
+    show.colorHex = showNodeFragment.genericNodeFragment.colorHex
     show.url = ""
     show.uri = "skyloft:show:${showNodeFragment.genericNodeFragment.id}"
     show.publisher = publisher
@@ -33,9 +34,10 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
     val season = Season()
     season.id=seasonNodeFragment.genericNodeFragment.id
     season.name=seasonNodeFragment.genericNodeFragment.name!!
-    season.description = seasonNodeFragment.genericNodeFragment.description!!
-    season.imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl!!
-    season.colorHex = seasonNodeFragment.genericNodeFragment.colorHex!!
+    season.type = "season"
+    season.description = seasonNodeFragment.genericNodeFragment.description
+    season.imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl
+    season.colorHex = seasonNodeFragment.genericNodeFragment.colorHex
     season.url = ""
     season.uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}"
     season.show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment)
@@ -75,6 +77,7 @@ fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment)
     season.uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}"
     season.show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment)
     season.number = seasonNodeFragment.number
+    season.type = "season"
 
     for (episodeNode in fullSeasonNodeFragment.episodes!!) {
         val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
@@ -90,6 +93,7 @@ fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : 
     enclosure.url=enclosureNodeFragment.url
     enclosure.episode = null
     enclosure.license = null
+    enclosure.type = "enclosure"
     return enclosure
 }
 fun createSegmentFromFragment(segmentNodeFragment: SegmentNodeFragment) : Segment {
@@ -97,15 +101,16 @@ fun createSegmentFromFragment(segmentNodeFragment: SegmentNodeFragment) : Segmen
     val segment = Segment()
     segment.name=genericNodeFragment.name!!
     segment.position = segmentNodeFragment.position.toLong()
-    segment.imageUrl = genericNodeFragment.imageUrl!!
-    segment.description = genericNodeFragment.description!!
+    segment.imageUrl = genericNodeFragment.imageUrl
+    segment.description = genericNodeFragment.description
     segment.duration = segmentNodeFragment.duration.toLong()
     segment.canvasObject = null
-    segment.colorHex = genericNodeFragment.colorHex!!
+    segment.colorHex = genericNodeFragment.colorHex
     segment.enclosure = null
     segment.id = genericNodeFragment.id
     segment.isVisual = false
     segment.segmentType = "segment"
+    segment.type = "segment"
     return segment
 }
 fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episode {
@@ -113,11 +118,11 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
     val episode = Episode()
     episode.id=genericNodeFragment.id
     episode.name=genericNodeFragment.name!!
-    episode.description = genericNodeFragment.description!!
+    episode.description = genericNodeFragment.description
     episode.imageUrl =  genericNodeFragment.imageUrl
-    episode.colorHex =genericNodeFragment.colorHex!!
-    episode.url = ""
-    episode.uri = "skyloft:season:${genericNodeFragment.id}"
+    episode.colorHex =genericNodeFragment.colorHex
+    episode.uri = "skyloft:episode:${genericNodeFragment.id}"
+    episode.type = "episode"
     episode.season = createSeasonFromFragment(
         episodeNodeFragment.season!!.seasonNodeFragment
     )
@@ -208,6 +213,7 @@ fun createPublisherFromFragment(publisherNodeFragment: PublisherNodeFragment) : 
     publisher.termsOfUseUrl = null
     publisher.url = null
     publisher.email = null
+    publisher.type = "publisher"
     return publisher
 }
 
@@ -254,8 +260,8 @@ fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Node {
     val node = Node()
     node.id = nodeFragment.id
     node.name = nodeFragment.name!!
-    node.description = nodeFragment.description!!
-    node.type = "node"
+    node.description = nodeFragment.description
+    node.type = nodeFragment.type!!
     return node
 }
 
@@ -399,7 +405,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val libraryNode = apolloClient.query(GetFavoriteEpisodesQuery()).execute().data!!
             val favorites : MutableList<Favorite> = mutableListOf()
             for (favoriteNode in libraryNode.me!!.episodes!!) {
-                val favorite = createFavoriteFromFragment(favoriteNode!!.favoriteNodeFragment!!)
+                val favorite = createFavoriteFromFragment(favoriteNode!!.favoriteNodeFragment)
                 favorites.add(favorite)
             }
             favorites

@@ -85,10 +85,14 @@ fun CanvasStoryletObjectView(
                          }
                      )
                  }
-                     Text(canvasObject!!.name,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
-
-                     Text(canvasObject.description, color=foregroundColor, modifier = Modifier.padding(26.dp))
-
+                    Text(canvasObject!!.name,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
+                    if (canvasObject.description != null) {
+                        Text(
+                            canvasObject.description!!,
+                            color = foregroundColor,
+                            modifier = Modifier.padding(26.dp)
+                        )
+                    }
                  for (subObj in canvasObject.objects) {
                      Box(
                          modifier=Modifier.padding(26.dp)
