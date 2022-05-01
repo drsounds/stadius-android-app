@@ -31,6 +31,7 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTube
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
+import se.stadius.app.ui.component.HTML5PlayerView
 import se.stadius.app.utils.formatDuration
 import java.util.*
 import kotlin.time.ExperimentalTime
@@ -43,6 +44,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var mediaSource: MediaSource? = null
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
     private var youTubePlayerView: YouTubePlayerView? = null
+    private var html5PlayerView: HTML5PlayerView? = null
     private var playerControlsLayout: LinearLayout? = null
     private var playerControlsVisibilityTimer: Timer? = null
     private var exoRewindButton: ImageButton? = null
@@ -130,6 +132,8 @@ class VideoPlayerActivity : AppCompatActivity() {
             uri.toString().startsWith("https://www.youtube.com/watch")
         ) {
             initializeYouTubePlayer(uri)
+        } else if (uri.toString().endsWith(".html")) {
+            initializeHTML5Player(uri)
         } else {
             initializeM3u8Player(uri)
         }
@@ -228,6 +232,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
+        html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -428,6 +433,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
+        html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -522,5 +528,94 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    private fun initializeHTML5Player(uri: Uri) {
+        setContentView(R.layout.activity_video_player_youtube)
+        playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        youTubePlayerView = findViewById(R.id.youtube_player_view)
+        html5PlayerView = findViewById(R.id.html5_player_view)
+        exoRewindButton = findViewById(R.id.exo_rew)
+        exoForwardButton = findViewById(R.id.exo_ffwd)
+        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
+        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        positionTextView = findViewById(R.id.positionTextView)
+        titleTextView = findViewById(R.id.title)
+        subTitleTextView = findViewById(R.id.sub_title)
+        backButton = findViewById(R.id.back_button)
+        videoGlass = findViewById(R.id.video_glass)
+        shareButton = findViewById(R.id.share_button)
+        view = findViewById(android.R.id.content)
+        if (backButton != null) {
+            backButton!!.setOnClickListener {
+                finish()
+            }
+        }
+        if (titleTextView != null) {
+            if (model.enclosure.value != null) {
+                titleTextView!!.text = model.enclosure.value!!.name
+            }
+        }
+        if (subTitleTextView != null) {
+            if (model.enclosure.value != null) {
+                subTitleTextView!!.text = model.enclosure.value!!.name
+            }
+        }
+        exoPlayButton!!.setOnClickListener {
+            if (youTubePlayer != null) {
+                youTubePlayer!!.play()
+            }
+        }
+        exoPauseButton!!.setOnClickListener {
+            if (youTubePlayer != null) {
+                youTubePlayer!!.pause()
+            }
+        }
+        exoRewindButton!!.setOnClickListener {
+            if (youTubePlayer != null) {
+                youTubePlayer!!.seekTo(model.position.value!!.minus(15f))
+            }
+        }
+        exoForwardButton!!.setOnClickListener {
+            if (youTubePlayer != null) {
+                youTubePlayer!!.seekTo(model.position.value!!.plus(15f))
+            }
+        }
+        shareButton!!.setOnClickListener {
+            val share = Intent(Intent.ACTION_SEND)
+            share.type = "text/plain"
+            share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+            // Add data to the intent, the receiving app will decide
+            // what to do with it.
+
+            // Add data to the intent, the receiving app will decide
+            // what to do with it.
+            if (model.enclosure.value != null) {
+                share.putExtra(Intent.EXTRA_SUBJECT, model.enclosure.value!!.name)
+                share.putExtra(
+                    Intent.EXTRA_TEXT,
+                    "http://open.skyloft.qr/video/" + model.enclosure.value!!.id
+                )
+                startActivity(Intent.createChooser(share, "Share link!"));
+            }
+        }
+        if (view != null) {
+            view!!.setOnClickListener { view ->
+                togglePlayerOverlay()
+                true
+            }
+        }
+        if (videoGlass != null) {
+            videoGlass!!.setOnClickListener { view ->
+                togglePlayerOverlay()
+                true
+            }
+        }
+
+        if (html5PlayerView != null) {
+            // TODO Add events here
+        }
     }
 }

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:background="@color/black"
+    >
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center">
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <WebView
+                android:id="@+id/html5_player_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:enableAutomaticInitialization="false"
+            />
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="true"
+                android:id="@+id/video_glass"
+                android:gravity="end|top"
+                android:padding="20dp">
+                <!--<ImageView
+                    android:id="@+id/dog"
+                    android:src="@drawable/ic_dog"
+                    android:alpha="0.5"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:gravity="end|top" />-->
+            </RelativeLayout>
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:id="@+id/playerControlsLayout"
+        android:background="#00000088"
+        android:gravity="center">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="13dp"
+            android:layout_marginTop="13dp">
+            <ImageButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="10dp"
+                android:src="@drawable/outline_arrow_back_white_24"
+                android:background="@android:color/transparent"
+                android:id="@+id/back_button" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:id="@+id/title" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:id="@+id/sub_title" />
+            </LinearLayout>
+            <ImageButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/outline_cast_24"
+                android:padding="10dp"
+                android:visibility="gone"
+                android:background="@android:color/transparent"
+                android:id="@+id/cast_button" />
+            <ImageButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:padding="10dp"
+                android:src="@drawable/outline_share_24"
+                android:id="@+id/share_button" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center">
+            <ImageButton
+                android:id="@+id/exo_rew"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/ic_jump_back_15"
+                android:scaleType="fitCenter"
+                android:background="@android:color/transparent"
+                />
+            <FrameLayout
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                >
+
+                <ImageButton android:id="@id/exo_play"
+                    android:layout_width="30dp"
+                    android:scaleType="fitCenter"
+                    android:layout_height="50dp"
+                    android:layout_gravity="center"
+                    style="@style/ExoMediaButton.Play"
+                    />
+                <ImageButton android:id="@id/exo_pause"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:scaleType="fitCenter"
+                    android:layout_gravity="center"
+                    style="@style/ExoMediaButton.Pause"/>
+            </FrameLayout>
+
+            <ImageButton
+                android:id="@+id/exo_ffwd"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:scaleType="fitCenter"
+                android:background="@android:color/transparent"
+                android:src="@drawable/ic_jump_forward_15"
+                />
+
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp">
+            <SeekBar
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/youtube_player_seekbar">
+            </SeekBar>
+
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="15dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:id="@+id/positionTextView">
+            </TextView>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
