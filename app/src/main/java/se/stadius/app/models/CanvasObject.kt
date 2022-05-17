@@ -7,4 +7,5 @@ class CanvasObject : Node() {
     var theme: String? = "light"
     var objects: MutableList<CanvasObject> = mutableListOf()
     var sponsor: Sponsor? = null
+    var body: String? = null
 }

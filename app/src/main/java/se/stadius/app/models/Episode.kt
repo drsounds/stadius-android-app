@@ -7,7 +7,6 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 open class Episode : Playable() {
-    var segments : MutableList<Segment> = mutableListOf()
     var persons : MutableList<Person> = mutableListOf()
     var transcript : Transcript? = null
     var season: Season? = null

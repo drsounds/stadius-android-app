@@ -41,6 +41,7 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 
 import android.os.Build
+import se.stadius.app.models.Playable
 
 
 class AudioPlayerService() : Service()  {
@@ -82,7 +83,7 @@ class AudioPlayerService() : Service()  {
     private var playbackState: Int = 0
     private val binder = LocalBinder()
     var timer : Timer? = null
-    var track : PlayerItem? = null
+    var track : Playable? = null
     var exoPlayer : ExoPlayer? = null
     var mediaItem : MediaItem? = null
     val noisyReceiver = object : BroadcastReceiver() {
@@ -110,13 +111,13 @@ class AudioPlayerService() : Service()  {
         MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
         return super.onStartCommand(intent, flags, startId)
     }
-    fun load(track : PlayerItem?) {
+    fun load(track : Playable?) {
         this.track = track
         if (exoPlayer != null) {
             exoPlayer!!.stop()
         }
         if (track != null) {
-            mediaItem = MediaItem.fromUri(Uri.parse(track.mediaUrl))
+            mediaItem = MediaItem.fromUri(Uri.parse(track.enclosure!!.url))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
             mediaSessionCompat!!.setPlaybackState(
                 PlaybackStateCompat.Builder()

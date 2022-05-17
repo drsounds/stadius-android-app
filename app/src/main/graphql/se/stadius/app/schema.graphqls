@@ -13,12 +13,12 @@ type AddNodeToPlaylist {
 
 type ApplicationNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
   frameworks: [FrameworkNode]
   programmingLanguages: [ProgrammingLanguageNode]
@@ -26,12 +26,12 @@ type ApplicationNode {
 
 type BlockItemNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   itemType: String
   uri: String
   published: DateTime
@@ -44,12 +44,12 @@ type BlockItemNode implements GenericNode {
 
 type BlockNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   hub: [HubNode]
   blockType: String
   items: [BlockItemNode]
@@ -60,27 +60,27 @@ type BlockNode implements GenericNode {
   belongsTo: GenericNode
 }
 
-type BookNode {
-  id: String!
+type BookNode implements GenericNode, CreatableNode {
+  id: ID!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  name: String
   created: DateTime!
   updated: DateTime!
   deleted: DateTime
   published: DateTime
   unpublished: DateTime
-  name: String!
-  description: String
   slug: String
-  imageUrl: String
   image: String
-  headerImageUrl: String
   headerImage: String
-  colorHex: String!
   popularity: Float!
   streams: Float!
   followers: Float!
   consumers: Float!
   consumes: Float!
-  externalUrl: String
   creators: [CreatorNode]
   categories: [CategoryNode!]!
   parent: BookNode
@@ -91,16 +91,19 @@ type BookNode {
   books: [BookNode!]!
   stories: [StoryNode!]!
   type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
 }
 
 type BroadcastNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   broadcasted: DateTime!
   published: DateTime
   type: String
@@ -112,12 +115,12 @@ type BroadcastNode implements GenericNode {
 
 type CategoryNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
   contents: [ContentNode]
   shows: [ShowNode]
@@ -130,12 +133,12 @@ type CategoryNode {
 
 type ChannelNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   number: Int!
   type: String
   broadcasts: [BroadcastNode]
@@ -143,12 +146,12 @@ type ChannelNode {
 
 type CityNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   county: CountyNode
   published: DateTime
   type: String
@@ -159,12 +162,12 @@ type CityNode implements GenericNode {
 
 type CommitmentNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   started: DateTime
   ended: DateTime
   type: String
@@ -177,25 +180,25 @@ type CommitmentNode {
 
 type CommitmentTypeNode {
   id: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  name: String!
   created: DateTime!
   updated: DateTime!
   deleted: DateTime
   published: DateTime
   unpublished: DateTime
-  name: String!
-  description: String
   slug: String
-  imageUrl: String
   image: String
-  headerImageUrl: String
   headerImage: String
-  colorHex: String!
   popularity: Float!
   streams: Float!
   followers: Float!
   consumers: Float!
   consumes: Float!
-  externalUrl: String
   commitments: [CommitmentNode!]!
   type: String
 }
@@ -214,12 +217,12 @@ interface ContainerNode {
 
 type ContentNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -231,12 +234,12 @@ type ContentNode implements GenericNode {
 
 type CountryNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   region: RegionNode
   publishers: [PublisherNode]
   counties: [CountyNode]
@@ -249,12 +252,12 @@ type CountryNode implements GenericNode {
 
 type CountyNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   country: CountryNode
   cities: CityNode
   published: DateTime
@@ -266,12 +269,12 @@ type CountyNode implements GenericNode {
 
 type CoverageNode implements GenericNode, CreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   subType: CoverageSubType!
   published: DateTime
   type: String
@@ -306,12 +309,12 @@ type CreateSegment {
 
 type CreatorNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -323,16 +326,17 @@ type CreatorNode implements GenericNode {
   educations: [EducationNode]
   apps: [ApplicationNode]
   books: [BookNode]
+  motions: [MotionNode]
 }
 
 type CustomerNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -347,12 +351,12 @@ scalar DateTime
 
 type EducationNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
   organization: OrganizationNode
   frameworks: [FrameworkNode]
@@ -363,25 +367,25 @@ type EducationNode {
 
 type EducationTypeNode {
   id: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  name: String!
   created: DateTime!
   updated: DateTime!
   deleted: DateTime
   published: DateTime
   unpublished: DateTime
-  name: String!
-  description: String
   slug: String
-  imageUrl: String
   image: String
-  headerImageUrl: String
   headerImage: String
-  colorHex: String!
   popularity: Float!
   streams: Float!
   followers: Float!
   consumers: Float!
   consumes: Float!
-  externalUrl: String
   educationLevel: Int!
   educations: [EducationNode!]!
   type: String
@@ -407,16 +411,17 @@ type EnclosureNode implements GenericNode {
 
 type EpisodeNode implements GenericNode, GenericCreatableNode, CreatableNode {
   id: ID!
-  published: DateTime
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
+  published: DateTime
   number: Int!
   show: ShowNode
   enclosure: EnclosureNode
+  visual: EnclosureNode
   segments: [SegmentNode]
   type: String
   isUnavailable: Boolean
@@ -432,12 +437,12 @@ type EpisodeNode implements GenericNode, GenericCreatableNode, CreatableNode {
 
 type EventNode implements CreatableNode, GenericCreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   start: DateTime!
   end: DateTime!
   bookingUrl: String!
@@ -484,12 +489,12 @@ type FollowerNode implements ContainerNode {
 
 type FrameworkNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
 }
 
@@ -531,12 +536,12 @@ scalar GenericScalar
 
 type HubNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   blocks: [BlockNode]
   published: DateTime
   type: String
@@ -558,6 +563,23 @@ type LoggedSearchNode {
   countries: [CountryNode]
   counties: [CountyNode]
   regions: [RegionNode]
+}
+
+type MotionNode implements GenericNode, CreatableNode {
+  id: ID!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  name: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+  creators: [CreatorNode]
+  sport: SportNode
 }
 
 type Mutation {
@@ -597,24 +619,24 @@ type ObtainJSONWebToken {
 
 type OrganizationNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
   publishers: [PublisherNode]
 }
 
 type OutletNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -624,12 +646,12 @@ type OutletNode implements GenericNode {
 
 type PageNode implements GenericNode, CreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   body: String!
   published: DateTime
   type: String
@@ -641,13 +663,13 @@ type PageNode implements GenericNode, CreatableNode {
 
 type PlaylistEntryNode implements GenericNode, ContainerCreatableNode {
   id: ID!
-  deleted: DateTime
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
+  deleted: DateTime
   nodeId: String
   nodeType: String
   number: Int!
@@ -662,12 +684,12 @@ type PlaylistEntryNode implements GenericNode, ContainerCreatableNode {
 
 type PlaylistNode implements GenericNode, GenericCreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   parent: [PlaylistNode]
   entries: [PlaylistEntryNode]
   published: DateTime
@@ -682,12 +704,12 @@ type PlaylistNode implements GenericNode, GenericCreatableNode {
 
 type PostNode implements ContainerNode {
   id: ID!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   body: String!
   posted: DateTime!
   node: GenericNode
@@ -696,46 +718,46 @@ type PostNode implements ContainerNode {
 
 type ProgrammingLanguageNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
 }
 
 type ProgrammingLibraryNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
 }
 
 type ProjectNode {
   id: String!
-  name: String!
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
   externalUrl: String
+  name: String!
   type: String
   customer: CustomerNode
 }
 
 type PublisherNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   country: CountryNode
   organization: OrganizationNode
   shows: [ShowNode]
@@ -768,6 +790,7 @@ type Query {
   categories: [CategoryNode]
   me: UserNode
   days: [StateNode]
+  sport(id: String!): SportNode
   hub(id: String!): HubNode
   story(id: String!): StoryNode
   category(id: String!): CategoryNode
@@ -802,12 +825,12 @@ type Query {
 
 type RecordingNode implements GenericCreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -826,12 +849,12 @@ type Refresh {
 
 type RegionNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   countries: [CountryNode]
   published: DateTime
   type: String
@@ -873,12 +896,12 @@ type SearchNode {
 
 type SeasonNode implements GenericNode, CreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   number: Int!
   show: ShowNode
   episodes: [EpisodeNode]
@@ -892,12 +915,12 @@ type SeasonNode implements GenericNode, CreatableNode {
 
 type SegmentNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   position: Int!
   duration: Int!
   published: DateTime
@@ -910,12 +933,12 @@ type SegmentNode implements GenericNode {
 
 type ShowNode implements GenericNode, GenericCreatableNode, CreatableNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -940,8 +963,24 @@ type SpiritNode {
   playlists: [PlaylistNode]
 }
 
+type SportNode implements GenericNode {
+  id: ID!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  externalUrl: String
+  name: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericNode
+}
+
 type StateNode {
   id: String!
+  name: String!
   productivity: Float!
   yang: Float!
   yin: Float!
@@ -955,12 +994,12 @@ type StateNode {
 
 type StationNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -971,12 +1010,12 @@ type StationNode implements GenericNode {
 
 type StoryNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   creators: [CreatorNode]
   segments: [StorySegmentNode]
   published: DateTime
@@ -989,12 +1028,12 @@ type StoryNode implements GenericNode {
 
 type StorySegmentNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   story: StoryNode
   storySegmentType: String!
   objects: StorySegmentObjectNode
@@ -1007,12 +1046,12 @@ type StorySegmentNode implements GenericNode {
 
 type StorySegmentObjectItemNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   storySegmentObject: StorySegmentObjectNode
   published: DateTime
   type: String
@@ -1023,12 +1062,12 @@ type StorySegmentObjectItemNode implements GenericNode {
 
 type StorySegmentObjectNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   segment: StorySegmentNode
   segmentType: String!
   items: [StorySegmentObjectItemNode]
@@ -1050,37 +1089,37 @@ type StreamNode implements ContainerNode {
 
 type TeamNode {
   id: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  name: String!
   created: DateTime!
   updated: DateTime!
   deleted: DateTime
   published: DateTime
   unpublished: DateTime
-  name: String!
-  description: String
   slug: String
-  imageUrl: String
   image: String
-  headerImageUrl: String
   headerImage: String
-  colorHex: String!
   popularity: Float!
   streams: Float!
   followers: Float!
   consumers: Float!
   consumes: Float!
-  externalUrl: String
   users: [UserNode!]!
   creators: [CreatorNode]
 }
 
 type TicketTypeNode implements GenericNode {
   id: ID!
-  name: String
   description: String
   imageUrl: String
   headerImageUrl: String
   colorHex: String
   externalUrl: String
+  name: String
   price: Float!
   published: DateTime
   type: String

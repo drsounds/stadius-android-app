@@ -47,6 +47,7 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
 
 fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
     val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
+    episode.visual = createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
     episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
     for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
         val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)

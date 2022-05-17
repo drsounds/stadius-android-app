@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.features.storylet.HTML5CanvasObjectView
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.ui.component.AnimatedComponent
 import se.stadius.app.ui.component.canvas.DrawingCanvasObjectView
@@ -40,6 +41,9 @@ fun CanvasObjectView(
             when (canvasObject.type) {
                 "card" -> {
                     CardCanvasObjectView(navController, canvasObject, delay * 10)
+                }
+                "html5" -> {
+                    HTML5CanvasObjectView(navController, canvasObject)
                 }
                 "blurb" -> {
                     BlurbCanvasObjectView(navController, canvasObject)

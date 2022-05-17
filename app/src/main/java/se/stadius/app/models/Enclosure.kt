@@ -4,4 +4,5 @@ class Enclosure : Node() {
     var contentType : String = ""
     var episode: Episode? = null
     var license: License? = null
+    var body: String? = null
 }

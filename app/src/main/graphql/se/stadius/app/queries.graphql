@@ -169,6 +169,9 @@ fragment FullEpisodeNodeFragment on EpisodeNode {
     enclosure {
         ...EnclosureNodeFragment
     }
+    visual {
+        ...EnclosureNodeFragment
+    }
     show {
         ...ShowNodeFragment
     }
