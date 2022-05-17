@@ -39,6 +39,7 @@ class PlayerViewModel : ViewModel() {
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
+    var playableContext: MutableLiveData<Node> = MutableLiveData(null)
     var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
     @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {

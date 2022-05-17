@@ -10,7 +10,6 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import se.stadius.app.databinding.ActivityMediaPlayerBinding
-import se.stadius.app.ui.views.PlayerView
 
 class MediaPlayerActivity : ComponentActivity() {
 

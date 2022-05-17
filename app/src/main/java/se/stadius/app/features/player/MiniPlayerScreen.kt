@@ -27,24 +27,25 @@ import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import se.stadius.app.service.AudioPlayerService
 import se.stadius.app.ui.views.MiniPlayerView
-import se.stadius.app.ui.views.PlayerView
 
 @ExperimentalCoilApi
 @Composable
 fun MiniPlayerScreen(navController: NavController, miniModel : MiniPlayerViewModel = viewModel(), model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(1)
     val duration by model.duration.observeAsState(2)
-    val item by model.playerItem.observeAsState(null)
+    val playable by model.playable.observeAsState(null)
+    val playableContext by model.playableContext.observeAsState(null)
     val color by miniModel.color.observeAsState(Color.Gray)
     val foreColor by miniModel.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current
-    if (item != null && color != null && !isMiniPlayerHidden) {
+    if (playable != null && playableContext != null && color != null && !isMiniPlayerHidden) {
         MiniPlayerView(
             navController,
             playbackState!!,
-            item!!,
+            playable!!,
+            playableContext!!,
             color!!,
             foreColor!!,
             duration!!,

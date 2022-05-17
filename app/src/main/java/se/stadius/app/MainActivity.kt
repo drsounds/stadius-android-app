@@ -71,7 +71,6 @@ import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.service.getSavedJSONWebToken
 import se.stadius.app.ui.theme.StadiusTheme
 import se.stadius.app.ui.views.MiniPlayerView
-import se.stadius.app.ui.views.PlayerView
 import se.stadius.app.utils.PaletteViewModel
 import kotlin.time.ExperimentalTime
 

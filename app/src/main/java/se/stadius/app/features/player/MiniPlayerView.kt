@@ -32,6 +32,8 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
+import se.stadius.app.models.Node
+import se.stadius.app.models.Playable
 import se.stadius.app.models.PlayerItem
 import se.stadius.app.playerViewModel
 import se.stadius.app.ui.component.WebImage
@@ -44,7 +46,8 @@ import se.stadius.app.utils.colorFromHTML
 fun MiniPlayerView(
     navController: NavController,
     playbackState: Int,
-    item: PlayerItem,
+    playable: Playable,
+    playableContext: Node?,
     color: Color,
     foreColor: Color,
     duration: Long,
@@ -73,7 +76,7 @@ fun MiniPlayerView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             WebImage(
-                url = item.imageUrl!!,
+                url = playable.imageUrl!!,
                 onVibrantPaletteReceived = { colors ->
                     onVibrantPaletteReceived(colors)
                 }
@@ -85,7 +88,7 @@ fun MiniPlayerView(
                     .weight(1f)
             ) {
                 Text(
-                    item.name,
+                    playable.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,
@@ -95,7 +98,7 @@ fun MiniPlayerView(
                 )
 
                 Text(
-                    item.contextName,
+                    playableContext!!.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,
