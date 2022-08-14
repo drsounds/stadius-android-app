@@ -47,11 +47,18 @@ fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
 
 fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
     val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
-    episode.visual = createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
-    episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
-    for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
-        val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
-        episode.season!!.show!!.seasons.add(season)
+    if (fullEpisodeNodeFragment.visual != null) {
+        episode.visual =
+            createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
+    }
+    if (fullEpisodeNodeFragment.season != null) {
+        episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
+        if (fullEpisodeNodeFragment.season!!.show != null) {
+            for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
+                val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
+                episode.season!!.show!!.seasons.add(season)
+            }
+        }
     }
     return episode
 }
@@ -374,7 +381,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getMe(): User? {
         val userNode = apolloClient.query(GetMeQuery()).execute().data!!.me
-        return createUserFromFragment(userNode!!.userNodeFragment)
+        if (userNode != null) {
+            return createUserFromFragment(userNode.userNodeFragment)
+        } else {
+            return null
+        }
     }
 
     override suspend fun getSeasonById(id: String): Season? {
@@ -385,9 +396,13 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun login(username: String, password: String): User? {
         return try {
             val loginResult = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
-            val token = loginResult.tokenAuth!!.token
-            saveJSONWebToken(token, context)
-            return this.getMe()
+            val tokenAuth = loginResult.tokenAuth
+            if (tokenAuth?.token != null) {
+                saveJSONWebToken(tokenAuth.token, context)
+                return this.getMe()
+            } else {
+                return null
+            }
         } catch (e :Exception) {
             throw e
         }
@@ -476,6 +491,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val episodeNode = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
             return createFullEpisodeFromFragment(episodeNode!!.fullEpisodeNodeFragment)
         } catch (e: Exception) {
+            e.printStackTrace()
             null
         }
     }

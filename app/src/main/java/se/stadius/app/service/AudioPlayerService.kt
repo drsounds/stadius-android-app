@@ -116,7 +116,7 @@ class AudioPlayerService() : Service()  {
         if (exoPlayer != null) {
             exoPlayer!!.stop()
         }
-        if (track != null) {
+        if (track?.enclosure != null) {
             mediaItem = MediaItem.fromUri(Uri.parse(track.enclosure!!.url))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
             mediaSessionCompat!!.setPlaybackState(

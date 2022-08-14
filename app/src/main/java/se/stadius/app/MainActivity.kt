@@ -59,7 +59,6 @@ import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
-import se.stadius.app.features.spirit.SpiritViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
@@ -110,7 +109,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         playerViewModel.loadState(this)
-        spiritViewModel.loadSpirits(applicationContext)
         setContent {
             StadiusTheme {
                 var bColor by remember { mutableStateOf(Color.Transparent) }
@@ -157,7 +155,6 @@ var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
-val spiritViewModel = SpiritViewModel()
 
 @ExperimentalTime
 @ExperimentalFoundationApi

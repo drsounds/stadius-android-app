@@ -44,7 +44,13 @@ fun EpisodeDetailsScreen(
     val isSaved by model.isSaved.observeAsState(false)
     val position by model.position.observeAsState(0)
     val season by model.season.observeAsState()
+    val isLoading by model.isLoading.observeAsState(false)
     val context = LocalContext.current
+    if (isLoading!!) {
+        Box(modifier= Modifier.fillMaxSize(1f)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
+    }
     if (episode != null) {
         if (status == 200) {
             if (episode != null && show != null) {
@@ -81,7 +87,7 @@ fun EpisodeDetailsScreen(
                             when {
                                 contentType.startsWith("audio/") -> {
 
-                                    playerViewModel.playTrack(enclosure, pos, e.segments, context)
+                                    playerViewModel.playTrack(e, pos, e.segments, context)
                                     navController.navigate("player")
                                 }
                                 contentType.startsWith("video/") -> {
@@ -113,10 +119,6 @@ fun EpisodeDetailsScreen(
                 Box(modifier= Modifier.fillMaxSize(1f)) {
                     Text("Error")
                 }
-            }
-        } else {
-            Box(modifier= Modifier.fillMaxSize(1f)) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
         }
     }

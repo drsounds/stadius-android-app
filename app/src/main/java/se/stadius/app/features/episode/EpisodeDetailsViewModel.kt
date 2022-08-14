@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,6 +31,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var show: MutableLiveData<Show?> = MutableLiveData(null)
     var position: MutableLiveData<Long> = MutableLiveData(0)
     var episode: MutableLiveData<Episode?> = MutableLiveData(null)
+    var isLoading: MutableLiveData<Boolean> = MutableLiveData(true)
     var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
     var showUrl by mutableStateOf("")
@@ -120,6 +122,7 @@ class EpisodeDetailsViewModel : ViewModel() {
         viewModelScope.launch(dispatcher) {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
+                isLoading.value = false
             }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
@@ -134,6 +137,8 @@ class EpisodeDetailsViewModel : ViewModel() {
                         season.value = episode.value!!.season
                         loadSeasonById(season.value!!.id, context)
                     }
+                } else {
+                    Toast.makeText(context, "Couldnt load episode", Toast.LENGTH_LONG).show()
                 }
             }
         }

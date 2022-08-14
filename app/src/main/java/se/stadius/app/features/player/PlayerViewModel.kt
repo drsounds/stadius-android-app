@@ -101,18 +101,22 @@ class PlayerViewModel : ViewModel() {
                 val playerState = PlayerState(
                     position = pos,
                     duration = duration,
-                    playable = playable.value!!
+                    playable = playable.value!!.toPlayable()
                 )
-                val json = gson.toJson(playerState)
-                putString("stadius:player", json)
-                putLong("${playable.value!!.uri}:position", pos)
-                putLong("${playable.value!!.uri}:duration", duration)
-                apply()
+                try {
+                    val json = gson.toJson(playerState)
+                    putString("stadius:player", json)
+                    putLong("${playable.value!!.uri}:position", pos)
+                    putLong("${playable.value!!.uri}:duration", duration)
+                    apply()
+                } catch (e : Exception) {
+                    e.printStackTrace()
+                }
             }
         }
     }
     @DelicateCoroutinesApi
-    fun loadPlayerItem(playable: Playable, pos : Long, context : Context) {
+    fun loadPlayerItem(playable: Playable?, pos : Long, context : Context) {
         this.playable.value = playable
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
@@ -153,16 +157,17 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
-    fun playTrack(track : Enclosure?, position: Long, segments: MutableList<Segment>, context : Context) {
-        var imageUrl = track!!.episode!!.imageUrl
+    fun playTrack(track : Playable, position: Long, segments: MutableList<Segment>, context : Context) {
+        var imageUrl = track.imageUrl
         if (imageUrl == null) {
-            imageUrl = track.episode!!.season!!.show!!.imageUrl
+            imageUrl = track.season!!.show!!.imageUrl
         }
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         }
+        playable.value = track
         if (audioPlayerService != null && playable.value != null) {
             audioPlayerService!!.load(playable.value)
             audioPlayerService!!.play()
@@ -179,8 +184,8 @@ class PlayerViewModel : ViewModel() {
             if (jsonPlayerState != null) {
                 val gson = Gson()
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
-                if (playerState != null) {
-                    loadPlayerItem(playerState.playable, playerState.position, context)
+                if (playerState?.playable != null) {
+                    loadPlayerItem(playerState.playable!!, playerState.position, context)
                     startPosition.value = playerState.position
                     position.value = playerState.position
                     duration.value = playerState.duration

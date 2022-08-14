@@ -9,5 +9,4 @@ import java.util.*
 open class Episode : Playable() {
     var persons : MutableList<Person> = mutableListOf()
     var transcript : Transcript? = null
-    var season: Season? = null
 }
