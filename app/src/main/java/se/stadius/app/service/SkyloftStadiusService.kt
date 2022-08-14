@@ -413,7 +413,11 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun getEnclosure(id: String): Enclosure? {
         val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
         Log.v("enclosureId", id)
-        return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
+        if (enclosureNode.enclosure != null) {
+            return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
+        } else {
+            return null
+        }
     }
 
     override suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>? {
