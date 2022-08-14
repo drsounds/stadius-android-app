@@ -61,7 +61,7 @@ fun MiniStoryletPlayerView(
             .clickable {
                 navigateStadiusUri(
                     navController,
-                    item.uri,
+                    item.uri!!,
                     context
                 )
             }

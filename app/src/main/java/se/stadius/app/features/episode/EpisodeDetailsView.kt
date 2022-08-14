@@ -46,11 +46,10 @@ fun EpisodeDetailsView(
     season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    isSaved: Boolean = false,
     onPlayButtonClicked: (Episode, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
-    onSaveEpisodeClick: () -> Unit
+    onToggleSaveClicked: () -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
@@ -73,7 +72,7 @@ fun EpisodeDetailsView(
                 modifier=Modifier.padding(13.dp)
             ) {
 
-                if (isSaved) {
+                if (show.isSaved) {
                     Icon(
                         painter= painterResource(R.drawable.ic_refresh),
                         "refresh",
@@ -81,14 +80,14 @@ fun EpisodeDetailsView(
                     )
                 }
             }
-            /*IconButton(
+            IconButton(
                 onClick = {
-                    onSaveEpisodeClick()
+                    onToggleSaveClicked()
                 },
                 modifier=Modifier.padding(13.dp)
             ) {
 
-                if (isSaved) {
+                if (show.isSaved) {
                     Icon(
                         painter= painterResource(R.drawable.ic_heart_fill),
                         "heart_fill",
@@ -101,7 +100,7 @@ fun EpisodeDetailsView(
                         modifier = Modifier.size(128.dp)
                     )
                 }
-            }*/
+            }
         }
         Column(
             modifier = Modifier.padding(3.dp),
@@ -117,6 +116,7 @@ fun EpisodeDetailsView(
                 )
             }
 
+<<<<<<< HEAD
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
@@ -147,23 +147,20 @@ fun EpisodeDetailsView(
 
             if (show.name != null) {
                 AnimatedComponent(0) {
+=======
+            AnimatedComponent(0) {
+                Row {
+>>>>>>> 4f0a7d0c4cfa564ab1471e4ffe6ab47d2c765429
                     Text(
-                        show.name!!,
-                        modifier = Modifier
-                            .padding(13.dp)
-                            .clickable {
-                                navigateStadiusUri(
-                                    navController,
-                                    show.uri!!,
-                                    context
-                                )
-                            },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black
+                        episode.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold
                     )
                 }
             }
 
+<<<<<<< HEAD
 
             if (episode.description != null) {
                 AnimatedComponent(0) {
@@ -172,6 +169,44 @@ fun EpisodeDetailsView(
                         modifier = Modifier.padding(13.dp)
                     )
                 }
+=======
+            AnimatedComponent(0) {
+                Text(
+                    show.name,
+                    modifier = Modifier
+                        .padding(13.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                show.uri!!,
+                                context
+                            )
+                        },
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
+
+            Column(
+                modifier = Modifier.padding(13.dp)
+            ) {
+                AnimatedComponent(0) {
+                   PrimaryButton(
+                        label = stringResource(R.string.play),
+                        onClick = {
+                            onPlayButtonClicked(episode, 0)
+                        },
+
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                }
+            }
+            AnimatedComponent(0) {
+                HtmlText(html = episode.description,
+                    color = Color(1f, 1f, 1f, 0.9f),
+                    modifier = Modifier.padding(13.dp)
+                )
+>>>>>>> 4f0a7d0c4cfa564ab1471e4ffe6ab47d2c765429
             }
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
@@ -186,7 +221,7 @@ fun EpisodeDetailsView(
                 }
             }
             val segments = episode.segments
-            if (segments != null && segments.count() > 0) {
+            if (segments.count() > 0) {
                 Divider()
                 Text("Segments", modifier=Modifier.padding(13.dp))
                 for(segment in segments) {
@@ -196,7 +231,7 @@ fun EpisodeDetailsView(
 
 
                     }
-                    var currentPosition = position - segment.position
+                    val currentPosition = position - segment.position
                     SegmentRow(
                         navController = navController,
                         name = segment.name,
@@ -208,7 +243,7 @@ fun EpisodeDetailsView(
                         duration = segment.duration,
                         id = segment.id,
                         onClick = {
-                                position ->
+                            position ->
 
                         }
                     )

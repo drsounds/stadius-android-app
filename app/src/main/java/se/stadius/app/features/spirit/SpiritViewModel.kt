@@ -33,7 +33,7 @@ class SpiritViewModel : ViewModel() {
                 response: Response<Result<SpiritualSession>>
             ) {
                 Log.e("status", response.code().toString());
-                sessionId.value = response.body()!!.data!!.access_token
+                sessionId.value = response.body()!!.data!!.accessToken
                 GlobalScope.launch(Dispatchers.Main) {
                     saveSpiritualSessionId(sessionId.value!!, context)
                 }

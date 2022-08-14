@@ -34,22 +34,20 @@ class ShowRepository {
         val channel = parser.getChannel(url)
         val imageUrl = channel.image?.url
         val image : ImageBitmap? = null
-        val show = Show(
-            id = Base64.getEncoder().encodeToString(url.toByteArray()),
-            name = channel.title,
-            description = channel.description,
-            imageUrl = imageUrl,
-            colorHex = channel.colorHex,
-            url = url,
-            uri = "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray()),
-            membershipUrl = "",
-            tokenUrl = "",
-            privacyPolicyUrl = "",
-            termsOfUseUrl = "",
-            image = image,
-            publisher = null,
-            received = Date()
-        )
+        val show = Show()
+        show.id = Base64.getEncoder().encodeToString(url.toByteArray())
+        show.name = channel.title!!
+        show.description = channel.description!!
+        show.imageUrl = imageUrl
+        show.colorHex = channel.colorHex!!
+        show.url = url
+        show.uri = "stadius:show:" + Base64.getEncoder().encodeToString(url.toByteArray())
+        //show.membershipUrl = ""
+        //show.tokenUrl = ""
+        //show.privacyPolicyUrl = ""
+        //show.termsOfUseUrl = ""
+        show.publisher = null
+        //show.received = Date()
         channel.articles.sortWith {
             a, b ->
             if (a.getPubDate() != null && b.getPubDate() != null) {
@@ -60,17 +58,17 @@ class ShowRepository {
         }
         if (channel.seasons.count() > 0) {
             for (_season in channel.seasons) {
-                val season = Season(
-                    name = _season.name!!,
-                    number = _season.number,
-                    description = "",
-                    id = _season.number.toString(),
-                    imageUrl = channel.image?.url,
-                    show = show,
-                    colorHex = _season.colorHex,
-                    url = "${url}#season=1",
-                    uri = show.uri + ":season:" + _season.number.toString()
-                )
+                val season = Season()
+                season.name = _season.name!!
+                season.number = _season.number
+                season.description = ""
+                season.id = _season.number.toString()
+                season.imageUrl = channel.image?.url
+                season.show = show
+                season.colorHex = _season.colorHex!!
+                season.url = "${url}#season=1"
+                season.uri = show.uri + ":season:" + _season.number.toString()
+
                 var i: Int = 0
                 for (item in _season.articles) {
                     var imageUrl2 = item.image
@@ -82,23 +80,23 @@ class ShowRepository {
                         val format = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH)
                         published = format.parse(item.pubDate!!)
                     }
-                    val episode = Episode(
-                        number = i,
-                        id = item.guid,
-                        name = item.title,
-                        description = item.description,
-                        colorHex = item.colorHex,
-                        imageUrl = imageUrl2,
-                        season = season,
-                        url = "${url}#episode=" + item.guid,
-                        published = published,
-                        sponsor = null,
-                        eligibility = null,
-                        location = null,
-                        image = null,
-                        uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
-                    )
+                    val episode = Episode()
+                    season.number = i
+                    season.id = item.guid!!
+                    season.name = item.title!!
+                    season.description = item.description!!
+                    season.colorHex = item.colorHex!!
+                    season.imageUrl = imageUrl2
+                    //season.season = season
+                    season.url = "${url}#episode=" + item.guid
+                    /*season.published = published
+                    season.sponsor = null
+                    season.eligibility = null
+                    season.location = null*/
+                    season.uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
+
                     for (_enclosure in item.enclosures) {
+<<<<<<< HEAD
                         val enclosure = Enclosure(
                             id=_enclosure.url,
                             name = "",
@@ -107,6 +105,15 @@ class ShowRepository {
                             license = null,
                             episode = episode
                         )
+=======
+                        val enclosure = Enclosure()
+                        enclosure.name = ""
+                        enclosure.contentType = _enclosure.contentType!!
+                        enclosure.url = _enclosure.url
+                        enclosure.license = null
+                        enclosure.episode = episode
+
+>>>>>>> 4f0a7d0c4cfa564ab1471e4ffe6ab47d2c765429
                         episode.enclosures.add(enclosure)
                     }
                     i += 1
@@ -116,17 +123,16 @@ class ShowRepository {
                 show.seasons.add(season)
             }
         } else {
-            var  season = Season(
-                name = "Other episodes",
-                number = 0,
-                description = "Other",
-                id = "0",
-                imageUrl = channel.image?.url,
-                show = show,
-                colorHex = "#0077ff",
-                url = "${url}#season=1",
-                uri = show.uri + ":season:0"
-            )
+            var season = Season()
+            season.name = "Other episodes"
+            season.number = 0
+            season.description = "Other"
+            season.id = "0"
+            season.imageUrl = channel.image?.url
+            season.show = show
+            season.colorHex = "#0077ff"
+            season.url = "${url}#season=1"
+            season.uri = show.uri + ":season:0"
             var i = 0
             var seasonNumber = 0
             var currentSeason : String? = null;
@@ -146,17 +152,16 @@ class ShowRepository {
                         }
                         val year = item.getPubDate()!!.year + 1900
                         val seasonId = "${currentSeason}${year}"
-                        season = Season(
-                            name = "${seasonName} ${year}",
-                            number = seasonNumber,
-                            description = "${currentSeason} ${year}",
-                            id =  seasonId,
-                            imageUrl = channel.image?.url,
-                            show = show,
-                            colorHex = "#0077ff",
-                            url = "${url}#season=" + seasonId,
-                            uri = show.uri + ":season:" + seasonId
-                        )
+                        season = Season()
+                        season.name= "${seasonName} ${year}"
+                        season.number = seasonNumber
+                        season.description = "${currentSeason} ${year}"
+                        season.id =  seasonId
+                        season.imageUrl = channel.image?.url
+                        season.show = show
+                        season.colorHex = "#0077ff"
+                        season.url = "${url}#season=" + seasonId
+                        season.uri = show.uri + ":season:" + seasonId
                         show.seasons.add(season)
                     }
                 }
@@ -170,23 +175,21 @@ class ShowRepository {
                     published = format.parse(item.pubDate!!)
                 }
 
-                val episode = Episode(
-                    number = i,
-                    id = item.guid,
-                    name = item.title,
-                    description = item.description,
-                    colorHex = item.colorHex,
-                    imageUrl = imageUrl2,
-                    season = season,
-                    url = "${url}#episode=" + item.guid,
-                    published = published,
-                    sponsor = null,
-                    eligibility = null,
-                    location = null,
-                    image = null,
-                    uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
-
-                )
+                val episode = Episode()
+                episode.number = i
+                episode.id = item.guid!!
+                episode.name = item.title!!
+                episode.description = item.description!!
+                episode.colorHex = item.colorHex!!
+                episode.imageUrl = imageUrl2
+                episode.season = season
+                episode.url = "${url}#episode=" + item.guid
+                episode.published = published
+                /*episode.sponsor = null
+                episode.eligibility = null
+                episode.location = null
+                episode.image = null*/
+                episode.uri = show.uri + ":episode:" + Base64.getEncoder().encodeToString(item.guid!!.toByteArray())
                 val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                 if (sharedPref != null) {
                     val position = sharedPref.getLong(episode.uri + ":position", 0)
@@ -195,6 +198,7 @@ class ShowRepository {
                     episode.duration = duration
                 }
                 for (_enclosure in item.enclosures) {
+<<<<<<< HEAD
                     val enclosure = Enclosure(
                         id=_enclosure.url,
                         name = "",
@@ -203,6 +207,14 @@ class ShowRepository {
                         license = null,
                         episode = episode
                     )
+=======
+                    val enclosure = Enclosure()
+                    enclosure.name = ""
+                    enclosure.contentType = _enclosure.contentType!!
+                    enclosure.url = _enclosure.url
+                    enclosure.license = null
+                    enclosure.episode = episode
+>>>>>>> 4f0a7d0c4cfa564ab1471e4ffe6ab47d2c765429
                     episode.enclosures.add(enclosure)
                 }
                 season.episodes.add(episode)

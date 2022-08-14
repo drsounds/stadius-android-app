@@ -32,9 +32,9 @@ fun ShowDetailsView(
     color: Color,
     selectedSeasonId: String,
     season: Season? = null,
-    isSaved: Boolean = false,
     onRefreshClicked: () -> Unit,
-    onSeasonSelected : (String) -> Unit
+    onSeasonSelected : (String) -> Unit,
+    onToggleFollowClicked: () -> Unit
 ) {
 
     if (show.color != null) {
@@ -68,17 +68,31 @@ fun ShowDetailsView(
                     imageUrl = show.imageUrl
                 )
             }
-            if (show.name != null) {
-                AnimatedComponent(0) {
+            AnimatedComponent(0) {
 
 
-                    Text(
-                        show.name!!,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize=35.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Text(
+                    show.name,
+                    modifier = Modifier.padding(13.dp),
+                    fontSize=35.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            if (show.isFollowing) {
+                Column(
+                    modifier = Modifier.padding(13.dp)
+                ) {
+                    AnimatedComponent(0) {
+                        PrimaryButton(
+                            label = stringResource(R.string.play),
+                            onClick = {
+                                onToggleFollowClicked()
+                            },
+                            modifier = Modifier.fillMaxWidth(1f)
+                        )
+                    }
                 }
+
             }
             AnimatedComponent(0) {
 
@@ -89,7 +103,14 @@ fun ShowDetailsView(
                     color = Color(1f, 1f, 1f, 0.5f)
                 )
             }
-                AnimatedComponent(0) {
+            AnimatedComponent(0) {
+                HtmlText(
+                    html = show.description,
+                    modifier = Modifier.padding(13.dp),
+                    color = Color(1f, 1f, 1f, 0.5f)
+                )
+            }
+            AnimatedComponent(0) {
 
                 if (season != null) {
                     SeasonListView(

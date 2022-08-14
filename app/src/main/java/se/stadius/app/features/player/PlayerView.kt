@@ -96,7 +96,7 @@ fun PlayerView(
                 ) {
                     if (item.imageUrl != null) {
                         WebImage(
-                            item.imageUrl,
+                            item.imageUrl!!,
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     onVibrantPaletteReceived(colors)
@@ -111,7 +111,7 @@ fun PlayerView(
                 ) {
                     if (item.imageUrl != null) {
                         WebImage(
-                            item.imageUrl,
+                            item.imageUrl!!,
                             modifier=Modifier.fillMaxWidth(0.3f).aspectRatio(1f/1f),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {

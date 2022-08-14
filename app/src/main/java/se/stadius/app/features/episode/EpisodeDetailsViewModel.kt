@@ -30,7 +30,6 @@ class EpisodeDetailsViewModel : ViewModel() {
     var show: MutableLiveData<Show?> = MutableLiveData(null)
     var position: MutableLiveData<Long> = MutableLiveData(0)
     var episode: MutableLiveData<Episode?> = MutableLiveData(null)
-    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
     var showUrl by mutableStateOf("")
     var status: MutableLiveData<Int> = MutableLiveData(100)
@@ -39,17 +38,20 @@ class EpisodeDetailsViewModel : ViewModel() {
     var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
 
     @DelicateCoroutinesApi
-    fun saveEpisode(context : Context) {
+    fun toggleSave(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
-            GlobalScope.launch(Dispatchers.Main) {
-                isSaved.value = !isSaved.value!!
-                if (isSaved.value!!) {
+            var favorite : Favorite? = null
+            if (episode.value!!.isSaved) {
+                favorite = createStadiusService(context).addToFavorites(episode.value!!.uri!!)
+                GlobalScope.launch(Dispatchers.Main) {
+                    episode.value!!.isSaved = true
                     Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG)
-                        .show()
-
+                }
+            } else {
+                favorite = createStadiusService(context).removeFromFavorites(episode.value!!.uri!!)
+                GlobalScope.launch(Dispatchers.Main) {
+                    episode.value!!.isSaved = false
+                    Toast.makeText(context, "You no longer like this episode", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -127,7 +129,6 @@ class EpisodeDetailsViewModel : ViewModel() {
                 if (episodeResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         episode.value = episodeResult
-                        isSaved.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)

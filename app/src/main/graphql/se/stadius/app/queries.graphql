@@ -228,3 +228,142 @@ mutation login($username: String!, $password: String!) {
         refreshExpiresIn
     }
 }
+
+fragment SpiritNodeFragment on SpiritNode {
+    id
+}
+
+mutation createSpirit($nonce: String!) {
+    generateSpirit(
+        nonce: $nonce
+    ) {
+        spirit {
+            ...SpiritNodeFragment
+        }
+    }
+}
+
+fragment FavoriteNodeFragment on FavoriteNode {
+
+    ...ContainerNodeFragment
+}
+
+mutation addToFavorites($uri: String!, $spiritId: String!) {
+    addNodeToFavorites(
+        uri: $uri,
+        spiritId: $spiritId
+    ) {
+        favorite {
+            ...FavoriteNodeFragment
+        }
+    }
+}
+
+mutation addToPlaylist(
+    $position: Int!,
+    $uri: String!,
+    $playlistId: String!,
+    $spiritId: String!
+) {
+    addNodeToPlaylist(position: $position, uri: $uri, playlistId: $playlistId, spiritId: $spiritId) {
+        playlistEntry {
+            ...PlaylistEntryNodeFragment
+        }
+    }
+}
+
+
+
+mutation removeFromPlaylist(
+    $id: String!,
+    $spiritId: String!
+) {
+    removeNodeFromPlaylist(
+        spiritId: $spiritId,
+        id: $id
+    ) {
+        playlistEntry {
+            ...PlaylistEntryNodeFragment
+        }
+    }
+}
+
+mutation removeFromFavorites(
+    $uri: String!,
+    $spiritId: String!
+) {
+    removeNodeFromFavorites(uri: $uri, spiritId: $spiritId) {
+        favorite {
+            ...FavoriteNodeFragment
+        }
+    }
+}
+
+fragment FollowerNodeFragment on FollowerNode {
+    id,
+    ...ContainerNodeFragment
+}
+
+fragment PlaylistEntryNodeFragment on PlaylistEntryNode {
+    id,
+    ...ContainerNodeFragment
+}
+
+fragment ContainerNodeFragment on ContainerNode {
+    id,
+    node {
+        ...GenericNodeFragment
+    }
+}
+
+fragment PlaylistNodeFragment on PlaylistNode {
+    ...GenericNodeFragment,
+    items {
+        ...PlaylistEntryNodeFragment
+    }
+}
+
+
+mutation follow($spiritId: String!, $uri: String!) {
+    followNode(
+        spiritId: $spiritId,
+        uri: $uri
+    ) {
+        follower {
+            ...FollowerNodeFragment
+        }
+    }
+}
+
+mutation unfollow($spiritId: String!, $uri: String!) {
+    unfollowNode(
+        spiritId: $spiritId,
+        uri: $uri
+    ) {
+        follower {
+            ...FollowerNodeFragment
+        }
+    }
+}
+
+query getSpiritualFavorites($id: String!) {
+    spirit(id: $id) {
+        favorites {
+            ...FavoriteNodeFragment
+        }
+    }
+}
+query getSpiritualPlaylists($id: String!) {
+    spirit(id: $id) {
+        playlists {
+            ...PlaylistNodeFragment
+        }
+    }
+}
+query getSpiritualFollowings($id: String!) {
+    spirit(id: $id) {
+        following {
+            ...FollowerNodeFragment
+        }
+    }
+}

@@ -1,15 +1,11 @@
 package se.stadius.app.models
 
-data class PlayerItem(
-    val name : String,
-    val authorName : String,
-    val authorUri : String,
-    val contextName : String,
-    val contextUri : String,
-    val uri : String,
-
-    val imageUrl : String?,
-    val mediaUrl : String,
-    val mediaContentType : String?,
+class PlayerItem : Node() {
+    var authorName: String = ""
+    var authorUri: String = ""
+    var contextName: String = ""
+    var contextUri: String = ""
+    var mediaUrl: String? = null
+    var mediaContentType: String = "unknown"
     var segments: MutableList<Segment> = mutableListOf()
-)
+}

@@ -25,6 +25,7 @@ abstract class StadiusService {
 }
 
 abstract class SuspendStadiusService {
+    abstract suspend fun spiritualLogin() : Spirit?
     abstract suspend fun logout()
     abstract suspend fun getMe(): User?
     abstract suspend fun getSeasonById(id: String) : Season?
@@ -34,7 +35,12 @@ abstract class SuspendStadiusService {
     abstract suspend fun getShow(id: String, refresh : Boolean) : Show?
     abstract suspend fun search(q: String, type: String?) : SearchResult?
     abstract suspend fun getEpisode(id: String, refresh : Boolean) : Episode?
-    abstract suspend fun toggleCreateFavorite(uri: String) : Favorite?
+    abstract suspend fun addToFavorites(uri: String) : Favorite?
+    abstract suspend fun removeFromFavorites(uri: String) : Favorite?
+    abstract suspend fun follow(uri: String) : Follower?
+    abstract suspend fun unfollow(uri: String) : Follower?
+    abstract suspend fun addNodeToPlaylist(uri: String, position: Int, playlistId: String, spiritId: String) : PlaylistEntry?
+    abstract suspend fun removeNodeFromPlaylist(id: String, spiritId: String) : PlaylistEntry?
     abstract suspend fun getPublisherById(id: String) : Publisher?
     abstract suspend fun getEnclosure(id: String) : Enclosure?
 }

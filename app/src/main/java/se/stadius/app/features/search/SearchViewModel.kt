@@ -39,6 +39,9 @@ class SearchViewModel : ViewModel() {
                             objectTypes.add("show")
                         }
                         objects.add(
+<<<<<<< HEAD
+                            show
+=======
                             Node(
                                 uri="stadius:show:${show.id}",
                                 name=show.name,
@@ -54,6 +57,7 @@ class SearchViewModel : ViewModel() {
                                 seasonId = null,
                                 showId = null
                             )
+>>>>>>> firebase
                         )
                     }
                     for (episode in result.episodes) {
@@ -61,21 +65,7 @@ class SearchViewModel : ViewModel() {
                             objectTypes.add("episode")
                         }
                         objects.add(
-                            Node(
-                                uri="stadius:episode:${episode.id}",
-                                name=episode.name,
-                                type="episode",
-                                id = episode.id,
-                                duration = 0,
-                                description = episode.description,
-                                imageUrl = episode.imageUrl,
-                                position = 0,
-                                number = 0,
-                                episodeId = episode.id,
-                                parentId = null,
-                                seasonId = null,
-                                showId = null
-                            )
+                            episode
                         )
                     }
                     nodes.value = objects
