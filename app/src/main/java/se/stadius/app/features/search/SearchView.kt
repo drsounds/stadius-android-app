@@ -75,8 +75,8 @@ fun SearchView(
         }
         if (q.length > 1 && status != 0) {
 
-            when (status) {
-                200 -> {
+            /*when (status) {
+                200 -> {*/
                     Row(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
@@ -154,7 +154,7 @@ fun SearchView(
                             )
                         }
                     }
-                }
+                /*}
                 100 -> {
                     Box(modifier = Modifier.fillMaxSize(1f)) {
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -165,7 +165,7 @@ fun SearchView(
                         Text("Error", modifier = Modifier.align(Alignment.Center))
                     }
                 }
-            }
+            }*/
         } else {
             Row(
                 modifier = Modifier.padding(20.dp),
