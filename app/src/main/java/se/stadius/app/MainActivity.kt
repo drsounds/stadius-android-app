@@ -7,6 +7,7 @@ import android.util.Log
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         Stetho.initializeWithDefaults(this);
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")

@@ -151,14 +151,26 @@ class AudioPlayerService() : Service()  {
             val notificationBuilder = androidx.core.app.NotificationCompat.Builder(this, "285555")
                 .setStyle(mediaStyle)
                 .setSmallIcon(R.drawable.ic_media_play)
-            val pauseIntent : PendingIntent = PendingIntent.getActivity(
-                this,
-                28555,
-                Intent(
-                    applicationContext, MainActivity::class.java
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT
-            )
+            var pauseIntent : PendingIntent? = null
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                pauseIntent = PendingIntent.getActivity(
+                    this,
+                    28555,
+                    Intent(
+                        applicationContext, MainActivity::class.java
+                    ),
+                    PendingIntent.FLAG_MUTABLE
+                )
+            } else {
+                pauseIntent = PendingIntent.getActivity(
+                    this,
+                    28555,
+                    Intent(
+                        applicationContext, MainActivity::class.java
+                    ),
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            }
 // Specify any act
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channelId = "stadius"

@@ -20,7 +20,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:enableAutomaticInitialization="false"
-                />
+            />
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -94,32 +94,33 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginBottom="60dp"
             android:orientation="horizontal"
             android:layout_weight="1"
-            android:gravity="center">
+            android:gravity="center_horizontal|bottom">
             <ImageButton
                 android:id="@+id/exo_rew"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="75dp"
+                android:layout_height="75dp"
                 android:src="@drawable/ic_jump_back_15"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 />
             <FrameLayout
-                android:layout_width="100dp"
-                android:layout_height="100dp"
+                android:layout_width="75dp"
+                android:layout_height="75dp"
                 >
 
                 <ImageButton android:id="@id/exo_play"
-                    android:layout_width="30dp"
+                    android:layout_width="75dp"
                     android:scaleType="fitCenter"
-                    android:layout_height="50dp"
+                    android:layout_height="75dp"
                     android:layout_gravity="center"
                     style="@style/ExoMediaButton.Play"
                     />
                 <ImageButton android:id="@id/exo_pause"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="75dp"
+                    android:layout_height="75dp"
                     android:scaleType="fitCenter"
                     android:layout_gravity="center"
                     style="@style/ExoMediaButton.Pause"/>
@@ -127,8 +128,8 @@
 
             <ImageButton
                 android:id="@+id/exo_ffwd"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="75dp"
+                android:layout_height="75dp"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 android:src="@drawable/ic_jump_forward_15"
@@ -142,6 +143,8 @@
             <SeekBar
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:progressTint="#22ff22"
+                android:thumbTint="@color/white"
                 android:id="@+id/youtube_player_seekbar">
             </SeekBar>
 
