@@ -163,7 +163,7 @@ class PlayerViewModel : ViewModel() {
             if (jsonPlayerState != null) {
                 val gson = Gson()
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
-                if (playerState != null) {
+                if (playerState?.item != null) {
                     loadPlayerItem(playerState.item, playerState.position, context)
                     startPosition.value = playerState.position
                     position.value = playerState.position

@@ -5,9 +5,9 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/Stadius.iml" filepath="$PROJECT_DIR$/.idea/modules/Stadius.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/Stadius.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/Stadius.app.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.androidTest~1.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.androidTest~1.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.main~1.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.main~1.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.unitTest~1.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.unitTest~1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.androidTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.androidTest.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.main.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.unitTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/stadius-android-app.Stadius.app.unitTest.iml" />
     </modules>
   </component>
 </project>

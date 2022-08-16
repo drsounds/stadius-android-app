@@ -100,27 +100,28 @@
             android:gravity="center_horizontal|bottom">
             <ImageButton
                 android:id="@+id/exo_rew"
-                android:layout_width="75dp"
-                android:layout_height="75dp"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
                 android:src="@drawable/ic_jump_back_15"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 />
             <FrameLayout
-                android:layout_width="75dp"
-                android:layout_height="75dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 >
 
                 <ImageButton android:id="@id/exo_play"
-                    android:layout_width="75dp"
+                    android:layout_width="50dp"
                     android:scaleType="fitCenter"
-                    android:layout_height="75dp"
+                    android:layout_height="50dp"
                     android:layout_gravity="center"
                     style="@style/ExoMediaButton.Play"
                     />
                 <ImageButton android:id="@id/exo_pause"
-                    android:layout_width="75dp"
-                    android:layout_height="75dp"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
                     android:scaleType="fitCenter"
                     android:layout_gravity="center"
                     style="@style/ExoMediaButton.Pause"/>
@@ -128,8 +129,9 @@
 
             <ImageButton
                 android:id="@+id/exo_ffwd"
-                android:layout_width="75dp"
-                android:layout_height="75dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="50dp"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 android:src="@drawable/ic_jump_forward_15"
