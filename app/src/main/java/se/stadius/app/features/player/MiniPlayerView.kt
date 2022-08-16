@@ -46,8 +46,7 @@ import se.stadius.app.utils.colorFromHTML
 fun MiniPlayerView(
     navController: NavController,
     playbackState: Int,
-    playable: Playable,
-    playableContext: Node?,
+    item: PlayerItem,
     color: Color,
     foreColor: Color,
     duration: Long,
@@ -76,7 +75,7 @@ fun MiniPlayerView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             WebImage(
-                url = playable.imageUrl!!,
+                url = item.imageUrl!!,
                 onVibrantPaletteReceived = { colors ->
                     onVibrantPaletteReceived(colors)
                 }
@@ -88,7 +87,7 @@ fun MiniPlayerView(
                     .weight(1f)
             ) {
                 Text(
-                    playable.name,
+                    item.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,
@@ -98,7 +97,7 @@ fun MiniPlayerView(
                 )
 
                 Text(
-                    playableContext!!.name,
+                    item!!.contextName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,

@@ -1,11 +1,46 @@
 package se.stadius.app.models
 
-open class PlayerItem : Node() {
-    var authorName: String = ""
-    var authorUri: String = ""
-    var contextName: String = ""
-    var contextUri: String = ""
-    var mediaUrl: String? = null
-    var mediaContentType: String = "unknown"
-    var segments: MutableList<Segment> = mutableListOf()
+open class PlayerItem {
+    var playable: Playable? = null
+    var number: Int = 0
+    val segments get() : MutableList<Segment>? {
+        if (playable?.segments != null) {
+            return playable?.segments
+        }
+        return null
+    }
+    var context: Node? = null
+    val uri get() : String {
+        if (playable?.uri != null) {
+            return playable!!.uri!!
+        }
+        return "stadius:undefined"
+    }
+    val contextName get() : String {
+        if (context?.name != null) {
+            return context?.name!!
+        }
+        return "Context name"
+    }
+    val contextUri get() : String {
+        if (context?.uri != null) {
+            return context!!.uri!!
+        }
+        return "skyloft:undefined"
+    }
+    val name get() : String {
+        if (playable?.name != null) {
+            return playable!!.name
+        }
+        return "No name"
+    }
+    val imageUrl get() : String {
+        if (playable?.imageUrl != null) {
+            return playable!!.imageUrl!!
+        }
+        if (context?.imageUrl != null) {
+            return context!!.imageUrl!!
+        }
+        return ""
+    }
 }

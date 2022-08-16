@@ -8,4 +8,5 @@ class Segment : Playable() {
     var isVisual : Boolean = false
     var segmentType : String = "segment"
     var canvasObject: CanvasObject? = null
+    var objects: MutableList<SegmentObject> = mutableListOf()
 }

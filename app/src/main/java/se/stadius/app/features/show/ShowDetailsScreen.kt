@@ -67,7 +67,7 @@ fun ShowDetailsScreen(
                             when {
                                 contentType.startsWith("audio/") -> {
 
-                                    playerViewModel.playTrack(latestEpisode, 0, latestEpisode.segments, context)
+                                    playerViewModel.playTrack(latestEpisode, 0, context)
                                     navController.navigate("player")
                                 }
                                 contentType.startsWith("video/") -> {

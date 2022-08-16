@@ -45,18 +45,7 @@ class StoryletViewModel() : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 storylet.value = story
                 playerItem.value = PlayerItem()
-                playerItem.value?.apply {
-                    name = storylet.value!!.name!!
-                    authorName = ""
-                    uri =
-                        "stadius:storylet:" + Base64.getEncoder().encodeToString(url.toByteArray())
-                    contextName = ""
-                    contextUri = ""
-                    imageUrl = ""
-                    authorUri = ""
-                    mediaContentType = "application/json"
-                    mediaUrl = url
-                }
+                playerItem.value!!.playable = storylet.value
                 duration.value = storylet.value!!.segments.count()
                 position.value = pos
                 if (storylet.value != null) {
@@ -64,7 +53,6 @@ class StoryletViewModel() : ViewModel() {
                 } else {
                     status.value = 500
                 }
-
             }
         }
     }

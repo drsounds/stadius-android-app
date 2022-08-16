@@ -3,15 +3,13 @@ package se.stadius.app.features.storylet
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Segment
-import se.stadius.app.models.StoryletObject
-import se.stadius.app.models.StoryletSegment
+import se.stadius.app.models.SegmentObject
+
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
@@ -25,8 +23,8 @@ fun SegmentView(
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {
-    val storyletObject = StoryletObject()
-    storyletObject.apply {
+    val segmentObject = SegmentObject()
+    segmentObject.apply {
         name = segment.name
         description = segment.description
         canvasObject = segment.canvasObject
@@ -44,7 +42,7 @@ fun SegmentView(
             segment.segmentType == "canvas" -> {
                 CanvasStoryletObjectView(
                     navController = navController,
-                    storyletObject = storyletObject,
+                    storyletObject = segmentObject,
                     isCurrent = true,
                     onObjectFinished = {
                         onSegmentFinished()
@@ -54,7 +52,7 @@ fun SegmentView(
             segment.segmentType == "html5" -> {
                 HTML5StoryletObjectView(
                     navController,
-                    storyletObject = storyletObject,
+                    storyletObject = segmentObject,
                     isCurrent = true,
                     onObjectFinished = {
                         onSegmentFinished()
@@ -64,7 +62,7 @@ fun SegmentView(
             segment.segmentType == "you" -> {
                 YouStoryletObjectView(
                     navController,
-                    storyletObject = storyletObject,
+                    segmentObject = segmentObject,
                     isCurrent = true
                 )
             }

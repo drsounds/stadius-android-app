@@ -30,22 +30,21 @@ import se.stadius.app.ui.views.MiniPlayerView
 
 @ExperimentalCoilApi
 @Composable
-fun MiniPlayerScreen(navController: NavController, miniModel : MiniPlayerViewModel = viewModel(), model : PlayerViewModel = viewModel()) {
+fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(1)
     val duration by model.duration.observeAsState(2)
-    val playable by model.playable.observeAsState(null)
+    val item by model.playerItem.observeAsState(null)
     val playableContext by model.playableContext.observeAsState(null)
-    val color by miniModel.color.observeAsState(Color.Gray)
-    val foreColor by miniModel.foreColor.observeAsState(Color.White)
+    val color by model.color.observeAsState(Color.Gray)
+    val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current
-    if (playable != null && playableContext != null && color != null && !isMiniPlayerHidden) {
+    if (item != null && playableContext != null && color != null && !isMiniPlayerHidden) {
         MiniPlayerView(
             navController,
             playbackState!!,
-            playable!!,
-            playableContext!!,
+            item!!,
             color!!,
             foreColor!!,
             duration!!,
@@ -63,10 +62,7 @@ fun MiniPlayerScreen(navController: NavController, miniModel : MiniPlayerViewMod
                 playerViewModel.skip(+15L)
             },
             onVibrantPaletteReceived = { colors ->
-                if (colors != null) {
-                    miniModel.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
-                    miniModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
-                }
+
             }
         )
     }

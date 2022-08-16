@@ -82,17 +82,17 @@ fun EpisodeDetailsScreen(
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
                             val enclosureUrl = enclosure!!.url!!
-                            val contentType = enclosure!!.contentType!!
+                             val contentType = enclosure!!.contentType!!
 
                             when {
                                 contentType.startsWith("audio/") -> {
 
-                                    playerViewModel.playTrack(e, pos, e.segments, context)
+                                    playerViewModel.playTrack(e, pos, context)
                                     navController.navigate("player")
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
-                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
+                                    i.data = Uri.parse("skyloft:enclosure:" + enclosure.id)
                                     context.startActivity(i)
                                 }
                                 enclosureUrl.endsWith(".json") -> {

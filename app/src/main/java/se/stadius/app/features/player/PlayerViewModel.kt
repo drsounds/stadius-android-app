@@ -7,6 +7,7 @@ import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
 import android.provider.Settings.Global.getString
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -30,7 +31,7 @@ import se.stadius.app.service.AudioPlayerService
 class PlayerViewModel : ViewModel() {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
-    var playable  : MutableLiveData<Playable?> = MutableLiveData(null)
+    var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
     var position  : MutableLiveData<Long> = MutableLiveData(0)
     var startPosition : MutableLiveData<Long> = MutableLiveData(0)
     var duration : MutableLiveData<Long> = MutableLiveData(0)
@@ -63,8 +64,8 @@ class PlayerViewModel : ViewModel() {
                     saveState(pos, d, context!!)
                 }
             }
-            if (playable.value != null) {
-                audioPlayerService!!.load(playable.value!!)
+            if (playerItem.value != null) {
+                audioPlayerService!!.load(playerItem.value!!.playable)
             }
             bound = true
         }
@@ -82,7 +83,7 @@ class PlayerViewModel : ViewModel() {
     fun closePlayer(context: Context) {
         if (bound && audioPlayerService != null) {
             stop()
-            playable.value = null
+            playerItem.value = null
             val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
             if (sharedPref != null) {
                 with(sharedPref.edit()) {
@@ -96,18 +97,18 @@ class PlayerViewModel : ViewModel() {
         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
 
         with (sharedPref!!.edit()) {
-            if (playable.value != null) {
+            if (playerItem.value != null) {
                 val gson = Gson()
                 val playerState = PlayerState(
                     position = pos,
                     duration = duration,
-                    playable = playable.value!!.toPlayable()
+                    playable = playerItem.value!!.playable!!
                 )
                 try {
                     val json = gson.toJson(playerState)
                     putString("stadius:player", json)
-                    putLong("${playable.value!!.uri}:position", pos)
-                    putLong("${playable.value!!.uri}:duration", duration)
+                    putLong("${playerItem.value!!.uri}:position", pos)
+                    putLong("${playerItem.value!!.uri}:duration", duration)
                     apply()
                 } catch (e : Exception) {
                     e.printStackTrace()
@@ -117,7 +118,8 @@ class PlayerViewModel : ViewModel() {
     }
     @DelicateCoroutinesApi
     fun loadPlayerItem(playable: Playable?, pos : Long, context : Context) {
-        this.playable.value = playable
+        this.playerItem.value = PlayerItem()
+        this.playerItem.value!!.playable = playable
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {
@@ -130,8 +132,8 @@ class PlayerViewModel : ViewModel() {
 
     @OptIn(DelicateCoroutinesApi::class)
     fun createSegment(position: Long, duration: Long, name: String, context: Context) {
-        if (this.playable.value != null) {
-            val playerItem = this.playable.value!!
+        if (this.playerItem.value != null) {
+            val playerItem = this.playerItem.value!!
             val segments = playerItem.uri!!.split(":")
             if (segments[1] == "episode") {
                 val episodeId = segments[2]
@@ -145,8 +147,8 @@ class PlayerViewModel : ViewModel() {
                     )
                     if (segment != null) {
                         GlobalScope.launch(Dispatchers.Main) {
-                            playerItem.segments.add(segment)
-                            playerItem.segments.sortBy {
+                            playerItem.segments!!.add(segment)
+                            playerItem.segments!!.sortBy {
                                 it -> it.position
                             }
                         }
@@ -157,7 +159,8 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
-    fun playTrack(track : Playable, position: Long, segments: MutableList<Segment>, context : Context) {
+    @OptIn(DelicateCoroutinesApi::class)
+    fun playTrack(track : Playable, position: Long, context : Context) {
         var imageUrl = track.imageUrl
         if (imageUrl == null) {
             imageUrl = track.season!!.show!!.imageUrl
@@ -167,9 +170,10 @@ class PlayerViewModel : ViewModel() {
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
         }
-        playable.value = track
-        if (audioPlayerService != null && playable.value != null) {
-            audioPlayerService!!.load(playable.value)
+        loadPlayerItem(track, position, context)
+        Log.v("track", track.name)
+        if (audioPlayerService != null && playerItem.value?.playable != null) {
+            audioPlayerService!!.load(playerItem.value?.playable)
             audioPlayerService!!.play()
             seekTo(position)
         }
@@ -184,8 +188,10 @@ class PlayerViewModel : ViewModel() {
             if (jsonPlayerState != null) {
                 val gson = Gson()
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
+
                 if (playerState?.playable != null) {
                     loadPlayerItem(playerState.playable!!, playerState.position, context)
+
                     startPosition.value = playerState.position
                     position.value = playerState.position
                     duration.value = playerState.duration

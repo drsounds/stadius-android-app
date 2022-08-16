@@ -3,13 +3,11 @@ import androidx.compose.ui.Alignment
 import androidx.lifecycle.ViewModel
 import android.annotation.SuppressLint
 import androidx.compose.ui.Modifier
-import se.stadius.app.models.StoryletObject
+import se.stadius.app.models.SegmentObject
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.MaterialTheme.colors
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.graphics.BlendMode.Companion.Color
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -19,7 +17,6 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.ui.views.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
-import se.stadius.app.utils.colorFromHTML
 
 
 @ExperimentalCoilApi
@@ -29,7 +26,7 @@ import se.stadius.app.utils.colorFromHTML
 fun CanvasStoryletObjectView(
     modifier: Modifier = Modifier,
     navController: NavController,
-    storyletObject: StoryletObject,
+    storyletObject: SegmentObject,
     isCurrent: Boolean,
     onObjectFinished: () -> Unit,
 ) {

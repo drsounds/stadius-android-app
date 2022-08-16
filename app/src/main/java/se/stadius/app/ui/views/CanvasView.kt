@@ -1,29 +1,12 @@
 package se.stadius.app.ui.views
 
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
-import androidx.lifecycle.ViewModel
-import se.stadius.app.ui.component.GenericView
 
 
 import android.annotation.SuppressLint
-import android.view.ViewGroup
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
-import se.stadius.app.models.StoryletObject
-import se.stadius.app.models.StoryletSegment
-import android.view.InputDevice
 
-import android.view.MotionEvent
-
-import android.os.SystemClock
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.Text
@@ -36,7 +19,6 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
-import se.stadius.app.utils.colorFromHTML
 
 
 @ExperimentalCoilApi

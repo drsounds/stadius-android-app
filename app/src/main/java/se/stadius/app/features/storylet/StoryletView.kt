@@ -38,7 +38,7 @@ fun StoryletView(
         ) { page ->
             StoryletSegmentView(
                 navController,
-                storyletSegment = storylet.segments[page],
+                segment = storylet.segments[page],
                 isCurrent = pagerState.currentPage == page,
                 onSegmentFinished = {
                     runBlocking {

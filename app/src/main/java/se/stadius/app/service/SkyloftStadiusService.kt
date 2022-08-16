@@ -51,6 +51,10 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
         episode.visual =
             createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
     }
+    if (fullEpisodeNodeFragment.enclosure != null) {
+        episode.enclosure =
+            createEnclosureFromFragment(fullEpisodeNodeFragment.enclosure!!.enclosureNodeFragment)
+    }
     if (fullEpisodeNodeFragment.season != null) {
         episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
         if (fullEpisodeNodeFragment.season!!.show != null) {

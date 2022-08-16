@@ -25,20 +25,18 @@ import kotlin.time.ExperimentalTime
 fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(0)
     val duration by model.duration.observeAsState(0)
-    val playable by model.playable.observeAsState(null)
-    val playableContext by model.playable.observeAsState(null)
+    val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Transparent)
     val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val context = LocalContext.current
-    if (playable != null && color != null) {
+    if (item != null && color != null) {
         PlayerView(
             navController,
             playbackState,
             duration!!,
             position!!,
-            playable!!,
-            playableContext!!,
+            item!!,
             color!!,
             foreColor!!,
             onTogglePlayPause = {

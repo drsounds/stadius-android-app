@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.models.Segment
 import se.stadius.app.models.StoryletSegment
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
@@ -15,14 +16,14 @@ import se.stadius.app.models.StoryletSegment
 @Composable
 fun StoryletSegmentView(
     navController: NavController,
-    storyletSegment: StoryletSegment,
+    segment: Segment,
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {
     var index = remember { mutableStateOf(0) }
     Box(modifier=Modifier.fillMaxSize(1f)) {
         var i = 0
-        for ( obj in storyletSegment.objects) {
+        for ( obj in segment.objects) {
             if (i == index.value && isCurrent) {
                 if (obj.type == "youtube") {
                     YouTubeStoryletObjectView(
@@ -30,7 +31,7 @@ fun StoryletSegmentView(
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
-                            if (index.value < storyletSegment.objects.count() - 1) {
+                            if (index.value < segment.objects.count() - 1) {
                                 index.value += 1
                             } else {
                                 onSegmentFinished()
@@ -44,7 +45,7 @@ fun StoryletSegmentView(
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
-                            if (index.value < storyletSegment.objects.count() - 1) {
+                            if (index.value < segment.objects.count() - 1) {
                                 index.value += 1
                             } else {
                                 onSegmentFinished()
@@ -58,7 +59,7 @@ fun StoryletSegmentView(
                         storyletObject = obj,
                         isCurrent = i == index.value && isCurrent,
                         onObjectFinished = {
-                            if (index.value < storyletSegment.objects.count() - 1) {
+                            if (index.value < segment.objects.count() - 1) {
                                 index.value += 1
                             } else {
                                 onSegmentFinished()
@@ -69,7 +70,7 @@ fun StoryletSegmentView(
                 } else if (obj.type == "you") {
                     YouStoryletObjectView(
                         navController = navController,
-                        storyletObject = obj,
+                        segmentObject = obj,
                         isCurrent = i == index.value && isCurrent,
                     )
                 }

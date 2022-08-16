@@ -6,6 +6,7 @@ open class Playable : Node() {
     var enclosure: Enclosure? = null
     var enclosures: MutableList<Enclosure> = mutableListOf()
     var season: Season? = null
+    var show: Show? = null
     var isSaved : Boolean = false
     var number: Int = 0
     var position : Long = 0L
@@ -15,6 +16,9 @@ open class Playable : Node() {
     fun toPlayable() : Playable {
         val playable = Playable()
         playable.name = name
+        playable.imageUrl = imageUrl
+        playable.season = season
+        playable.show = show
         playable.id = id
         playable.position = position
         playable.duration = duration

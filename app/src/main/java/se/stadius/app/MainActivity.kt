@@ -191,7 +191,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     MiniStoryletPlayerScreen(navController, storyletViewModel)
                 }
                 Box(modifier = Modifier.padding(13.dp)) {
-                    MiniPlayerScreen(navController, miniPlayerViewModel, playerViewModel)
+                    MiniPlayerScreen(navController, playerViewModel)
                 }
                 BottomNavigationBar(navController)
             }

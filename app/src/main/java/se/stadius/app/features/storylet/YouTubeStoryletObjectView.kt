@@ -2,7 +2,6 @@ package se.stadius.app.features.storylet
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,8 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import se.stadius.app.models.StoryletObject
-import se.stadius.app.models.StoryletSegment
+import se.stadius.app.models.SegmentObject
 import android.view.InputDevice
 
 import android.view.MotionEvent
@@ -52,7 +50,7 @@ internal class AutoPlayVideoWebViewClient : WebViewClient() {
 @Composable
 fun YouTubeStoryletObjectView(
     navController: NavController,
-    storyletObject: StoryletObject,
+    storyletObject: SegmentObject,
     isCurrent: Boolean,
     onObjectFinished: () -> Unit
 ) {
@@ -115,7 +113,7 @@ fun YouTubeStoryletObjectView(
                 }
 
             }
-            class YTCallback(storyletObject: StoryletObject) : YouTubePlayerCallback {
+            class YTCallback(segmentObject: SegmentObject) : YouTubePlayerCallback {
                 override fun onYouTubePlayer (_youTubePlayer: YouTubePlayer) {
                     if (storyletObject.url != null) {
                         val url = URL(storyletObject.url!!)

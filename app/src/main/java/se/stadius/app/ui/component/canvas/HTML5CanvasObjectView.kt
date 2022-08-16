@@ -3,7 +3,6 @@ package se.stadius.app.features.storylet
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.view.ViewGroup
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import se.stadius.app.models.StoryletObject
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController

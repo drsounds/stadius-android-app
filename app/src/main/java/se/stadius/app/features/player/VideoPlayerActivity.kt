@@ -294,7 +294,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 share.putExtra(Intent.EXTRA_SUBJECT, model.enclosure.value!!.name)
                 share.putExtra(
                     Intent.EXTRA_TEXT,
-                    "http://open.skyloft.qr/video/" + model.enclosure.value!!.id
+                    "https://open.alexfors.se/video/" + model.enclosure.value!!.id
                 )
                 startActivity(Intent.createChooser(share, "Share link!"));
             }
