@@ -104,7 +104,7 @@ class PlayerViewModel : ViewModel() {
                     duration = duration,
                     playable = playerItem.value!!.playable!!
                 )
-                try {
+                /*try {
                     val json = gson.toJson(playerState)
                     putString("stadius:player", json)
                     putLong("${playerItem.value!!.uri}:position", pos)
@@ -112,7 +112,7 @@ class PlayerViewModel : ViewModel() {
                     apply()
                 } catch (e : Exception) {
                     e.printStackTrace()
-                }
+                }*/
             }
         }
     }

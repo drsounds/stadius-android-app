@@ -100,7 +100,8 @@ fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment)
 
 fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : Enclosure {
     val enclosure = Enclosure()
-    enclosure.name=""
+    enclosure.id = enclosureNodeFragment.id
+    enclosure.name= ""
     enclosure.contentType = enclosureNodeFragment.contentType
     enclosure.url=enclosureNodeFragment.url
     enclosure.episode = null
