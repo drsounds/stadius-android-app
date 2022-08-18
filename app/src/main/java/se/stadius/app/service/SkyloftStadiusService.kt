@@ -9,6 +9,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
+import se.stadius.app.type.BookNode
 import se.stadius.app.type.DateTime
 import java.util.*
 
@@ -103,7 +104,7 @@ fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : 
     enclosure.id = enclosureNodeFragment.id
     enclosure.name= ""
     enclosure.contentType = enclosureNodeFragment.contentType
-    enclosure.url=enclosureNodeFragment.url
+    enclosure.url = enclosureNodeFragment.url
     enclosure.episode = null
     enclosure.license = null
     enclosure.type = "enclosure"
@@ -126,6 +127,7 @@ fun createSegmentFromFragment(segmentNodeFragment: SegmentNodeFragment) : Segmen
     segment.type = "segment"
     return segment
 }
+
 fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episode {
     val genericNodeFragment = episodeNodeFragment.genericNodeFragment
     val episode = Episode()
@@ -160,6 +162,33 @@ fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episod
         }
     }
     return episode
+}
+
+fun createBookFromFragment(bookNodeFragment: BookNodeFragment) : Book {
+    val genericNodeFragment = bookNodeFragment.genericNodeFragment
+    val book = Book()
+    book.id = genericNodeFragment.id
+    book.name = genericNodeFragment.name!!
+    book.description = genericNodeFragment.description
+    book.imageUrl =  genericNodeFragment.imageUrl
+    book.colorHex =genericNodeFragment.colorHex
+    book.uri = "skyloft:book:${genericNodeFragment.id}"
+    book.type = "book"
+    book.published = null
+    return book
+}
+
+
+fun createFullBookFromNode(fullBookNodeFragment: FullBookNodeFragment) : Book {
+    val book = createBookFromFragment(fullBookNodeFragment.bookNodeFragment)
+    if (fullBookNodeFragment.enclosure != null) {
+        val enclosure = createEnclosureFromFragment(fullBookNodeFragment.enclosure.enclosureNodeFragment)
+        enclosure.book = book
+        book.enclosures.add(
+            enclosure
+        )
+    }
+    return book
 }
 
 
@@ -240,6 +269,10 @@ fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : Sea
     for (episodeNode in searchNodeFragment.episodes!!) {
         val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
         searchResult.episodes.add(episode)
+    }
+    for (bookNode in searchNodeFragment.books!!) {
+        val book = createBookFromFragment(bookNode!!.episodeNodeFragment)
+        searchResult.books.add(book)
     }
     for (publisherNode in searchNodeFragment.publishers!!) {
         val publisher = createPublisherFromFragment(publisherNode!!.publisherNodeFragment)
@@ -400,6 +433,19 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun getSeasonById(id: String): Season? {
         val seasonNode = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
         return createFullSeasonFromFragment(seasonNode!!.fullSeasonNodeFragment)
+    }
+
+    override suspend fun getBook(id: String): Book? {
+        return try {
+            val bookNode = apolloClient.query(GetBookByIdQuery(id)).execute().data!!
+            if (bookNode.book != null) {
+                return createFullBookFromNode(bookNode.book.fullBookNodeFragment)
+            } else {
+                return null
+            }
+        } catch (e :Exception) {
+            throw e
+        }
     }
 
     override suspend fun login(username: String, password: String): User? {

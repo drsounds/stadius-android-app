@@ -107,29 +107,33 @@ fun BookDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             AnimatedComponent(0) {
-                GenericHeader(
-                    name = null,
-                    imageUrl = book.imageUrl,
-                    onVibrantColorPaletteGenerated = { colors ->
-                        onVibrantColorPaletteGenerated(colors)
+                Row {
+                    if (book.imageUrl != null) {
+                        WebImage(
+                            url = book.imageUrl!!,
+                            modifier=Modifier.fillMaxHeight(0.3f).aspectRatio(9f/16f)
+                        )
+                        Column(
+                            verticalArrangement = Arrangement.Top
+                        ) {
+                            Text(
+                                text=book.name
+                            )
+                            AnimatedComponent(0) {
+                                PrimaryButton(
+                                    label = stringResource(R.string.play),
+                                    onClick = {
+                                        onPlayButtonClicked(book, 0)
+                                    },
+
+                                    modifier = Modifier.fillMaxWidth(1f)
+                                )
+                            }
+                        }
                     }
-                )
-            }
-
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                AnimatedComponent(0) {
-                    PrimaryButton(
-                        label = stringResource(R.string.play),
-                        onClick = {
-                            onPlayButtonClicked(book, 0)
-                        },
-
-                        modifier = Modifier.fillMaxWidth(1f)
-                    )
                 }
             }
+
 
             for (creator in book.creators) {
                 AnimatedComponent(0) {
@@ -149,20 +153,6 @@ fun BookDetailsView(
                     )
                 }
             }
-
-            if (book.name != null) {
-                AnimatedComponent(0) {
-                    Row {
-                        Text(
-                            book.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 18.sp
-                        )
-                    }
-                }
-            }
-
-
             if (book.description != null) {
                 AnimatedComponent(0) {
                     HtmlText(html = book.description!!,
@@ -223,18 +213,6 @@ fun BookDetailsView(
                 }
             }
 
-            if (season != null) {
-                SeasonListView(
-                    navController,
-                    url = show.url!!,
-                    seasons = show.seasons,
-                    books = season.books,
-                    selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = { sId ->
-                        onSeasonIdSelected(sId)
-                    }
-                )
-            }
             Spacer(modifier = Modifier.height(100.dp))
         }
     }

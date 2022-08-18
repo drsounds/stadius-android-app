@@ -204,6 +204,9 @@ fragment SearchNodeFragment on SearchNode {
     episodes {
         ...EpisodeNodeFragment
     },
+    books {
+        ...BookNodeFragment
+    }
     shows {
         ...ShowNodeFragment
     },

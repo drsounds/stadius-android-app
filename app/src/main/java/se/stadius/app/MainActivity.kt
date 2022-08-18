@@ -39,6 +39,8 @@ import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import retrofit2.Callback
 import se.skyloft.app.features.account.AccountScreen
+import se.stadius.app.features.book.BookDetailsScreen
+import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
@@ -147,6 +149,7 @@ val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 var miniPlayerViewModel : MiniPlayerViewModel = MiniPlayerViewModel()
 var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
+var bookDetailsViewModel = BookDetailsViewModel()
 var playlistViewModel = PlaylistViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
@@ -356,6 +359,30 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 EpisodeDetailsScreen(
                     navController = navController,
                     model = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "book/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = "MsiLyzJVE5DnlpUtEPjfyhT"
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    bookDetailsViewModel.loadBookById(id, false, context)
+                }
+                BookDetailsScreen(
+                    navController = navController,
+                    model = bookDetailsViewModel,
                     playerViewModel = playerViewModel
                 )
             }
