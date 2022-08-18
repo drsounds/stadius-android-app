@@ -41,8 +41,7 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
     kotlinOptions {
-        jvmTarget = '1.8'
-        useIR = true
+        jvmTarget = '1.8' 
     }
     buildFeatures {
         compose true
@@ -140,6 +139,9 @@ dependencies {
     implementation "com.squareup.okhttp3:logging-interceptor:4.9.0"
     implementation "com.apollographql.apollo3:apollo-adapters:3.2.1"
     implementation "org.jetbrains.kotlinx:kotlinx-datetime:0.3.2"
+    def billing_version = "5.0.0"
+
+    implementation "com.android.billingclient:billing-ktx:$billing_version"
 }
 apollo {
     packageName.set("se.stadius.app")

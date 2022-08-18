@@ -31,6 +31,10 @@ class FirebaseStadiusService : StadiusService() {
         TODO("Not yet implemented")
     }
 
+    override suspend fun generateAudiobook(name: String, description: String, text: String, language: String): Book? {
+        TODO("Not yet implemented")
+    }
+
     override fun getFavorites(q: String): MutableList<Favorite>? {
         TODO("Not yet implemented")
     }

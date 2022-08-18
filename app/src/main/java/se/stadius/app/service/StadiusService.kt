@@ -42,5 +42,7 @@ abstract class SuspendStadiusService {
     abstract suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>?
     abstract suspend fun getFollowingShows(q: String): MutableList<Follower>?
     abstract suspend fun getPlaylist(id: String): Playlist?
+    abstract suspend fun getBook(id: String): Book?
+    abstract suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book?
     abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment?
 }

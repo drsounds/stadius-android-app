@@ -1,4 +1,4 @@
 package se.stadius.app.models
 
-class CreatableNode : Node() {
+open class CreatableNode : Node() {
 }

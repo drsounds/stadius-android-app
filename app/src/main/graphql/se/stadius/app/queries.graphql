@@ -8,7 +8,6 @@ fragment GenericNodeFragment on GenericNode {
     published
 }
 
-
 query getShowById($id: String!) {
     show(id: $id) {
         ...FullShowNodeFragment
@@ -121,6 +120,29 @@ fragment RegionNodeFragment on RegionNode {
     ...GenericNodeFragment
 }
 
+fragment CreatorNodeFragment on CreatorNode {
+    ...GenericNodeFragment
+}
+
+fragment BookNodeFragment on BookNode {
+    ...GenericNodeFragment,
+    creators {
+        ...CreatorNodeFragment
+    }
+}
+
+fragment FullBookNodeFragment on BookNode {
+    ...BookNodeFragment,
+    enclosure {
+        ...EnclosureNodeFragment
+    }
+}
+
+query getBookById($id: String!) {
+    book(id: $id) {
+        ...FullBookNodeFragment
+    }
+}
 
 fragment EpisodeNodeFragment on EpisodeNode {
     ...GenericNodeFragment,

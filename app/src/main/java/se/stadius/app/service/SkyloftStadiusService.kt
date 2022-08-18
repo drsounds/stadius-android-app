@@ -370,6 +370,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+    override suspend fun generateAudiobook(name: String, description: String, text: String, language: String): Book? {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun logout() {
         TODO("Not yet implemented")
     }

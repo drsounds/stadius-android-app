@@ -35,4 +35,9 @@
     <string name="create_segment">Create segment</string>
     <string name="segment_name">Segment name</string>
     <string name="play_latest">Play latest</string>
+    <string name="title_activity_record_book">RecordBookActivity</string>
+    <string name="a_short_description_of_your_book">A short description of your book</string>
+    <string name="title">Title</string>
+    <string name="upload_text_file">Upload text file</string>
+    <string name="submit_disclaimer">By submitting your content you accept our terms and conditions</string>
 </resources>

@@ -558,6 +558,7 @@ type LoggedSearchNode {
   headerImageUrl: String
   shows: [ShowNode]
   episodes: [EpisodeNode]
+  books: [BookNode]
   publishers: [PublisherNode]
   creators: [CreatorNode]
   countries: [CountryNode]
@@ -892,6 +893,7 @@ type SearchNode {
   countries: [CountryNode]
   counties: [CountyNode]
   regions: [RegionNode]
+  books: [BookNode]
 }
 
 type SeasonNode implements GenericNode, CreatableNode {

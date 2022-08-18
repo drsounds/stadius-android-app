@@ -9,9 +9,14 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
         android:theme="@style/Theme.Stadius">
+        <activity
+            android:name=".RecordBookActivity"
+            android:exported="false"
+            android:label="@string/title_activity_record_book"
+            android:theme="@style/Theme.Stadius.NoActionBar" />
         <activity
             android:name=".MediaPlayerActivity"
             android:exported="false"
@@ -44,8 +49,10 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
+
                 <data android:scheme="stadius" />
             </intent-filter>
             <intent-filter>
@@ -117,7 +124,9 @@
             </intent-filter>
         </activity>
 
-        <service android:exported="true" android:name=".service.AudioPlayerService">
+        <service
+            android:name=".service.AudioPlayerService"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
                 <action android:name="android.media.AUDIO_BECOMING_NOISY" />
@@ -125,7 +134,9 @@
             </intent-filter>
         </service>
 
-        <receiver android:exported="true" android:name="androidx.media.session.MediaButtonReceiver">
+        <receiver
+            android:name="androidx.media.session.MediaButtonReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
