@@ -7,12 +7,11 @@ import android.widget.Button
 import android.widget.EditText
 import com.android.billingclient.api.*
 import com.google.common.collect.ImmutableList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import se.stadius.app.R
 import se.stadius.app.createStadiusService
 
-7
+
 class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
 
     private val purchasesUpdatedListener =
@@ -24,6 +23,7 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
         .setListener(purchasesUpdatedListener)
         .enablePendingPurchases()
         .build()
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         billingClient.startConnection(object : BillingClientStateListener {
@@ -42,6 +42,11 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
         descriptionTextField = findViewById(R.id.descriptionTextField)
         uploadTextFileButton = findViewById(R.id.uploadTextFileButton)
         submitButton = findViewById(R.id.submitButton)
+        submitButton!!.setOnClickListener {
+            GlobalScope.launch {
+                requestAudioBookGeneration()
+            }
+        }
     }
     private var titleTextField : EditText? = null
     private var descriptionTextField : EditText? = null
@@ -61,6 +66,7 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
 
     }
     suspend fun submitBook() {
+        /*
         val params =
             QueryProductDetailsParams.newBuilder()
                 .setProductList(
@@ -87,11 +93,14 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
         )
         // Launch the billing flow
         val billingResult = billingClient.launchBillingFlow(this)
+         */
     }
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (purchase in purchases) {
-                requestAudioBookGeneration()
+
+                break;
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
             // Handle an error caused by a user cancelling the purchase flow.
