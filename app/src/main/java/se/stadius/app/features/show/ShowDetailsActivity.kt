@@ -14,7 +14,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AstralApplication
 import se.stadius.app.R
-import se.stadius.app.adapters.ResourcesArrayAdapter
+import se.stadius.app.adapters.NodesArrayAdapter
 import se.stadius.app.features.episode.EpisodeDetailsActivity
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
@@ -31,7 +31,7 @@ class ShowDetailsActivity : AppCompatActivity() {
     private var tvName: TextView? = null
     private var tvDescription: TextView? = null
     private var vwImage: WebImageView? = null
-    private var adapter: ResourcesArrayAdapter? = null
+    private var adapter: NodesArrayAdapter? = null
     private var listView: ListView? = null
     private var playButton: ImageButton? = null
     private var lastEpisode: Episode? = null
@@ -62,7 +62,7 @@ class ShowDetailsActivity : AppCompatActivity() {
 
     fun setShow(show: Show) {
         this.show = show
-        adapter = ResourcesArrayAdapter(this, 0)
+        adapter = NodesArrayAdapter(this, 0)
         try {
             lastEpisode = show.seasons[0].episodes[0]
         } catch (e: Exception) {

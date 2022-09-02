@@ -3,7 +3,7 @@ package se.stadius.app.features.episode
 import se.stadius.app.AstralApplication
 import android.widget.TextView
 import se.stadius.app.views.WebImageView
-import se.stadius.app.adapters.ResourcesArrayAdapter
+import se.stadius.app.adapters.NodesArrayAdapter
 import android.widget.ImageButton
 import android.os.Bundle
 import se.stadius.app.R
@@ -14,8 +14,6 @@ import android.net.Uri
 import android.view.View
 import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
-import io.reactivex.rxjava3.core.MaybeObserver
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.episodeDetailsViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
@@ -31,7 +29,7 @@ class EpisodeDetailsActivity : AppCompatActivity() {
     private var tvDescription: TextView? = null
     private var tvContextName: TextView? = null
     private var vwImage: WebImageView? = null
-    private var adapter: ResourcesArrayAdapter? = null
+    private var adapter: NodesArrayAdapter? = null
     private var listView: ListView? = null
     private var tvRights: TextView? = null
     private var playButton: ImageButton? = null
@@ -60,11 +58,11 @@ class EpisodeDetailsActivity : AppCompatActivity() {
 
     fun setEpisode(episode: Episode) {
         this.episode = episode
-        adapter = ResourcesArrayAdapter(this, 0)
+        adapter = NodesArrayAdapter(this, 0)
         val show = episode.season!!.show
         val name = episode.name
         tvContextName!!.text = show!!.name
-        tvName!!.text = episode.name
+        tvName!!.text = name
         tvDescription!!.text = episode.description
         tvRights!!.text = HtmlCompat.fromHtml(
             resources.getString(R.string.sample_rights),

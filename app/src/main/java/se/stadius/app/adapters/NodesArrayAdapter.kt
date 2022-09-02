@@ -1,8 +1,7 @@
 package se.stadius.app.adapters
 
 import android.content.Context
-import se.stadius.app.models.Node.name
-import se.stadius.app.models.Node.imageUrl
+import se.stadius.app.models.Node
 import android.widget.ArrayAdapter
 import android.view.ViewGroup
 import android.view.LayoutInflater
@@ -14,7 +13,7 @@ import se.stadius.app.views.WebImageView
 import java.lang.Exception
 import java.util.*
 
-class ResourcesArrayAdapter(context: Context, resource: Int) :
+class NodesArrayAdapter(context: Context, resource: Int) :
     ArrayAdapter<Node?>(context, resource) {
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         var convertView = convertView
@@ -28,7 +27,7 @@ class ResourcesArrayAdapter(context: Context, resource: Int) :
             //            ((TextView) convertView.findViewById(R.id.description)).setText(Objects.requireNonNull(category).getDescription());
             try {
                 (convertView.findViewById<View>(R.id.image) as WebImageView).src =
-                    Objects.requireNonNull(category).getImages().get(0).getUrl()
+                    Objects.requireNonNull(category).imageUrl
             } catch (e: Exception) {
             }
         }
@@ -41,7 +40,7 @@ class ResourcesArrayAdapter(context: Context, resource: Int) :
             //            ((TextView) convertView.findViewById(R.id.description)).setText(Objects.requireNonNull(show).getDescription());
             try {
                 (convertView.findViewById<View>(R.id.image) as WebImageView).src =
-                    Objects.requireNonNull(show).getImages().get(0).getUrl()
+                    Objects.requireNonNull(show).imageUrl
             } catch (e: Exception) {
             }
         }

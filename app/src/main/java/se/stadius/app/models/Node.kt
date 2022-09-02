@@ -2,7 +2,6 @@ package se.stadius.app.models
 
 import java.util.Date
 import androidx.compose.ui.graphics.Color
-import androidx.room.ColumnInfo
 import se.stadius.app.utils.colorFromHTML
 
 open class Node : BaseNode() {
@@ -13,7 +12,26 @@ open class Node : BaseNode() {
     var colorHex: String? = "#888888"
     var name : String = ""
     var description : String? = ""
-    var imageUrl : String? = null
+    var mImageUrl : String? = null
+    var imageUrl: String?
+        get() : String? {
+            if (mImageUrl == null) {
+                if (this.images.isNotEmpty()) {
+                    return this.images[0].url
+                }
+            }
+            return mImageUrl
+        }
+        set(value) {
+            mImageUrl = value
+            if (value != null) {
+                val image = Image()
+                image.url = value
+                image.id = value
+                this.images.add(image)
+            }
+        }
+    var images: MutableList<Image> = mutableListOf()
     var showId : String? = null
     val color : Color
         get() : Color {
