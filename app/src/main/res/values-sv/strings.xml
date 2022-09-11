@@ -8,4 +8,62 @@
     <string name="the_spring">Våren</string>
     <string name="the_autumn">Hösten</string>
     <string name="the_summer">Sommaren</string>
+    <string name="title_activity_media_player">MediaPlayerActivity</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+
+    <string name="hello_first_fragment">Hello first fragment</string>
+    <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
+    <string name="filter">Filter</string>
+    <string name="username">Username</string>
+    <string name="email">E-mail</string>
+    <string name="password">Password</string>
+    <string name="repeat_password">Repeat password</string>
+    <string name="login">Log in</string>
+    <string name="register">Register</string>
+    <string name="recover_password">Recover password</string>
+    <string name="player_position_text">%1$s / %2$s</string>
+    <string name="invalid_username_or_password">Invalid username or password</string>
+    <string name="you_are_logged_in_as">You are logged in as</string>
+    <string name="logout">Log out</string>
+    <string name="following">Following</string>
+    <string name="follow">Follow</string>
+    <string name="saved">Saved</string>
+    <string name="save">Save</string>
+    <string name="create_segment">Create segment</string>
+    <string name="segment_name">Segment name</string>
+    <string name="play_latest">Play latest</string>
+    <string name="title_activity_record_book">RecordBookActivity</string>
+    <string name="a_short_description_of_your_book">A short description of your book</string>
+    <string name="title">Title</string>
+    <string name="upload_text_file">Upload text file</string>
+    <string name="submit_disclaimer">By submitting your content you accept our terms and conditions</string>
+    <string name="app_label">Skyloft</string>
+    <string name="search_hint">Search Skyloft</string>
+    <string name="title_home">Home</string>
+    <string name="title_categories">Title Categories</string>
+    <string name="title_shows">Shows</string>
+    <string name="title_notifications">Notifications</string>
+    <string name="action_settings">Settings</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_activity_show">ShowActivity</string>
+    <string name="large_text">
+        "Material is the metaphor.\n\n"
+    </string>
+    <string name="sample_rights">
+        Igår 02:00 ꞏ 0 tim 0 min ꞏ Kan ses i hela världen
+    </string>
+    <string name="sample_about">Igår 02:00 ꞏ 0 min</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="shows">Shows</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="title_activity_episode">EpisodeActivity</string>
+    <string name="next_episode">Nästa avsnitt</string>
+    <string name="next_episode_value">Imorgon 02:00</string>
+
 </resources>
