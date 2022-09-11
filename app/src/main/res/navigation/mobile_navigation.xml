@@ -12,30 +12,28 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_categories"
-        android:name="se.stadius.app.play.ui.categories.CategoriesFragment"
-        android:label="@string/title_categories"
-        tools:layout="@layout/fragment_categories" >
+            android:id="@+id/navigation_categories"
+            android:name="se.stadius.app.features.categories.CategoriesFragment"
+            android:label="@string/title_categories">
         <action
-            android:id="@+id/action_navigation_categories_to_navigation_shows"
-            app:destination="@id/navigation_shows"
-            app:enterAnim="@anim/fragment_fade_enter"
-            app:exitAnim="@anim/fragment_fade_exit"
-            app:popUpTo="@id/navigation_categories"
-            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
-            app:popExitAnim="@anim/nav_default_pop_exit_anim">
+                android:id="@+id/action_navigation_categories_to_navigation_shows"
+                app:destination="@id/navigation_shows"
+                app:enterAnim="@anim/fragment_fade_enter"
+                app:exitAnim="@anim/fragment_fade_exit"
+                app:popUpTo="@id/navigation_categories"
+                app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+                app:popExitAnim="@anim/nav_default_pop_exit_anim">
             <argument
-                android:name="categoryId"
-                app:argType="string"
-                android:defaultValue="action" />
+                    android:name="categoryId"
+                    app:argType="string"
+                    android:defaultValue="action" />
         </action>
     </fragment>
 
     <fragment
-        android:id="@+id/navigation_shows"
-        android:name="se.stadius.app.play.ui.shows.ShowsFragment"
-        android:label="@string/title_shows"
-        tools:layout="@layout/fragment_shows" />
+            android:id="@+id/navigation_shows"
+            android:name="se.stadius.app.features.shows.ShowsFragment"
+            android:label="@string/title_shows" />
 
     <fragment
         android:id="@+id/navigation_notifications"

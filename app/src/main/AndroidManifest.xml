@@ -13,13 +13,8 @@
             android:supportsRtl="true"
             android:theme="@style/Theme.Stadius">
         <activity
-                android:name=".PlayerActivity"
+                android:name="se.stadius.app.features.player.PlayerActivity"
                 android:exported="false" />
-        <activity
-                android:name=".RecordBookActivity"
-                android:exported="false"
-                android:label="@string/title_activity_record_book"
-                android:theme="@style/Theme.Stadius.NoActionBar" />
         <activity
                 android:name=".MediaPlayerActivity"
                 android:exported="false"
@@ -29,11 +24,94 @@
                 android:exported="false"
                 android:label="@string/title_activity_media_player"
                 android:theme="@style/Theme.Stadius.NoActionBar" />
+        <activity android:name=".AstralMainActivity"
+            android:exported="true"
+            android:label="@string/app_label"
+            android:theme="@style/Theme.Stadius.NoActionBar"
+        >
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.searchable"
+                    android:resource="@xml/searchable"/>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="stadius" />
+                <data
+                    android:scheme="https"
+                    android:host="open.skyloft.nu"
+                />
+            </intent-filter>
+        </activity>
+        <activity
+                android:name=".features.episode.EpisodeDetailsActivity"
+                android:exported="true"
+                android:theme="@style/Theme.Stadius.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data
+                    android:scheme="https"
+                    android:host="open.skyloft.nu"
+                    android:pathPrefix="episode"
+                />
+                <data
+                        android:scheme="https"
+                        android:host="open.skyloft.nu"
+                        />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".features.show.ShowDetailsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Stadius.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data
+                    android:scheme="https"
+                    android:host="open.skyloft.nu"
+                    android:pathPrefix="show"
+                />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".features.category.CategoryDetailsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Stadius.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data
+                        android:scheme="https"
+                        android:host="open.skyloft.nu"
+                        android:pathPrefix="category"
+                        />
+            </intent-filter>
+        </activity>
         <activity
                 android:name=".MainActivity"
                 android:exported="true"
-                android:label="@string/app_name"
                 android:theme="@style/Theme.Stadius.NoActionBar">
+            <!--
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -125,6 +203,7 @@
                         android:mimeType="application/atom+xml"
                         android:scheme="https" />
             </intent-filter>
+            -->
         </activity>
 
         <service

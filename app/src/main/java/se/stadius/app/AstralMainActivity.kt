@@ -1,8 +1,8 @@
 package se.stadius.app
 
+import android.app.SearchManager
+import android.content.Context
 import androidx.navigation.Navigation.findNavController
-import se.stadius.app.features.shows.ShowsFragment
-import se.stadius.app.features.categories.CategoriesFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.navigation.NavController
 import android.os.Bundle
@@ -10,14 +10,17 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
 import android.content.Intent
 import android.net.Uri
+import android.view.Menu
+import android.widget.SearchView
 import androidx.appcompat.app.AppCompatActivity
 import se.stadius.app.features.episode.EpisodeDetailsActivity
+import se.stadius.app.features.nodes.OnNodeListFragmentInteractionListener
 import se.stadius.app.features.show.ShowDetailsActivity
 import se.stadius.app.models.Category
+import se.stadius.app.models.Node
 import se.stadius.app.models.Show
 
-class AstralMainActivity : AppCompatActivity(), ShowsFragment.OnListFragmentInteractionListener,
-    CategoriesFragment.OnListFragmentInteractionListener {
+class AstralMainActivity : AppCompatActivity(), OnNodeListFragmentInteractionListener {
     private var navView: BottomNavigationView? = null
     private var navController: NavController? = null
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,27 +35,41 @@ class AstralMainActivity : AppCompatActivity(), ShowsFragment.OnListFragmentInte
             .build()
         navController = findNavController(this, R.id.nav_host_fragment)
         NavigationUI.setupActionBarWithNavController(this, navController!!, appBarConfiguration)
-        NavigationUI.setupWithNavController(navView, navController!!)
+        NavigationUI.setupWithNavController(navView!!, navController!!)
         supportActionBar!!.hide()
-        val i = Intent(this, EpisodeDetailsActivity::class.java)
-        i.data = Uri.parse("https://astral.fm/episode/kOdv2Jhvk6UMjFGmgE1bAn")
-        startActivity(i)
+        // Verify the action and get the query
+        if (Intent.ACTION_SEARCH == intent.action) {
+            intent.getStringExtra(SearchManager.QUERY)?.also { query ->
+
+            }
+        }
     }
 
-    fun onListFragmentInteraction(item: Category) {
-        val bundle = Bundle()
-        val uri = item.uri
-        bundle.putString("category_id", uri)
-        navController!!.navigate(R.id.navigation_shows, bundle)
+    override fun onListFragmentInteraction(item: Node?) {
+        if (item is Category) {
+            val bundle = Bundle()
+            val uri = item.uri
+            bundle.putString("category_id", uri)
+            navController!!.navigate(R.id.navigation_shows, bundle)
+        } else if (item is Show) {
+            val i = Intent(this, ShowDetailsActivity::class.java)
+            i.data = Uri.parse(item.uri)
+            startActivity(i)
+        }
     }
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        // Inflate the options menu from XML
+        val inflater = menuInflater
+        inflater.inflate(R.menu.options_menu, menu)
 
-    override fun onListFragmentInteraction(item: Show) {
-        val i = Intent(this, ShowDetailsActivity::class.java)
-        i.data = Uri.parse(item.uri)
-        startActivity(i)
-    }
+        // Get the SearchView and set the searchable configuration
+        val searchManager = getSystemService(Context.SEARCH_SERVICE) as SearchManager
+        (menu.findItem(R.id.menu_search).actionView as SearchView).apply {
+            // Assumes current activity is the searchable activity
+            setSearchableInfo(searchManager.getSearchableInfo(componentName))
+            isIconifiedByDefault = false // Do not iconify the widget; expand it by default
+        }
 
-    override fun onPointerCaptureChanged(hasCapture: Boolean) {
-        super.onPointerCaptureChanged(hasCapture)
+        return true
     }
 }
