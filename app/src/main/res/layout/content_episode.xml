@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-        <variable name="show" type="se.stadius.app.models.Show" />
+        <variable name="episode" type="se.stadius.app.models.Episode" />
     </data>
 
     <androidx.core.widget.NestedScrollView
@@ -53,6 +53,7 @@
                         android:text="" />
                 </LinearLayout>
                 <ImageButton
+                    android:contentDescription="@string/test"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_margin="20dp"
@@ -67,7 +68,7 @@
                 android:layout_margin="@dimen/text_margin"
                 android:textColor="@color/white"
                 android:id="@+id/description"
-                android:text="test" />
+                android:text="@string/test" />
             <TextView
                 android:layout_width="200sp"
                 android:layout_height="wrap_content"

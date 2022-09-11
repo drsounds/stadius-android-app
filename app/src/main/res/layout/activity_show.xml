@@ -5,14 +5,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    tools:context=".ShowActivity">
+    tools:context=".features.show.ShowDetailsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/app_bar_height"
         android:fitsSystemWindows="true"
-        app:layout_behavior="se.stadius.app.play.FixAppBarLayoutBehavior"
+        app:layout_behavior="se.stadius.app.FixAppBarLayoutBehavior"
         android:theme="@style/AppTheme.AppBarOverlay"
         android:requiresFadingEdge="vertical"
         android:fadingEdgeLength="50dp"
@@ -46,6 +46,7 @@
                     android:id="@+id/play_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/app_label"
                     app:backgroundTint="@color/white"
                     android:tint="@color/backgroundColor"
                     app:srcCompat="@drawable/exo_controls_play"
@@ -76,6 +77,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/fab_margin"
         app:layout_anchor="@id/app_bar"
+        android:contentDescription="@string/app_label"
         app:layout_anchorGravity="bottom|end"
         app:srcCompat="@android:drawable/ic_dialog_email" />
 

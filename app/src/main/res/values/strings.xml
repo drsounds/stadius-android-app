@@ -65,6 +65,7 @@
     <string name="title_activity_episode">EpisodeActivity</string>
     <string name="next_episode">Nästa avsnitt</string>
     <string name="next_episode_value">Imorgon 02:00</string>
+    <string name="test">Test</string>
 
 
 </resources>

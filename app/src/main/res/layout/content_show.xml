@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-        <variable name="show" type="se.stadius.app.core.models.Show" />
+        <variable name="show" type="se.stadius.app.models.Show" />
     </data>
 
     <androidx.core.widget.NestedScrollView
