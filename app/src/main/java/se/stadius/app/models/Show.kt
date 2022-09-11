@@ -1,10 +1,5 @@
 package se.stadius.app.models
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import se.stadius.app.utils.colorFromHTML
-import java.util.*
-
 
 class Show : Entity() {
     var publisher : Publisher? = null // URL to

@@ -13,7 +13,6 @@ import android.net.Uri
 import android.view.Menu
 import android.widget.SearchView
 import androidx.appcompat.app.AppCompatActivity
-import se.stadius.app.features.episode.EpisodeDetailsActivity
 import se.stadius.app.features.nodes.OnNodeListFragmentInteractionListener
 import se.stadius.app.features.show.ShowDetailsActivity
 import se.stadius.app.models.Category

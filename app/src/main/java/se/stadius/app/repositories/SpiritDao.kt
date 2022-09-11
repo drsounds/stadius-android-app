@@ -1,8 +1,6 @@
 package se.stadius.app.repositories
 
 import androidx.room.*
-import se.stadius.app.models.Favorite
-import se.stadius.app.models.Entity
 import se.stadius.app.models.Spirit
 
 @Dao

@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
-import android.provider.Settings.Global.getString
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,12 +16,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import com.google.gson.Gson
-import com.google.gson.GsonBuilder
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.R
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.*
 import se.stadius.app.service.AudioPlayerService

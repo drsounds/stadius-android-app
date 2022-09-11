@@ -9,7 +9,6 @@ import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
-import se.stadius.app.type.BookNode
 import se.stadius.app.type.DateTime
 import java.util.*
 
@@ -271,7 +270,7 @@ fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : Sea
         searchResult.episodes.add(episode)
     }
     for (bookNode in searchNodeFragment.books!!) {
-        val book = createBookFromFragment(bookNode!!.episodeNodeFragment)
+        val book = createBookFromFragment(bookNode!!.bookNodeFragment)
         searchResult.books.add(book)
     }
     for (publisherNode in searchNodeFragment.publishers!!) {

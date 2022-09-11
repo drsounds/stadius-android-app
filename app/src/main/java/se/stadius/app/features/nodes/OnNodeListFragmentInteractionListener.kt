@@ -1,7 +1,6 @@
 package se.stadius.app.features.nodes
 
 import se.stadius.app.models.Entity
-import se.stadius.app.models.Show
 
 
 /**

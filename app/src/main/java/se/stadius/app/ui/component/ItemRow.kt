@@ -1,18 +1,13 @@
 package se.stadius.app.ui.component
 
-import android.widget.ProgressBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Divider
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -23,10 +18,6 @@ import se.stadius.app.models.Creator
 import se.stadius.app.models.Entity
 import se.stadius.app.utils.formatDate
 import se.stadius.app.utils.substring
-import java.text.SimpleDateFormat
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.*
 
 fun getDescription(published: Date?, type: String?, creators: List<Entity>?, collection: Entity?) : String {

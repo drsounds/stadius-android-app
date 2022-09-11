@@ -1,7 +1,5 @@
 package se.stadius.app.models
 
-import androidx.compose.runtime.mutableStateOf
-
 class CanvasObject : Entity() {
     var subType: String? = null
     var theme: String? = "light"
