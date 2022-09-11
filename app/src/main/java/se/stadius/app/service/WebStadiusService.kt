@@ -21,7 +21,7 @@ interface StadiusClient {
     @GET("/api/episode/id")
     fun getEpisode(@Query("id") id : String, @Query("refresh") refresh : Boolean) : Call<Result<Episode>>
     @GET("/api/search")
-    fun search(@Query("q") q : String, @Query("type") type : String? = null) : Call<Results<Node>>
+    fun search(@Query("q") q : String, @Query("type") type : String? = null) : Call<Results<Entity>>
     @GET("/api/view/{id}")
     fun getHub(@Path("id") id: String) : Call<Result<CanvasObject>>
 }
@@ -48,7 +48,7 @@ class WebStadiusService(context: Context) : StadiusService() {
     override fun login(username: String, password: String) : User? {
         return null
     }
-    override fun search(q: String, type: String?) : MutableList<Node> {
+    override fun search(q: String, type: String?) : MutableList<Entity> {
         return service.search(q, type).execute().body()!!.data
     }
     override fun getHub(id: String): CanvasObject? {

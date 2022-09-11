@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.ui.component.ItemRow
 import se.stadius.app.utils.navigateStadiusUri
 import java.util.*
@@ -31,7 +31,7 @@ fun SearchView(
     navController: NavController,
     q: String,
     status : Int,
-    nodes: List<Node> = listOf(),
+    nodes: List<Entity> = listOf(),
     types: List<String> = listOf(),
     type: String? = null,
     context: Context,

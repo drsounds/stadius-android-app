@@ -1,3 +1,3 @@
 package se.stadius.app.models
 
-class License : Node()
+class License : Entity()

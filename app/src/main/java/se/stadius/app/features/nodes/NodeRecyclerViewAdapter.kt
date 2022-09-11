@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import se.stadius.app.R
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.views.WebImageView
 
 /**
@@ -18,12 +18,12 @@ import se.stadius.app.views.WebImageView
  * TODO: Replace the implementation with code for your data type.
  */
 class NodeRecyclerViewAdapter(
-    items: List<Node>,
+    items: List<Entity>,
     listener: OnNodeListFragmentInteractionListener?,
     context: Context
 ) :
     RecyclerView.Adapter<NodeRecyclerViewAdapter.ViewHolder>() {
-    private val mValues: List<Node>
+    private val mValues: List<Entity>
     private val mListener: OnNodeListFragmentInteractionListener?
     private val mContext: Context
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -60,7 +60,7 @@ class NodeRecyclerViewAdapter(
         val mImageView: WebImageView
         val mNameView: TextView
         val mDescriptionView: TextView
-        var mItem: Node? = null
+        var mItem: Entity? = null
         override fun toString(): String {
             return super.toString() + " '"
         }

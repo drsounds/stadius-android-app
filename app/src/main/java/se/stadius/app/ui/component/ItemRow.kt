@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Creator
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.utils.formatDate
 import se.stadius.app.utils.substring
 import java.text.SimpleDateFormat
@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
 
-fun getDescription(published: Date?, type: String?, creators: List<Node>?, collection: Node?) : String {
+fun getDescription(published: Date?, type: String?, creators: List<Entity>?, collection: Entity?) : String {
     val texts : MutableList<String> = MutableList(0 ) { index -> ""}
     if (published != null) {
         texts.add(formatDate(published))
@@ -65,8 +65,8 @@ fun ItemRow(
     position: Long,
     url: String?,
     creators: MutableList<Creator> = mutableListOf(),
-    collection: Node?,
-    playlist: Node?,
+    collection: Entity?,
+    playlist: Entity?,
     showUrl: String?,
     isExpanded: Boolean = false
 ) {

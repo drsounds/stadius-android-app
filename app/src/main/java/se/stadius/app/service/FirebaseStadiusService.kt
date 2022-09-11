@@ -39,7 +39,7 @@ class FirebaseStadiusService : StadiusService() {
         TODO("Not yet implemented")
     }
 
-    override fun search(q: String, type: String?): MutableList<Node>? {
+    override fun search(q: String, type: String?): MutableList<Entity>? {
         TODO("Not yet implemented")
     }
 

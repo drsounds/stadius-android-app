@@ -6,7 +6,7 @@ import se.stadius.app.utils.colorFromHTML
 import java.util.*
 
 
-class Show : Node() {
+class Show : Entity() {
     var publisher : Publisher? = null // URL to
     var isSaved: Boolean = false
     var isFollowing : Boolean = false

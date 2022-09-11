@@ -58,7 +58,7 @@ fun PlayerControls(
     playable: Playable,
     context: Context,
     foreColor: Color,
-    playableContext: Node,
+    playableContext: Entity,
     position: Long,
     duration: Long,
     onSeeked: (Long) -> Unit,

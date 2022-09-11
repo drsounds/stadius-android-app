@@ -1,7 +1,7 @@
 package se.stadius.app.models
 
 class Publisher(
-) : Node() {
+) : Entity() {
     var shows: MutableList<Show> = mutableListOf()
     var email : String? = null
     var termsOfUseUrl: String? = null

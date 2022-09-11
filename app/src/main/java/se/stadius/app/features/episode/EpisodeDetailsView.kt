@@ -26,7 +26,7 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*

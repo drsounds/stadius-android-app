@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import se.stadius.app.utils.colorFromHTML
 
 
- class Season : Node() {
+ class Season : Entity() {
     var number: Int = 0
     var show: Show? = null
     var isExpanded: Boolean = true

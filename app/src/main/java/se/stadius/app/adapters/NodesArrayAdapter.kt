@@ -1,7 +1,7 @@
 package se.stadius.app.adapters
 
 import android.content.Context
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import android.widget.ArrayAdapter
 import android.view.ViewGroup
 import android.view.LayoutInflater
@@ -14,7 +14,7 @@ import java.lang.Exception
 import java.util.*
 
 class NodesArrayAdapter(context: Context, resource: Int) :
-    ArrayAdapter<Node?>(context, resource) {
+    ArrayAdapter<Entity?>(context, resource) {
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         var convertView = convertView
         val r = getItem(position)

@@ -1,5 +1,5 @@
 package se.stadius.app.models
 
-class Playlist : Node() {
+class Playlist : Entity() {
   var items : MutableList<PlaylistEntry> = mutableListOf()
 }

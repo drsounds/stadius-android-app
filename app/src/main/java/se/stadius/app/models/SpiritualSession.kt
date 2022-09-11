@@ -1,5 +1,5 @@
 package se.stadius.app.models
 
-class SpiritualSession : BaseNode() {
+class SpiritualSession : Node() {
     var accessToken: String = ""
 }

@@ -18,7 +18,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.episodeDetailsViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 
 class EpisodeDetailsActivity : AppCompatActivity() {
     private var application: AstralApplication? = null
@@ -79,7 +79,7 @@ class EpisodeDetailsActivity : AppCompatActivity() {
         val imageUrl = episode.imageUrl
         vwImage!!.src = imageUrl
         listView!!.onItemClickListener = OnItemClickListener { parent, view, position, id ->
-            val r = parent.getItemAtPosition(position) as Node
+            val r = parent.getItemAtPosition(position) as Entity
             val i = Intent(this@EpisodeDetailsActivity, EpisodeDetailsActivity::class.java)
             i.data = Uri.parse(r.url)
             startActivity(i)

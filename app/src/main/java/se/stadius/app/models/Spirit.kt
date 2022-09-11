@@ -1,4 +1,4 @@
 package se.stadius.app.models
 
-class Spirit : BaseNode() {
+class Spirit : Node() {
 }

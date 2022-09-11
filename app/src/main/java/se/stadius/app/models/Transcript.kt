@@ -1,6 +1,6 @@
 package se.stadius.app.models
 
-class Transcript : Node() {
+class Transcript : Entity() {
     var text: String = ""
     var episode: Episode? = null
 }

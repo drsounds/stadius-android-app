@@ -1,6 +1,6 @@
 package se.stadius.app.models
 
-class Enclosure : Node() {
+class Enclosure : Entity() {
     var contentType : String = ""
     var episode: Episode? = null
     var license: License? = null

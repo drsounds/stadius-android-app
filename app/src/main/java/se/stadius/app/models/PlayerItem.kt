@@ -9,7 +9,7 @@ open class PlayerItem {
         }
         return null
     }
-    var context: Node? = null
+    var context: Entity? = null
     val uri get() : String {
         if (playable?.uri != null) {
             return playable!!.uri!!

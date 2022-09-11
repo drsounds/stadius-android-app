@@ -32,7 +32,7 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.models.Playable
 import se.stadius.app.models.PlayerItem
 import se.stadius.app.playerViewModel

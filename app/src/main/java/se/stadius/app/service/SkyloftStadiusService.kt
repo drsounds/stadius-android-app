@@ -302,13 +302,13 @@ fun createFollowerFromNodeFragment(followerNodeFragment: FollowerNodeFragment) :
     return follower
 }
 
-fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Node {
-    val node = Node()
-    node.id = nodeFragment.id
-    node.name = nodeFragment.name!!
-    node.description = nodeFragment.description
-    node.type = nodeFragment.type!!
-    return node
+fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Entity {
+    val entity = Entity()
+    entity.id = nodeFragment.id
+    entity.name = nodeFragment.name!!
+    entity.description = nodeFragment.description
+    entity.type = nodeFragment.type!!
+    return entity
 }
 
 fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) : Favorite {
@@ -329,7 +329,7 @@ fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
 fun createPlaylistEntryFromFragment(playlistEntryNodeFragment: PlaylistEntryNodeFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
     playlistEntry.id = playlistEntryNodeFragment.id
-    playlistEntry.node = Node()
+    playlistEntry.node = Entity()
     playlistEntry.node!!.id = playlistEntryNodeFragment.node!!.id
     playlistEntry.node!!.name = playlistEntryNodeFragment.node.name!!
     playlistEntry.node!!.colorHex = playlistEntryNodeFragment.node.colorHex!!

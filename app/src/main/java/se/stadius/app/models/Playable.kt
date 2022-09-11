@@ -2,7 +2,7 @@ package se.stadius.app.models
 
 import java.lang.reflect.Array.get
 
-open class Playable : Node() {
+open class Playable : Entity() {
     var enclosure: Enclosure? = null
     var enclosures: MutableList<Enclosure> = mutableListOf()
     var season: Season? = null

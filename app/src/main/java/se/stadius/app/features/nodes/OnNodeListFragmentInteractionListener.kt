@@ -1,6 +1,6 @@
 package se.stadius.app.features.nodes
 
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.models.Show
 
 
@@ -15,5 +15,5 @@ import se.stadius.app.models.Show
  */
 interface OnNodeListFragmentInteractionListener {
     // TODO: Update argument type and name
-    fun onListFragmentInteraction(item: Node?)
+    fun onListFragmentInteraction(item: Entity?)
 }

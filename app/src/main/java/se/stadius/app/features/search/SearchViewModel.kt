@@ -9,12 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.createStadiusService
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 
 class SearchViewModel : ViewModel() {
     var q : MutableLiveData<String> = MutableLiveData("")
     var status : MutableLiveData<Int> = MutableLiveData(0)
-    var nodes : MutableLiveData<List<Node>> = MutableLiveData(listOf())
+    var nodes : MutableLiveData<List<Entity>> = MutableLiveData(listOf())
     var types : MutableLiveData<List<String>> = MutableLiveData(listOf())
     var type : MutableLiveData<String?> = MutableLiveData(null)
 
@@ -32,7 +32,7 @@ class SearchViewModel : ViewModel() {
             val result = createStadiusService(context).search(q, typ)
             GlobalScope.launch(Dispatchers.Main) {
                 if (result != null) {
-                    val objects = mutableListOf<Node>()
+                    val objects = mutableListOf<Entity>()
                     val objectTypes = mutableListOf<String>()
                     for (show in result.shows) {
                         if (!objectTypes.contains("show")) {

@@ -18,7 +18,7 @@ import se.stadius.app.adapters.NodesArrayAdapter
 import se.stadius.app.features.episode.EpisodeDetailsActivity
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.models.Show
 import se.stadius.app.views.WebImageView
 import java.lang.Exception
@@ -81,7 +81,7 @@ class ShowDetailsActivity : AppCompatActivity() {
         listView!!.adapter = adapter
         listView!!.setOnItemClickListener(object : AdapterView.OnItemClickListener {
             override fun onItemClick(parent: AdapterView<*>, view: View, position: Int, id: Long) {
-                val r: Node = parent.getItemAtPosition(position) as Node
+                val r: Entity = parent.getItemAtPosition(position) as Entity
                 val i = Intent(this@ShowDetailsActivity, EpisodeDetailsActivity::class.java)
                 i.setData(Uri.parse(r.url))
                 startActivity(i)

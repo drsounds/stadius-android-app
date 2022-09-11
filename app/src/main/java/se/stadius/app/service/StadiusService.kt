@@ -19,7 +19,7 @@ abstract class StadiusService {
     abstract fun login(username : String, password: String) : User?
     abstract fun getFavorites(q: String) : MutableList<Favorite>?
     abstract fun getShow(id: String, refresh : Boolean) : Show?
-    abstract fun search(q: String, type: String?) : MutableList<Node>?
+    abstract fun search(q: String, type: String?) : MutableList<Entity>?
     abstract fun getEpisode(id: String, refresh : Boolean) : Episode?
     abstract fun toggleCreateFavorite(uri: String) : Favorite?
 }

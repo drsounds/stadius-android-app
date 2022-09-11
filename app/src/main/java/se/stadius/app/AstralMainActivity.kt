@@ -17,7 +17,7 @@ import se.stadius.app.features.episode.EpisodeDetailsActivity
 import se.stadius.app.features.nodes.OnNodeListFragmentInteractionListener
 import se.stadius.app.features.show.ShowDetailsActivity
 import se.stadius.app.models.Category
-import se.stadius.app.models.Node
+import se.stadius.app.models.Entity
 import se.stadius.app.models.Show
 
 class AstralMainActivity : AppCompatActivity(), OnNodeListFragmentInteractionListener {
@@ -45,7 +45,7 @@ class AstralMainActivity : AppCompatActivity(), OnNodeListFragmentInteractionLis
         }
     }
 
-    override fun onListFragmentInteraction(item: Node?) {
+    override fun onListFragmentInteraction(item: Entity?) {
         if (item is Category) {
             val bundle = Bundle()
             val uri = item.uri
