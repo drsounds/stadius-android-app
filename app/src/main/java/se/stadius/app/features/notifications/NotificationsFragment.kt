@@ -1,4 +1,4 @@
-package se.stadius.app.play.ui.notifications
+package se.stadius.app.features.notifications
 
 import android.os.Bundle
 import android.view.LayoutInflater

@@ -20,7 +20,6 @@ import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
-import se.stadius.app.ui.ShowDetailsView
 import java.util.*
 
 @DelicateCoroutinesApi

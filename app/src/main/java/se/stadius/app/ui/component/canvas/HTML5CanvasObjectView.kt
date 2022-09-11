@@ -1,4 +1,4 @@
-package se.stadius.app.features.storylet
+package se.stadius.app.ui.component.canvas
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration

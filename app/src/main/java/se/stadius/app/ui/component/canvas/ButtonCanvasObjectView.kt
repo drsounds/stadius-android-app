@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
 import androidx.compose.material.Button
 import androidx.compose.material.Text
@@ -14,7 +14,7 @@ fun ButtonCanvasObjectView(
 ) {
     Button(onClick = {}) {
         if (canvasObject.name != null) {
-            Text(canvasObject.name!!)
+            Text(canvasObject.name)
         }
     }
 }

@@ -1,4 +1,4 @@
-package se.stadius.app.play.ui.home
+package se.stadius.app.features.home
 
 import android.os.Bundle
 import android.view.LayoutInflater

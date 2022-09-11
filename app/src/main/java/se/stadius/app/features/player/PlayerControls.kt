@@ -1,4 +1,4 @@
-package se.stadius.features.player
+package se.stadius.app.features.player
 
 import android.annotation.SuppressLint
 import android.content.Context

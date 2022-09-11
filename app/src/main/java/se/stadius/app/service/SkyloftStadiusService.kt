@@ -49,15 +49,15 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
     val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
     if (fullEpisodeNodeFragment.visual != null) {
         episode.visual =
-            createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
+            createEnclosureFromFragment(fullEpisodeNodeFragment.visual.enclosureNodeFragment)
     }
     if (fullEpisodeNodeFragment.enclosure != null) {
         episode.enclosure =
-            createEnclosureFromFragment(fullEpisodeNodeFragment.enclosure!!.enclosureNodeFragment)
+            createEnclosureFromFragment(fullEpisodeNodeFragment.enclosure.enclosureNodeFragment)
     }
     if (fullEpisodeNodeFragment.season != null) {
-        episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
-        if (fullEpisodeNodeFragment.season!!.show != null) {
+        episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season.seasonNodeFragment)
+        if (fullEpisodeNodeFragment.season.show != null) {
             for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
                 val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
                 episode.season!!.show!!.seasons.add(season)
@@ -468,7 +468,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
         Log.v("enclosureId", id)
         if (enclosureNode.enclosure != null) {
-            return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
+            return createEnclosureFromFragment(enclosureNode.enclosure.enclosureNodeFragment)
         } else {
             return null
         }

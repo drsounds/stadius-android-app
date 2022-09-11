@@ -1,4 +1,15 @@
 <?xml version="1.0"?>
+<!--suppress XmlHighlighting, XmlHighlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
+Highlighting -->
 <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="serif,Symbol,ZapfDingbats"
     font-selection-strategy="character-by-character" font-size="10pt" language="en"
     line-height="normal" line-height-shift-adjustment="disregard-shifts"
@@ -938,9 +949,8 @@
                         </fo:block>
                     </fo:block>
                 </fo:block>
-                <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                    end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                    text-align-last="justify">
+                <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                        text-align-last="justify">
                     <fo:inline keep-with-next.within-line="always">
                         <fo:basic-link internal-destination="introduction">1. Introduction
                         </fo:basic-link>
@@ -955,9 +965,8 @@
                     </fo:inline>
                 </fo:block>
                 <fo:block id="toc.idm35151520501424.introduction" margin-left="24pt">
-                    <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                        end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                        text-align-last="justify">
+                    <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                            text-align-last="justify">
                         <fo:inline keep-with-next.within-line="always">
                             <fo:basic-link internal-destination="intro">Introduction</fo:basic-link>
                         </fo:inline>
@@ -970,9 +979,8 @@
                             </fo:basic-link>
                         </fo:inline>
                     </fo:block>
-                    <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                        end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                        text-align-last="justify">
+                    <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                            text-align-last="justify">
                         <fo:inline keep-with-next.within-line="always">
                             <fo:basic-link internal-destination="story">The story behind Stadius
                             </fo:basic-link>
@@ -987,9 +995,8 @@
                         </fo:inline>
                     </fo:block>
                 </fo:block>
-                <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                    end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                    text-align-last="justify">
+                <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                        text-align-last="justify">
                     <fo:inline keep-with-next.within-line="always">
                         <fo:basic-link internal-destination="feed">2. Feed format</fo:basic-link>
                     </fo:inline>
@@ -1003,9 +1010,8 @@
                     </fo:inline>
                 </fo:block>
                 <fo:block id="toc.idm35151520501424.feed" margin-left="24pt">
-                    <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                        end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                        text-align-last="justify">
+                    <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                            text-align-last="justify">
                         <fo:inline keep-with-next.within-line="always">
                             <fo:basic-link internal-destination="stadiusEnclosure">Example of
                                 enclosure pointing to Stadius format
@@ -1021,9 +1027,8 @@
                         </fo:inline>
                     </fo:block>
                     <fo:block id="toc.idm35151520501424.stadiusEnclosure" margin-left="24pt">
-                        <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                            end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                            text-align-last="justify">
+                        <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                                text-align-last="justify">
                             <fo:inline keep-with-next.within-line="always">
                                 <fo:basic-link internal-destination="idm35151520522800">Elements in
                                     the xmlns:stadius namespace
@@ -1040,9 +1045,8 @@
                         </fo:block>
                     </fo:block>
                 </fo:block>
-                <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                    end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                    text-align-last="justify">
+                <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                        text-align-last="justify">
                     <fo:inline keep-with-next.within-line="always">
                         <fo:basic-link internal-destination="storylet">3. The Storylet format
                         </fo:basic-link>
@@ -1057,9 +1061,8 @@
                     </fo:inline>
                 </fo:block>
                 <fo:block id="toc.idm35151520501424.storylet" margin-left="24pt">
-                    <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                        end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                        text-align-last="justify">
+                    <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                            text-align-last="justify">
                         <fo:inline keep-with-next.within-line="always">
                             <fo:basic-link internal-destination="idm35151520411824">Basic example
                             </fo:basic-link>
@@ -1073,9 +1076,8 @@
                             </fo:basic-link>
                         </fo:inline>
                     </fo:block>
-                    <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                        end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                        text-align-last="justify">
+                    <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                            text-align-last="justify">
                         <fo:inline keep-with-next.within-line="always">
                             <fo:basic-link internal-destination="idm35151520410288">Types of segment
                                 object
@@ -1091,9 +1093,8 @@
                         </fo:inline>
                     </fo:block>
                     <fo:block id="toc.idm35151520501424.idm35151520410288" margin-left="24pt">
-                        <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                            end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                            text-align-last="justify">
+                        <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                                text-align-last="justify">
                             <fo:inline keep-with-next.within-line="always">
                                 <fo:basic-link internal-destination="idm35151520409648" />
                             </fo:inline>
@@ -1106,9 +1107,8 @@
                                 </fo:basic-link>
                             </fo:inline>
                         </fo:block>
-                        <fo:block xmlns:axf="http://www.antennahouse.com/names/XSL/Extensions"
-                            end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
-                            text-align-last="justify">
+                        <fo:block end-indent="24pt" last-line-end-indent="-24pt" text-align="start"
+                                text-align-last="justify">
                             <fo:inline keep-with-next.within-line="always">
                                 <fo:basic-link internal-destination="idm35151520406960">canvas
                                 </fo:basic-link>

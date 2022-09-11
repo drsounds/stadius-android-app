@@ -1,4 +1,4 @@
-package se.stadius.app.play.ui.dashboard
+package se.stadius.app.features.dashboard
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

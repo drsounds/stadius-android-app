@@ -1,4 +1,4 @@
-package se.stadius.app.play.ui.dashboard
+package se.stadius.app.features.dashboard
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProviders
-import se.stadius.app.play.R
+import se.stadius.app.R
 
 class DashboardFragment : Fragment() {
 

@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.player
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
@@ -64,7 +64,7 @@ fun MiniPlayerView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             WebImage(
-                url = item.imageUrl!!,
+                url = item.imageUrl,
                 onVibrantPaletteReceived = { colors ->
                     onVibrantPaletteReceived(colors)
                 }
@@ -86,7 +86,7 @@ fun MiniPlayerView(
                 )
 
                 Text(
-                    item!!.contextName,
+                    item.contextName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,

@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -32,7 +32,7 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
     val context = LocalContext.current
     var color = "#888888"
     if (canvasObject.color != null) {
-        color = color
+        //color = canvasObject!!.color
     }
     Box(
         modifier=Modifier.clickable {
@@ -85,7 +85,7 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
             Column(modifier = Modifier.fillMaxHeight(1.2f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 if (canvasObject.name != null) {
-                    Text(canvasObject.name!!, fontSize=15.sp, fontWeight = FontWeight.Bold)
+                    Text(canvasObject.name, fontSize=15.sp, fontWeight = FontWeight.Bold)
                 }
                 if (canvasObject.description != null) {
                     Text(canvasObject.description!!, fontSize=10.sp, color = Color(1f, 1f, 1f, 0.5f))

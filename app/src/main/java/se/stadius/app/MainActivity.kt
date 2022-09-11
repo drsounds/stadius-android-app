@@ -11,14 +11,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -32,13 +30,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
 import com.google.accompanist.pager.ExperimentalPagerApi
 import kotlinx.coroutines.DelicateCoroutinesApi
-import retrofit2.Callback
-import se.skyloft.app.features.account.AccountScreen
+import se.stadius.app.features.account.AccountScreen
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
@@ -47,7 +43,7 @@ import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.episode.EpisodeDetailsScreen
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
-import se.stadius.app.features.episode.PlaylistViewModel
+import se.stadius.app.features.playlist.PlaylistViewModel
 import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.login.LoginMode
@@ -65,14 +61,9 @@ import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
-import se.stadius.app.models.Favorite
-import se.stadius.app.models.Results
 import se.stadius.app.service.SkyloftStadiusService
-import se.stadius.app.service.StadiusService
-import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.service.getSavedJSONWebToken
 import se.stadius.app.ui.theme.StadiusTheme
-import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.utils.PaletteViewModel
 import kotlin.time.ExperimentalTime
 
@@ -101,7 +92,7 @@ class MainActivity : ComponentActivity() {
             val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
             if (encodedUri != null && encodedUri.isNotEmpty()) {
                 if (strUri.startsWith("stadius:")) {
-                    val path = strUri!!.split(":")
+                    val path = strUri.split(":")
                     if (strUri.startsWith("stadius:episode")) {
                         startUri = "episode/${path[2]}"
                     } else if (strUri.startsWith("stadius:show")) {

@@ -70,13 +70,13 @@ fun BookDetailsScreen(
                         }
                     },
                     onRefreshClicked = {
-                        model.loadBookById(book!!.id!!, true, context)
+                        model.loadBookById(book!!.id, true, context)
                     },
                     onPlayButtonClicked = { e, pos ->
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
-                            val enclosureUrl = enclosure!!.url!!
-                            val contentType = enclosure!!.contentType!!
+                            val enclosureUrl = enclosure.url!!
+                            val contentType = enclosure.contentType
 
                             when {
                                 contentType.startsWith("audio/") -> {

@@ -1,4 +1,4 @@
-package se.stadius.app.ui
+package se.stadius.app.features.show
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
@@ -89,7 +89,7 @@ fun ShowDetailsView(
 
             AnimatedComponent(0) {
                 Text(
-                    show.name!!,
+                    show.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {

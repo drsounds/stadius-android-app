@@ -1,4 +1,4 @@
-package se.stadius.app.features.episode
+package se.stadius.app.features.playlist
 
 import android.content.Context
 import android.util.Log

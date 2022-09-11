@@ -1,14 +1,5 @@
 package se.stadius.app.features.storylet
 
-import se.stadius.app.features.player.PlayerViewModel
-import se.stadius.app.ui.views.MiniStoryletPlayerView
-
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
-import android.media.session.PlaybackState
-import android.os.IBinder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState

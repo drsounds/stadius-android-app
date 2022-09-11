@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.canvas.CarouselCanvasObjectView
 
 
 @ExperimentalCoilApi
@@ -26,7 +27,7 @@ fun BlockCanvasObjectView(
 ) {
     Column {
         if (canvasObject.name != null) {
-            Text(canvasObject.name!!, fontWeight=FontWeight.Bold, fontSize = 28.sp, modifier=Modifier.padding(13.dp))
+            Text(canvasObject.name, fontWeight=FontWeight.Bold, fontSize = 28.sp, modifier=Modifier.padding(13.dp))
         }
         if (canvasObject.description != null) {
             Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f), modifier=Modifier.padding(13.dp))

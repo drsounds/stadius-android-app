@@ -1,4 +1,4 @@
-package se.stadius.app.play.ui.notifications
+package se.stadius.app.features.notifications
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

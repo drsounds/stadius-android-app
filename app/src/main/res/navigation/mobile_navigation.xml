@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="se.stadius.app.play.ui.home.HomeFragment"
+        android:name="se.stadius.app.features.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
@@ -37,7 +37,7 @@
 
     <fragment
         android:id="@+id/navigation_notifications"
-        android:name="se.stadius.app.play.ui.notifications.NotificationsFragment"
+        android:name="se.stadius.app.features.notifications.NotificationsFragment"
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notifications" />
 </navigation>

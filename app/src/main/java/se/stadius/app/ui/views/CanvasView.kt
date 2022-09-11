@@ -19,6 +19,7 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 
 
 @ExperimentalCoilApi
@@ -55,7 +56,7 @@ fun CanvasView(
             if (canvasObject.name != null) {
                 Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
                     Text(
-                        canvasObject.name!!,
+                        canvasObject.name,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color=Color(1f, 1f, 1f, .8f),

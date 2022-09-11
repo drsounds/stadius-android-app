@@ -10,7 +10,7 @@ open class Playable : Entity() {
     var position : Long = 0L
     var duration : Long = 0L
     var visual : Enclosure? = null
-    var _visualObject : CanvasObject? = null
+    var mVisualObject : CanvasObject? = null
     fun toPlayable() : Playable {
         val playable = Playable()
         playable.name = name
@@ -24,13 +24,13 @@ open class Playable : Entity() {
         return playable
     }
     val visualObject: CanvasObject? get() {
-        if (_visualObject == null) {
+        if (mVisualObject == null) {
             val canvasObject = CanvasObject()
             canvasObject.url = visual!!.url
             canvasObject.body = visual!!.body
-            _visualObject = canvasObject
+            mVisualObject = canvasObject
         }
-        return _visualObject
+        return mVisualObject
     }
     var segments : MutableList<Segment> = mutableListOf()
 }

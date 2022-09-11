@@ -15,5 +15,5 @@ fun colorFromHTML(htmlColor : String?) : Color {
 }
 @OptIn(ExperimentalGraphicsApi::class)
 fun colorToHTML(color : Color?) : String {
-    return "#" + color?.toArgb()?.toHexString() ?: return "#00000ff"
+    return "#" + color?.toArgb()?.toHexString()
 }

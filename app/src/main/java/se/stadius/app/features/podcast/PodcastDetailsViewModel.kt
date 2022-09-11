@@ -1,4 +1,4 @@
-package se.stadius.app.features.show
+package se.stadius.app.features.podcast
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -37,7 +37,7 @@ class PodcastDetailsViewModel : ViewModel() {
                 show.value = podcast
 
                 if (show.value != null) {
-                    selectedSeasonId.value = show.value!!.seasons[0].id!!
+                    selectedSeasonId.value = show.value!!.seasons[0].id
 
                     status.value = 200
                 } else {

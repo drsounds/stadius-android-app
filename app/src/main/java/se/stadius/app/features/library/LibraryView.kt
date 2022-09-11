@@ -2,11 +2,7 @@ package se.stadius.app.features.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.GridCells
-import androidx.compose.foundation.lazy.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.TextField
@@ -15,22 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import com.google.accompanist.flowlayout.FlowMainAxisAlignment
-import com.google.accompanist.flowlayout.FlowRow
-import se.stadius.app.models.CanvasObject
 import se.stadius.app.models.Favorite
 import se.stadius.app.ui.component.ItemRow
-import se.stadius.app.ui.component.WebImage
-import se.stadius.app.ui.views.BlurbCanvasObjectView
-import se.stadius.app.utils.navigateStadiusUri
-import java.net.URLEncoder
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -85,7 +71,7 @@ fun LibraryView(
                     playlist = null,
 
                     published = null,
-                    id = item.node!!.id!!,
+                    id = item.node!!.id,
                     showUrl = ""
                 )
             }

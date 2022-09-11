@@ -131,7 +131,7 @@ class PlayerViewModel : ViewModel() {
     fun createSegment(position: Long, duration: Long, name: String, context: Context) {
         if (this.playerItem.value != null) {
             val playerItem = this.playerItem.value!!
-            val segments = playerItem.uri!!.split(":")
+            val segments = playerItem.uri.split(":")
             if (segments[1] == "episode") {
                 val episodeId = segments[2]
                 viewModelScope.launch {
@@ -187,7 +187,7 @@ class PlayerViewModel : ViewModel() {
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
 
                 if (playerState?.playable != null) {
-                    loadPlayerItem(playerState.playable!!, playerState.position, context)
+                    loadPlayerItem(playerState.playable, playerState.position, context)
 
                     startPosition.value = playerState.position
                     position.value = playerState.position

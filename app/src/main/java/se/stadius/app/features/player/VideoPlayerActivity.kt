@@ -62,7 +62,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var videoGlass: RelativeLayout? = null
     private var view: View? = null
 
-    var band_width_meter = DefaultBandwidthMeter()
+    var bandWidthMeter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -501,7 +501,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             uri
         )
         val dataSourceFactory: DataSource.Factory =
-            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
+            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), bandWidthMeter)
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true

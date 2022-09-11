@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.horizontalScroll
@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 
 @ExperimentalCoilApi
 @ExperimentalAnimationApi

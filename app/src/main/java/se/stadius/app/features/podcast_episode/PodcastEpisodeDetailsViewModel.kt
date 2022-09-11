@@ -1,4 +1,4 @@
-package se.stadius.app.features.episode
+package se.stadius.app.features.podcast_episode
 
 import android.content.Context
 import android.widget.Toast

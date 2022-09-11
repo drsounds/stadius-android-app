@@ -42,7 +42,7 @@ fun formatDate(date: Date?) : String {
     if (date != null) {
         val locale = Locale("sv")
         val dateFormat = DateTimeFormatter.ofLocalizedDate( FormatStyle.FULL ).withLocale( locale );
-        text = dateFormat.format(date!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()!!)
+        text = dateFormat.format(date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()!!)
     } else {
         text ="Unknown date"
     }

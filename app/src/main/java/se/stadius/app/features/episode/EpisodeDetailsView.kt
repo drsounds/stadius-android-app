@@ -129,7 +129,7 @@ fun EpisodeDetailsView(
             if (show.name != null) {
                 AnimatedComponent(0) {
                     Text(
-                        show.name!!,
+                        show.name,
                         modifier = Modifier
                             .padding(13.dp)
                             .clickable {
@@ -149,7 +149,7 @@ fun EpisodeDetailsView(
                 AnimatedComponent(0) {
                     Row {
                         Text(
-                            episode.name!!,
+                            episode.name,
                             modifier = Modifier.padding(13.dp),
                             fontSize = 18.sp
                         )

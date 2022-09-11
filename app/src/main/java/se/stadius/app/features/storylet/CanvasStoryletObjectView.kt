@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.ui.component.WebImage
-import se.stadius.app.ui.views.CanvasObjectView
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
 
 

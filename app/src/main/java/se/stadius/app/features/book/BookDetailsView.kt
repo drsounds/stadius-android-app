@@ -130,7 +130,7 @@ fun BookDetailsView(
             for (creator in book.creators) {
                 AnimatedComponent(0) {
                     Text(
-                        creator.name!!,
+                        creator.name,
                         modifier = Modifier
                             .padding(13.dp)
                             .clickable {

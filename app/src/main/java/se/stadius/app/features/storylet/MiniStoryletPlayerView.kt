@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.storylet
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
@@ -61,7 +61,7 @@ fun MiniStoryletPlayerView(
             .clickable {
                 navigateStadiusUri(
                     navController,
-                    item.uri!!,
+                    item.uri,
                     context
                 )
             }
@@ -80,7 +80,7 @@ fun MiniStoryletPlayerView(
                 )
             }
             WebImage(
-                url = item.imageUrl!!
+                url = item.imageUrl
             )
             Column(
                 verticalArrangement = Arrangement.Center,

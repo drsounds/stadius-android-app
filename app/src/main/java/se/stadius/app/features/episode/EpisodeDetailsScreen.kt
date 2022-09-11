@@ -76,13 +76,13 @@ fun EpisodeDetailsScreen(
                         }
                     },
                     onRefreshClicked = {
-                       model.loadEpisodeById(episode!!.id!!, true, context)
+                       model.loadEpisodeById(episode!!.id, true, context)
                     },
                     onPlayButtonClicked = { e, pos ->
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
-                            val enclosureUrl = enclosure!!.url!!
-                             val contentType = enclosure!!.contentType!!
+                            val enclosureUrl = enclosure.url!!
+                             val contentType = enclosure.contentType
 
                             when {
                                 contentType.startsWith("audio/") -> {

@@ -26,17 +26,17 @@ fun getDescription(published: Date?, type: String?, creators: List<Entity>?, col
         texts.add(formatDate(published))
     }
     if (type != null) {
-        texts.add(type.capitalize())
+        texts.add(type.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() })
     }
     if (creators != null) {
         for (creator in creators) {
             if (creator.name != null) {
-                texts.add(creator.name!!)
+                texts.add(creator.name)
             }
         }
     }
     if (collection?.name != null) {
-        texts.add(collection.name!!)
+        texts.add(collection.name)
     }
     return texts.joinToString( " · ")
 }
