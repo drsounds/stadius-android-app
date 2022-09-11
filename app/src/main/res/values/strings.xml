@@ -47,5 +47,6 @@
     <string name="title_categories">Title Categories</string>
     <string name="title_shows">Shows</string>
     <string name="title_notifications">Notifications</string>
+    <string name="action_settings">Settings</string>
 
 </resources>

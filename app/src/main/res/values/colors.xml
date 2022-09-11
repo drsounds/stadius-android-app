@@ -12,4 +12,6 @@
     <color name="error">#ef5350</color>
     <color name="info">#2196f3</color>
     <color name="fade">#00000055</color>
+    <color name="colorFade">#00000055</color>
+    <color name="backgroundColor">black</color>
 </resources>
