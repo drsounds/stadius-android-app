@@ -11,6 +11,7 @@ class FixAppBarLayoutBehavior : AppBarLayout.Behavior {
     constructor() : super() {}
     constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs) {}
 
+    @Deprecated("Deprecated in Java")
     override fun onNestedScroll(
         coordinatorLayout: CoordinatorLayout, child: AppBarLayout, target: View,
         dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int, type: Int
