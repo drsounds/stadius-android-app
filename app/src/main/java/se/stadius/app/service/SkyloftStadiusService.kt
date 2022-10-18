@@ -35,6 +35,7 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
 fun createSeasonFromFragment(seasonEntityFragment: SeasonEntityFragment) : Season {
     val season = Season()
     season.id=seasonEntityFragment.genericEntityFragment.slug!!
+    season.slug = seasonEntityFragment.genericEntityFragment.slug
     season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.type = "season"
     season.description = seasonEntityFragment.genericEntityFragment.description
@@ -83,6 +84,7 @@ fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragm
     val seasonEntityFragment = fullSeasonEntityFragment.seasonEntityFragment
     val season = Season()
     season.id=seasonEntityFragment.genericEntityFragment.slug!!
+    season.slug = seasonEntityFragment.genericEntityFragment.slug
     season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.description = seasonEntityFragment.genericEntityFragment.description!!
     season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
@@ -103,6 +105,7 @@ fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragm
 fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment) : Enclosure {
     val enclosure = Enclosure()
     enclosure.id = enclosureEntityFragment.slug!!
+    enclosure.slug = enclosureEntityFragment.slug
     enclosure.name= ""
     enclosure.contentType = enclosureEntityFragment.contentType
     enclosure.url = enclosureEntityFragment.url
@@ -115,6 +118,7 @@ fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) : Se
     val genericEntityFragment = segmentEntityFragment.genericEntityFragment
     val segment = Segment()
     segment.name=genericEntityFragment.name!!
+    segment.slug=genericEntityFragment.slug!!
     segment.position = segmentEntityFragment.position.toLong()
     segment.imageUrl = genericEntityFragment.imageUrl
     segment.description = genericEntityFragment.description
@@ -133,6 +137,7 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
     val genericEntityFragment = episodeEntityFragment.genericEntityFragment
     val episode = Episode()
     episode.id=genericEntityFragment.slug!!
+    episode.slug = genericEntityFragment.slug!!
     episode.name=genericEntityFragment.name!!
     episode.description = genericEntityFragment.description
     episode.imageUrl =  genericEntityFragment.imageUrl
@@ -169,6 +174,7 @@ fun createBookFromFragment(bookEntityFragment: BookEntityFragment) : Book {
     val genericEntityFragment = bookEntityFragment.genericEntityFragment
     val book = Book()
     book.id = genericEntityFragment.slug!!
+    book.slug = genericEntityFragment.slug
     book.name = genericEntityFragment.name!!
     book.description = genericEntityFragment.description
     book.imageUrl =  genericEntityFragment.imageUrl
@@ -225,6 +231,7 @@ fun createBlockFromFragment(blockEntityFragment: BlockEntityFragment) : CanvasOb
     val genericEntityFragment = blockEntityFragment.genericEntityFragment
     val canvasObject = CanvasObject()
     canvasObject.sponsor = null
+    canvasObject.slug = blockEntityFragment.genericEntityFragment.slug
     canvasObject.colorHex = genericEntityFragment.colorHex!!
     canvasObject.imageUrl = blockEntityFragment.genericEntityFragment.imageUrl!!
     canvasObject.description = blockEntityFragment.genericEntityFragment.description!!
@@ -239,6 +246,7 @@ fun createBlockFromFragment(blockEntityFragment: BlockEntityFragment) : CanvasOb
 fun createBlockItemFromFragment(blockItemEntityFragment: BlockItemEntityFragment) : CanvasObject {
     val canvasObject = CanvasObject()
     canvasObject.imageUrl = blockItemEntityFragment.genericEntityFragment.imageUrl!!
+    canvasObject.slug = blockItemEntityFragment.genericEntityFragment.slug
     canvasObject.description = blockItemEntityFragment.genericEntityFragment.description!!
     canvasObject.uri = blockItemEntityFragment.uri!!
     canvasObject.type = blockItemEntityFragment.itemType!!
@@ -252,6 +260,7 @@ fun createPublisherFromFragment(publisherEntityFragment: PublisherEntityFragment
     val genericEntityFragment = publisherEntityFragment.genericEntityFragment
     val publisher = Publisher()
     publisher.id=genericEntityFragment.slug!!
+    publisher.slug = genericEntityFragment.slug
     publisher.name=genericEntityFragment.name!!
     publisher.privacyPolicyUrl = null
     publisher.termsOfUseUrl = null
@@ -264,6 +273,7 @@ fun createPublisherFromFragment(publisherEntityFragment: PublisherEntityFragment
 fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) : SearchResult {
     val searchResult = SearchResult()
     searchResult.q = searchEntityFragment.q!!
+    searchResult.slug = searchEntityFragment.q
     for (showEntity in searchEntityFragment.shows!!) {
         val show = createShowFromFragment(showEntity!!.showEntityFragment)
         searchResult.shows.add(show)
@@ -331,7 +341,9 @@ fun saveAccessToken(value : String?, context : Context) {
 fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragment) : Follower {
     val follower = Follower()
     val containerEntityFragment = followerEntityFragment.containerEntityFragment
-    follower.node = createEntityFromFragment(containerEntityFragment.node!!.genericEntityFragment)
+    if (containerEntityFragment.node != null) {
+        follower.node = createEntityFromFragment(containerEntityFragment.node!!.genericEntityFragment)
+    }
     follower.slug = containerEntityFragment.slug
     follower.id = containerEntityFragment.slug!!
     return follower

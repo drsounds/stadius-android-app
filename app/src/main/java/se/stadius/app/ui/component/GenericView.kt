@@ -46,7 +46,8 @@ fun GenericView(
     backgroundImageBlur: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
-    var endColor by remember {mutableStateOf(color)}
+    val firstColor = Color(color.red, color.green, color.blue, 0.1f)
+    var endColor by remember {mutableStateOf(firstColor)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
@@ -73,7 +74,7 @@ fun GenericView(
                 modifier = Modifier
 
                     .height(800.dp)
-                    .graphicsLayer { alpha = 0.30F }
+                    .graphicsLayer { alpha = 0.10F }
                     .drawWithContent {
                         if (imageUrl != null) {
                             val colors = listOf(Color.Black, Color.Transparent)

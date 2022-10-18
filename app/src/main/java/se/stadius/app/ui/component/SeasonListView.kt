@@ -102,7 +102,9 @@ fun SeasonListView(
                                     Button(
                                         onClick = {
                                             selectedIndex = index
-                                            onSeasonChange(season.slug)
+                                            if (season.slug != null) {
+                                                onSeasonChange(season.slug!!)
+                                            }
                                             expanded = false
                                         }
                                     ) {

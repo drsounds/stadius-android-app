@@ -58,38 +58,40 @@ fun ShowDetailsScreen(
                     }
                },
                 onPlayButtonClicked = {
-                    if (model.season.value!!.episodes.count() > 0) {
-                        val latestEpisode = model.season.value!!.episodes.first()
-                        if (latestEpisode.enclosures.count() > 0) {
-                            val enclosure = latestEpisode.enclosures[0]
-                            val enclosureUrl = enclosure.url!!
-                            val contentType = enclosure.contentType
+                    if (model.season.value != null) {
+                        if (model.season.value!!.episodes.count() > 0) {
+                            val latestEpisode = model.season.value!!.episodes.first()
+                            if (latestEpisode.enclosures.count() > 0) {
+                                val enclosure = latestEpisode.enclosures[0]
+                                val enclosureUrl = enclosure.url!!
+                                val contentType = enclosure.contentType
 
-                            when {
-                                contentType.startsWith("audio/") -> {
+                                when {
+                                    contentType.startsWith("audio/") -> {
 
-                                    playerViewModel.playTrack(latestEpisode, 0, context)
-                                    navController.navigate("player")
-                                }
-                                contentType.startsWith("video/") -> {
-                                    val i = Intent(context, VideoPlayerActivity::class.java)
-                                    if (enclosure.slug != null) {
-                                        i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
-                                        context.startActivity(i)
+                                        playerViewModel.playTrack(latestEpisode, 0, context)
+                                        navController.navigate("player")
                                     }
-                                }
-                                enclosureUrl.endsWith(".json") -> {
-                                    navController.navigate(
-                                        "storylet/" + Base64.getEncoder()
-                                            .encodeToString(enclosureUrl.toByteArray())
-                                    )
+                                    contentType.startsWith("video/") -> {
+                                        val i = Intent(context, VideoPlayerActivity::class.java)
+                                        if (enclosure.slug != null) {
+                                            i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
+                                            context.startActivity(i)
+                                        }
+                                    }
+                                    enclosureUrl.endsWith(".json") -> {
+                                        navController.navigate(
+                                            "storylet/" + Base64.getEncoder()
+                                                .encodeToString(enclosureUrl.toByteArray())
+                                        )
 
-                                }
-                                else -> {
-                                    navController.navigate(
-                                        "enclosure/" + Base64.getEncoder()
-                                            .encodeToString(enclosureUrl.toByteArray())
-                                    )
+                                    }
+                                    else -> {
+                                        navController.navigate(
+                                            "enclosure/" + Base64.getEncoder()
+                                                .encodeToString(enclosureUrl.toByteArray())
+                                        )
+                                    }
                                 }
                             }
                         }
