@@ -11,14 +11,17 @@ import se.stadius.app.service.*
 
 class LoginViewModel : ViewModel() {
     var user : MutableLiveData<User> = MutableLiveData(null)
+    var accessToken : MutableLiveData<String> = MutableLiveData(null)
     var loginStatus : MutableLiveData<LoginStatus> = MutableLiveData(LoginStatus.READY)
     fun logout(context: Context) {
         saveAccessToken(null, context)
+        accessToken.value = null
         user.value = null
     }
     fun loadActiveSession(context: Context) {
         val service = createStadiusService(context)
-        getAccessToken(context) ?: return
+        val accessTokenResult = getAccessToken(context)
+        accessToken.value = accessTokenResult
         viewModelScope.launch {
             val userResult = service.getMe()
 
@@ -37,12 +40,8 @@ class LoginViewModel : ViewModel() {
             if (accessToken != null) {
                 launch(Dispatchers.Main) {
                     saveAccessToken(accessToken, context)
-                    viewModelScope.launch {
-                        launch(Dispatchers.Main) {
-                            loadActiveSession(context)
-                            loginStatus.value = LoginStatus.SUCCESS
-                        }
-                    }
+                    loadActiveSession(context)
+                    loginStatus.value = LoginStatus.SUCCESS
                 }
             } else {
                 loginStatus.value = LoginStatus.ERROR

@@ -168,7 +168,7 @@ fun EpisodeDetailsView(
             ) {
                 //AnimatedComponent(0) {
                     FavoriteButton(
-                        uri = "stadius:episode:${episode.id}",
+                        uri = "stadius:episode:${episode.slug}",
                         defaultIsFavorite = episode.isFavorite
                     )
                 //}
@@ -206,7 +206,7 @@ fun EpisodeDetailsView(
                         position = segment.position,
                         currentPosition = currentPosition,
                         duration = segment.duration,
-                        id = segment.id,
+                        id = segment.slug,
                         onClick = {
                                 position ->
 

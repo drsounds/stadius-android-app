@@ -114,7 +114,7 @@ fun ShowDetailsView(
                     modifier=Modifier.padding(13.dp)
                 ) {
                     FollowButton(
-                        uri = "stadius:show:${show.id}",
+                        uri = "stadius:show:${show.slug}",
                         defaultIsFollowing = show.isFollowing
                     )
                 }

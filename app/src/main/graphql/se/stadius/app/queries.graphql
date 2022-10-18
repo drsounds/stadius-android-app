@@ -65,6 +65,7 @@ fragment FullShowEntityFragment on ShowEntity {
 
 fragment EnclosureEntityFragment on EnclosureEntity {
     id,
+    slug,
     url,
     contentType
 }
@@ -237,6 +238,7 @@ query getPublisher($id: String!) {
 
 fragment UserEntityFragment on UserNode {
     id,
+    slug
     username,
     email
 }
@@ -277,6 +279,7 @@ query getFollowingShows {
 
 fragment ContainerEntityFragment on ContainerNode {
     id,
+    slug
     node {
         ...GenericEntityFragment
     }
@@ -315,6 +318,7 @@ fragment FollowerEntityFragment on FollowerEntity {
 fragment PlaylistEntryEntityFragment on PlaylistEntryEntity {
     id,
     name,
+    slug,
     type,
     node {
         id,

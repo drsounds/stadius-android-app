@@ -19,7 +19,7 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
         publisher = createPublisherFromFragment(showEntityFragment.publisher.publisherEntityFragment)
     }
     val show = Show()
-    show.id=showEntityFragment.genericEntityFragment.id
+    show.id=showEntityFragment.genericEntityFragment.slug!!
     show.slug = showEntityFragment.genericEntityFragment.slug
     show.name=showEntityFragment.genericEntityFragment.name!!
     show.type = "show"
@@ -27,21 +27,21 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     show.imageUrl =  showEntityFragment.genericEntityFragment.imageUrl
     show.colorHex = showEntityFragment.genericEntityFragment.colorHex
     show.url = ""
-    show.uri = "skyloft:show:${showEntityFragment.genericEntityFragment.id}"
+    show.uri = "skyloft:show:${showEntityFragment.genericEntityFragment.slug}"
     show.publisher = publisher
     return show
 }
 
 fun createSeasonFromFragment(seasonEntityFragment: SeasonEntityFragment) : Season {
     val season = Season()
-    season.id=seasonEntityFragment.genericEntityFragment.id
+    season.id=seasonEntityFragment.genericEntityFragment.slug!!
     season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.type = "season"
     season.description = seasonEntityFragment.genericEntityFragment.description
     season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
     season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
     season.url = ""
-    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.id}"
+    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.slug}"
     season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
     season.number = seasonEntityFragment.number
     return season
@@ -82,13 +82,13 @@ fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) :
 fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragment) : Season {
     val seasonEntityFragment = fullSeasonEntityFragment.seasonEntityFragment
     val season = Season()
-    season.id=seasonEntityFragment.genericEntityFragment.id
+    season.id=seasonEntityFragment.genericEntityFragment.slug
     season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.description = seasonEntityFragment.genericEntityFragment.description!!
     season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
     season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex!!
     season.url = ""
-    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.id}"
+    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.slug}"
     season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
     season.number = seasonEntityFragment.number
     season.type = "season"
@@ -102,7 +102,7 @@ fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragm
 
 fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment) : Enclosure {
     val enclosure = Enclosure()
-    enclosure.id = enclosureEntityFragment.id
+    enclosure.id = enclosureEntityFragment.slug!!
     enclosure.name= ""
     enclosure.contentType = enclosureEntityFragment.contentType
     enclosure.url = enclosureEntityFragment.url
@@ -122,7 +122,7 @@ fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) : Se
     segment.canvasObject = null
     segment.colorHex = genericEntityFragment.colorHex
     segment.enclosure = null
-    segment.id = genericEntityFragment.id
+    segment.id = genericEntityFragment.slug!!
     segment.isVisual = false
     segment.segmentType = "segment"
     segment.type = "segment"
@@ -132,12 +132,12 @@ fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) : Se
 fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Episode {
     val genericEntityFragment = episodeEntityFragment.genericEntityFragment
     val episode = Episode()
-    episode.id=genericEntityFragment.id
+    episode.id=genericEntityFragment.slug!!
     episode.name=genericEntityFragment.name!!
     episode.description = genericEntityFragment.description
     episode.imageUrl =  genericEntityFragment.imageUrl
     episode.colorHex =genericEntityFragment.colorHex
-    episode.uri = "skyloft:episode:${genericEntityFragment.id}"
+    episode.uri = "skyloft:episode:${genericEntityFragment.slug}"
     episode.type = "episode"
     episode.season = createSeasonFromFragment(
         episodeEntityFragment.season!!.seasonEntityFragment
@@ -168,12 +168,12 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
 fun createBookFromFragment(bookEntityFragment: BookEntityFragment) : Book {
     val genericEntityFragment = bookEntityFragment.genericEntityFragment
     val book = Book()
-    book.id = genericEntityFragment.id
+    book.id = genericEntityFragment.slug!!
     book.name = genericEntityFragment.name!!
     book.description = genericEntityFragment.description
     book.imageUrl =  genericEntityFragment.imageUrl
     book.colorHex =genericEntityFragment.colorHex
-    book.uri = "skyloft:book:${genericEntityFragment.id}"
+    book.uri = "skyloft:book:${genericEntityFragment.slug}"
     book.type = "book"
     book.published = null
     return book
@@ -212,7 +212,7 @@ fun createHubFromFragment(hubEntityFragment: HubEntityFragment) : Hub {
     hub.name = genericEntityFragment.name!!
     hub.description = genericEntityFragment.description!!
     hub.subType = hubEntityFragment.type!!
-    hub.uri = "skyloft:hub:${genericEntityFragment.id}"
+    hub.uri = "skyloft:hub:${genericEntityFragment.slug}"
     hub.imageUrl = genericEntityFragment.imageUrl
     hub.colorHex = genericEntityFragment.colorHex!!
     hub.sponsor = null
@@ -227,7 +227,7 @@ fun createBlockFromFragment(blockEntityFragment: BlockEntityFragment) : CanvasOb
     canvasObject.colorHex = genericEntityFragment.colorHex!!
     canvasObject.imageUrl = blockEntityFragment.genericEntityFragment.imageUrl!!
     canvasObject.description = blockEntityFragment.genericEntityFragment.description!!
-    canvasObject.uri = "skyloft:block:${blockEntityFragment.genericEntityFragment.id}"
+    canvasObject.uri = "skyloft:block:${blockEntityFragment.genericEntityFragment.slug}"
     canvasObject.type = blockEntityFragment.blockType!!
     canvasObject.name = genericEntityFragment.name!!
     canvasObject.objects = mutableListOf()
@@ -250,7 +250,7 @@ fun createBlockItemFromFragment(blockItemEntityFragment: BlockItemEntityFragment
 fun createPublisherFromFragment(publisherEntityFragment: PublisherEntityFragment) : Publisher {
     val genericEntityFragment = publisherEntityFragment.genericEntityFragment
     val publisher = Publisher()
-    publisher.id=genericEntityFragment.id
+    publisher.id=genericEntityFragment.slug!!
     publisher.name=genericEntityFragment.name!!
     publisher.privacyPolicyUrl = null
     publisher.termsOfUseUrl = null
@@ -310,8 +310,10 @@ fun saveUserSession(value : UserSession?, context : Context) {
 
 fun getAccessToken(context: Context): String? {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
-    return prefs.getString("session", null)
+    val token = prefs.getString("token", null)
+    return token
 }
+
 fun saveAccessToken(value : String?, context : Context) {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
     with (prefs.edit()) {
@@ -329,13 +331,13 @@ fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragm
     val follower = Follower()
     val containerEntityFragment = followerEntityFragment.containerEntityFragment
     follower.node = createEntityFromFragment(containerEntityFragment.node!!.genericEntityFragment)
-    follower.id = containerEntityFragment.id
+    follower.id = containerEntityFragment.slug!!
     return follower
 }
 
 fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
     val entity = Node()
-    entity.id = entityFragment.id
+    entity.id = entityFragment.slug!!
     entity.slug = entityFragment.slug
     entity.name = entityFragment.name!!
     entity.description = entityFragment.description
@@ -345,14 +347,14 @@ fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
 
 fun createFavoriteFromFragment(favoriteEntityFragment: FavoriteEntityFragment) : Favorite {
     val favorite = Favorite()
-    favorite.id = favoriteEntityFragment.id
+    favorite.id = favoriteEntityFragment.slug
     favorite.node = createEntityFromFragment(favoriteEntityFragment.node!!.genericEntityFragment!!)
     return favorite
 }
 
 fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
     return User(
-        id=userEntityFragment.id,
+        id=userEntityFragment.slug,
         username=userEntityFragment.username,
         imageUrl = ""
     )
@@ -360,9 +362,9 @@ fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
 
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
-    playlistEntry.id = playlistEntryEntityFragment.id
+    playlistEntry.id = playlistEntryEntityFragment.slug!!
     playlistEntry.node = Node()
-    playlistEntry.node!!.id = playlistEntryEntityFragment.node!!.id
+    playlistEntry.node!!.id = playlistEntryEntityFragment.node!!.slug!!
     playlistEntry.node!!.name = playlistEntryEntityFragment.node.name!!
     playlistEntry.node!!.colorHex = playlistEntryEntityFragment.node.colorHex!!
     playlistEntry.node!!.imageUrl = playlistEntryEntityFragment.node.imageUrl!!
@@ -370,7 +372,7 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
         val creator = Creator()
         creator.name = creatorEntity!!.name!!
         creator.type = "creator"
-        creator.id = creatorEntity.id
+        creator.id = creatorEntity.slug!!
         playlistEntry.node!!.creators.add(creator)
     }
     return playlistEntry
@@ -380,7 +382,7 @@ fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntit
     val playlist = Playlist()
     val genericEntityFragment = fullPlaylistEntityFragment.genericEntityFragment
     playlist.name = genericEntityFragment.name!!
-    playlist.id = genericEntityFragment.id
+    playlist.id = genericEntityFragment.slug!!
     playlist.type = "playlist"
     for (playlistEntryEntity in fullPlaylistEntityFragment.entries!!) {
         val playlistEntry = createPlaylistEntryFromFragment(playlistEntryEntity!!.playlistEntryEntityFragment)

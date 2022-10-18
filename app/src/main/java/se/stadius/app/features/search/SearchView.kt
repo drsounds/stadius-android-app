@@ -149,7 +149,7 @@ fun SearchView(
                                 collection = node.collection,
                                 playlist = null,
                                 published = null,
-                                id = node.id,
+                                id = node.slug,
                                 showUrl = "",
                                 isExpanded = true
                             )

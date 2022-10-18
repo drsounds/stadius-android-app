@@ -26,7 +26,7 @@ open class Node : BaseNode() {
             if (_uri != null) {
                 return _uri;
             } else {
-                return "stadius:${type}:${id}"
+                return "stadius:${type}:${slug}"
             }
         }
         set(value) {
@@ -37,7 +37,7 @@ open class Node : BaseNode() {
             if (_url != null) {
                 return _url;
             } else {
-                return "https://open.alexfors.se/${type}/${id}"
+                return "https://open.skyloft.nu/${type}/${slug}"
             }
         }
         set(value) {

@@ -194,7 +194,7 @@ fun PlayerView(
                             description = segment.description,
                             position = segment.position,
                             duration = segment.duration,
-                            id = segment.id,
+                            id = segment.slug,
                             onClick = { position ->
                                 onSeeked(position)
                             }

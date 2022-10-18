@@ -155,7 +155,8 @@ fun StadiusApp(
         loginViewModel.loadActiveSession(context)
     }
     val user by loginViewModel.user.observeAsState()
-    if (user == null) {
+    val accessToken by loginViewModel.accessToken.observeAsState()
+    if (accessToken == null) {
         NavHost(
             navController = navController,
             startDestination = /*"episode/{id}",*/"login",

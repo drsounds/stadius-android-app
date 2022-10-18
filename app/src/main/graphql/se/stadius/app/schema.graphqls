@@ -342,6 +342,7 @@ interface ContainerCreatableNode {
 
 interface ContainerNode {
   id: ID!
+  slug: String
   node: GenericEntity
   type: String
 }
@@ -463,6 +464,7 @@ type CreateSegment {
 
 type CreatorEntity implements GenericEntity {
   id: ID!
+  slug: String
   name: String
   description: String
   slug: String
@@ -938,6 +940,7 @@ type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
 
 type PlaylistEntryEntity implements GenericEntity, ContainerNode {
   id: ID!
+  slug: String
   deleted: DateTime
   name: String
   description: String
@@ -1504,6 +1507,7 @@ scalar Upload
 
 type UserNode {
   id: ID!
+  slug: String!
   password: String!
   lastLogin: DateTime
   isSuperuser: Boolean!
