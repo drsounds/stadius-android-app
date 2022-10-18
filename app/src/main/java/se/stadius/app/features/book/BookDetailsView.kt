@@ -166,7 +166,7 @@ fun BookDetailsView(
             ) {
                 AnimatedComponent(0) {
                     FavoriteButton(
-                        uri = "stadius:book:${book.id}",
+                        uri = "stadius:book:${book.slug}",
                         defaultIsFavorite = book.isFavorite
                     )
                 }

@@ -64,7 +64,7 @@ fun HTML5CanvasObjectView(
 
                 settings.javaScriptEnabled = true
                 if (canvasObject.body != null) {
-                    loadDataWithBaseURL("skyloft://${canvasObject.id}/index,html", canvasObject.body!!, "text/html", "UTF-8", "skyloft://${canvasObject.id}/index,html")
+                    loadDataWithBaseURL("skyloft://${canvasObject.slug}/index,html", canvasObject.body!!, "text/html", "UTF-8", "skyloft://${canvasObject.slug}/index,html")
                 } else if (canvasObject.url != null) {
                     loadUrl(canvasObject.url!!)
                 }

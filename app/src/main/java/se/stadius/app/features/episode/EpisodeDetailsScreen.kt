@@ -75,7 +75,9 @@ fun EpisodeDetailsScreen(
                         }
                     },
                     onRefreshClicked = {
-                       model.loadEpisodeById(episode!!.id!!, true, context)
+                        if (episode!!.slug != null) {
+                            model.loadEpisodeById(episode!!.slug!!, true, context)
+                        }
                     },
                     onPlayButtonClicked = { e, pos ->
                         if (e.enclosures.count() > 0) {
@@ -91,8 +93,10 @@ fun EpisodeDetailsScreen(
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
-                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
-                                    context.startActivity(i)
+                                    if (enclosure.slug != null) {
+                                        i.data = Uri.parse("stadius:enclosure:" + enclosure.slug!!)
+                                        context.startActivity(i)
+                                    }
                                 }
                                 enclosureUrl.endsWith(".json") -> {
                                     navController.navigate(

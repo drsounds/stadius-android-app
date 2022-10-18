@@ -1508,7 +1508,6 @@ scalar Upload
 
 type UserNode {
   id: ID!
-  slug: String!
   password: String!
   lastLogin: DateTime
   isSuperuser: Boolean!

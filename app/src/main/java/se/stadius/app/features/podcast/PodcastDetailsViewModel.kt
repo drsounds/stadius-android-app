@@ -37,7 +37,7 @@ class PodcastDetailsViewModel : ViewModel() {
                 show.value = podcast
 
                 if (show.value != null) {
-                    selectedSeasonId.value = show.value!!.seasons[0].id!!
+                    selectedSeasonId.value = show.value!!.seasons[0].slug!!
 
                     status.value = 200
                 } else {

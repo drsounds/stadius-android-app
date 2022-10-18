@@ -62,10 +62,12 @@ class ShowDetailsViewModel : ViewModel() {
         viewModelScope.launch {
 
             val stadiusService = createStadiusService(context)
-            val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.id}")
-            if (follower != null) {
-                GlobalScope.launch(Dispatchers.Main) {
+            if (show.value!!.slug != null) {
+                val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.slug}")
+                if (follower != null) {
+                    GlobalScope.launch(Dispatchers.Main) {
 
+                    }
                 }
             }
         }
@@ -106,7 +108,7 @@ class ShowDetailsViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     if (seasonResult != null) {
                         season.value = seasonResult
-                        selectedSeasonId.value = seasonResult.id
+                        selectedSeasonId.value = seasonResult.slug
                         status.value = 200
                     }
                 }
@@ -129,11 +131,15 @@ class ShowDetailsViewModel : ViewModel() {
                     if (showResult != null) {
                         show.value = showResult
                         isSaved.value = show.value!!.isSaved
+                        status.value = 200
 
                         if (show.value != null) {
                             selectedSeasonId.value = ""
                             if (show.value!!.seasons.count() > 0) {
-                                loadSeasonById(show.value!!.seasons[0].id, context)
+                                val seasonSlug = show.value!!.seasons[0].slug
+                                if (seasonSlug != null) {
+                                    loadSeasonById(seasonSlug, context)
+                                }
                             }
                         } else {
                             status.value = 500

@@ -217,6 +217,7 @@ fun createHubFromFragment(hubEntityFragment: HubEntityFragment) : Hub {
     hub.colorHex = genericEntityFragment.colorHex!!
     hub.sponsor = null
     hub.type = "hub"
+    hub.slug = hubEntityFragment.genericEntityFragment.slug
     return hub
 }
 
@@ -331,6 +332,7 @@ fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragm
     val follower = Follower()
     val containerEntityFragment = followerEntityFragment.containerEntityFragment
     follower.node = createEntityFromFragment(containerEntityFragment.node!!.genericEntityFragment)
+    follower.slug = containerEntityFragment.slug
     follower.id = containerEntityFragment.slug!!
     return follower
 }
@@ -338,6 +340,7 @@ fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragm
 fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
     val entity = Node()
     entity.id = entityFragment.slug!!
+    entity.slug = entityFragment.slug
     entity.slug = entityFragment.slug
     entity.name = entityFragment.name!!
     entity.description = entityFragment.description
@@ -356,6 +359,7 @@ fun createFavoriteFromFragment(favoriteEntityFragment: FavoriteEntityFragment) :
 fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
     return User(
         id=userEntityFragment.slug,
+        slug=userEntityFragment.slug,
         username=userEntityFragment.username,
         imageUrl = ""
     )
@@ -364,6 +368,7 @@ fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
     playlistEntry.id = playlistEntryEntityFragment.slug!!
+    playlistEntry.slug = playlistEntryEntityFragment.slug
     playlistEntry.node = Node()
     playlistEntry.node!!.id = playlistEntryEntityFragment.slug!!
     playlistEntry.node!!.name = playlistEntryEntityFragment.node!!.name!!
@@ -384,6 +389,8 @@ fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntit
     val genericEntityFragment = fullPlaylistEntityFragment.genericEntityFragment
     playlist.name = genericEntityFragment.name!!
     playlist.id = genericEntityFragment.slug!!
+    playlist.slug = genericEntityFragment.slug
+    playlist.slug = genericEntityFragment.slug
     playlist.type = "playlist"
     for (playlistEntryEntity in fullPlaylistEntityFragment.entries!!) {
         val playlistEntry = createPlaylistEntryFromFragment(playlistEntryEntity!!.playlistEntryEntityFragment)
@@ -468,7 +475,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getSeasonById(id: String): Season? {
         val seasonEntity = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
-        return createFullSeasonFromFragment(seasonEntity!!.fullSeasonEntityFragment)
+        if (seasonEntity != null) {
+            return createFullSeasonFromFragment(seasonEntity!!.fullSeasonEntityFragment)
+        }
+        return null
     }
 
     override suspend fun getBook(id: String): Book? {

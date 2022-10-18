@@ -71,7 +71,7 @@ fun LibraryView(
                     playlist = null,
 
                     published = null,
-                    id = item.node!!.id!!,
+                    id = item.node!!.slug!!,
                     showUrl = ""
                 )
             }

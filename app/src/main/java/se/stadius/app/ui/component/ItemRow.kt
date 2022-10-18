@@ -74,9 +74,11 @@ fun ItemRow(
         modifier= Modifier
             .fillMaxWidth(1f)
             .clickable {
-                navController.navigate(
-                    "$type/" + id!!
-                )
+                if (type != null && id != null) {
+                    navController.navigate(
+                        "$type/$id"
+                    )
+                }
             }
     ){
         Row(

@@ -46,7 +46,7 @@ fun SeasonListView(
 
     var offset by remember { mutableStateOf(0f) }
     var expanded by remember { mutableStateOf(false) }
-    var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.id == selectedSeasonId}))}
+    var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.slug == selectedSeasonId}))}
     Column {
         if (mode != "television") {
             Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
@@ -102,7 +102,7 @@ fun SeasonListView(
                                     Button(
                                         onClick = {
                                             selectedIndex = index
-                                            onSeasonChange(season.id)
+                                            onSeasonChange(season.slug)
                                             expanded = false
                                         }
                                     ) {
@@ -135,7 +135,9 @@ fun SeasonListView(
                                         seasons.forEachIndexed { index, season ->
                                             DropdownMenuItem(onClick = {
                                                 selectedIndex = index
-                                                onSeasonChange(season.id)
+                                                if (season.slug != null) {
+                                                    onSeasonChange(season.slug!!)
+                                                }
                                                 expanded = false
                                             }) {
                                                 Text(season.name)
@@ -152,7 +154,7 @@ fun SeasonListView(
         }
         var i: Long = 0;
         for (season in seasons) {
-            if ("${season.id}" == "${selectedSeasonId}" || mode == "television") {
+            if ("${season.slug}" == "${selectedSeasonId}" || mode == "television") {
                 if (mode == "television") {
                     Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
                     Row(
@@ -185,7 +187,7 @@ fun SeasonListView(
                         AnimatedComponent(i * 10) {
                             EpisodeRow(
                                 navController,
-                                id = episode.id,
+                                id = episode.slug,
                                 name = episode.name,
                                 description = episode.description,
                                 imageUrl = episode.imageUrl,

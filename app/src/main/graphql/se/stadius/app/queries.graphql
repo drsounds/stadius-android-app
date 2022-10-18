@@ -238,7 +238,7 @@ query getPublisher($id: String!) {
 
 fragment UserEntityFragment on UserNode {
     id,
-    slug
+    slug: username,
     username,
     email
 }

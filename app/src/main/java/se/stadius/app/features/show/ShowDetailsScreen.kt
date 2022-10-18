@@ -53,8 +53,10 @@ fun ShowDetailsScreen(
                     model.loadSeasonById(seasonId, context)
                 },
                 onRefreshClicked = {
-                    model.loadShowById(show!!.id, true, context)
-                },
+                    if (show!!.slug != null) {
+                        model.loadShowById(show!!.slug!!, true, context)
+                    }
+               },
                 onPlayButtonClicked = {
                     if (model.season.value!!.episodes.count() > 0) {
                         val latestEpisode = model.season.value!!.episodes.first()
@@ -71,8 +73,10 @@ fun ShowDetailsScreen(
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
-                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.id)
-                                    context.startActivity(i)
+                                    if (enclosure.slug != null) {
+                                        i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
+                                        context.startActivity(i)
+                                    }
                                 }
                                 enclosureUrl.endsWith(".json") -> {
                                     navController.navigate(

@@ -79,10 +79,10 @@ class EpisodeDetailsViewModel : ViewModel() {
                 if (show.value != null) {
                     for (_season in show.value!!.seasons) {
                         for (_episode in _season.episodes) {
-                            if (_episode.id == id) {
+                            if (_episode.slug == id) {
                                 episode.value = _episode
                                 season.value = _season
-                                selectedSeasonId.value = season.value!!.id
+                                selectedSeasonId.value = season.value!!.slug
 
                                 status.value = 200
                                 val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
@@ -105,7 +105,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     if (seasonResult != null) {
                         season.value = seasonResult
-                        selectedSeasonId.value = seasonResult.id
+                        selectedSeasonId.value = seasonResult.slug
                         status.value = 200
                     }
                 }
@@ -135,7 +135,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         season.value = episode.value!!.season
-                        loadSeasonById(season.value!!.id, context)
+                        loadSeasonById(season.value!!.slug!!, context)
                     }
                 } else {
                     Toast.makeText(context, "Couldnt load episode", Toast.LENGTH_LONG).show()

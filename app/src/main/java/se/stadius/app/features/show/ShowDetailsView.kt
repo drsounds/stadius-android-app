@@ -103,20 +103,24 @@ fun ShowDetailsView(
             //}
 
             //AnimatedComponent(0) {
-                Text(
-                    show.description!!,
-                    color = Color(1f, 1f, 1f, 0.8f),
-                    modifier = Modifier.padding(13.dp)
-                )
+                if (show.description != null) {
+                    Text(
+                        show.description!!,
+                        color = Color(1f, 1f, 1f, 0.8f),
+                        modifier = Modifier.padding(13.dp)
+                    )
+                }
             //}
             //AnimatedComponent(0) {
-                Row(
-                    modifier=Modifier.padding(13.dp)
-                ) {
-                    FollowButton(
-                        uri = "stadius:show:${show.slug}",
-                        defaultIsFollowing = show.isFollowing
-                    )
+                if (show.slug != null) {
+                    Row(
+                        modifier = Modifier.padding(13.dp)
+                    ) {
+                        FollowButton(
+                            uri = "stadius:show:${show.slug}",
+                            defaultIsFollowing = show.isFollowing
+                        )
+                    }
                 }
             //}
             //AnimatedComponent(0) {

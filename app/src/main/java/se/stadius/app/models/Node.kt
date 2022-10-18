@@ -12,7 +12,6 @@ open class Node : BaseNode() {
     var type : String = "node"
     var colorHex: String? = "#888888"
     var name : String = ""
-    var slug: String? = ""
     var description : String? = ""
     var imageUrl : String? = null
     var showId : String? = null

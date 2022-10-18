@@ -20,6 +20,7 @@ open class Playable : Node() {
         playable.season = season
         playable.show = show
         playable.id = id
+        playable.slug = slug
         playable.position = position
         playable.duration = duration
         playable.isSaved = this.isSaved

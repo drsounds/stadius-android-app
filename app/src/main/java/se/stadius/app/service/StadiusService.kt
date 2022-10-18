@@ -4,6 +4,7 @@ import se.stadius.app.models.*
 
 data class User(
     val id: String,
+    val slug: String,
     val username : String,
     val imageUrl: String
 )
