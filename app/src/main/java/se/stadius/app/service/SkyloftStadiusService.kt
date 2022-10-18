@@ -9,58 +9,58 @@ import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
-import se.stadius.app.type.BookNode
 import se.stadius.app.type.DateTime
 import java.util.*
 
-fun createShowFromFragment(showNodeFragment: ShowNodeFragment) : Show {
+fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     var publisher : Publisher? = null
-    if (showNodeFragment.publisher != null) {
-        publisher = createPublisherFromFragment(showNodeFragment.publisher.publisherNodeFragment)
+    if (showEntityFragment.publisher != null) {
+        publisher = createPublisherFromFragment(showEntityFragment.publisher.publisherEntityFragment)
     }
     val show = Show()
-    show.id=showNodeFragment.genericNodeFragment.id
-    show.name=showNodeFragment.genericNodeFragment.name!!
+    show.id=showEntityFragment.genericEntityFragment.id
+    show.slug = showEntityFragment.genericEntityFragment.slug
+    show.name=showEntityFragment.genericEntityFragment.name!!
     show.type = "show"
-    show.description = showNodeFragment.genericNodeFragment.description
-    show.imageUrl =  showNodeFragment.genericNodeFragment.imageUrl
-    show.colorHex = showNodeFragment.genericNodeFragment.colorHex
+    show.description = showEntityFragment.genericEntityFragment.description
+    show.imageUrl =  showEntityFragment.genericEntityFragment.imageUrl
+    show.colorHex = showEntityFragment.genericEntityFragment.colorHex
     show.url = ""
-    show.uri = "skyloft:show:${showNodeFragment.genericNodeFragment.id}"
+    show.uri = "skyloft:show:${showEntityFragment.genericEntityFragment.id}"
     show.publisher = publisher
     return show
 }
 
-fun createSeasonFromFragment(seasonNodeFragment: SeasonNodeFragment) : Season {
+fun createSeasonFromFragment(seasonEntityFragment: SeasonEntityFragment) : Season {
     val season = Season()
-    season.id=seasonNodeFragment.genericNodeFragment.id
-    season.name=seasonNodeFragment.genericNodeFragment.name!!
+    season.id=seasonEntityFragment.genericEntityFragment.id
+    season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.type = "season"
-    season.description = seasonNodeFragment.genericNodeFragment.description
-    season.imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl
-    season.colorHex = seasonNodeFragment.genericNodeFragment.colorHex
+    season.description = seasonEntityFragment.genericEntityFragment.description
+    season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
+    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
     season.url = ""
-    season.uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}"
-    season.show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment)
-    season.number = seasonNodeFragment.number
+    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.id}"
+    season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
+    season.number = seasonEntityFragment.number
     return season
 }
 
-fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragment) : Episode {
-    val episode = createEpisodeFromFragment(fullEpisodeNodeFragment.episodeNodeFragment)
-    if (fullEpisodeNodeFragment.visual != null) {
+fun createFullEpisodeFromFragment(fullEpisodeEntityFragment: FullEpisodeEntityFragment) : Episode {
+    val episode = createEpisodeFromFragment(fullEpisodeEntityFragment.episodeEntityFragment)
+    if (fullEpisodeEntityFragment.visual != null) {
         episode.visual =
-            createEnclosureFromFragment(fullEpisodeNodeFragment.visual!!.enclosureNodeFragment)
+            createEnclosureFromFragment(fullEpisodeEntityFragment.visual!!.enclosureEntityFragment)
     }
-    if (fullEpisodeNodeFragment.enclosure != null) {
+    if (fullEpisodeEntityFragment.enclosure != null) {
         episode.enclosure =
-            createEnclosureFromFragment(fullEpisodeNodeFragment.enclosure!!.enclosureNodeFragment)
+            createEnclosureFromFragment(fullEpisodeEntityFragment.enclosure!!.enclosureEntityFragment)
     }
-    if (fullEpisodeNodeFragment.season != null) {
-        episode.season = createSeasonFromFragment(fullEpisodeNodeFragment.season!!.seasonNodeFragment)
-        if (fullEpisodeNodeFragment.season!!.show != null) {
-            for (seasonNode in fullEpisodeNodeFragment.season.show!!.seasons!!) {
-                val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
+    if (fullEpisodeEntityFragment.season != null) {
+        episode.season = createSeasonFromFragment(fullEpisodeEntityFragment.season!!.seasonEntityFragment)
+        if (fullEpisodeEntityFragment.season!!.show != null) {
+            for (seasonEntity in fullEpisodeEntityFragment.season.show!!.seasons!!) {
+                val season = createSeasonFromFragment(seasonEntity!!.seasonEntityFragment)
                 episode.season!!.show!!.seasons.add(season)
             }
         }
@@ -68,121 +68,121 @@ fun createFullEpisodeFromFragment(fullEpisodeNodeFragment: FullEpisodeNodeFragme
     return episode
 }
 
-fun createFullShowFromFragment(fullShowNodeFragment: FullShowNodeFragment) : Show {
-    val show = createShowFromFragment(fullShowNodeFragment.showNodeFragment)
-    for (seasonNode in fullShowNodeFragment.seasons!!) {
-        val season = createSeasonFromFragment(seasonNode!!.seasonNodeFragment)
+fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) : Show {
+    val show = createShowFromFragment(fullShowEntityFragment.showEntityFragment)
+    for (seasonEntity in fullShowEntityFragment.seasons!!) {
+        val season = createSeasonFromFragment(seasonEntity!!.seasonEntityFragment)
         show.seasons.add(season)
     }
     return show
 }
 
 
-fun createFullSeasonFromFragment(fullSeasonNodeFragment: FullSeasonNodeFragment) : Season {
-    val seasonNodeFragment = fullSeasonNodeFragment.seasonNodeFragment
+fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragment) : Season {
+    val seasonEntityFragment = fullSeasonEntityFragment.seasonEntityFragment
     val season = Season()
-    season.id=seasonNodeFragment.genericNodeFragment.id
-    season.name=seasonNodeFragment.genericNodeFragment.name!!
-    season.description = seasonNodeFragment.genericNodeFragment.description!!
-    season.imageUrl =  seasonNodeFragment.genericNodeFragment.imageUrl
-    season.colorHex = seasonNodeFragment.genericNodeFragment.colorHex!!
+    season.id=seasonEntityFragment.genericEntityFragment.id
+    season.name=seasonEntityFragment.genericEntityFragment.name!!
+    season.description = seasonEntityFragment.genericEntityFragment.description!!
+    season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
+    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex!!
     season.url = ""
-    season.uri = "skyloft:season:${seasonNodeFragment.genericNodeFragment.id}"
-    season.show = createShowFromFragment(seasonNodeFragment.show!!.showNodeFragment)
-    season.number = seasonNodeFragment.number
+    season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.id}"
+    season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
+    season.number = seasonEntityFragment.number
     season.type = "season"
 
-    for (episodeNode in fullSeasonNodeFragment.episodes!!) {
-        val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
+    for (episodeEntity in fullSeasonEntityFragment.episodes!!) {
+        val episode = createEpisodeFromFragment(episodeEntity!!.episodeEntityFragment)
         season.episodes.add(episode)
     }
     return season
 }
 
-fun createEnclosureFromFragment(enclosureNodeFragment: EnclosureNodeFragment) : Enclosure {
+fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment) : Enclosure {
     val enclosure = Enclosure()
-    enclosure.id = enclosureNodeFragment.id
+    enclosure.id = enclosureEntityFragment.id
     enclosure.name= ""
-    enclosure.contentType = enclosureNodeFragment.contentType
-    enclosure.url = enclosureNodeFragment.url
+    enclosure.contentType = enclosureEntityFragment.contentType
+    enclosure.url = enclosureEntityFragment.url
     enclosure.episode = null
     enclosure.license = null
     enclosure.type = "enclosure"
     return enclosure
 }
-fun createSegmentFromFragment(segmentNodeFragment: SegmentNodeFragment) : Segment {
-    val genericNodeFragment = segmentNodeFragment.genericNodeFragment
+fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) : Segment {
+    val genericEntityFragment = segmentEntityFragment.genericEntityFragment
     val segment = Segment()
-    segment.name=genericNodeFragment.name!!
-    segment.position = segmentNodeFragment.position.toLong()
-    segment.imageUrl = genericNodeFragment.imageUrl
-    segment.description = genericNodeFragment.description
-    segment.duration = segmentNodeFragment.duration.toLong()
+    segment.name=genericEntityFragment.name!!
+    segment.position = segmentEntityFragment.position.toLong()
+    segment.imageUrl = genericEntityFragment.imageUrl
+    segment.description = genericEntityFragment.description
+    segment.duration = segmentEntityFragment.duration.toLong()
     segment.canvasObject = null
-    segment.colorHex = genericNodeFragment.colorHex
+    segment.colorHex = genericEntityFragment.colorHex
     segment.enclosure = null
-    segment.id = genericNodeFragment.id
+    segment.id = genericEntityFragment.id
     segment.isVisual = false
     segment.segmentType = "segment"
     segment.type = "segment"
     return segment
 }
 
-fun createEpisodeFromFragment(episodeNodeFragment: EpisodeNodeFragment) : Episode {
-    val genericNodeFragment = episodeNodeFragment.genericNodeFragment
+fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Episode {
+    val genericEntityFragment = episodeEntityFragment.genericEntityFragment
     val episode = Episode()
-    episode.id=genericNodeFragment.id
-    episode.name=genericNodeFragment.name!!
-    episode.description = genericNodeFragment.description
-    episode.imageUrl =  genericNodeFragment.imageUrl
-    episode.colorHex =genericNodeFragment.colorHex
-    episode.uri = "skyloft:episode:${genericNodeFragment.id}"
+    episode.id=genericEntityFragment.id
+    episode.name=genericEntityFragment.name!!
+    episode.description = genericEntityFragment.description
+    episode.imageUrl =  genericEntityFragment.imageUrl
+    episode.colorHex =genericEntityFragment.colorHex
+    episode.uri = "skyloft:episode:${genericEntityFragment.id}"
     episode.type = "episode"
     episode.season = createSeasonFromFragment(
-        episodeNodeFragment.season!!.seasonNodeFragment
+        episodeEntityFragment.season!!.seasonEntityFragment
     )
     episode.number = 0
     episode.published = null
-    if (episodeNodeFragment.duration != null) {
-    episode.duration = episodeNodeFragment.duration.toLong()
+    if (episodeEntityFragment.duration != null) {
+    episode.duration = episodeEntityFragment.duration.toLong()
     }
 
-    if (episodeNodeFragment.enclosure != null) {
-        val enclosure = createEnclosureFromFragment(episodeNodeFragment.enclosure.enclosureNodeFragment)
+    if (episodeEntityFragment.enclosure != null) {
+        val enclosure = createEnclosureFromFragment(episodeEntityFragment.enclosure.enclosureEntityFragment)
         enclosure.episode = episode
         episode.enclosures.add(
             enclosure
         )
     }
-    if (episodeNodeFragment.segments != null) {
-        for (segmentNode in episodeNodeFragment.segments) {
+    if (episodeEntityFragment.segments != null) {
+        for (segmentEntity in episodeEntityFragment.segments) {
             episode.segments.add(
-                createSegmentFromFragment(segmentNode!!.segmentNodeFragment)
+                createSegmentFromFragment(segmentEntity!!.segmentEntityFragment)
             )
         }
     }
     return episode
 }
 
-fun createBookFromFragment(bookNodeFragment: BookNodeFragment) : Book {
-    val genericNodeFragment = bookNodeFragment.genericNodeFragment
+fun createBookFromFragment(bookEntityFragment: BookEntityFragment) : Book {
+    val genericEntityFragment = bookEntityFragment.genericEntityFragment
     val book = Book()
-    book.id = genericNodeFragment.id
-    book.name = genericNodeFragment.name!!
-    book.description = genericNodeFragment.description
-    book.imageUrl =  genericNodeFragment.imageUrl
-    book.colorHex =genericNodeFragment.colorHex
-    book.uri = "skyloft:book:${genericNodeFragment.id}"
+    book.id = genericEntityFragment.id
+    book.name = genericEntityFragment.name!!
+    book.description = genericEntityFragment.description
+    book.imageUrl =  genericEntityFragment.imageUrl
+    book.colorHex =genericEntityFragment.colorHex
+    book.uri = "skyloft:book:${genericEntityFragment.id}"
     book.type = "book"
     book.published = null
     return book
 }
 
 
-fun createFullBookFromNode(fullBookNodeFragment: FullBookNodeFragment) : Book {
-    val book = createBookFromFragment(fullBookNodeFragment.bookNodeFragment)
-    if (fullBookNodeFragment.enclosure != null) {
-        val enclosure = createEnclosureFromFragment(fullBookNodeFragment.enclosure.enclosureNodeFragment)
+fun createFullBookFromEntity(fullBookEntityFragment: FullBookEntityFragment) : Book {
+    val book = createBookFromFragment(fullBookEntityFragment.bookEntityFragment)
+    if (fullBookEntityFragment.enclosure != null) {
+        val enclosure = createEnclosureFromFragment(fullBookEntityFragment.enclosure.enclosureEntityFragment)
         enclosure.book = book
         book.enclosures.add(
             enclosure
@@ -192,12 +192,12 @@ fun createFullBookFromNode(fullBookNodeFragment: FullBookNodeFragment) : Book {
 }
 
 
-fun createFullHubFromFragment(fullHubNodeFragment: FullHubNodeFragment) : Hub {
-    val hub = createHubFromFragment(fullHubNodeFragment.hubNodeFragment)
-    for (blockNode in fullHubNodeFragment.blocks!!) {
-        val block = createBlockFromFragment(blockNode!!.blockNodeFragment)
-        for (blockItemNode in blockNode.items!!) {
-            val blockItem = createBlockItemFromFragment(blockItemNode!!.blockItemNodeFragment)
+fun createFullHubFromFragment(fullHubEntityFragment: FullHubEntityFragment) : Hub {
+    val hub = createHubFromFragment(fullHubEntityFragment.hubEntityFragment)
+    for (blockEntity in fullHubEntityFragment.blocks!!) {
+        val block = createBlockFromFragment(blockEntity!!.blockEntityFragment)
+        for (blockItemEntity in blockEntity.items!!) {
+            val blockItem = createBlockItemFromFragment(blockItemEntity!!.blockItemEntityFragment)
             block.objects.add(blockItem)
         }
         hub.objects.add(block)
@@ -205,52 +205,52 @@ fun createFullHubFromFragment(fullHubNodeFragment: FullHubNodeFragment) : Hub {
     return hub
 }
 
-fun createHubFromFragment(hubNodeFragment: HubNodeFragment) : Hub {
-    val genericNodeFragment = hubNodeFragment.genericNodeFragment
+fun createHubFromFragment(hubEntityFragment: HubEntityFragment) : Hub {
+    val genericEntityFragment = hubEntityFragment.genericEntityFragment
     val hub = Hub()
-    hub.name = genericNodeFragment.name!!
-    hub.description = genericNodeFragment.description!!
-    hub.subType = hubNodeFragment.type!!
-    hub.uri = "skyloft:hub:${genericNodeFragment.id}"
-    hub.imageUrl = genericNodeFragment.imageUrl
-    hub.colorHex = genericNodeFragment.colorHex!!
+    hub.name = genericEntityFragment.name!!
+    hub.description = genericEntityFragment.description!!
+    hub.subType = hubEntityFragment.type!!
+    hub.uri = "skyloft:hub:${genericEntityFragment.id}"
+    hub.imageUrl = genericEntityFragment.imageUrl
+    hub.colorHex = genericEntityFragment.colorHex!!
     hub.sponsor = null
     hub.type = "hub"
     return hub
 }
 
-fun createBlockFromFragment(blockNodeFragment: BlockNodeFragment) : CanvasObject {
-    val genericNodeFragment = blockNodeFragment.genericNodeFragment
+fun createBlockFromFragment(blockEntityFragment: BlockEntityFragment) : CanvasObject {
+    val genericEntityFragment = blockEntityFragment.genericEntityFragment
     val canvasObject = CanvasObject()
     canvasObject.sponsor = null
-    canvasObject.colorHex = genericNodeFragment.colorHex!!
-    canvasObject.imageUrl = blockNodeFragment.genericNodeFragment.imageUrl!!
-    canvasObject.description = blockNodeFragment.genericNodeFragment.description!!
-    canvasObject.uri = "skyloft:block:${blockNodeFragment.genericNodeFragment.id}"
-    canvasObject.type = blockNodeFragment.blockType!!
-    canvasObject.name = genericNodeFragment.name!!
+    canvasObject.colorHex = genericEntityFragment.colorHex!!
+    canvasObject.imageUrl = blockEntityFragment.genericEntityFragment.imageUrl!!
+    canvasObject.description = blockEntityFragment.genericEntityFragment.description!!
+    canvasObject.uri = "skyloft:block:${blockEntityFragment.genericEntityFragment.id}"
+    canvasObject.type = blockEntityFragment.blockType!!
+    canvasObject.name = genericEntityFragment.name!!
     canvasObject.objects = mutableListOf()
     canvasObject.subType = ""
     return canvasObject
 }
 
-fun createBlockItemFromFragment(blockItemNodeFragment: BlockItemNodeFragment) : CanvasObject {
+fun createBlockItemFromFragment(blockItemEntityFragment: BlockItemEntityFragment) : CanvasObject {
     val canvasObject = CanvasObject()
-    canvasObject.imageUrl = blockItemNodeFragment.genericNodeFragment.imageUrl!!
-    canvasObject.description = blockItemNodeFragment.genericNodeFragment.description!!
-    canvasObject.uri = blockItemNodeFragment.uri!!
-    canvasObject.type = blockItemNodeFragment.itemType!!
-    canvasObject.name = blockItemNodeFragment.genericNodeFragment.name!!
+    canvasObject.imageUrl = blockItemEntityFragment.genericEntityFragment.imageUrl!!
+    canvasObject.description = blockItemEntityFragment.genericEntityFragment.description!!
+    canvasObject.uri = blockItemEntityFragment.uri!!
+    canvasObject.type = blockItemEntityFragment.itemType!!
+    canvasObject.name = blockItemEntityFragment.genericEntityFragment.name!!
     canvasObject.objects = mutableListOf()
-    canvasObject.subType = blockItemNodeFragment.itemType
+    canvasObject.subType = blockItemEntityFragment.itemType
     return canvasObject
 }
 
-fun createPublisherFromFragment(publisherNodeFragment: PublisherNodeFragment) : Publisher {
-    val genericNodeFragment = publisherNodeFragment.genericNodeFragment
+fun createPublisherFromFragment(publisherEntityFragment: PublisherEntityFragment) : Publisher {
+    val genericEntityFragment = publisherEntityFragment.genericEntityFragment
     val publisher = Publisher()
-    publisher.id=genericNodeFragment.id
-    publisher.name=genericNodeFragment.name!!
+    publisher.id=genericEntityFragment.id
+    publisher.name=genericEntityFragment.name!!
     publisher.privacyPolicyUrl = null
     publisher.termsOfUseUrl = null
     publisher.url = null
@@ -259,23 +259,23 @@ fun createPublisherFromFragment(publisherNodeFragment: PublisherNodeFragment) : 
     return publisher
 }
 
-fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : SearchResult {
+fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) : SearchResult {
     val searchResult = SearchResult()
-    searchResult.q = searchNodeFragment.q!!
-    for (showNode in searchNodeFragment.shows!!) {
-        val show = createShowFromFragment(showNode!!.showNodeFragment)
+    searchResult.q = searchEntityFragment.q!!
+    for (showEntity in searchEntityFragment.shows!!) {
+        val show = createShowFromFragment(showEntity!!.showEntityFragment)
         searchResult.shows.add(show)
     }
-    for (episodeNode in searchNodeFragment.episodes!!) {
-        val episode = createEpisodeFromFragment(episodeNode!!.episodeNodeFragment)
+    for (episodeEntity in searchEntityFragment.episodes!!) {
+        val episode = createEpisodeFromFragment(episodeEntity!!.episodeEntityFragment)
         searchResult.episodes.add(episode)
     }
-    for (bookNode in searchNodeFragment.books!!) {
-        val book = createBookFromFragment(bookNode!!.bookNodeFragment)
+    for (bookEntity in searchEntityFragment.books!!) {
+        val book = createBookFromFragment(bookEntity!!.bookEntityFragment)
         searchResult.books.add(book)
     }
-    for (publisherNode in searchNodeFragment.publishers!!) {
-        val publisher = createPublisherFromFragment(publisherNode!!.publisherNodeFragment)
+    for (publisherEntity in searchEntityFragment.publishers!!) {
+        val publisher = createPublisherFromFragment(publisherEntity!!.publisherEntityFragment)
         searchResult.publishers.add(publisher)
     }
     return searchResult
@@ -294,64 +294,65 @@ fun saveJSONWebToken(value : String, context : Context) {
     }
 }
 
-fun createFollowerFromNodeFragment(followerNodeFragment: FollowerNodeFragment) : Follower {
+fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragment) : Follower {
     val follower = Follower()
-    val containerNodeFragment = followerNodeFragment.containerNodeFragment
-    follower.node = createNodeFromFragment(containerNodeFragment.node!!.genericNodeFragment)
-    follower.id = containerNodeFragment.id
+    val containerEntityFragment = followerEntityFragment.containerEntityFragment
+    follower.node = createEntityFromFragment(containerEntityFragment.node!!.genericEntityFragment)
+    follower.id = containerEntityFragment.id
     return follower
 }
 
-fun createNodeFromFragment(nodeFragment: GenericNodeFragment) : Node {
-    val node = Node()
-    node.id = nodeFragment.id
-    node.name = nodeFragment.name!!
-    node.description = nodeFragment.description
-    node.type = nodeFragment.type!!
-    return node
+fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
+    val entity = Node()
+    entity.id = entityFragment.id
+    entity.slug = entityFragment.slug
+    entity.name = entityFragment.name!!
+    entity.description = entityFragment.description
+    entity.type = entityFragment.type!!
+    return entity
 }
 
-fun createFavoriteFromFragment(favoriteNodeFragment: FavoriteNodeFragment) : Favorite {
+fun createFavoriteFromFragment(favoriteEntityFragment: FavoriteEntityFragment) : Favorite {
     val favorite = Favorite()
-    favorite.id = favoriteNodeFragment.id
-    favorite.node = createNodeFromFragment(favoriteNodeFragment.node!!.genericNodeFragment!!)
+    favorite.id = favoriteEntityFragment.id
+    favorite.node = createEntityFromFragment(favoriteEntityFragment.node!!.genericEntityFragment!!)
     return favorite
 }
 
-fun createUserFromFragment(userNodeFragment: UserNodeFragment) : User {
+fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
     return User(
-        id=userNodeFragment.id,
-        username=userNodeFragment.username,
+        id=userEntityFragment.id,
+        username=userEntityFragment.username,
         imageUrl = ""
     )
 }
 
-fun createPlaylistEntryFromFragment(playlistEntryNodeFragment: PlaylistEntryNodeFragment) : PlaylistEntry {
+fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
-    playlistEntry.id = playlistEntryNodeFragment.id
+    playlistEntry.id = playlistEntryEntityFragment.id
     playlistEntry.node = Node()
-    playlistEntry.node!!.id = playlistEntryNodeFragment.node!!.id
-    playlistEntry.node!!.name = playlistEntryNodeFragment.node.name!!
-    playlistEntry.node!!.colorHex = playlistEntryNodeFragment.node.colorHex!!
-    playlistEntry.node!!.imageUrl = playlistEntryNodeFragment.node.imageUrl!!
-    for (creatorNode in playlistEntryNodeFragment.node.creators!!) {
+    playlistEntry.node!!.id = playlistEntryEntityFragment.node!!.id
+    playlistEntry.node!!.name = playlistEntryEntityFragment.node.name!!
+    playlistEntry.node!!.colorHex = playlistEntryEntityFragment.node.colorHex!!
+    playlistEntry.node!!.imageUrl = playlistEntryEntityFragment.node.imageUrl!!
+    for (creatorEntity in playlistEntryEntityFragment.node.creators!!) {
         val creator = Creator()
-        creator.name = creatorNode!!.name!!
+        creator.name = creatorEntity!!.name!!
         creator.type = "creator"
-        creator.id = creatorNode.id
+        creator.id = creatorEntity.id
         playlistEntry.node!!.creators.add(creator)
     }
     return playlistEntry
 }
 
-fun createFullPlaylistFromFragment(fullPlaylistNodeFragment: FullPlaylistNodeFragment) : Playlist {
+fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntityFragment) : Playlist {
     val playlist = Playlist()
-    val genericNodeFragment = fullPlaylistNodeFragment.genericNodeFragment
-    playlist.name = genericNodeFragment.name!!
-    playlist.id = genericNodeFragment.id
+    val genericEntityFragment = fullPlaylistEntityFragment.genericEntityFragment
+    playlist.name = genericEntityFragment.name!!
+    playlist.id = genericEntityFragment.id
     playlist.type = "playlist"
-    for (playlistEntryNode in fullPlaylistNodeFragment.entries!!) {
-        var playlistEntry = createPlaylistEntryFromFragment(playlistEntryNode!!.playlistEntryNodeFragment)
+    for (playlistEntryEntity in fullPlaylistEntityFragment.entries!!) {
+        val playlistEntry = createPlaylistEntryFromFragment(playlistEntryEntity!!.playlistEntryEntityFragment)
         playlist.items.add(playlistEntry)
     }
     return playlist
@@ -378,7 +379,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .build()
         apolloClient = ApolloClient
             .Builder()
-            .serverUrl("https://graph.alexfors.se/graphql/")
+            .serverUrl("https://graph.skyloft.nu/graphql/")
             .okHttpClient(okHttpClient)
             .addCustomScalarAdapter(DateTime.type, DateAdapter())
             .build()
@@ -386,8 +387,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
         override suspend fun getPlaylist(id: String): Playlist? {
         return try {
-            val playlistNode = apolloClient.query(GetPlaylistByIdQuery(id)).execute().data!!
-            createFullPlaylistFromFragment(playlistNode.playlist!!.fullPlaylistNodeFragment)
+            val playlistEntity = apolloClient.query(GetPlaylistByIdQuery(id)).execute().data!!
+            createFullPlaylistFromFragment(playlistEntity.playlist!!.fullPlaylistEntityFragment)
         } catch (e : Exception) {
             return null
         }
@@ -396,8 +397,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getHub(id: String): Hub? {
         return try {
-            val hubNode = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
-            createFullHubFromFragment(hubNode.hub!!.fullHubNodeFragment)
+            val hubEntity = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
+            createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
         } catch (e : Exception) {
             return null
         }
@@ -412,34 +413,34 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun toggleFollowNode(uri: String) : Follower? {
-        val followerNode = apolloClient.mutation(ToggleFollowNodeMutation(uri)).execute().data!!.toggleFollowNode
-        return createFollowerFromNodeFragment(followerNode!!.follower!!.followerNodeFragment)
+        val followerEntity = apolloClient.mutation(ToggleFollowNodeMutation(uri)).execute().data!!.toggleFollowNode
+        return createFollowerFromEntityFragment(followerEntity!!.follower!!.followerEntityFragment)
     }
 
     override suspend fun toggleFavoriteNode(uri: String) : Favorite? {
-        val favoriteNode = apolloClient.mutation(ToggleFavoriteNodeMutation(uri)).execute().data!!.toggleFavoriteNode
-        return createFavoriteFromFragment(favoriteNode!!.favorite!!.favoriteNodeFragment)
+        val favoriteEntity = apolloClient.mutation(ToggleFavoriteNodeMutation(uri)).execute().data!!.toggleFavoriteNode
+        return createFavoriteFromFragment(favoriteEntity!!.favorite!!.favoriteEntityFragment)
     }
 
     override suspend fun getMe(): User? {
-        val userNode = apolloClient.query(GetMeQuery()).execute().data!!.me
-        if (userNode != null) {
-            return createUserFromFragment(userNode.userNodeFragment)
+        val userEntity = apolloClient.query(GetMeQuery()).execute().data!!.me
+        if (userEntity != null) {
+            return createUserFromFragment(userEntity.userEntityFragment)
         } else {
             return null
         }
     }
 
     override suspend fun getSeasonById(id: String): Season? {
-        val seasonNode = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
-        return createFullSeasonFromFragment(seasonNode!!.fullSeasonNodeFragment)
+        val seasonEntity = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
+        return createFullSeasonFromFragment(seasonEntity!!.fullSeasonEntityFragment)
     }
 
     override suspend fun getBook(id: String): Book? {
         return try {
-            val bookNode = apolloClient.query(GetBookByIdQuery(id)).execute().data!!
-            if (bookNode.book != null) {
-                return createFullBookFromNode(bookNode.book.fullBookNodeFragment)
+            val bookEntity = apolloClient.query(GetBookByIdQuery(id)).execute().data!!
+            if (bookEntity.book != null) {
+                return createFullBookFromEntity(bookEntity.book.fullBookEntityFragment)
             } else {
                 return null
             }
@@ -466,10 +467,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
 
     override suspend fun getEnclosure(id: String): Enclosure? {
-        val enclosureNode = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
+        val enclosureEntity = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
         Log.v("enclosureId", id)
-        if (enclosureNode.enclosure != null) {
-            return createEnclosureFromFragment(enclosureNode.enclosure!!.enclosureNodeFragment)
+        if (enclosureEntity.enclosure != null) {
+            return createEnclosureFromFragment(enclosureEntity.enclosure!!.enclosureEntityFragment)
         } else {
             return null
         }
@@ -477,10 +478,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>? {
         return try {
-            val libraryNode = apolloClient.query(GetFavoriteEpisodesQuery()).execute().data!!
+            val libraryEntity = apolloClient.query(GetFavoriteEpisodesQuery()).execute().data!!
             val favorites : MutableList<Favorite> = mutableListOf()
-            for (favoriteNode in libraryNode.me!!.episodes!!) {
-                val favorite = createFavoriteFromFragment(favoriteNode!!.favoriteNodeFragment)
+            for (favoriteEntity in libraryEntity.me!!.episodes!!) {
+                val favorite = createFavoriteFromFragment(favoriteEntity!!.favoriteEntityFragment)
                 favorites.add(favorite)
             }
             favorites
@@ -492,7 +493,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment? {
         return try {
             val createSegmentResult = apolloClient.mutation(CreateSegmentMutation(episodeId, pos.toInt(), duration.toInt(), name)).execute().data!!
-            val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentNodeFragment)
+            val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentEntityFragment)
             segment
         } catch (e: Exception) {
             null
@@ -501,10 +502,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getFollowingShows(q: String): MutableList<Follower>? {
         return try {
-            val libraryNode = apolloClient.query(GetFollowingShowsQuery()).execute().data!!
+            val libraryEntity = apolloClient.query(GetFollowingShowsQuery()).execute().data!!
             val shows : MutableList<Follower> = mutableListOf()
-            for (showNode in libraryNode.me!!.shows!!) {
-                val follower = createFollowerFromNodeFragment(showNode!!.followerNodeFragment)
+            for (showEntity in libraryEntity.me!!.shows!!) {
+                val follower = createFollowerFromEntityFragment(showEntity!!.followerEntityFragment)
                 shows.add(follower)
             }
             shows
@@ -515,8 +516,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getShow(id: String, refresh: Boolean): Show? {
         return try {
-            val showNode = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
-            return createFullShowFromFragment(showNode.fullShowNodeFragment)
+            val showEntity = apolloClient.query(GetShowByIdQuery(id)).execute().data!!.show!!
+            return createFullShowFromFragment(showEntity.fullShowEntityFragment)
         } catch (e: Exception) {
             null
         }
@@ -527,8 +528,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val token = getSavedJSONWebToken(context)
 
             if (token != null) {
-                val userNode = apolloClient.query(GetMeQuery()).execute().data!!
-                createUserFromFragment(userNode.me!!.userNodeFragment)
+                val userEntity = apolloClient.query(GetMeQuery()).execute().data!!
+                createUserFromFragment(userEntity.me!!.userEntityFragment)
             }
             null
         } catch (e: Exception) {
@@ -538,8 +539,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun search(q: String, type: String?): SearchResult? {
         return try {
-            val searchResultNode = apolloClient.query(SearchQuery(q)).execute().data!!
-            return createSearchResultFromFragment(searchResultNode.search!!.searchNodeFragment)
+            val searchResultEntity = apolloClient.query(SearchQuery(q)).execute().data!!
+            return createSearchResultFromFragment(searchResultEntity.search!!.searchEntityFragment)
         } catch (e: Exception) {
             throw e
         }
@@ -547,8 +548,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? {
         return try {
-            val episodeNode = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
-            return createFullEpisodeFromFragment(episodeNode!!.fullEpisodeNodeFragment)
+            val episodeEntity = apolloClient.query(GetEpisodeByIdQuery(id)).execute().data!!.episode
+            return createFullEpisodeFromFragment(episodeEntity!!.fullEpisodeEntityFragment)
         } catch (e: Exception) {
             e.printStackTrace()
             null

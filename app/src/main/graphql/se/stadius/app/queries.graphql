@@ -1,5 +1,6 @@
-fragment GenericNodeFragment on GenericNode {
+fragment GenericEntityFragment on GenericEntity {
     id,
+    slug,
     name,
     type,
     imageUrl,
@@ -10,231 +11,231 @@ fragment GenericNodeFragment on GenericNode {
 
 query getShowById($id: String!) {
     show(id: $id) {
-        ...FullShowNodeFragment
+        ...FullShowEntityFragment
     }
 }
 
 
 query getSeasonById($id: String!) {
     season(id: $id) {
-        ...FullSeasonNodeFragment
+        ...FullSeasonEntityFragment
     }
 }
 
-fragment SeasonNodeFragment on SeasonNode {
-    ...GenericNodeFragment,
+fragment SeasonEntityFragment on SeasonEntity {
+    ...GenericEntityFragment,
     show {
-        ...ShowNodeFragment
+        ...ShowEntityFragment
     }
     number
 }
-fragment FullSeasonNodeFragment on SeasonNode {
-    ...SeasonNodeFragment,
+fragment FullSeasonEntityFragment on SeasonEntity {
+    ...SeasonEntityFragment,
     show {
-        ...ShowNodeFragment,
+        ...ShowEntityFragment,
         seasons {
-            ...SeasonNodeFragment
+            ...SeasonEntityFragment
         }
     },
     episodes {
-        ...EpisodeNodeFragment
+        ...EpisodeEntityFragment
     }
 }
 
-fragment ShowNodeFragment on ShowNode {
-    ...GenericNodeFragment,
+fragment ShowEntityFragment on ShowEntity {
+    ...GenericEntityFragment,
     isFollowing,
     publisher {
-        ...PublisherNodeFragment
+        ...PublisherEntityFragment
     }
 }
 
-fragment FullShowNodeFragment on ShowNode {
-    ...ShowNodeFragment,
+fragment FullShowEntityFragment on ShowEntity {
+    ...ShowEntityFragment,
     season {
-        ...SeasonNodeFragment,
+        ...SeasonEntityFragment,
         episodes {
-            ...EpisodeNodeFragment
+            ...EpisodeEntityFragment
         }
     }
     seasons {
-        ...SeasonNodeFragment
+        ...SeasonEntityFragment
     }
 }
 
-fragment EnclosureNodeFragment on EnclosureNode {
+fragment EnclosureEntityFragment on EnclosureEntity {
     id,
     url,
     contentType
 }
 
-fragment BlockNodeFragment on BlockNode {
-    ...GenericNodeFragment,
+fragment BlockEntityFragment on BlockEntity {
+    ...GenericEntityFragment,
     blockType,
     type
 }
 
-fragment BlockItemNodeFragment on BlockItemNode {
-    ...GenericNodeFragment,
+fragment BlockItemEntityFragment on BlockItemEntity {
+    ...GenericEntityFragment,
     type,
     itemType,
     uri
 }
 
-fragment HubNodeFragment on HubNode {
-    ...GenericNodeFragment,
+fragment HubEntityFragment on HubEntity {
+    ...GenericEntityFragment,
     type
 }
 
-fragment FullHubNodeFragment on HubNode {
-    ...HubNodeFragment,
+fragment FullHubEntityFragment on HubEntity {
+    ...HubEntityFragment,
     blocks {
-        ...BlockNodeFragment,
+        ...BlockEntityFragment,
         items {
-            ...BlockItemNodeFragment,
+            ...BlockItemEntityFragment,
             type,
             uri
         }
     }
 }
 
-fragment SegmentNodeFragment on SegmentNode {
-    ...GenericNodeFragment,
+fragment SegmentEntityFragment on SegmentEntity {
+    ...GenericEntityFragment,
     duration,
     position
 }
 
-fragment CountryNodeFragment on CountryNode {
-    ...GenericNodeFragment
+fragment CountryEntityFragment on CountryEntity {
+    ...GenericEntityFragment
 }
 
-fragment CountyNodeFragment on CountyNode {
-    ...GenericNodeFragment
+fragment CountyEntityFragment on CountyEntity {
+    ...GenericEntityFragment
 }
 
-fragment CityNodeFragment on CityNode {
-    ...GenericNodeFragment
+fragment CityEntityFragment on CityEntity {
+    ...GenericEntityFragment
 }
 
-fragment RegionNodeFragment on RegionNode {
-    ...GenericNodeFragment
+fragment RegionEntityFragment on RegionEntity {
+    ...GenericEntityFragment
 }
 
-fragment CreatorNodeFragment on CreatorNode {
-    ...GenericNodeFragment
+fragment CreatorEntityFragment on CreatorEntity {
+    ...GenericEntityFragment
 }
 
-fragment BookNodeFragment on BookNode {
-    ...GenericNodeFragment,
+fragment BookEntityFragment on BookEntity {
+    ...GenericEntityFragment,
     creators {
-        ...CreatorNodeFragment
+        ...CreatorEntityFragment
     }
 }
 
-fragment FullBookNodeFragment on BookNode {
-    ...BookNodeFragment,
+fragment FullBookEntityFragment on BookEntity {
+    ...BookEntityFragment,
     enclosure {
-        ...EnclosureNodeFragment
+        ...EnclosureEntityFragment
     }
 }
 
 query getBookById($id: String!) {
     book(id: $id) {
-        ...FullBookNodeFragment
+        ...FullBookEntityFragment
     }
 }
 
-fragment EpisodeNodeFragment on EpisodeNode {
-    ...GenericNodeFragment,
+fragment EpisodeEntityFragment on EpisodeEntity {
+    ...GenericEntityFragment,
     published,
     isFavorite,
     duration,
     show {
-        ...ShowNodeFragment
+        ...ShowEntityFragment
     }
     segments {
-        ...SegmentNodeFragment
+        ...SegmentEntityFragment
     },
     season {
-        ...SeasonNodeFragment,
+        ...SeasonEntityFragment,
         show {
-            ...ShowNodeFragment
+            ...ShowEntityFragment
         }
     }
     enclosure {
-        ...EnclosureNodeFragment
+        ...EnclosureEntityFragment
     }
 }
 
-fragment PublisherNodeFragment on PublisherNode {
-    ...GenericNodeFragment
+fragment PublisherEntityFragment on PublisherEntity {
+    ...GenericEntityFragment
 }
 
-fragment FullPublisherNodeFragment on PublisherNode {
-    ...PublisherNodeFragment,
+fragment FullPublisherEntityFragment on PublisherEntity {
+    ...PublisherEntityFragment,
     shows {
-        ...ShowNodeFragment
+        ...ShowEntityFragment
     }
 }
 
-fragment FullEpisodeNodeFragment on EpisodeNode {
-    ...EpisodeNodeFragment,
+fragment FullEpisodeEntityFragment on EpisodeEntity {
+    ...EpisodeEntityFragment,
     season {
-        ...SeasonNodeFragment,
+        ...SeasonEntityFragment,
         show {
-            ...ShowNodeFragment,
+            ...ShowEntityFragment,
             seasons {
-                ...SeasonNodeFragment
+                ...SeasonEntityFragment
             }
         }
     }
     enclosure {
-        ...EnclosureNodeFragment
+        ...EnclosureEntityFragment
     }
     visual {
-        ...EnclosureNodeFragment
+        ...EnclosureEntityFragment
     }
     show {
-        ...ShowNodeFragment
+        ...ShowEntityFragment
     }
 }
 
-fragment SearchNodeFragment on SearchNode {
+fragment SearchEntityFragment on SearchNode {
     q,
     episodes {
-        ...EpisodeNodeFragment
+        ...EpisodeEntityFragment
     },
     books {
-        ...BookNodeFragment
+        ...BookEntityFragment
     }
     shows {
-        ...ShowNodeFragment
+        ...ShowEntityFragment
     },
     publishers {
-        ...PublisherNodeFragment
+        ...PublisherEntityFragment
     }
 }
 
 query GetHubById($id: String!) {
     hub(id: $id) {
-        ...FullHubNodeFragment
+        ...FullHubEntityFragment
     }
 }
 
 query getEpisodeById($id: String!) {
     episode(id: $id) {
-        ...FullEpisodeNodeFragment
+        ...FullEpisodeEntityFragment
     }
 }
 
 
 query getPublisher($id: String!) {
     publisher(id: $id) {
-        ...FullPublisherNodeFragment
+        ...FullPublisherEntityFragment
     }
 }
 
-fragment UserNodeFragment on UserNode {
+fragment UserEntityFragment on UserNode {
     id,
     username,
     email
@@ -242,26 +243,26 @@ fragment UserNodeFragment on UserNode {
 
 query search($q: String!) {
     search(q: $q) {
-        ...SearchNodeFragment
+        ...SearchEntityFragment
     }
 }
 
 query getEnclosureById($id: String!) {
     enclosure (id: $id) {
-        ...EnclosureNodeFragment
+        ...EnclosureEntityFragment
     }
 }
 
 query getMe {
     me {
-        ...UserNodeFragment
+        ...UserEntityFragment
     }
 }
 
 query getFavoriteEpisodes {
     me {
         episodes {
-            ...FavoriteNodeFragment
+            ...FavoriteEntityFragment
         }
     }
 }
@@ -269,32 +270,32 @@ query getFavoriteEpisodes {
 query getFollowingShows {
     me {
         shows {
-            ...FollowerNodeFragment
+            ...FollowerEntityFragment
         }
     }
 }
 
-fragment ContainerNodeFragment on ContainerNode {
+fragment ContainerEntityFragment on ContainerNode {
     id,
     node {
-        ...GenericNodeFragment
+        ...GenericEntityFragment
     }
 }
 
-fragment FullPlaylistNodeFragment on PlaylistNode {
-    ...GenericNodeFragment,
+fragment FullPlaylistEntityFragment on PlaylistEntity {
+    ...GenericEntityFragment,
     entries {
-        ...PlaylistEntryNodeFragment
+        ...PlaylistEntryEntityFragment
     }
 }
 
-fragment PlaylistNodeFragment on PlaylistNode {
-    ...GenericNodeFragment
+fragment PlaylistEntityFragment on PlaylistEntity {
+    ...GenericEntityFragment
 }
 
 query getPlaylistById($id: String!) {
     playlist(id: $id) {
-        ...FullPlaylistNodeFragment
+        ...FullPlaylistEntityFragment
     }
 }
 
@@ -307,11 +308,11 @@ mutation login($username: String!, $password: String!) {
     }
 }
 
-fragment FollowerNodeFragment on FollowerNode {
-    ...ContainerNodeFragment
+fragment FollowerEntityFragment on FollowerEntity {
+    ...ContainerEntityFragment
 }
 
-fragment PlaylistEntryNodeFragment on PlaylistEntryNode {
+fragment PlaylistEntryEntityFragment on PlaylistEntryEntity {
     id,
     name,
     type,
@@ -333,25 +334,25 @@ fragment PlaylistEntryNodeFragment on PlaylistEntryNode {
     }
 }
 
-fragment FavoriteNodeFragment on FavoriteNode {
+fragment FavoriteEntityFragment on FavoriteEntity {
     id,
     deleted,
     node {
-        ...GenericNodeFragment
+        ...GenericEntityFragment
     }
 }
 
 mutation toggleFollowNode($uri: String!) {
     toggleFollowNode(uri: $uri) {
         follower {
-            ...FollowerNodeFragment
+            ...FollowerEntityFragment
         }
     }
 }
 mutation toggleFavoriteNode($uri: String!) {
     toggleFavoriteNode(uri: $uri) {
         favorite {
-            ...FavoriteNodeFragment
+            ...FavoriteEntityFragment
         }
     }
 }
@@ -364,7 +365,7 @@ mutation createSegment($episodeId: String!, $position: Int!, $duration: Int!, $n
         name: $name
     ) {
         segment {
-            ...SegmentNodeFragment
+            ...SegmentEntityFragment
         }
     }
 }
