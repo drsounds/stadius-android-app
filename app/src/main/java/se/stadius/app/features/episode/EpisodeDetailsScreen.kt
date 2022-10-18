@@ -28,7 +28,6 @@ import kotlin.time.ExperimentalTime
 @ExperimentalTime
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsScreen(
     navController: NavController,

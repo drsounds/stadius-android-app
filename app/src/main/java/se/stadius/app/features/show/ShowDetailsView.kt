@@ -27,8 +27,6 @@ import se.stadius.app.ui.component.*
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
 
-@ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsView(
     navController: NavController,
@@ -68,16 +66,16 @@ fun ShowDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
 
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
 
 
                 GenericHeader(
                     name = show.name,
                     imageUrl = show.imageUrl
                 )
-            }
+            //}
 
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
                 PrimaryButton(
                     label = stringResource(R.string.play_latest),
                     onClick = {
@@ -85,9 +83,9 @@ fun ShowDetailsView(
                     },
                     modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
                 )
-            }
+            //}
 
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
                 Text(
                     show.name!!,
                     modifier = Modifier
@@ -102,16 +100,16 @@ fun ShowDetailsView(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
-            }
+            //}
 
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
                 Text(
                     show.description!!,
                     color = Color(1f, 1f, 1f, 0.8f),
                     modifier = Modifier.padding(13.dp)
                 )
-            }
-            AnimatedComponent(0) {
+            //}
+            //AnimatedComponent(0) {
                 Row(
                     modifier=Modifier.padding(13.dp)
                 ) {
@@ -120,8 +118,8 @@ fun ShowDetailsView(
                         defaultIsFollowing = show.isFollowing
                     )
                 }
-            }
-            AnimatedComponent(0) {
+            //}
+            //AnimatedComponent(0) {
                 if (season != null) {
                     SeasonListView(
                         navController,
@@ -134,7 +132,7 @@ fun ShowDetailsView(
                         }
                     )
                 }
-            }
+            //}
             Spacer(modifier = Modifier.height(100.dp))
         }
     }

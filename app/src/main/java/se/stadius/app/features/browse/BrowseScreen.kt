@@ -28,8 +28,6 @@ import se.stadius.app.models.CanvasObject
 import se.stadius.app.service.BrowseService
 import se.stadius.app.ui.views.BrowseView
 
-@OptIn(ExperimentalCoilApi::class)
-@ExperimentalAnimationApi
 @Composable
 fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewModel()) {
     val status by model.status.observeAsState()

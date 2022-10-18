@@ -63,7 +63,7 @@ class BookDetailsViewModel : ViewModel() {
             }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val bookResult = stadiusService.getBookById(id, false)
+                val bookResult = stadiusService.getBook(id)
                 if (bookResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         book.value = bookResult

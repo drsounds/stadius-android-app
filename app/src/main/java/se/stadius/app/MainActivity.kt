@@ -83,12 +83,6 @@ fun createStadiusService(context: Context) : SkyloftStadiusService {
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
-    @ExperimentalTime
-    @ExperimentalFoundationApi
-    @DelicateCoroutinesApi
-    @ExperimentalComposeUiApi
-    @ExperimentalAnimationApi
-    @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         var intent = getIntent()
@@ -159,13 +153,8 @@ val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
 
-@ExperimentalTime
-@ExperimentalFoundationApi
-@DelicateCoroutinesApi
 @ExperimentalCoilApi
-@ExperimentalComposeUiApi
-@ExperimentalAnimationApi
-@ExperimentalPagerApi
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
     val context = LocalContext.current

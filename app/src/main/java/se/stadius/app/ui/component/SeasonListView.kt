@@ -32,8 +32,6 @@ import se.stadius.app.models.Season
 import java.util.*
 
 
-@OptIn(ExperimentalCoilApi::class)
-@ExperimentalAnimationApi
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun SeasonListView(

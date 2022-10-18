@@ -271,7 +271,7 @@ fun createSearchResultFromFragment(searchNodeFragment: SearchNodeFragment) : Sea
         searchResult.episodes.add(episode)
     }
     for (bookNode in searchNodeFragment.books!!) {
-        val book = createBookFromFragment(bookNode!!.episodeNodeFragment)
+        val book = createBookFromFragment(bookNode!!.bookNodeFragment)
         searchResult.books.add(book)
     }
     for (publisherNode in searchNodeFragment.publishers!!) {

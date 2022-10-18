@@ -2,19 +2,14 @@ package se.stadius.app.features.episode
 
 
 import android.annotation.SuppressLint
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import java.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,11 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
-import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Node
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
@@ -34,9 +26,7 @@ import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
-@ExperimentalCoilApi
 @SuppressLint("UnrememberedMutableState")
-@ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsView(
     navController : NavController,
@@ -108,7 +98,7 @@ fun EpisodeDetailsView(
             modifier = Modifier.padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
                 GenericHeader(
                     name = null,
                     imageUrl = episode.imageUrl,
@@ -116,12 +106,12 @@ fun EpisodeDetailsView(
                         onVibrantColorPaletteGenerated(colors)
                     }
                 )
-            }
+            //}
 
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
-                AnimatedComponent(0) {
+                //AnimatedComponent(0) {
                     PrimaryButton(
                         label = stringResource(R.string.play),
                         onClick = {
@@ -130,11 +120,11 @@ fun EpisodeDetailsView(
 
                         modifier = Modifier.fillMaxWidth(1f)
                     )
-                }
+                //}
             }
 
             if (show.name != null) {
-                AnimatedComponent(0) {
+                //AnimatedComponent(0) {
                     Text(
                         show.name!!,
                         modifier = Modifier
@@ -149,11 +139,11 @@ fun EpisodeDetailsView(
                         fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
-                }
+                //}
             }
 
             if (episode.name != null) {
-                AnimatedComponent(0) {
+                //AnimatedComponent(0) {
                     Row {
                         Text(
                             episode.name!!,
@@ -161,29 +151,29 @@ fun EpisodeDetailsView(
                             fontSize = 18.sp
                         )
                     }
-                }
+                //}
             }
 
 
             if (episode.description != null) {
-                AnimatedComponent(0) {
+                //AnimatedComponent(0) {
                     HtmlText(html = episode.description!!,
                         color = Color(1f, 1f, 1f, 0.8f),
                         modifier = Modifier.padding(13.dp)
                     )
-                }
+                //}
             }
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
-                AnimatedComponent(0) {
+                //AnimatedComponent(0) {
                     FavoriteButton(
                         uri = "stadius:episode:${episode.id}",
                         defaultIsFavorite = episode.isFavorite
                     )
-                }
+                //}
             }
-            AnimatedComponent(0) {
+            //AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
                         Text(
@@ -194,7 +184,7 @@ fun EpisodeDetailsView(
                         DateDisplay(date = episode.published)
                     }
                 }
-            }
+            //}
             val segments = episode.segments
             if (segments != null && segments.count() > 0) {
                 Divider()

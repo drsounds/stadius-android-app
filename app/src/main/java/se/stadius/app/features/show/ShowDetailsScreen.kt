@@ -25,7 +25,6 @@ import java.util.*
 
 @DelicateCoroutinesApi
 @ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
