@@ -340,6 +340,7 @@ fragment PlaylistEntryEntityFragment on PlaylistEntryEntity {
 
 fragment FavoriteEntityFragment on FavoriteEntity {
     id,
+    slug,
     deleted,
     node {
         ...GenericEntityFragment

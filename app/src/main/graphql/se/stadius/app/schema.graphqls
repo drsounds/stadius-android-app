@@ -649,6 +649,7 @@ type EventEntity implements CreatableNode, GenericCreatableEntity {
 
 type FavoriteEntity implements ContainerCreatableNode {
   id: ID!
+  slug: String
   deleted: DateTime
   nodeType: String
   nodeId: String

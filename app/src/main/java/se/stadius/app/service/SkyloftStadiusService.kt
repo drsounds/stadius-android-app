@@ -82,7 +82,7 @@ fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) :
 fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragment) : Season {
     val seasonEntityFragment = fullSeasonEntityFragment.seasonEntityFragment
     val season = Season()
-    season.id=seasonEntityFragment.genericEntityFragment.slug
+    season.id=seasonEntityFragment.genericEntityFragment.slug!!
     season.name=seasonEntityFragment.genericEntityFragment.name!!
     season.description = seasonEntityFragment.genericEntityFragment.description!!
     season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
@@ -347,7 +347,8 @@ fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
 
 fun createFavoriteFromFragment(favoriteEntityFragment: FavoriteEntityFragment) : Favorite {
     val favorite = Favorite()
-    favorite.id = favoriteEntityFragment.slug
+    favorite.id = favoriteEntityFragment.slug!!
+    favorite.slug = favoriteEntityFragment.slug
     favorite.node = createEntityFromFragment(favoriteEntityFragment.node!!.genericEntityFragment!!)
     return favorite
 }
@@ -364,17 +365,17 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
     val playlistEntry = PlaylistEntry()
     playlistEntry.id = playlistEntryEntityFragment.slug!!
     playlistEntry.node = Node()
-    playlistEntry.node!!.id = playlistEntryEntityFragment.node!!.slug!!
-    playlistEntry.node!!.name = playlistEntryEntityFragment.node.name!!
-    playlistEntry.node!!.colorHex = playlistEntryEntityFragment.node.colorHex!!
-    playlistEntry.node!!.imageUrl = playlistEntryEntityFragment.node.imageUrl!!
-    for (creatorEntity in playlistEntryEntityFragment.node.creators!!) {
+    playlistEntry.node!!.id = playlistEntryEntityFragment.slug!!
+    playlistEntry.node!!.name = playlistEntryEntityFragment.node!!.name!!
+    playlistEntry.node!!.colorHex = playlistEntryEntityFragment.node!!.colorHex!!
+    playlistEntry.node!!.imageUrl = playlistEntryEntityFragment.node!!.imageUrl!!
+    /*for (creatorEntity in playlistEntryEntityFragment.node!!.creators!!) {
         val creator = Creator()
         creator.name = creatorEntity!!.name!!
         creator.type = "creator"
         creator.id = creatorEntity.slug!!
         playlistEntry.node!!.creators.add(creator)
-    }
+    }*/
     return playlistEntry
 }
 
