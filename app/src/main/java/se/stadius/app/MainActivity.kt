@@ -8,36 +8,30 @@ import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.room.Room
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
-import com.google.accompanist.pager.ExperimentalPagerApi
-import kotlinx.coroutines.DelicateCoroutinesApi
-import retrofit2.Callback
 import se.skyloft.app.features.account.AccountScreen
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
@@ -52,6 +46,7 @@ import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.login.LoginMode
 import se.stadius.app.features.login.LoginScreen
+import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.MiniPlayerViewModel
 import se.stadius.app.features.player.PlayerScreen
@@ -65,16 +60,9 @@ import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
-import se.stadius.app.models.Favorite
-import se.stadius.app.models.Results
 import se.stadius.app.service.SkyloftStadiusService
-import se.stadius.app.service.StadiusService
-import se.stadius.app.service.SuspendStadiusService
-import se.stadius.app.service.getSavedJSONWebToken
 import se.stadius.app.ui.theme.StadiusTheme
-import se.stadius.app.ui.views.MiniPlayerView
 import se.stadius.app.utils.PaletteViewModel
-import kotlin.time.ExperimentalTime
 
 fun createStadiusService(context: Context) : SkyloftStadiusService {
     return SkyloftStadiusService(context)
@@ -156,9 +144,17 @@ val playerViewModel = PlayerViewModel()
 @ExperimentalCoilApi
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
+fun StadiusApp(
+    navController: NavHostController,
+    backgroundColor: Color,
+    loginViewModel: LoginViewModel = viewModel()
+) {
     val context = LocalContext.current
-    val session = getSavedJSONWebToken(context)
+
+    LaunchedEffect(Unit) {
+        loginViewModel.loadActiveSession(context)
+    }
+    val session by loginViewModel.session.observeAsState()
     if (session == null) {
         NavHost(
             navController = navController,
@@ -188,8 +184,7 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 BottomNavigationBar(navController)
             }
         }
-    ) {
-
+    ) { it ->
         NavHost(
             navController = navController,
             startDestination = /*"episode/{id}",*/"view/?uri={uri}&q={q}",

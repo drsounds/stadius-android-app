@@ -8,13 +8,18 @@ data class User(
     val imageUrl: String
 )
 
+data class UserSession(
+    val user: User,
+    val token: String
+)
+
 data class LoginResult(
-    val user: User?
+    val session: UserSession
 )
 
 abstract class StadiusService {
     abstract fun getHub(id: String): CanvasObject?
-    abstract fun login(username : String, password: String) : User?
+    abstract fun login(username : String, password: String) : LoginResult?
     abstract fun getFavorites(q: String) : MutableList<Favorite>?
     abstract fun getShow(id: String, refresh : Boolean) : Show?
     abstract fun search(q: String, type: String?) : MutableList<Node>?
@@ -27,7 +32,7 @@ abstract class SuspendStadiusService {
     abstract suspend fun getMe(): User?
     abstract suspend fun getSeasonById(id: String) : Season?
     abstract suspend fun getHub(id: String): Hub?
-    abstract suspend fun login(username : String, password: String) : User?
+    abstract suspend fun login(username : String, password: String) : LoginResult?
     abstract suspend fun getCurrentUser() : User?
     abstract suspend fun getShow(id: String, refresh : Boolean) : Show?
     abstract suspend fun search(q: String, type: String?) : SearchResult?

@@ -3,14 +3,15 @@ import com.apollographql.apollo3.ApolloClient
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import com.apollographql.apollo3.network.okHttpClient
+import com.google.gson.Gson
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import se.stadius.app.type.DateTime
-import java.util.*
 
 fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     var publisher : Publisher? = null
@@ -282,17 +283,31 @@ fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) :
 }
 
 
-fun getSavedJSONWebToken(context: Context): String? {
+fun getUserSession(context: Context): UserSession? {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
-    return prefs.getString("jwt", null)
+    val gson = Gson()
+    val strSession = prefs.getString("session", null) ?: return null
+    return try {
+        gson.fromJson(strSession, UserSession::class.java)
+    } catch (e: Exception) {
+        null
+    }
 }
-fun saveJSONWebToken(value : String, context : Context) {
+
+fun saveUserSession(value : UserSession?, context : Context) {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
     with (prefs.edit()) {
-        putString("jwt", value)
+        if (value != null) {
+            val gson = Gson()
+            val strSession = gson.toJson(value)
+            putString("session", strSession)
+        } else {
+            remove("session")
+        }
         apply()
     }
 }
+
 
 fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragment) : Follower {
     val follower = Follower()
@@ -362,17 +377,19 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     val apolloClient : ApolloClient
 
     init {
-        val accessToken = getSavedJSONWebToken(context)
+        val session = getUserSession(context)
         val logging = HttpLoggingInterceptor()
         logging.level = (HttpLoggingInterceptor.Level.BODY)
         val okHttpClient = OkHttpClient.Builder()
             .addNetworkInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .addHeader(
+                var requestBuild = chain.request().newBuilder()
+                if (session != null) {
+                    requestBuild = requestBuild.addHeader(
                         "Authorization",
-                        "jwt ${accessToken}"
-                    ).build()
-
+                        "jwt ${session.token}"
+                    )
+                }
+                val request = requestBuild.build()
                 chain.proceed(request)
             }
             .addInterceptor(logging)
@@ -445,22 +462,28 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
                 return null
             }
         } catch (e :Exception) {
-            throw e
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
         }
     }
 
-    override suspend fun login(username: String, password: String): User? {
+    override suspend fun login(username: String, password: String): LoginResult? {
         return try {
-            val loginResult = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
-            val tokenAuth = loginResult.tokenAuth
+            val result = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
+            val tokenAuth = result.tokenAuth
             if (tokenAuth?.token != null) {
-                saveJSONWebToken(tokenAuth.token, context)
-                return this.getMe()
+                val token = tokenAuth!!.token
+                var user : User? = null
+                user = this.getMe()
+                val session = UserSession(user!!, token)
+                return LoginResult(session)
             } else {
                 return null
             }
         } catch (e :Exception) {
-            throw e
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
         }
     }
 
@@ -525,7 +548,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getCurrentUser(): User? {
         return try {
-            val token = getSavedJSONWebToken(context)
+            val token = getUserSession(context)
 
             if (token != null) {
                 val userEntity = apolloClient.query(GetMeQuery()).execute().data!!
@@ -533,6 +556,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             }
             null
         } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             null
         }
     }
@@ -542,7 +567,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val searchResultEntity = apolloClient.query(SearchQuery(q)).execute().data!!
             return createSearchResultFromFragment(searchResultEntity.search!!.searchEntityFragment)
         } catch (e: Exception) {
-            throw e
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
         }
     }
 

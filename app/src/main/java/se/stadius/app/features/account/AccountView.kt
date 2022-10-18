@@ -10,7 +10,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType.Companion.Text
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import se.stadius.app.R
+import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.ui.component.PrimaryButton
 import se.stadius.app.service.User
 import se.stadius.app.ui.component.PrimaryButton
@@ -19,7 +21,8 @@ import se.stadius.app.ui.component.PrimaryButton
 fun AccountView(
     navController: NavController,
     user: User?,
-    onLogoutClicked: () -> Unit
+    onLogoutClicked: () -> Unit,
+    loginViewModel : LoginViewModel = viewModel()
 ) {
     Column(
         modifier = Modifier.fillMaxSize(1f).padding(13.dp)
@@ -42,7 +45,8 @@ fun AccountView(
         } else {
             Button(
                 onClick = {
-                    navController.navigate("login")
+                    loginViewModel.logout()
+                    //navController.navigate("login")
                 },
                 modifier = Modifier.fillMaxWidth(1f)
             ) {

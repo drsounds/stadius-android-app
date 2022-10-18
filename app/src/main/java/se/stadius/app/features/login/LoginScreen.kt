@@ -6,9 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
+import se.stadius.app.StadiusAppViewModel
 
 @Composable
-fun LoginScreen(navController: NavController, loginMode: LoginMode, model: LoginViewModel = viewModel()) {
+fun LoginScreen(navController: NavController, loginMode: LoginMode, stadiusAppViewModel: StadiusAppViewModel = viewModel(), model: LoginViewModel = viewModel()) {
     val loginStatus by model.loginStatus.observeAsState()
     val context = LocalContext.current
     LoginView(
