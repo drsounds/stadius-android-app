@@ -27,7 +27,7 @@ class FirebaseStadiusService : StadiusService() {
         TODO("Not yet implemented")
     }
 
-    override fun login(username : String, password: String) : User? {
+    override fun login(username : String, password: String) : LoginResult? {
         TODO("Not yet implemented")
     }
 

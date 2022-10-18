@@ -7,6 +7,7 @@ import androidx.navigation.NavController
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType.Companion.Text
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ fun AccountView(
     onLogoutClicked: () -> Unit,
     loginViewModel : LoginViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize(1f).padding(13.dp)
     ) {
@@ -45,7 +47,8 @@ fun AccountView(
         } else {
             Button(
                 onClick = {
-                    loginViewModel.logout()
+
+                    loginViewModel.logout(context)
                     //navController.navigate("login")
                 },
                 modifier = Modifier.fillMaxWidth(1f)
