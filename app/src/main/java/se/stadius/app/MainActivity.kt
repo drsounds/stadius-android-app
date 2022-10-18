@@ -32,7 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
-import se.skyloft.app.features.account.AccountScreen
+import se.stadius.app.features.account.AccountScreen
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
@@ -154,8 +154,8 @@ fun StadiusApp(
     LaunchedEffect(Unit) {
         loginViewModel.loadActiveSession(context)
     }
-    val session by loginViewModel.session.observeAsState()
-    if (session == null) {
+    val user by loginViewModel.user.observeAsState()
+    if (user == null) {
         NavHost(
             navController = navController,
             startDestination = /*"episode/{id}",*/"login",

@@ -7,20 +7,25 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import se.stadius.app.createStadiusService
-import se.stadius.app.service.UserSession
-import se.stadius.app.service.getUserSession
-import se.stadius.app.service.saveUserSession
+import se.stadius.app.service.*
 
 class LoginViewModel : ViewModel() {
-    var session : MutableLiveData<UserSession> = MutableLiveData(null)
+    var user : MutableLiveData<User> = MutableLiveData(null)
     var loginStatus : MutableLiveData<LoginStatus> = MutableLiveData(LoginStatus.READY)
     fun logout(context: Context) {
-        saveUserSession(null, context)
-        session.value = null
+        saveAccessToken(null, context)
+        user.value = null
     }
     fun loadActiveSession(context: Context) {
-        val session = getUserSession(context)
-        this.session.value = session
+        val service = createStadiusService(context)
+        getAccessToken(context) ?: return
+        viewModelScope.launch {
+            val userResult = service.getMe()
+
+            launch(Dispatchers.Main) {
+                user.value = userResult
+            }
+        }
     }
     fun login(username: String, password: String, context: Context) {
         val stadiusService = createStadiusService(
@@ -28,12 +33,16 @@ class LoginViewModel : ViewModel() {
         )
         loginStatus.value = LoginStatus.PROCESSING
         viewModelScope.launch {
-            val result = stadiusService.login(username, password)
-            if (result != null) {
+            val accessToken = stadiusService.login(username, password)
+            if (accessToken != null) {
                 launch(Dispatchers.Main) {
-                    loginStatus.value = LoginStatus.SUCCESS
-                    saveUserSession(result.session, context)
-                    session.value = result.session
+                    saveAccessToken(accessToken, context)
+                    viewModelScope.launch {
+                        launch(Dispatchers.Main) {
+                            loadActiveSession(context)
+                            loginStatus.value = LoginStatus.SUCCESS
+                        }
+                    }
                 }
             } else {
                 loginStatus.value = LoginStatus.ERROR

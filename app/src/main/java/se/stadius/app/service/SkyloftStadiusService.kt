@@ -308,6 +308,22 @@ fun saveUserSession(value : UserSession?, context : Context) {
     }
 }
 
+fun getAccessToken(context: Context): String? {
+    val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
+    return prefs.getString("session", null)
+}
+fun saveAccessToken(value : String?, context : Context) {
+    val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
+    with (prefs.edit()) {
+        if (value != null) {
+            val gson = Gson()
+            putString("token", value)
+        } else {
+            remove("token")
+        }
+        apply()
+    }
+}
 
 fun createFollowerFromEntityFragment(followerEntityFragment: FollowerEntityFragment) : Follower {
     val follower = Follower()
@@ -375,18 +391,17 @@ fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntit
 
 class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     val apolloClient : ApolloClient
-
     init {
-        val session = getUserSession(context)
         val logging = HttpLoggingInterceptor()
         logging.level = (HttpLoggingInterceptor.Level.BODY)
         val okHttpClient = OkHttpClient.Builder()
             .addNetworkInterceptor { chain ->
                 var requestBuild = chain.request().newBuilder()
-                if (session != null) {
+                val accessToken = getAccessToken(context)
+                if (accessToken != null) {
                     requestBuild = requestBuild.addHeader(
                         "Authorization",
-                        "jwt ${session.token}"
+                        "jwt ${accessToken}"
                     )
                 }
                 val request = requestBuild.build()
@@ -468,20 +483,17 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun login(username: String, password: String): LoginResult? {
+    override suspend fun login(username: String, password: String): String? {
         return try {
             val result = apolloClient.mutation(LoginMutation(username, password)).execute().data!!
             val tokenAuth = result.tokenAuth
             if (tokenAuth?.token != null) {
-                val token = tokenAuth!!.token
-                var user : User? = null
-                user = this.getMe()
-                val session = UserSession(user!!, token)
-                return LoginResult(session)
+                return tokenAuth.token
             } else {
                 return null
             }
         } catch (e :Exception) {
+            e.printStackTrace()
             Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             null
         }

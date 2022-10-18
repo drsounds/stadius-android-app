@@ -45,7 +45,7 @@ class WebStadiusService(context: Context) : StadiusService() {
         service = retrofit.create(StadiusClient::class.java)
     }
 
-    override fun login(username: String, password: String) : LoginResult? {
+    override fun login(username: String, password: String) : String? {
         return null
     }
     override fun search(q: String, type: String?) : MutableList<Node> {
