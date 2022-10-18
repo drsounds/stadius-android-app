@@ -50,6 +50,14 @@ class SearchViewModel : ViewModel() {
                             episode
                         )
                     }
+                    for (book in result.books) {
+                        if (!objectTypes.contains("book")) {
+                            objectTypes.add("book")
+                        }
+                        objects.add(
+                            book
+                        )
+                    }
                     nodes.value = objects
                     types.value = objectTypes
                     status.value = 200
