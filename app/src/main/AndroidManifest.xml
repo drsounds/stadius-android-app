@@ -22,9 +22,23 @@
             android:label="@string/title_activity_media_player" />
         <activity
             android:name=".features.player.VideoPlayerActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/title_activity_media_player"
-            android:theme="@style/Theme.Stadius.NoActionBar" />
+            android:theme="@style/Theme.Stadius.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="itpc" />
+                <data android:scheme="pcast" />
+                <data android:scheme="feed" />
+                <data android:scheme="rss" />
+            </intent-filter>
+        </activity>
+
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

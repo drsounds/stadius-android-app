@@ -26,20 +26,23 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
     val objects by libraryViewModel.objects.observeAsState()
     val status by libraryViewModel.status.observeAsState(100)
     val context = LocalContext.current
-
-    LibraryView(
-        navController = navController,
-        favorites = objects!!,
-        status = status,
-        onFavoriteClicked = { favorite ->
-            navigateStadiusUri(
-                navController = navController,
-                uri = favorite.node!!.uri!!,
-                context = context
-            )
-        },
-        onSearch = { q ->
-            libraryViewModel.loadLibrary(q, context)
-        }
-    )
+    if (objects != null) {
+        LibraryView(
+            navController = navController,
+            favorites = objects!!,
+            status = status,
+            onFavoriteClicked = { favorite ->
+                navigateStadiusUri(
+                    navController = navController,
+                    uri = favorite.node!!.uri!!,
+                    context = context
+                )
+            },
+            onSearch = { q ->
+                libraryViewModel.loadLibrary(q, context)
+            }
+        )
+    } else {
+        Text("Library")
+    }
 }

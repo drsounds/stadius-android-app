@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:background="@color/black"
->
+    >
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -20,7 +20,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:enableAutomaticInitialization="false"
-            />
+                />
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -28,13 +28,13 @@
                 android:id="@+id/video_glass"
                 android:gravity="end|top"
                 android:padding="20dp">
-                <!--<ImageView
+                <ImageView
                     android:id="@+id/dog"
                     android:src="@drawable/ic_dog"
                     android:alpha="0.5"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:gravity="end|top" />-->
+                    android:gravity="end|top" />
             </RelativeLayout>
         </FrameLayout>
     </LinearLayout>
@@ -44,7 +44,7 @@
         android:orientation="vertical"
         android:visibility="gone"
         android:id="@+id/playerControlsLayout"
-        android:background="#00000088"
+        android:background="#88000000"
         android:gravity="center">
         <LinearLayout
             android:layout_width="match_parent"
@@ -94,10 +94,9 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginBottom="60dp"
             android:orientation="horizontal"
             android:layout_weight="1"
-            android:gravity="center_horizontal|bottom">
+            android:gravity="center">
             <ImageButton
                 android:id="@+id/exo_rew"
                 android:layout_width="0dp"
@@ -143,9 +142,11 @@
             android:layout_height="wrap_content"
             android:padding="8dp">
             <SeekBar
+                app:trackHeight="22dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:progressTint="#22ff22"
+                android:scrollbarSize="5dp"
                 android:thumbTint="@color/white"
                 android:id="@+id/youtube_player_seekbar">
             </SeekBar>

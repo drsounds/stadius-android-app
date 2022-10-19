@@ -78,7 +78,7 @@ fun PlayerView(
     var isShowingControls = remember { false }
     var isSeeking by mutableStateOf(false)
 
-    Log.v("playableImage", item.playable!!.imageUrl!!)
+
 
     GenericView(
         color = color,

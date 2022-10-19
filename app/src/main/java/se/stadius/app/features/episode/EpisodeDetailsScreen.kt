@@ -94,7 +94,7 @@ fun EpisodeDetailsScreen(
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
                                     if (enclosure.slug != null) {
-                                        i.data = Uri.parse("stadius:enclosure:" + enclosure.slug!!)
+                                        i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
                                         context.startActivity(i)
                                     }
                                 }

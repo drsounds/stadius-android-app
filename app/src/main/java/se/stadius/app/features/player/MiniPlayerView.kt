@@ -63,12 +63,14 @@ fun MiniPlayerView(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            WebImage(
-                url = item.imageUrl!!,
-                onVibrantPaletteReceived = { colors ->
-                    onVibrantPaletteReceived(colors)
-                }
-            )
+            if (item.imageUrl != null) {
+                WebImage(
+                    url = item.imageUrl!!,
+                    onVibrantPaletteReceived = { colors ->
+                        onVibrantPaletteReceived(colors)
+                    }
+                )
+            }
             Column(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
@@ -86,7 +88,7 @@ fun MiniPlayerView(
                 )
 
                 Text(
-                    item!!.contextName,
+                    item.contextName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,

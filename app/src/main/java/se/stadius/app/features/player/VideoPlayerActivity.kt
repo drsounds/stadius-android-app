@@ -232,7 +232,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
-        html5PlayerView = findViewById(R.id.html5_player_view)
+        //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -432,8 +432,8 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
-        youTubePlayerView = findViewById(R.id.youtube_player_view)
-        html5PlayerView = findViewById(R.id.html5_player_view)
+                //youTubePlayerView = findViewById(R.id.youtube_player_view)
+        //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -534,7 +534,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
-        html5PlayerView = findViewById(R.id.html5_player_view)
+        //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -596,7 +596,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 share.putExtra(Intent.EXTRA_SUBJECT, model.enclosure.value!!.name)
                 share.putExtra(
                     Intent.EXTRA_TEXT,
-                    "http://open.skyloft.qr/video/" + model.enclosure.value!!.id
+                    "https://open.skyloft.nu/video/" + model.enclosure.value!!.id
                 )
                 startActivity(Intent.createChooser(share, "Share link!"));
             }
