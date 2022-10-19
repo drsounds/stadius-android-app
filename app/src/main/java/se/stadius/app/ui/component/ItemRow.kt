@@ -53,6 +53,7 @@ fun getDescription(published: Date?, type: String?, creators: List<Node>?, colle
 @ExperimentalCoilApi
 @Composable
 fun ItemRow(
+    modifier: Modifier = Modifier,
     navController: NavController,
     id: String?,
     name: String?,
@@ -71,7 +72,7 @@ fun ItemRow(
     isExpanded: Boolean = false
 ) {
     Column(
-        modifier= Modifier
+        modifier= modifier
             .fillMaxWidth(1f)
             .clickable {
                 if (type != null && id != null) {

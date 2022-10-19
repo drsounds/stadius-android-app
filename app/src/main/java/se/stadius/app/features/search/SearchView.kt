@@ -1,6 +1,7 @@
 package se.stadius.app.features.search
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -19,9 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import se.stadius.app.R
 import se.stadius.app.models.Node
 import se.stadius.app.ui.component.ItemRow
+import se.stadius.app.ui.component.ItemRowShimmer
 import se.stadius.app.utils.navigateStadiusUri
 import java.util.*
 
@@ -38,6 +42,7 @@ fun SearchView(
     onTypeChange: (String?) -> Unit,
     onValueChange: (String) -> Unit
 ) {
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     val selectedType by remember {
         mutableStateOf(null)
     }
@@ -75,8 +80,8 @@ fun SearchView(
         }
         if (q.length > 1 && status != 0) {
 
-            /*when (status) {
-                200 -> {*/
+            when (status) {
+                200 -> {
                     Row(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
@@ -132,9 +137,16 @@ fun SearchView(
                         }
                     }
                     Column(
-                        modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
+                        modifier = Modifier
+                            .verticalScroll(verticalScrollState)
+                            .fillMaxHeight(1f)
                     ) {
-                        for (node in nodes) {
+                        var subNodes = nodes
+
+                        if (subNodes.count() > 28) {
+                            subNodes = subNodes.subList(0, 28)
+                        }
+                        for (node in subNodes) {
                             ItemRow(
                                 navController = navController,
                                 name = node.name,
@@ -156,10 +168,14 @@ fun SearchView(
                         }
                         Spacer(modifier = Modifier.height(100.dp))
                     }
-                /*}
+                }
                 100 -> {
-                    Box(modifier = Modifier.fillMaxSize(1f)) {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    Column {
+                        ItemRowShimmer(customShimmer = shimmer)
+                        ItemRowShimmer(customShimmer = shimmer)
+                        ItemRowShimmer(customShimmer = shimmer)
+                        ItemRowShimmer(customShimmer = shimmer)
+                        ItemRowShimmer(customShimmer = shimmer)
                     }
                 }
                 else -> {
@@ -167,7 +183,7 @@ fun SearchView(
                         Text("Error", modifier = Modifier.align(Alignment.Center))
                     }
                 }
-            }*/
+            }
         } else {
             Row(
                 modifier = Modifier.padding(20.dp),
