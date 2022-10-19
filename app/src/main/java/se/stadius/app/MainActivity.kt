@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -95,7 +94,7 @@ class MainActivity : ComponentActivity() {
         playerViewModel.loadState(this)
         setContent {
             StadiusTheme {
-                var bColor by remember { mutableStateOf(Color.Black) }
+                var bColor by remember { mutableStateOf(Color.Transparent) }
                 val animatedBackgroundColor by animateColorAsState(bColor)
                 AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
                     color -> bColor = color
@@ -189,7 +188,7 @@ fun StadiusApp(
             navController = navController,
             startDestination = /*"episode/{id}",*/"view/?uri={uri}&q={q}",
             modifier = Modifier
-                .background(backgroundColor)
+//                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
             composable(
