@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import java.util.Base64
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -111,7 +112,9 @@ fun BookDetailsView(
                     if (book.imageUrl != null) {
                         WebImage(
                             url = book.imageUrl!!,
-                            modifier=Modifier.fillMaxHeight(0.3f).aspectRatio(9f/16f)
+                            modifier= Modifier
+                                .fillMaxHeight(0.3f)
+                                .aspectRatio(9f / 16f)
                         )
                         Column(
                             verticalArrangement = Arrangement.Top

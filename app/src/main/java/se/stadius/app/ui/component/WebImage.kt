@@ -26,7 +26,8 @@ fun WebImage(
     modifier: Modifier = Modifier,
     onVibrantPaletteReceived: (Palette?) -> Unit = {},
     scrollY: Float = 0f,
-    paletteViewModel: PaletteViewModel = viewModel()
+    paletteViewModel: PaletteViewModel = viewModel(),
+    contentScale : ContentScale = ContentScale.Crop
 ) {
     val context = LocalContext.current
 
@@ -38,8 +39,8 @@ fun WebImage(
     Image(
         painter = painter,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = modifier.aspectRatio(1f / 1f)
+        contentScale = contentScale,
+        modifier = modifier
     )
     var color = Color.Gray
     if (paletteViewModel.palettes.value!!.containsKey(url)) {
