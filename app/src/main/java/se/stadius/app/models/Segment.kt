@@ -1,10 +1,14 @@
 package se.stadius.app.models
 
-import androidx.compose.ui.graphics.Color
-import se.stadius.app.utils.colorFromHTML
-
-class Segment : Playable() {
-    var episode : Episode? = null
+open class Segment<T : ConsumableCreativeNode> : PlayableCreativeNode() {
+    var _creative : T? = null
+    var creative : T?
+        get() {
+            return _creative
+        }
+        set(value) {
+            _creative = value
+        }
     var isVisual : Boolean = false
     var segmentType : String = "segment"
     var canvasObject: CanvasObject? = null

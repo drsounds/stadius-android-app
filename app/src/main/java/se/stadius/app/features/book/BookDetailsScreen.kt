@@ -79,9 +79,7 @@ fun BookDetailsScreen(
                             val contentType = enclosure!!.contentType!!
 
                             when {
-                                contentType.startsWith("audio/") -> {
-                                    playerViewModel.playTrack(e, pos, context)
-                                    navController.navigate("player")
+                                contentType.startsWith("book/") -> {
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)

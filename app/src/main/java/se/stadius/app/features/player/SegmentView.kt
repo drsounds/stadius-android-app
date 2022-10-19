@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.models.ConsumableCreativeSegment
 import se.stadius.app.models.Segment
 import se.stadius.app.models.SegmentObject
 
@@ -17,7 +18,7 @@ import se.stadius.app.models.SegmentObject
 fun SegmentView(
     modifier: Modifier = Modifier,
     navController: NavController,
-    segment: Segment,
+    segment: ConsumableCreativeSegment,
     theme: String = "dark",
     colorHex: String = "#ffffff",
     isCurrent: Boolean,

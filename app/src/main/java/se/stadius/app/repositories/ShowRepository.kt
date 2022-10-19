@@ -190,7 +190,7 @@ class ShowRepository {
                         contentType = _enclosure.contentType!!
                         this.url = _enclosure.url
                         license = null
-                        this.episode = episode
+                        this.consumable = episode
                     }
                     episode.enclosures.add(enclosure)
                 }

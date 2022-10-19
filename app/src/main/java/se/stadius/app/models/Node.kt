@@ -45,6 +45,12 @@ open class Node : BaseNode() {
     var published: Date? = null
     var isFavorite: Boolean = false
     var collection : Node? = null
-    var belongsTo: Node? = null
-    var creators : MutableList<Creator> = mutableListOf()
+    var _belongsTo: Node? = null
+    open var belongsTo: Node?
+        get(){
+            return _belongsTo
+        }
+        set(value) {
+            this._belongsTo = value
+        }
 }

@@ -4,9 +4,19 @@ import androidx.compose.ui.graphics.Color
 import se.stadius.app.utils.colorFromHTML
 
 
- class Season : Node() {
-    var number: Int = 0
-    var show: Show? = null
-    var isExpanded: Boolean = true
-    var episodes: MutableList<Episode> = mutableListOf()
+class Season : CreativeSeries<Episode>() {
+    var show: Show?
+        get(){
+            return belongsTo as Show?
+        }
+        set(value) {
+            belongsTo = value
+        }
+    var episodes : MutableList<Episode>
+        get() {
+            return this.contents
+        }
+        set(value) {
+            contents = value
+        }
 }

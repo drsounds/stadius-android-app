@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.models.ConsumableCreativeSegment
 import se.stadius.app.models.Segment
 import se.stadius.app.models.StoryletSegment
 @ExperimentalCoilApi
@@ -16,7 +17,7 @@ import se.stadius.app.models.StoryletSegment
 @Composable
 fun StoryletSegmentView(
     navController: NavController,
-    segment: Segment,
+    segment: ConsumableCreativeSegment,
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {

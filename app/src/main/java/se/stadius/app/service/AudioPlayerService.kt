@@ -1,28 +1,17 @@
 package se.stadius.app.service
 
-import android.app.Notification
 import android.app.Service
 import android.os.IBinder
 import android.media.AudioManager.OnAudioFocusChangeListener
-import android.media.MediaPlayer
 import android.os.Binder
-import se.stadius.app.models.PlayerItem
 import java.util.*
-import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.R
-import android.app.Notification.MediaStyle
-import android.graphics.BitmapFactory
-import android.graphics.Bitmap
 import android.app.PendingIntent
 import android.content.*
 import android.net.Uri
 import se.stadius.app.MainActivity
-import android.media.session.PlaybackState.ACTION_PLAY
 
-import android.media.session.PlaybackState.ACTION_PAUSE
-
-import android.media.MediaDescription
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -41,7 +30,7 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 
 import android.os.Build
-import se.stadius.app.models.Playable
+import se.stadius.app.models.PlayableCreativeNode
 
 
 class AudioPlayerService() : Service()  {
@@ -83,7 +72,7 @@ class AudioPlayerService() : Service()  {
     private var playbackState: Int = 0
     private val binder = LocalBinder()
     var timer : Timer? = null
-    var track : Playable? = null
+    var track : PlayableCreativeNode? = null
     var exoPlayer : ExoPlayer? = null
     var mediaItem : MediaItem? = null
     val noisyReceiver = object : BroadcastReceiver() {
@@ -111,7 +100,7 @@ class AudioPlayerService() : Service()  {
         MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
         return super.onStartCommand(intent, flags, startId)
     }
-    fun load(track : Playable?) {
+    fun load(track : PlayableCreativeNode?) {
         this.track = track
         if (exoPlayer != null) {
             exoPlayer!!.stop()

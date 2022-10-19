@@ -7,19 +7,12 @@ import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.material.Button
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,24 +20,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
-import com.google.accompanist.pager.HorizontalPager
-import com.google.accompanist.pager.rememberPagerState
-import se.stadius.app.AppState
 import se.stadius.app.R
-import se.stadius.app.features.storylet.HTML5CanvasObjectView
-import se.stadius.app.features.storylet.SegmentView
 import se.stadius.app.models.*
-import se.stadius.app.playerViewModel
-import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.SegmentRow
-import se.stadius.app.ui.component.WebImage
-import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.formatDuration
 import se.stadius.app.utils.navigateStadiusUri
-import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
@@ -55,14 +37,14 @@ import kotlin.time.ExperimentalTime
 @Composable
 fun PlayerControls(
     navController: NavController,
-    playable: Playable,
+    playable: PlayableCreativeNode,
     context: Context,
     foreColor: Color,
     playableContext: Node,
     position: Long,
     duration: Long,
     onSeeked: (Long) -> Unit,
-    segments: List<Segment>,
+    segments: List<ConsumableCreativeSegment>,
     onCreateSegmentClicked:(Long, Long, String) -> Unit,
     onSkipBack15: () -> Unit,
     onSkipForward15: () -> Unit,

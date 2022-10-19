@@ -6,13 +6,17 @@ import se.stadius.app.utils.colorFromHTML
 import java.util.*
 
 
-class Show : Node() {
-    var publisher : Publisher? = null // URL to
-    var isSaved: Boolean = false
+class Show : CreativeSeries<Season>() {
     var isFollowing : Boolean = false
     var memberships : MutableList<Membership> = mutableListOf()
-    var episodes : MutableList<Episode> = mutableListOf()
-    var seasons : MutableList<Season> = mutableListOf()
+    var seasons: MutableList<Season>
+        get() {
+            return contents
+        }
+        set(value) {
+            contents = value
+        }
+    var episodes: MutableList<Episode> = mutableListOf()
     var persons: MutableList<Person> = mutableListOf()
-    var tags: MutableList<Tag> = mutableListOf() 
+    var tags: MutableList<Tag> = mutableListOf()
 }

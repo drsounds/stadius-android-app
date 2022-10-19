@@ -1,14 +1,8 @@
 package se.stadius.app.models
 
 open class PlayerItem {
-    var playable: Playable? = null
+    var playable: PlayableCreativeNode? = null
     var number: Int = 0
-    val segments get() : MutableList<Segment>? {
-        if (playable?.segments != null) {
-            return playable?.segments
-        }
-        return null
-    }
     var context: Node? = null
     val uri get() : String {
         if (playable?.uri != null) {

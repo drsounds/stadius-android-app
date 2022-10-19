@@ -1,8 +1,8 @@
 package se.stadius.app.models
 
-class Enclosure : Node() {
+open class Enclosure : Node() {
     var contentType : String = ""
-    var episode: Episode? = null
+    var consumable: ConsumableCreativeNode? = null
     var license: License? = null
     var book: Book? = null
     var body: String? = null

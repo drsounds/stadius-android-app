@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
-import android.provider.Settings.Global.getString
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,12 +16,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import com.google.gson.Gson
-import com.google.gson.GsonBuilder
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.R
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.*
 import se.stadius.app.service.AudioPlayerService
@@ -117,7 +114,7 @@ class PlayerViewModel : ViewModel() {
         }
     }
     @DelicateCoroutinesApi
-    fun loadPlayerItem(playable: Playable?, pos : Long, context : Context) {
+    fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
         this.playerItem.value = PlayerItem()
         this.playerItem.value!!.playable = playable
         val i = Intent(context, AudioPlayerService::class.java)
@@ -147,8 +144,8 @@ class PlayerViewModel : ViewModel() {
                     )
                     if (segment != null) {
                         GlobalScope.launch(Dispatchers.Main) {
-                            playerItem.segments!!.add(segment)
-                            playerItem.segments!!.sortBy {
+                            playerItem.playable!!.segments.add(segment)
+                            playerItem.playable!!.segments.sortBy {
                                 it -> it.position
                             }
                         }
@@ -160,11 +157,9 @@ class PlayerViewModel : ViewModel() {
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    fun playTrack(track : Playable, position: Long, context : Context) {
+    fun playTrack(track : PlayableCreativeNode, position: Long, context : Context) {
         var imageUrl = track.imageUrl
-        if (imageUrl == null) {
-            imageUrl = track.season!!.show!!.imageUrl
-        }
+
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {

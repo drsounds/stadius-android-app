@@ -74,7 +74,7 @@ fun PlayerView(
     val pagerState = rememberPagerState()
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
-    val segments = item.segments
+    val segments = item.playable!!.segments
     var isShowingControls = remember { false }
     var isSeeking by mutableStateOf(false)
 

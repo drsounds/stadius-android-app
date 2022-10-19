@@ -1,6 +1,6 @@
 package se.stadius.app.models
 
-class Storylet : Playable() {
+class Storylet : PlayableCreativeNode() {
     var sponsor : Sponsor? = null
     var objects: MutableList<SegmentObject> = mutableListOf()
 }

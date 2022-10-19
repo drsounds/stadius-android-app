@@ -1,11 +1,7 @@
 package se.stadius.app.models
 
-import se.stadius.app.models.Node
-import se.stadius.app.models.Playable
-import se.stadius.app.models.PlayerItem
-
 data class PlayerState(
-    var playable : Playable,
+    var playable : PlayableCreativeNode,
     var position : Long,
     var duration : Long,
     var playableContext: Node? = null

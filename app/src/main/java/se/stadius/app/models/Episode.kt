@@ -1,12 +1,20 @@
 package se.stadius.app.models
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import se.stadius.app.utils.colorFromHTML
-import java.text.SimpleDateFormat
-import java.util.*
-
-open class Episode : Playable() {
+open class Episode : PlayableCreativeNode() {
     var persons : MutableList<Person> = mutableListOf()
     var transcript : Transcript? = null
+    var season: Season?
+        get() {
+            return belongsTo as Season?
+        }
+        set(value) {
+            belongsToContext = value
+        }
+    var show: Show?
+        get() {
+            return belongsToContext as Show?
+        }
+        set(value) {
+            belongsToContext = value
+        }
 }

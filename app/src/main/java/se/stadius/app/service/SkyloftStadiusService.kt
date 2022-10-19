@@ -109,14 +109,14 @@ fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment
     enclosure.name= ""
     enclosure.contentType = enclosureEntityFragment.contentType
     enclosure.url = enclosureEntityFragment.url
-    enclosure.episode = null
+    enclosure.consumable = null
     enclosure.license = null
     enclosure.type = "enclosure"
     return enclosure
 }
-fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) : Segment {
+fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) :ConsumableCreativeSegment {
     val genericEntityFragment = segmentEntityFragment.genericEntityFragment
-    val segment = Segment()
+    val segment = Segment<ConsumableCreativeSegment>()
     segment.name=genericEntityFragment.name!!
     segment.slug=genericEntityFragment.slug!!
     segment.position = segmentEntityFragment.position.toLong()
@@ -155,7 +155,7 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
 
     if (episodeEntityFragment.enclosure != null) {
         val enclosure = createEnclosureFromFragment(episodeEntityFragment.enclosure.enclosureEntityFragment)
-        enclosure.episode = episode
+        enclosure.consumable = episode
         episode.enclosures.add(
             enclosure
         )
@@ -550,7 +550,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment? {
+    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : ConsumableCreativeSegment? {
         return try {
             val createSegmentResult = apolloClient.mutation(CreateSegmentMutation(episodeId, pos.toInt(), duration.toInt(), name)).execute().data!!
             val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentEntityFragment)
