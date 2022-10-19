@@ -233,6 +233,14 @@ fun createFullHubFromFragment(fullHubEntityFragment: FullHubEntityFragment) : Hu
         }
         hub.objects.add(block)
     }
+    for (subHubEntity in fullHubEntityFragment.hubs!!) {
+        val subHub = createHubFromFragment(subHubEntity!!.hubEntityFragment)
+        for (subSubHubEntity in subHubEntity.hubs!!) {
+            val subSubHub = createHubFromFragment(subSubHubEntity!!.hubEntityFragment)
+            subHub.hubs.add(subSubHub)
+        }
+        hub.hubs.add(subHub)
+    }
     return hub
 }
 

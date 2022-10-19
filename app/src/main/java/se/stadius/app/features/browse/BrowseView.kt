@@ -43,14 +43,7 @@ fun BrowseView(navController: NavController, hub: Hub) {
     if (colorScheme != null) {
         colors = arrayOf(colorScheme.primaryColor, colorScheme.secondaryColor)
     }
-    GenericView(
-        color = Color.Transparent,
-        imageUrl = null,
-        height = 50f,
-        colorScheme = null,
-        onVibrantColorPaletteGenerated = {},
-        backgroundImageBlur = 0.dp
-)    {
+    Column {
         if (hub.name != null) {
             Row(horizontalArrangement = Arrangement.Start, modifier=Modifier.padding(13.dp)) {
                 Text(
@@ -66,7 +59,7 @@ fun BrowseView(navController: NavController, hub: Hub) {
             Text(hub.description!!, color= Color(1f, 1f, 1f, 0.5f))
         }
         var i : Long = 0
-        for (subObj in hub.objects) {
+        for (subObj in hub.hubs) {
             CanvasObjectView(
                 navController = navController,
                 canvasObject = subObj,

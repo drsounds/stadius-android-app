@@ -111,6 +111,12 @@ fragment FullHubEntityFragment on HubEntity {
             uri
         }
     }
+    hubs {
+        ...HubEntityFragment
+        hubs {
+            ...HubEntityFragment
+        }
+    }
 }
 
 fragment SegmentEntityFragment on SegmentEntity {

@@ -7,10 +7,14 @@ import okhttp3.internal.toHexString
 
 @OptIn(ExperimentalGraphicsApi::class)
 fun colorFromHTML(htmlColor : String?) : Color {
-    return if (htmlColor != null) {
-        Color(android.graphics.Color.parseColor(htmlColor))
-    } else {
-        Color.hsl(0f, 0f, 1f,0.1f)
+    return try {
+        if (htmlColor != null) {
+            Color(android.graphics.Color.parseColor(htmlColor))
+        } else {
+            Color.hsl(0f, 0f, 1f,0.1f)
+        }
+    } catch (e: Exception) {
+        Color.Transparent
     }
 }
 @OptIn(ExperimentalGraphicsApi::class)

@@ -2,7 +2,7 @@ package se.stadius.app.models
 
 import androidx.compose.runtime.mutableStateOf
 
-class CanvasObject : Node() {
+open class CanvasObject : Node() {
     var subType: String? = null
     var theme: String? = "light"
     var objects: MutableList<CanvasObject> = mutableListOf()
