@@ -159,7 +159,7 @@ class AudioPlayerService() : Service()  {
                     Intent(
                         applicationContext, MainActivity::class.java
                     ),
-                    PendingIntent.FLAG_UPDATE_CURRENT
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
                 )
             } else {
                 pauseIntent = PendingIntent.getActivity(
