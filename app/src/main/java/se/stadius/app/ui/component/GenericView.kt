@@ -7,7 +7,8 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material.IconButton
+import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
@@ -30,9 +31,6 @@ import coil.annotation.ExperimentalCoilApi
 import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import kotlinx.coroutines.launch
-import me.onebone.toolbar.CollapsingToolbarScaffold
-import me.onebone.toolbar.ScrollStrategy
-import me.onebone.toolbar.rememberCollapsingToolbarScaffoldState
 import se.stadius.app.AppState
 import se.stadius.app.models.ColorScheme
 import se.stadius.app.utils.PaletteViewModel
@@ -48,103 +46,95 @@ fun GenericView(
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel(),
     backgroundImageBlur: Dp = 0.dp,
-    scrollY: Float = 0f,
     content: @Composable () -> Unit,
 ) {
-    val firstColor = Color(color.red, color.green, color.blue, 0.1f)
-    var endColor by remember {mutableStateOf(firstColor)}
+    var endColor by remember {mutableStateOf(Color.Gray)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
     var size by remember { mutableStateOf(Size.Zero)}
+    var imageSize by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
     val colors by paletteViewModel.colors.observeAsState()
     if (colors!!.containsKey(imageUrl)) {
         endColor = colors!![imageUrl]!!
     }
-    val enabled by remember { mutableStateOf(true) }
-    val scrollState = rememberScrollState()
 
-
-    Column(
-        state = state, // provide the state of the scaffold
-        enabled = enabled,
-        toolbar = {
-            // contents of toolbar go here...
-            Spacer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-            )
-
-        },
-        toolbarModifier = Modifier.background(MaterialTheme.colors.primary),
-        modifier = Modifier.fillMaxSize(),
-        scrollStrategy = ScrollStrategy.ExitUntilCollapsed
+    Box(
+        modifier= Modifier
+            .verticalScroll(scrollState, true)
+            .fillMaxSize(1f)
+            .onGloballyPositioned { coordinates ->
+                size = coordinates.size.toSize()
+            }
     ) {
-        /*Box(
-            modifier = Modifier.fillMaxSize(1f)
-        ) {*/
-            /* Box(
+        Box(
+            modifier=Modifier.fillMaxSize(1f)
+        ) {
+            Column(
                 modifier = Modifier
-
-                    .height(800.dp)
-                    .graphicsLayer { alpha = 0.10F }
+                    .fillMaxWidth(1f)
+                    .requiredHeight(2800.dp)
+                    .graphicsLayer { alpha = 0.90F }
                     .drawWithContent {
-                        if (imageUrl != null) {
-                            val colors = listOf(Color.Black, Color.Transparent)
-                            drawContent()
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    colors,
-                                    startY = 0f,
-                                    endY = 1433f
-                                ),
-                                blendMode = BlendMode.DstIn
-                            )
-                        } else {
-                            if (colorScheme != null) {
-                                val startColor = colorScheme.primaryColor
-                                val colors = listOf(startColor, endColor)
+                        val gradientColors = listOf(
+                            endColor,
+                            Color.Transparent,
+                        )
+                        drawContent()
+
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                gradientColors,
+                                startY = 0f,
+                                endY = size.height * 0.21f
+                            ),
+                        )
+                    }
+            ) {
+            }
+            // Code based on https://developer.android.com/jetpack/compose/layouts/custom
+            Column(modifier = Modifier.fillMaxHeight().background(Color.Transparent)) {
+                Row(
+                    modifier=Modifier.padding(13.dp)
+                ) {
+                    IconButton(onClick = {
+
+                    }) {
+
+                    }
+                }
+                if (imageUrl != null) {
+                    WebImage(
+                        url=imageUrl,
+                        modifier = Modifier
+                            .background(Color.Transparent)
+                            .aspectRatio(16f/9f)
+                            .onGloballyPositioned { coordinates ->
+                                imageSize = coordinates.size.toSize()
+                            }
+                            .graphicsLayer { alpha = 0.99f }
+                            .drawWithContent {
+                                val colors = listOf(
+                                    Color.Black,
+                                    Color.Transparent
+                                )
                                 drawContent()
                                 drawRect(
                                     brush = Brush.verticalGradient(
                                         colors,
                                         startY = 0f,
-                                        endY = size.height * 12f
-                                    ),
-                                )
-                            } else {
-
-                                val colors = listOf(
-                                    Color.Black,
-                                    Color.Transparent,
-                                )
-                                drawContent()
-
-                                drawRect(
-                                    brush = Brush.verticalGradient(
-                                        colors
+                                        endY = imageSize.height * 1.0f
                                     ),
                                     blendMode = BlendMode.DstIn
                                 )
                             }
-                        }
-                    }
-                    .blur(backgroundImageBlur)
-            ) {
-                if (imageUrl != null) {
-                    WebImage(
-                        url = imageUrl,
-                        scrollY = scrollY,
-                        modifier = Modifier.aspectRatio(1f / 1f),
-                        onVibrantPaletteReceived = { colors ->
+                        ,
+                        onVibrantPaletteReceived = {
+                                colors ->
                             if (colors != null) {
-                                endColor =
-                                    Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
-                                        alpha = 0.5f
-                                    )
+                                endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(alpha=0.5f)
                             }
                             onVibrantColorPaletteGenerated(colors)
                         }
@@ -161,12 +151,9 @@ fun GenericView(
 
                     }
                 }
-            }*/
-            // Code based on https://developer.android.com/jetpack/compose/layouts/custom
-            Column(modifier = Modifier.fillMaxWidth()) {
                 content()
-                Spacer(modifier = Modifier.height(100.dp))
+                Spacer(modifier=Modifier.height(100.dp))
             }
-       // }
+        }
     }
 }

@@ -51,12 +51,10 @@ fun WebImage(
             val image = successState.result.drawable
             val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
             val colors = Palette.Builder(bitmap).generate()
-            if (colors != null) {
-                color = Color(colors.getDarkMutedColor(color.toArgb()))
-                //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
-                onVibrantPaletteReceived(colors)
-                paletteViewModel.put(url, colors)
-            }
+            color = Color(colors.getDarkMutedColor(color.toArgb()))
+            //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
+            onVibrantPaletteReceived(colors)
+            paletteViewModel.put(url, colors)
         }
     }
 }

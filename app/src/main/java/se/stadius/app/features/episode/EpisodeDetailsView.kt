@@ -49,17 +49,13 @@ fun EpisodeDetailsView(
     GenericView(
         color = color,
         height = 48f,
-        imageUrl = null,
+        imageUrl = episode.imageUrl,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
-        Column(
-            modifier = Modifier.padding(0.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
@@ -180,6 +176,5 @@ fun EpisodeDetailsView(
                 )
             }
             Spacer(modifier = Modifier.height(100.dp))
-        }
     }
 }

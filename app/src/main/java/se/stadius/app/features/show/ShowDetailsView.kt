@@ -52,15 +52,7 @@ fun ShowDetailsView(
             onVibrantColorPaletteGenerated(palette)
         }
     ) {
-        Row(
-            modifier=Modifier.padding(13.dp)
-        ) {
-            IconButton(onClick = {
-                onRefreshClicked()
-            }) {
 
-            }
-        }
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
