@@ -44,7 +44,7 @@ fun ShowDetailsView(
     GenericView(
         color = color,
         height = 8f,
-        imageUrl = null,
+        imageUrl = show.imageUrl,
         colorScheme = null,
         backgroundImageBlur = 30.dp,
         onVibrantColorPaletteGenerated = {
@@ -66,14 +66,14 @@ fun ShowDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
 
-            //AnimatedComponent(0) {
+            /*//AnimatedComponent(0) {
 
 
                 GenericHeader(
                     name = show.name,
                     imageUrl = show.imageUrl
                 )
-            //}
+            //}*/
 
             //AnimatedComponent(0) {
                 PrimaryButton(

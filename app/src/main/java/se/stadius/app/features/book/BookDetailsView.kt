@@ -55,7 +55,7 @@ fun BookDetailsView(
     GenericView(
         color = color,
         height = 48f,
-        imageUrl = null,
+        imageUrl = book.imageUrl,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
                 colors ->

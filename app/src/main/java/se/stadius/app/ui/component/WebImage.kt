@@ -25,6 +25,7 @@ fun WebImage(
     url: String,
     modifier: Modifier = Modifier,
     onVibrantPaletteReceived: (Palette?) -> Unit = {},
+    scrollY: Float = 0f,
     paletteViewModel: PaletteViewModel = viewModel()
 ) {
     val context = LocalContext.current

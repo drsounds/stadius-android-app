@@ -5,6 +5,8 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import java.util.Base64
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -54,60 +56,10 @@ fun EpisodeDetailsView(
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
-        Row(
-            modifier=Modifier.height(80.dp)
-        ) {
-            IconButton(
-                onClick = {
-                    onRefreshClicked()
-                },
-                modifier=Modifier.padding(13.dp)
-            ) {
-
-                if (isSaved) {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_refresh),
-                        "refresh",
-                        modifier = Modifier.size(128.dp)
-                    )
-                }
-            }
-            /*IconButton(
-                onClick = {
-                    onSaveEpisodeClick()
-                },
-                modifier=Modifier.padding(13.dp)
-            ) {
-
-                if (isSaved) {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_heart_fill),
-                        "heart_fill",
-                        modifier = Modifier.size(128.dp)
-                    )
-                } else {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_heart),
-                        "heart_fill",
-                        modifier = Modifier.size(128.dp)
-                    )
-                }
-            }*/
-        }
         Column(
-            modifier = Modifier.padding(0.dp),
+            modifier = Modifier.padding(0.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            //AnimatedComponent(0) {
-                GenericHeader(
-                    name = null,
-                    imageUrl = episode.imageUrl,
-                    onVibrantColorPaletteGenerated = { colors ->
-                        onVibrantColorPaletteGenerated(colors)
-                    }
-                )
-            //}
-
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
