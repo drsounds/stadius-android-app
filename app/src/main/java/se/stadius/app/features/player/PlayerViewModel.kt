@@ -117,6 +117,7 @@ class PlayerViewModel : ViewModel() {
     fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
         this.playerItem.value = PlayerItem()
         this.playerItem.value!!.playable = playable
+        Log.v("playable", playerItem.value!!.imageUrl!!)
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {

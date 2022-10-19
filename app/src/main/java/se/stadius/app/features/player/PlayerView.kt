@@ -78,46 +78,46 @@ fun PlayerView(
     var isShowingControls = remember { false }
     var isSeeking by mutableStateOf(false)
 
+    Log.v("playableImage", item.playable!!.imageUrl!!)
+
     GenericView(
         color = color,
         imageUrl = null,
         height = 300f,
         colorScheme = null
     ) {
-        Row(
-            modifier=Modifier.height(80.dp)
-        ) {
-
-        }
         var isShowingSegment = false
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            if (segments == null ||segments.count() < 1) {
+            if (segments.isEmpty()) {
                 Box(
                     modifier = Modifier.padding(13.dp)
                 ) {
-                    if (item.imageUrl != null) {
-                        WebImage(
-                            item.imageUrl,
-                            onVibrantPaletteReceived = { colors ->
-                                if (colors != null) {
-                                    onVibrantPaletteReceived(colors)
+                    if (item.playable != null) {
+                        if (item.playable!!.imageUrl != null) {
+                            WebImage(
+                                item.playable!!.imageUrl!!,
+                                modifier=Modifier.fillMaxWidth(1f).aspectRatio(1f/1f),
+                                onVibrantPaletteReceived = { colors ->
+                                    if (colors != null) {
+                                        onVibrantPaletteReceived(colors)
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             } else {
                 Box(
                     modifier = Modifier.padding(3.dp)
                 ) {
-                    if (item.imageUrl != null) {
+                    if (item.playable!!.imageUrl != null) {
                         WebImage(
-                            item.imageUrl,
-                            modifier=Modifier.fillMaxWidth(0.3f).aspectRatio(1f/1f),
+                            item.playable!!.imageUrl!!,
+                            modifier = Modifier.fillMaxWidth(0.3f).aspectRatio(1f / 1f),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     onVibrantPaletteReceived(colors)
@@ -138,7 +138,7 @@ fun PlayerView(
                 }
             ) {
                 Text(
-                    item.name,
+                    item.playable!!.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
                     modifier = Modifier.padding(3.dp).clickable {
@@ -163,22 +163,24 @@ fun PlayerView(
                     )
                 }
             ) {
-                Text(
-                    item.contextName,
-                    modifier = Modifier.padding(3.dp).clickable {
-                        Log.v("contextUri", item.contextUri)
-                        navigateStadiusUri(
-                            navController,
-                            item.contextUri,
-                            context
-                        )
-                    },
-                    color=foreColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (item.playable!!.belongsToContext != null) {
+                    Text(
+                        item.playable!!.belongsToContext!!.name,
+                        modifier = Modifier.padding(3.dp).clickable {
+                            Log.v("contextUri", item.contextUri)
+                            navigateStadiusUri(
+                                navController,
+                                item.playable!!.uri!!,
+                                context
+                            )
+                        },
+                        color = foreColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            if (segments != null && segments.count() > 0) {
+            if (segments.isNotEmpty()) {
                 Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))
                 Column {
                     for (segment in segments) {
@@ -209,11 +211,10 @@ fun PlayerView(
                     pos = seekPosition.toFloat()
                 }
             }
-            if (pos > 0 && duration >= 0) {
+            if (pos > 0) {
                 Slider(
                     value = pos,
                     valueRange = 0f..duration.toFloat(),
-
                     onValueChange = { value: Float ->
                         seekPosition = value
                         isSeeking = true
@@ -266,7 +267,7 @@ fun PlayerView(
                         painter=painterResource(R.drawable.ic_skip_back_15),
                         "skip_back_15",
                         tint = foreColor,
-                        modifier = Modifier.size(128.dp)
+                        modifier = Modifier.size(58.dp)
                     )
                 }
                 IconButton(
@@ -280,7 +281,7 @@ fun PlayerView(
                             painter = painterResource(R.drawable.ic_pause),
                             "pause",
                             tint = foreColor,
-                            modifier = Modifier.size(388.dp),
+                            modifier = Modifier.size(188.dp),
                         )
                     } else {
                         Icon(
@@ -300,7 +301,7 @@ fun PlayerView(
                         painter=painterResource(R.drawable.ic_skip_forward_15),
                         "skip_forward_15",
                         tint = foreColor,
-                        modifier = Modifier.size(128.dp)
+                        modifier = Modifier.size(58.dp)
                     )
                 }
             }

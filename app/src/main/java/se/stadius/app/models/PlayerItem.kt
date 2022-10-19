@@ -28,13 +28,13 @@ open class PlayerItem {
         }
         return "No name"
     }
-    val imageUrl get() : String {
+    val imageUrl get() : String? {
         if (playable?.imageUrl != null) {
-            return playable!!.imageUrl!!
+            return playable!!.imageUrl
         }
         if (context?.imageUrl != null) {
-            return context!!.imageUrl!!
+            return context!!.imageUrl
         }
-        return ""
+        return null
     }
 }

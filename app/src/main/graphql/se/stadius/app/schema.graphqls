@@ -32,7 +32,7 @@ type BlockEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -55,7 +55,7 @@ type BlockItemEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -85,7 +85,7 @@ type BookEntity implements GenericEntity, CreatableNode {
   unpublished: DateTime
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   image: String
   headerImageUrl: String
@@ -146,7 +146,7 @@ type BroadcastEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -217,7 +217,7 @@ type ChapterEntity implements GenericEntity, CreatableNode {
   unpublished: DateTime
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   image: String
   headerImageUrl: String
@@ -265,7 +265,7 @@ type CityEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -334,16 +334,36 @@ type CommitmentTypeEntity {
   type: String
 }
 
+type ConsumableEntity implements GenericEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  belongsToContext: GenericEntity
+  duration: Int
+}
+
 interface ContainerCreatableNode {
   id: ID!
   node: GenericCreatableEntity
   type: String
+  slug: String!
 }
 
 interface ContainerNode {
   id: ID!
-  slug: String
   node: GenericEntity
+  slug: String!
   type: String
 }
 
@@ -351,7 +371,7 @@ type ContentEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -372,7 +392,7 @@ type CountryEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -395,7 +415,7 @@ type CountyEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -417,7 +437,7 @@ type CoverageEntity implements GenericEntity, CreatableNode {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -464,10 +484,9 @@ type CreateSegment {
 
 type CreatorEntity implements GenericEntity {
   id: ID!
-  slug: String
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -496,7 +515,7 @@ type CustomerEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -571,7 +590,7 @@ type EducationTypeEntity {
 type EnclosureEntity implements GenericEntity {
   id: ID!
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -589,14 +608,15 @@ type EnclosureEntity implements GenericEntity {
   belongsTo: GenericEntity
   creators: [CreatorEntity]
   enclosure: EnclosureEntity
+  consumable: GenericConsumableEntity
 }
 
-type EpisodeEntity implements GenericEntity, GenericCreatableEntity, CreatableNode {
+type EpisodeEntity implements GenericEntity, GenericCreatableEntity, GenericConsumableEntity, CreatableNode {
   id: ID!
   published: DateTime
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -613,9 +633,10 @@ type EpisodeEntity implements GenericEntity, GenericCreatableEntity, CreatableNo
   isPlayable: Boolean
   belongsTo: GenericEntity
   creators: [CreatorEntity]
+  belongsToContext: GenericEntity
+  duration: Int
   season: SeasonEntity
   stories: [StoryEntity]
-  duration: Int
   isSaved(spiritId: String): Boolean
   isFavorite: Boolean
 }
@@ -624,7 +645,7 @@ type EventEntity implements CreatableNode, GenericCreatableEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -649,13 +670,13 @@ type EventEntity implements CreatableNode, GenericCreatableEntity {
 
 type FavoriteEntity implements ContainerCreatableNode {
   id: ID!
-  slug: String
   deleted: DateTime
   nodeType: String
   nodeId: String
   spirit: SpiritEntity
   node: GenericCreatableEntity
   type: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
 }
@@ -671,6 +692,7 @@ type FollowerEntity implements ContainerNode {
   nodeId: String
   spirit: SpiritEntity
   node: GenericEntity
+  slug: String!
   type: String
   imageUrl: String
   headerImageUrl: String
@@ -694,8 +716,15 @@ type GenerateSpirit {
   spirit: SpiritEntity
 }
 
+interface GenericConsumableEntity {
+  belongsTo: GenericEntity
+  belongsToContext: GenericEntity
+  duration: Int
+}
+
 interface GenericCreatableEntity {
   id: ID!
+  slug: String!
   name: String
   description: String
   colorHex: String
@@ -712,7 +741,7 @@ interface GenericCreatableEntity {
 
 interface GenericEntity {
   id: ID!
-  slug: String
+  slug: String!
   name: String
   description: String
   colorHex: String
@@ -733,7 +762,7 @@ type HubEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -772,7 +801,7 @@ type MelodyEntity implements GenericEntity, GenericCreatableEntity, CreatableNod
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -807,7 +836,7 @@ type MotionEntity implements GenericEntity, CreatableNode {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -879,7 +908,7 @@ type OutletEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -899,7 +928,7 @@ type PageEntity implements GenericEntity, CreatableNode {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -920,7 +949,7 @@ type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -941,11 +970,10 @@ type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
 
 type PlaylistEntryEntity implements GenericEntity, ContainerNode {
   id: ID!
-  slug: String
   deleted: DateTime
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -970,7 +998,7 @@ type PostEntity implements ContainerNode {
   id: ID!
   name: String!
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String!
@@ -1030,7 +1058,7 @@ type PublisherEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1115,7 +1143,7 @@ type RecordingEntity implements GenericEntity, GenericCreatableEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1142,7 +1170,7 @@ type RegionEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1197,7 +1225,7 @@ type SeasonEntity implements GenericEntity, CreatableNode {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1220,7 +1248,7 @@ type SegmentEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1243,7 +1271,7 @@ type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode 
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1279,7 +1307,7 @@ type SportEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1313,7 +1341,7 @@ type StationEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1334,7 +1362,7 @@ type StoryEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1356,7 +1384,7 @@ type StorySegmentEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1379,7 +1407,7 @@ type StorySegmentObjectEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1402,7 +1430,7 @@ type StorySegmentObjectItemEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String
@@ -1464,7 +1492,7 @@ type TicketTypeEntity implements GenericEntity {
   id: ID!
   name: String
   description: String
-  slug: String
+  slug: String!
   imageUrl: String
   headerImageUrl: String
   colorHex: String

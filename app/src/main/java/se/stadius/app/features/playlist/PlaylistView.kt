@@ -141,7 +141,7 @@ fun PlaylistView(
                             duration = 0,
                             type = node.type,
                             url = "",
-                            creators = mutableListOf(), //node.creators,
+                            creators = node.creators,
                             collection = node.collection,
                             playlist = null,
                             published = null,

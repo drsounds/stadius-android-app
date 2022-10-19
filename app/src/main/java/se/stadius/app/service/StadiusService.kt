@@ -48,5 +48,5 @@ abstract class SuspendStadiusService {
     abstract suspend fun getPlaylist(id: String): Playlist?
     abstract suspend fun getBook(id: String): Book?
     abstract suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book?
-    abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment?
+    abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : ConsumableCreativeSegment?
 }

@@ -63,11 +63,24 @@ fragment FullShowEntityFragment on ShowEntity {
     }
 }
 
+fragment GenericConsumableEntityFragment on GenericConsumableEntity {
+    ...GenericEntityFragment
+    belongsTo {
+        ...GenericEntityFragment
+    }
+    belongsToContext {
+        ...GenericEntityFragment
+    }
+}
+
 fragment EnclosureEntityFragment on EnclosureEntity {
     id,
     slug,
     url,
-    contentType
+    contentType,
+    consumable {
+        ...GenericConsumableEntityFragment
+    }
 }
 
 fragment BlockEntityFragment on BlockEntity {

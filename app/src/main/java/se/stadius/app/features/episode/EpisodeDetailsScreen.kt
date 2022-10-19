@@ -52,7 +52,7 @@ fun EpisodeDetailsScreen(
     }
     if (episode != null) {
         if (status == 200) {
-            if (episode != null && show != null) {
+            if (show != null) {
                 EpisodeDetailsView(
                     navController,
                     season = season,
@@ -82,8 +82,8 @@ fun EpisodeDetailsScreen(
                     onPlayButtonClicked = { e, pos ->
                         if (e.enclosures.count() > 0) {
                             val enclosure = e.enclosures[0]
-                            val enclosureUrl = enclosure!!.url!!
-                             val contentType = enclosure!!.contentType!!
+                            val enclosureUrl = enclosure.url!!
+                             val contentType = enclosure.contentType
 
                             when {
                                 contentType.startsWith("audio/") -> {

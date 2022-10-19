@@ -88,7 +88,7 @@ fun GenericView(
                             brush = Brush.verticalGradient(
                                 gradientColors,
                                 startY = 0f,
-                                endY = size.height * 0.21f
+                                endY = 2111f
                             ),
                         )
                     }

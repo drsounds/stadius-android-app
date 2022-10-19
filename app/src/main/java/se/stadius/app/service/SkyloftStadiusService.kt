@@ -102,6 +102,25 @@ fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragm
     return season
 }
 
+
+
+fun createConsumableFromFragment(consumableEntityFragment: GenericConsumableEntityFragment) : ConsumableCreativeNode {
+    val consumable = ConsumableCreativeNode()
+    consumable.id = consumableEntityFragment.genericEntityFragment!!.id
+    consumable.slug = consumableEntityFragment.genericEntityFragment!!.slug
+    consumable.name = consumableEntityFragment.genericEntityFragment!!.name!!
+    consumable.imageUrl = consumableEntityFragment.genericEntityFragment!!.imageUrl
+    if (consumable.belongsTo != null) {
+        consumable.belongsTo =
+            createEntityFromFragment(consumableEntityFragment.belongsTo!!.genericEntityFragment)
+    }
+    if (consumable.belongsToContext != null) {
+        consumable.belongsToContext =
+            createEntityFromFragment(consumableEntityFragment.belongsToContext!!.genericEntityFragment)
+    }
+    return consumable
+}
+
 fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment) : Enclosure {
     val enclosure = Enclosure()
     enclosure.id = enclosureEntityFragment.slug!!
@@ -109,14 +128,19 @@ fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment
     enclosure.name= ""
     enclosure.contentType = enclosureEntityFragment.contentType
     enclosure.url = enclosureEntityFragment.url
-    enclosure.consumable = null
+    if (enclosureEntityFragment.consumable != null) {
+        enclosure.consumable = createConsumableFromFragment(enclosureEntityFragment.consumable.genericConsumableEntityFragment)
+    } else {
+        enclosure.consumable = null
+    }
     enclosure.license = null
     enclosure.type = "enclosure"
     return enclosure
 }
+
 fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) :ConsumableCreativeSegment {
     val genericEntityFragment = segmentEntityFragment.genericEntityFragment
-    val segment = Segment<ConsumableCreativeSegment>()
+    val segment = ConsumableCreativeSegment()
     segment.name=genericEntityFragment.name!!
     segment.slug=genericEntityFragment.slug!!
     segment.position = segmentEntityFragment.position.toLong()
@@ -604,6 +628,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val searchResultEntity = apolloClient.query(SearchQuery(q)).execute().data!!
             return createSearchResultFromFragment(searchResultEntity.search!!.searchEntityFragment)
         } catch (e: Exception) {
+            e.printStackTrace()
             Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             null
         }

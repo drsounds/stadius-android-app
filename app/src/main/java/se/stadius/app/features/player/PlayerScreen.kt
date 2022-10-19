@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
-import se.stadius.app.miniPlayerViewModel
 import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import kotlin.time.ExperimentalTime
@@ -55,8 +54,6 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
                 if (colors != null) {
                     model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                     model.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
-                    miniPlayerViewModel.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
-                    miniPlayerViewModel.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
                 }
             },
             onCreateSegmentClicked = {

@@ -5,16 +5,16 @@ open class Episode : PlayableCreativeNode() {
     var transcript : Transcript? = null
     var season: Season?
         get() {
-            return belongsTo as Season?
+            return belongsToContext as Season?
         }
         set(value) {
             belongsToContext = value
         }
     var show: Show?
         get() {
-            return belongsToContext as Show?
+            return belongsTo as Show?
         }
         set(value) {
-            belongsToContext = value
+            belongsTo = value
         }
 }

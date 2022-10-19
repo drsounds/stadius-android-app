@@ -48,7 +48,6 @@ import se.stadius.app.features.login.LoginMode
 import se.stadius.app.features.login.LoginScreen
 import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
-import se.stadius.app.features.player.MiniPlayerViewModel
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistScreen
@@ -128,7 +127,6 @@ val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encod
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
 
-var miniPlayerViewModel : MiniPlayerViewModel = MiniPlayerViewModel()
 var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
 var bookDetailsViewModel = BookDetailsViewModel()
