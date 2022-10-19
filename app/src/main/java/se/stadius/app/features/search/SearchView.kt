@@ -3,11 +3,13 @@ package se.stadius.app.features.search
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,43 +87,26 @@ fun SearchView(
                     Row(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
+
                     ) {
-                        Text(
-                            stringResource(R.string.filter),
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 19.sp,
-                            color = Color(1f, 1f, 1f, 0.5f)
-                        )
-                        Spacer(modifier = Modifier.weight(1.0f))
-                        Box(
-                            modifier = Modifier.padding(13.dp)
+                        var nodeType = ""
+                        if (selectedIndex < types.count() && selectedIndex > -1) {
+                            nodeType = types[selectedIndex]
+                        }
+                        Text(nodeType, fontWeight = FontWeight.Bold)
+
+
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
                         ) {
-
-                            Button(
-                                onClick = {
-                                    expanded = true
-                                }
-                            ) {
-                                var nodeType = ""
-                                if (selectedIndex < types.count() && selectedIndex > -1) {
-                                    nodeType = types[selectedIndex]
-                                }
-                                Text(nodeType, fontWeight = FontWeight.Bold)
-
-
-                                DropdownMenu(
-                                    expanded = expanded,
-                                    onDismissRequest = { expanded = false }
-                                ) {
-                                    for (rowType in types) {
-                                        DropdownMenuItem(onClick = {
-                                            selectedIndex = types.indexOf(rowType)
-                                            onTypeChange(rowType)
-                                            expanded = false
-                                        }) {
-                                            Text(rowType.uppercase(Locale.getDefault()))
-                                        }
-                                    }
+                            for (rowType in types) {
+                                DropdownMenuItem(onClick = {
+                                    selectedIndex = types.indexOf(rowType)
+                                    onTypeChange(rowType)
+                                    expanded = false
+                                }) {
+                                    Text(rowType.uppercase(Locale.getDefault()))
                                 }
                             }
                         }
@@ -178,11 +163,6 @@ fun SearchView(
                         ItemRowShimmer(customShimmer = shimmer)
                     }
                 }
-                else -> {
-                    Box(modifier = Modifier.fillMaxSize(1f)) {
-                        Text("Error", modifier = Modifier.align(Alignment.Center))
-                    }
-                }
             }
         } else {
             Row(
@@ -190,7 +170,7 @@ fun SearchView(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    "Enter a query to start"
+                    "No results for"
                 )
             }
         }
