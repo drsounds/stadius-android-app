@@ -7,4 +7,5 @@ class SearchResult : BaseNode() {
   var books: MutableList<Book> = mutableListOf()
   var episodes: MutableList<Episode> = mutableListOf()
   var publishers: MutableList<Publisher> = mutableListOf()
+  var segments: MutableList<Segment> = mutableListOf()
 }

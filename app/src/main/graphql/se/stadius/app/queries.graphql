@@ -247,6 +247,9 @@ fragment SearchEntityFragment on SearchNode {
     publishers {
         ...PublisherEntityFragment
     }
+    segments {
+        ...SegmentEntityFragment
+    }
 }
 
 query GetHubById($id: String!) {

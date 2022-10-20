@@ -11,18 +11,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.Segment
-import se.stadius.app.models.Result
-import se.stadius.app.models.Favorite
-import se.stadius.app.repositories.ShowRepository
-import se.stadius.app.service.StadiusClient
 
 class SegmentDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
@@ -71,7 +63,7 @@ class SegmentDetailsViewModel : ViewModel() {
             }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val segmentResult = stadiusService.getSegment(id, false)
+                val segmentResult = stadiusService.getSegment(id)
                 if (segmentResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         segment.value = segmentResult

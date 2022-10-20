@@ -34,6 +34,14 @@ class SearchViewModel : ViewModel() {
                 if (result != null) {
                     val objects = mutableListOf<Node>()
                     val objectTypes = mutableListOf<String>()
+                    for (segment in result.segments) {
+                        if (!objectTypes.contains("segment")) {
+                            objectTypes.add("segment")
+                        }
+                        objects.add(
+                            segment
+                        )
+                    }
                     for (show in result.shows) {
                         if (!objectTypes.contains("show")) {
                             objectTypes.add("show")

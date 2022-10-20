@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
                     val path = strUri!!.split(":")
                     if (strUri.startsWith("stadius:episode")) {
                         startUri = "episode/${path[2]}"
-                    }  if (strUri.startsWith("stadius:segment")) {
+                    } else if (strUri.startsWith("stadius:segment")) {
                         startUri = "segment/${path[2]}"
                     } else if (strUri.startsWith("stadius:show")) {
                         startUri = "show/${path[2]}"

@@ -306,6 +306,10 @@ fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) :
     val searchResult = SearchResult()
     searchResult.q = searchEntityFragment.q!!
     searchResult.slug = searchEntityFragment.q
+    for (segmentEntity in searchEntityFragment.segments!!) {
+        val segment = createSegmentFromFragment(segmentEntity!!.segmentEntityFragment)
+        searchResult.segments.add(segment)
+    }
     for (showEntity in searchEntityFragment.shows!!) {
         val show = createShowFromFragment(showEntity!!.showEntityFragment)
         searchResult.shows.add(show)
