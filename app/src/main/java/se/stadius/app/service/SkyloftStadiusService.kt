@@ -83,12 +83,12 @@ fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) :
 fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragment) : Season {
     val seasonEntityFragment = fullSeasonEntityFragment.seasonEntityFragment
     val season = Season()
-    season.id=seasonEntityFragment.genericEntityFragment.slug!!
+    season.id=seasonEntityFragment.genericEntityFragment.slug
     season.slug = seasonEntityFragment.genericEntityFragment.slug
     season.name=seasonEntityFragment.genericEntityFragment.name!!
-    season.description = seasonEntityFragment.genericEntityFragment.description!!
+    season.description = seasonEntityFragment.genericEntityFragment.description
     season.imageUrl =  seasonEntityFragment.genericEntityFragment.imageUrl
-    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex!!
+    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
     season.url = ""
     season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.slug}"
     season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
@@ -398,9 +398,12 @@ fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
 
 fun createFavoriteFromFragment(favoriteEntityFragment: FavoriteEntityFragment) : Favorite {
     val favorite = Favorite()
-    favorite.id = favoriteEntityFragment.slug!!
+    favorite.id = favoriteEntityFragment.slug
     favorite.slug = favoriteEntityFragment.slug
-    favorite.node = createEntityFromFragment(favoriteEntityFragment.node!!.genericEntityFragment!!)
+    if (favoriteEntityFragment.node?.genericEntityFragment != null) {
+        favorite.node =
+            createEntityFromFragment(favoriteEntityFragment.node.genericEntityFragment!!)
+    }
     return favorite
 }
 
@@ -490,6 +493,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             createFullPlaylistFromFragment(playlistEntity.playlist!!.fullPlaylistEntityFragment)
         } catch (e : Exception) {
             e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             return null
         }
     }
@@ -499,6 +503,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val segmentEntity = apolloClient.query(GetSegmentByIdQuery(id)).execute().data!!
             createFullSegmentFromFragment(segmentEntity.segment!!.fullSegmentEntityFragment)
         } catch (e: Exception) {
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             e.printStackTrace()
             null
         }
@@ -509,6 +514,8 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val hubEntity = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
             createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
         } catch (e : Exception) {
+            e.printStackTrace()
+            //Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             return null
         }
     }
@@ -522,13 +529,29 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun toggleFollowNode(uri: String) : Follower? {
-        val followerEntity = apolloClient.mutation(ToggleFollowNodeMutation(uri)).execute().data!!.toggleFollowNode
-        return createFollowerFromEntityFragment(followerEntity!!.follower!!.followerEntityFragment)
+        return try {
+            val followerEntity = apolloClient.mutation(ToggleFollowNodeMutation(uri))
+                .execute().data!!.toggleFollowNode
+
+            createFollowerFromEntityFragment(followerEntity!!.follower!!.followerEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
+        }
     }
 
     override suspend fun toggleFavoriteNode(uri: String) : Favorite? {
-        val favoriteEntity = apolloClient.mutation(ToggleFavoriteNodeMutation(uri)).execute().data!!.toggleFavoriteNode
-        return createFavoriteFromFragment(favoriteEntity!!.favorite!!.favoriteEntityFragment)
+        return try {
+            val favoriteEntity = apolloClient.mutation(ToggleFavoriteNodeMutation(uri))
+                .execute().data!!.toggleFavoriteNode
+
+            createFavoriteFromFragment(favoriteEntity!!.favorite!!.favoriteEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
+        }
     }
 
     override suspend fun getMe(): User? {
@@ -541,11 +564,18 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     }
 
     override suspend fun getSeasonById(id: String): Season? {
-        val seasonEntity = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
-        if (seasonEntity != null) {
-            return createFullSeasonFromFragment(seasonEntity!!.fullSeasonEntityFragment)
+        return try {
+            val seasonEntity = apolloClient.query(GetSeasonByIdQuery(id)).execute().data!!.season
+
+            if (seasonEntity != null) {
+                createFullSeasonFromFragment(seasonEntity.fullSeasonEntityFragment)
+            }
+            null
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
         }
-        return null
     }
 
     override suspend fun getBook(id: String): Book? {
@@ -582,12 +612,19 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
 
     override suspend fun getEnclosure(id: String): Enclosure? {
-        val enclosureEntity = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
-        Log.v("enclosureId", id)
-        if (enclosureEntity.enclosure != null) {
-            return createEnclosureFromFragment(enclosureEntity.enclosure!!.enclosureEntityFragment)
-        } else {
-            return null
+        return try {
+            val enclosureEntity = apolloClient.query(GetEnclosureByIdQuery(id)).execute().data!!
+
+            Log.v("enclosureId", id)
+            if (enclosureEntity.enclosure != null) {
+                createEnclosureFromFragment(enclosureEntity.enclosure!!.enclosureEntityFragment)
+            } else {
+                null
+            }
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
         }
     }
 
@@ -611,6 +648,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentEntityFragment)
             segment
         } catch (e: Exception) {
+            e.printStackTrace()
             null
         }
     }

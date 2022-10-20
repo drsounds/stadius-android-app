@@ -1,5 +1,6 @@
 package se.stadius.app.ui.component
 
+import android.util.Log
 import android.widget.ProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +77,7 @@ fun ItemRow(
             .fillMaxWidth(1f)
             .clickable {
                 if (type != null && id != null) {
+                    Log.v("Item navigate", "$type/$id")
                     navController.navigate(
                         "$type/$id"
                     )

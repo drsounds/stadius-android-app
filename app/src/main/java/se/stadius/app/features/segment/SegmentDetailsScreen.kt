@@ -16,9 +16,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.ui.component.GenericViewShimmer
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 import kotlin.time.ExperimentalTime
@@ -46,6 +49,7 @@ fun SegmentDetailsScreen(
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
     }
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (segment != null) {
         if (status == 200) {
             SegmentDetailsView(
@@ -71,15 +75,16 @@ fun SegmentDetailsScreen(
                     }
                 },
                 onPlayButtonClicked = { e, pos ->
-                    if (e.enclosures.count() > 0) {
+                    if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
                         val enclosureUrl = enclosure.url!!
                         val contentType = enclosure.contentType
 
+
                         when {
                             contentType.startsWith("audio/") -> {
 
-                                playerViewModel.playTrack(e, pos, context)
+                                playerViewModel.playTrack(e, e.position, context)
                                 navController.navigate("player")
                             }
                             contentType.startsWith("video/") -> {
@@ -113,6 +118,7 @@ fun SegmentDetailsScreen(
         Box(modifier= Modifier.fillMaxSize(1f)) {
             Text("Error")
         }
-
+    } else {
+        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

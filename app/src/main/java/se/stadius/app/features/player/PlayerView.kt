@@ -78,11 +78,12 @@ fun PlayerView(
     var isShowingControls = remember { false }
     var isSeeking by mutableStateOf(false)
 
+    val segmentName = remember { mutableStateOf("") }
 
 
     GenericView(
         color = color,
-        imageUrl = null,
+        imageUrl = item.imageUrl,
         height = 300f,
         colorScheme = null
     ) {
@@ -92,7 +93,7 @@ fun PlayerView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            if (segments.isEmpty()) {
+            /*if (segments.isEmpty()) {
                 Box(
                     modifier = Modifier.padding(13.dp)
                 ) {
@@ -126,7 +127,7 @@ fun PlayerView(
                         )
                     }
                 }
-            }
+            }*/
             Row(
                 horizontalArrangement = Arrangement.Center,
                 modifier=Modifier.padding(horizontal=13.dp).clickable {
@@ -204,11 +205,35 @@ fun PlayerView(
                     }
                 }
             }
+
             var pos : Float = 0.0f
             if (duration > 0 && position > 0) {
                 pos = position.toFloat()
                 if (isSeeking) {
                     pos = seekPosition.toFloat()
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
+            ) {
+                TextField(
+                    value = segmentName.value,
+                    onValueChange = { value: String ->
+                        segmentName.value = value
+                    },
+                    placeholder = { Text(stringResource(R.string.segment_name)) },
+                    modifier = Modifier.fillMaxWidth(0.8f)
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
+            ) {
+                Button(onClick = {
+                    onCreateSegmentClicked(pos.toLong(), 1, segmentName.value)
+                }) {
+                    Text(stringResource(R.string.create_segment))
                 }
             }
             if (pos > 0) {

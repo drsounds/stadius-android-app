@@ -1,5 +1,6 @@
 package se.stadius.app.features.library
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,9 +33,10 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
             favorites = objects!!,
             status = status,
             onFavoriteClicked = { favorite ->
+                Log.v("NAVURI", favorite.node!!.uri!!)
                 navigateStadiusUri(
                     navController = navController,
-                    uri = favorite.node!!.uri!!,
+                    uri = "skyloft:${favorite.node!!.type}:${favorite.node!!.slug}",
                     context = context
                 )
             },

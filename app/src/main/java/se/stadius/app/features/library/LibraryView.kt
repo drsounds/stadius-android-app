@@ -55,25 +55,26 @@ fun LibraryView(
             modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
         ) {
             for (item in favorites) {
+                if (item.node != null) {
+                    ItemRow(
+                        navController = navController,
+                        name = item.node!!.name,
+                        description = "${item.node!!.description} ${item.node!!.uri}",
+                        uri = "skyloft:episode:${item.node!!.slug!!}",
+                        imageUrl = item.node!!.imageUrl,
+                        position = 0,
+                        duration = 0,
+                        url = "",
+                        type = item.node!!.type,
+                        collection = null,
+                        creators = mutableListOf(),
+                        playlist = null,
 
-                ItemRow(
-                    navController = navController,
-                    name = item.node!!.name,
-                    description = item.node!!.description,
-                    uri = item.node!!.uri!!,
-                    imageUrl = item.node!!.imageUrl,
-                    position = 0,
-                    duration = 0,
-                    url = "",
-                    type = item.node!!.type,
-                    collection = null,
-                    creators = mutableListOf(),
-                    playlist = null,
-
-                    published = null,
-                    id = item.node!!.slug!!,
-                    showUrl = ""
-                )
+                        published = null,
+                        id = item.node!!.slug!!,
+                        showUrl = ""
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(100.dp))
         }

@@ -17,10 +17,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.ui.ShowDetailsView
+import se.stadius.app.ui.component.GenericViewShimmer
 import java.util.*
 
 @DelicateCoroutinesApi
@@ -38,6 +41,7 @@ fun ShowDetailsScreen(
     val isSaved by model.isSaved.observeAsState(false)
     val season by model.season.observeAsState()
     val context = LocalContext.current
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
@@ -112,8 +116,6 @@ fun ShowDetailsScreen(
             }
         }
     } else {
-        Box(modifier= Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
+        GenericViewShimmer(customsShimmer = shimmer)
     }
 }
