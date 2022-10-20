@@ -96,6 +96,13 @@ fragment BlockItemEntityFragment on BlockItemEntity {
     uri
 }
 
+fragment FullSegmentEntityFragment on SegmentEntity {
+    ...SegmentEntityFragment,
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
 fragment HubEntityFragment on HubEntity {
     ...GenericEntityFragment,
     type
@@ -156,6 +163,12 @@ fragment FullBookEntityFragment on BookEntity {
     ...BookEntityFragment,
     enclosure {
         ...EnclosureEntityFragment
+    }
+}
+
+query getSegmentById($id: String!) {
+    segment(id: $id) {
+        ...FullSegmentEntityFragment
     }
 }
 

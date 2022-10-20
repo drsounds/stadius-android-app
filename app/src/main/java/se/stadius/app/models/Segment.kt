@@ -1,8 +1,8 @@
 package se.stadius.app.models
 
-open class Segment<T : ConsumableCreativeNode> : PlayableCreativeNode() {
-    var _creative : T? = null
-    var creative : T?
+open class Segment : PlayableCreativeNode() {
+    var _creative : CreativeNode? = null
+    var creative : CreativeNode?
         get() {
             return _creative
         }

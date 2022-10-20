@@ -138,9 +138,9 @@ fun createEnclosureFromFragment(enclosureEntityFragment: EnclosureEntityFragment
     return enclosure
 }
 
-fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment) :ConsumableCreativeSegment {
+fun createSegmentFromFragment(segmentEntityFragment: SegmentEntityFragment): Segment {
     val genericEntityFragment = segmentEntityFragment.genericEntityFragment
-    val segment = ConsumableCreativeSegment()
+    val segment = Segment()
     segment.name=genericEntityFragment.name!!
     segment.slug=genericEntityFragment.slug!!
     segment.position = segmentEntityFragment.position.toLong()
@@ -409,6 +409,15 @@ fun createUserFromFragment(userEntityFragment: UserEntityFragment) : User {
     )
 }
 
+fun createFullSegmentFromFragment(fullSegmentEntityFragment: FullSegmentEntityFragment) : Segment {
+    val segment = createSegmentFromFragment(fullSegmentEntityFragment.segmentEntityFragment)
+    if (fullSegmentEntityFragment.enclosure != null) {
+        segment.enclosure =
+            createEnclosureFromFragment(fullSegmentEntityFragment.enclosure!!.enclosureEntityFragment)
+    }
+    return segment
+}
+
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
     playlistEntry.id = playlistEntryEntityFragment.slug!!
@@ -476,10 +485,20 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             val playlistEntity = apolloClient.query(GetPlaylistByIdQuery(id)).execute().data!!
             createFullPlaylistFromFragment(playlistEntity.playlist!!.fullPlaylistEntityFragment)
         } catch (e : Exception) {
+            e.printStackTrace()
             return null
         }
     }
 
+    override suspend fun getSegment(id: String): Segment? {
+        return try {
+            val segmentEntity = apolloClient.query(GetSegmentByIdQuery(id)).execute().data!!
+            createFullSegmentFromFragment(segmentEntity.segment!!.fullSegmentEntityFragment)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 
     override suspend fun getHub(id: String): Hub? {
         return try {
@@ -582,7 +601,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : ConsumableCreativeSegment? {
+    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment? {
         return try {
             val createSegmentResult = apolloClient.mutation(CreateSegmentMutation(episodeId, pos.toInt(), duration.toInt(), name)).execute().data!!
             val segment = createSegmentFromFragment(createSegmentResult.createSegment!!.segment!!.segmentEntityFragment)

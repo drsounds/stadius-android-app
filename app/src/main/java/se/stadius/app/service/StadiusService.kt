@@ -42,11 +42,12 @@ abstract class SuspendStadiusService {
     abstract suspend fun getPublisherById(id: String) : Publisher?
     abstract suspend fun getEnclosure(id: String) : Enclosure?
     abstract suspend fun toggleFollowNode(uri: String) : Follower?
+    abstract suspend fun getSegment(id: String): Segment?
     abstract suspend fun toggleFavoriteNode(uri: String) : Favorite?
     abstract suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>?
     abstract suspend fun getFollowingShows(q: String): MutableList<Follower>?
     abstract suspend fun getPlaylist(id: String): Playlist?
     abstract suspend fun getBook(id: String): Book?
     abstract suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book?
-    abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : ConsumableCreativeSegment?
+    abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment?
 }

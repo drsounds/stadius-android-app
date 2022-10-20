@@ -53,6 +53,8 @@ import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistScreen
 import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
+import se.stadius.app.features.segment.SegmentDetailsScreen
+import se.stadius.app.features.segment.SegmentDetailsViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
@@ -85,6 +87,8 @@ class MainActivity : ComponentActivity() {
                     val path = strUri!!.split(":")
                     if (strUri.startsWith("stadius:episode")) {
                         startUri = "episode/${path[2]}"
+                    }  if (strUri.startsWith("stadius:segment")) {
+                        startUri = "segment/${path[2]}"
                     } else if (strUri.startsWith("stadius:show")) {
                         startUri = "show/${path[2]}"
                     }
@@ -138,6 +142,7 @@ var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
 val playerViewModel = PlayerViewModel()
+val segmentDetailsViewModel = SegmentDetailsViewModel()
 
 @ExperimentalCoilApi
 @OptIn(ExperimentalComposeUiApi::class)
@@ -321,6 +326,7 @@ fun StadiusApp(
                     playerViewModel = playerViewModel
                 )
             }
+
             composable(
                 "episode/{id}",
                 arguments = listOf(
@@ -342,6 +348,30 @@ fun StadiusApp(
                 EpisodeDetailsScreen(
                     navController = navController,
                     model = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "segment/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = ""
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    segmentDetailsViewModel.loadSegmentById(id, false, context)
+                }
+                SegmentDetailsScreen(
+                    navController = navController,
+                    model = segmentDetailsViewModel,
                     playerViewModel = playerViewModel
                 )
             }
