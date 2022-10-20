@@ -129,7 +129,7 @@ fun SearchView(
                         var subNodes = nodes
 
                         if (subNodes.count() > 28) {
-                            subNodes = subNodes.subList(0, 28)
+                           // subNodes = subNodes.subList(0, 28)
                         }
                         for (node in subNodes) {
                             ItemRow(
