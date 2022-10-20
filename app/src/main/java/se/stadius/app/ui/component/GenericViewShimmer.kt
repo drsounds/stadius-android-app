@@ -15,13 +15,68 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         modifier = Modifier.shimmer(customShimmer = customsShimmer)
     ) {
         Box(
-            modifier= Modifier.background(Color.Gray).fillMaxWidth(1f).height(300.dp).shimmer()
+            modifier=Modifier.height(80.dp)
         )
         Box(
-            modifier= Modifier.padding(100.dp).fillMaxWidth(1f)
+            modifier= Modifier
+                .background(Color.Gray)
+                .fillMaxWidth(1f)
+                .aspectRatio(16f / 9f)
+                .shimmer()
+        )
+        Box(
+            modifier= Modifier
+                .padding(10.dp)
+                .fillMaxWidth(1f)
         ) {
             Box(
-                modifier = Modifier.background(Color.Gray).fillMaxWidth(1f).height(300.dp).shimmer()
+                modifier = Modifier
+                    .background(Color.Gray)
+                    .fillMaxWidth(1f)
+                    .height(30.dp)
+                    .shimmer()
+            ) {
+
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+        Box(
+            modifier= Modifier.fillMaxWidth(1f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color.Gray)
+                    .fillMaxWidth(0.3f)
+                    .height(40.dp)
+                    .shimmer()
+            ) {
+
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier= Modifier.fillMaxWidth(1f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color.Gray)
+                    .fillMaxWidth(0.8f)
+                    .height(150.dp)
+                    .shimmer()
+            ) {
+
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier= Modifier.fillMaxWidth(1f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color.Gray)
+                    .fillMaxWidth(0.7f)
+                    .height(50.dp)
+                    .shimmer()
             ) {
 
             }

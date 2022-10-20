@@ -132,13 +132,18 @@ class EpisodeDetailsViewModel : ViewModel() {
                         episode.value = episodeResult
                         isSaved.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
+                        if (show.value == null) {
+                            throw Exception("Show is invalid")
+                        }
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         season.value = episode.value!!.season
                         loadSeasonById(season.value!!.slug!!, context)
+                        status.value = 200
                     }
                 } else {
-                    Toast.makeText(context, "Couldnt load episode", Toast.LENGTH_LONG).show()
+                    status.value = 500
+                    Toast.makeText(context, "Couldn't load episode", Toast.LENGTH_LONG).show()
                 }
             }
         }
