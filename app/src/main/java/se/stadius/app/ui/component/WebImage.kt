@@ -22,7 +22,7 @@ import se.stadius.app.utils.PaletteViewModel
 @ExperimentalCoilApi
 @Composable
 fun WebImage(
-    url: String,
+    url: String?,
     modifier: Modifier = Modifier,
     onVibrantPaletteReceived: (Palette?) -> Unit = {},
     scrollY: Float = 0f,
@@ -30,12 +30,16 @@ fun WebImage(
     contentScale : ContentScale = ContentScale.Crop
 ) {
     val context = LocalContext.current
-
+    var imageUrl = url
+    if (url == null) {
+        imageUrl = "https://picsum.photos/id/870/200/300?grayscale&blur=2"
+    }
     val imageRequest = ImageRequest.Builder(context)
-        .data(url)
+        .data(imageUrl)
         .allowHardware(false)
         .build()
     val painter = rememberImagePainter(imageRequest)
+
     Image(
         painter = painter,
         contentDescription = null,
@@ -54,7 +58,7 @@ fun WebImage(
             color = Color(colors.getDarkMutedColor(color.toArgb()))
             //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
             onVibrantPaletteReceived(colors)
-            paletteViewModel.put(url, colors)
+            paletteViewModel.put(imageUrl!!, colors)
         }
     }
 }

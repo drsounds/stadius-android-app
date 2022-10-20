@@ -18,7 +18,7 @@ import se.stadius.app.models.SegmentObject
 fun SegmentView(
     modifier: Modifier = Modifier,
     navController: NavController,
-    segment: ConsumableCreativeSegment,
+    segment: Segment,
     theme: String = "dark",
     colorHex: String = "#ffffff",
     isCurrent: Boolean,

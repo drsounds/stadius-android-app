@@ -56,125 +56,121 @@ fun EpisodeDetailsView(
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                //AnimatedComponent(0) {
-                    PrimaryButton(
-                        label = stringResource(R.string.play),
-                        onClick = {
-                            onPlayButtonClicked(episode, 0)
-                        },
-
-                        modifier = Modifier.fillMaxWidth(1f)
-                    )
-                //}
-            }
-
-            if (show.name != null) {
-                //AnimatedComponent(0) {
-                    Text(
-                        show.name!!,
-                        modifier = Modifier
-                            .padding(13.dp)
-                            .clickable {
-                                navigateStadiusUri(
-                                    navController,
-                                    show.uri!!,
-                                    context
-                                )
-                            },
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                //}
-            }
-
-            if (episode.name != null) {
-                //AnimatedComponent(0) {
-                    Row {
-                        Text(
-                            episode.name!!,
-                            modifier = Modifier.padding(13.dp),
-                            fontSize = 18.sp
-                        )
-                    }
-                //}
-            }
-
-
-            if (episode.description != null) {
-                //AnimatedComponent(0) {
-                    HtmlText(html = episode.description!!,
-                        color = Color(1f, 1f, 1f, 0.8f),
-                        modifier = Modifier.padding(13.dp)
-                    )
-                //}
-            }
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                //AnimatedComponent(0) {
-                    FavoriteButton(
-                        uri = "stadius:episode:${episode.slug}",
-                        defaultIsFavorite = episode.isFavorite
-                    )
-                //}
-            }
+        Column(
+            modifier = Modifier.padding(13.dp)
+        ) {
             //AnimatedComponent(0) {
-                Row(modifier = Modifier.padding(13.dp)) {
-                    Column {
-                        Text(
-                            stringResource(R.string.published),
-                            modifier = Modifier.padding(0.dp),
-                            color = Color(1f, 1f, 1f, 0.4f)
-                        )
-                        DateDisplay(date = episode.published)
-                    }
+                PrimaryButton(
+                    label = stringResource(R.string.play),
+                    onClick = {
+                        onPlayButtonClicked(episode, 0)
+                    },
+
+                    modifier = Modifier.fillMaxWidth(1f)
+                )
+            //}
+        }
+
+            //AnimatedComponent(0) {
+                Text(
+                    show.name,
+                    modifier = Modifier
+                        .padding(13.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                show.uri!!,
+                                context
+                            )
+                        },
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            //}
+
+            //AnimatedComponent(0) {
+                Row {
+                    Text(
+                        episode.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 18.sp
+                    )
                 }
             //}
-            val segments = episode.segments
-            if (segments != null && segments.count() > 0) {
-                Divider()
-                Text("Segments", modifier=Modifier.padding(13.dp))
-                for(segment in segments) {
-                    var foreColor = Color.White
-                    if (position >= segment.position && position <= segment.position + segment.duration) {
-                        foreColor = Color.Green
 
 
-                    }
-                    var currentPosition = position - segment.position
-                    SegmentRow(
-                        navController = navController,
-                        name = segment.name,
-                        imageUrl = segment.imageUrl,
-                        color = foreColor,
-                        description = segment.description,
-                        position = segment.position,
-                        currentPosition = currentPosition,
-                        duration = segment.duration,
-                        id = segment.slug,
-                        onClick = {
-                                position ->
-
-                        }
+        if (episode.description != null) {
+            //AnimatedComponent(0) {
+                HtmlText(html = episode.description!!,
+                    color = Color(1f, 1f, 1f, 0.8f),
+                    modifier = Modifier.padding(13.dp)
+                )
+            //}
+        }
+        Column(
+            modifier = Modifier.padding(13.dp)
+        ) {
+            //AnimatedComponent(0) {
+                FavoriteButton(
+                    uri = "stadius:episode:${episode.slug}",
+                    defaultIsFavorite = episode.isFavorite
+                )
+            //}
+        }
+        //AnimatedComponent(0) {
+            Row(modifier = Modifier.padding(13.dp)) {
+                Column {
+                    Text(
+                        stringResource(R.string.published),
+                        modifier = Modifier.padding(0.dp),
+                        color = Color(1f, 1f, 1f, 0.4f)
                     )
+                    DateDisplay(date = episode.published)
                 }
             }
+        //}
+        val segments = episode.segments
+        if (segments != null && segments.count() > 0) {
+            Divider()
+            Text("Segments", modifier=Modifier.padding(13.dp))
+            for(segment in segments) {
+                var foreColor = Color.White
+                if (position >= segment.position && position <= segment.position + segment.duration) {
+                    foreColor = Color.Green
 
-            if (season != null) {
-                SeasonListView(
-                    navController,
-                    url = show.url!!,
-                    seasons = show.seasons,
-                    episodes = season.episodes,
-                    selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = { sId ->
-                        onSeasonIdSelected(sId)
+
+                }
+                var currentPosition = position - segment.position
+                SegmentRow(
+                    navController = navController,
+                    name = segment.name,
+                    imageUrl = segment.imageUrl,
+                    color = foreColor,
+                    description = segment.description,
+                    position = segment.position,
+                    currentPosition = currentPosition,
+                    duration = segment.duration,
+                    id = segment.slug,
+                    onClick = {
+                            position ->
+
                     }
                 )
             }
-            Spacer(modifier = Modifier.height(100.dp))
+        }
+
+        if (season != null) {
+            SeasonListView(
+                navController,
+                url = show.url!!,
+                seasons = show.seasons,
+                episodes = season.episodes,
+                selectedSeasonId = selectedSeasonId,
+                onSeasonChange = { sId ->
+                    onSeasonIdSelected(sId)
+                }
+            )
+        }
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }

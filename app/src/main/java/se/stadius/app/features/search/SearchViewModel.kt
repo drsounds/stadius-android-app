@@ -35,8 +35,8 @@ class SearchViewModel : ViewModel() {
                     val objects = mutableListOf<Node>()
                     val objectTypes = mutableListOf<String>()
                     var segments = result.segments
-                    if (segments.count() > 5) {
-                        segments = segments.subList(0, 5)
+                    if (segments.count() > 10) {
+                        segments = segments.subList(0, 10)
                     }
                     for (segment in segments) {
                         if (!objectTypes.contains("segment")) {
@@ -47,8 +47,8 @@ class SearchViewModel : ViewModel() {
                         )
                     }
                     var shows = result.shows
-                    if (shows.count() > 3) {
-                        shows = shows.subList(0, 3)
+                    if (shows.count() > 10) {
+                        shows = shows.subList(0, 10)
                     }
                     for (show in shows) {
                         if (!objectTypes.contains("show")) {
@@ -59,8 +59,8 @@ class SearchViewModel : ViewModel() {
                         )
                     }
                     var episodes = result.episodes
-                    if (episodes.count() > 3) {
-                        episodes = episodes.subList(0, 3)
+                    if (episodes.count() > 10) {
+                        episodes = episodes.subList(0, 10)
                     }
                     for (episode in episodes) {
                         if (!objectTypes.contains("episode")) {
@@ -71,8 +71,8 @@ class SearchViewModel : ViewModel() {
                         )
                     }
                     var books = result.books
-                    if (books.count() > 3) {
-                        books = books.subList(0, 3)
+                    if (books.count() > 10) {
+                        books = books.subList(0, 10)
                     }
                     for (book in books) {
                         if (!objectTypes.contains("book")) {

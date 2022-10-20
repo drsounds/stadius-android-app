@@ -105,52 +105,40 @@ fun GenericView(
 
                     }
                 }
-                if (imageUrl != null) {
-                    WebImage(
-                        url=imageUrl,
-                        modifier = Modifier
-                            .background(Color.Transparent)
-                            .aspectRatio(16f/9f)
-                            .onGloballyPositioned { coordinates ->
-                                imageSize = coordinates.size.toSize()
-                            }
-                            .graphicsLayer { alpha = 0.99f }
-                            .drawWithContent {
-                                val colors = listOf(
-                                    Color.Black,
-                                    Color.Transparent
-                                )
-                                drawContent()
-                                drawRect(
-                                    brush = Brush.verticalGradient(
-                                        colors,
-                                        startY = 0f,
-                                        endY = imageSize.height * 1.0f
-                                    ),
-                                    blendMode = BlendMode.DstIn
-                                )
-                            }
-                        ,
-                        onVibrantPaletteReceived = {
-                                colors ->
-                            if (colors != null) {
-                                endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(alpha=0.5f)
-                            }
-                            onVibrantColorPaletteGenerated(colors)
+                WebImage(
+                    url=imageUrl,
+                    modifier = Modifier
+                        .background(Color.Transparent)
+                        .aspectRatio(16f/9f)
+                        .fillMaxWidth(1f)
+                        .onGloballyPositioned { coordinates ->
+                            imageSize = coordinates.size.toSize()
                         }
-                    )
-
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize(1f)
-                            .background(
-                                color
+                        .graphicsLayer { alpha = 0.99f }
+                        .drawWithContent {
+                            val colors = listOf(
+                                Color.Black,
+                                Color.Transparent
                             )
-                    ) {
-
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colors,
+                                    startY = 0f,
+                                    endY = imageSize.height * 1.0f
+                                ),
+                                blendMode = BlendMode.DstIn
+                            )
+                        }
+                    ,
+                    onVibrantPaletteReceived = {
+                            colors ->
+                        if (colors != null) {
+                            endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(alpha=0.5f)
+                        }
+                        onVibrantColorPaletteGenerated(colors)
                     }
-                }
+                )
                 content()
                 Spacer(modifier=Modifier.height(100.dp))
             }

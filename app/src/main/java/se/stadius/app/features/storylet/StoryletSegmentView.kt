@@ -17,7 +17,7 @@ import se.stadius.app.models.StoryletSegment
 @Composable
 fun StoryletSegmentView(
     navController: NavController,
-    segment: ConsumableCreativeSegment,
+    segment: Segment,
     isCurrent: Boolean,
     onSegmentFinished: () -> Unit
 ) {

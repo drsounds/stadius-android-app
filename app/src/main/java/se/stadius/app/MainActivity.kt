@@ -364,7 +364,7 @@ fun StadiusApp(
 
                 val id = navBackStackEntry.arguments?.getString("id")!!
 
-                Log.i("T", url)
+                Log.i("T", id)
                 Log.i("T", id)
                 LaunchedEffect(url) {
                     segmentDetailsViewModel.loadSegmentById(id, false, context)

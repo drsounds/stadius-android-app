@@ -67,10 +67,11 @@ class SegmentDetailsViewModel : ViewModel() {
                 if (segmentResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         segment.value = segmentResult
+                        status.value = 200
                         //position.value = sharedPref.getLong(segment.value!!.uri + ":position", 0)
                     }
                 } else {
-                    Toast.makeText(context, "Couldnt load segment", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Couldn't load segment", Toast.LENGTH_LONG).show()
                 }
             }
         }

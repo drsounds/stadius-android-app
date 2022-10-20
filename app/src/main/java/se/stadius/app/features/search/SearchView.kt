@@ -121,17 +121,14 @@ fun SearchView(
                             )
                         }
                     }
-                    Column(
-                        modifier = Modifier
-                            .verticalScroll(verticalScrollState)
-                            .fillMaxHeight(1f)
-                    ) {
-                        var subNodes = nodes
+                    var subNodes = nodes
 
-                        if (subNodes.count() > 28) {
-                           // subNodes = subNodes.subList(0, 28)
-                        }
-                        for (node in subNodes) {
+                    if (subNodes.count() > 28) {
+                       // subNodes = subNodes.subList(0, 28)
+                    }
+                    LazyColumn {
+                        items(subNodes) {
+                            node ->
                             ItemRow(
                                 navController = navController,
                                 name = node.name,
@@ -151,8 +148,8 @@ fun SearchView(
                                 isExpanded = true
                             )
                         }
-                        Spacer(modifier = Modifier.height(100.dp))
                     }
+                    Spacer(modifier = Modifier.height(100.dp))
                 }
                 100 -> {
                     Column {

@@ -68,7 +68,6 @@ fun SegmentDetailsView(
                 modifier = Modifier.fillMaxWidth(1f)
             )
             //}
-        }
         if (segment.creative != null) {
                 //AnimatedComponent(0) {
                 Text(
@@ -129,5 +128,5 @@ fun SegmentDetailsView(
             }
         }
         //}
-        Spacer(modifier = Modifier.height(100.dp))
     }
+}

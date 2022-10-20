@@ -1,9 +1,9 @@
 package se.stadius.app.models
 
-class EpisodeSegment : Segment<Episode>() {
+class EpisodeSegment : Segment() {
     var episode : Episode?
         get(){
-            return this.creative
+            return this.creative as Episode?
         }
         set(value) {
             this.creative = value

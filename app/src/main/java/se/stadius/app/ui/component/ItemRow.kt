@@ -90,15 +90,10 @@ fun ItemRow(
             Column(
                 modifier=Modifier.width(56.dp)
             ) {
-                if (imageUrl != null) {
                     WebImage(imageUrl, modifier = Modifier
                         .fillMaxWidth(1f)
                         .aspectRatio(1f / 1f))
-                } else {
-                    Box(modifier = Modifier
-                        .width(50.dp)
-                        .aspectRatio(1f / 1f))
-                }
+
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
