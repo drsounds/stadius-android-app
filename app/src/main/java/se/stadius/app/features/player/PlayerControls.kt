@@ -44,7 +44,7 @@ fun PlayerControls(
     position: Long,
     duration: Long,
     onSeeked: (Long) -> Unit,
-    segments: List<ConsumableCreativeSegment>,
+    segments: List<Segment>,
     onCreateSegmentClicked:(Long, Long, String) -> Unit,
     onSkipBack15: () -> Unit,
     onSkipForward15: () -> Unit,
@@ -111,7 +111,7 @@ fun PlayerControls(
             overflow = TextOverflow.Ellipsis
         )
     }
-    if (segments != null && segments.count() > 0) {
+    if (segments.isNotEmpty()) {
         Text(
             "Segments",
             fontWeight = FontWeight.Bold,
