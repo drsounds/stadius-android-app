@@ -34,7 +34,11 @@ class SearchViewModel : ViewModel() {
                 if (result != null) {
                     val objects = mutableListOf<Node>()
                     val objectTypes = mutableListOf<String>()
-                    for (segment in result.segments) {
+                    var segments = result.segments
+                    if (segments.count() > 5) {
+                        segments = segments.subList(0, 5)
+                    }
+                    for (segment in segments) {
                         if (!objectTypes.contains("segment")) {
                             objectTypes.add("segment")
                         }
@@ -42,7 +46,11 @@ class SearchViewModel : ViewModel() {
                             segment
                         )
                     }
-                    for (show in result.shows) {
+                    var shows = result.shows
+                    if (shows.count() > 3) {
+                        shows = shows.subList(0, 3)
+                    }
+                    for (show in shows) {
                         if (!objectTypes.contains("show")) {
                             objectTypes.add("show")
                         }
@@ -50,7 +58,11 @@ class SearchViewModel : ViewModel() {
                             show
                         )
                     }
-                    for (episode in result.episodes) {
+                    var episodes = result.episodes
+                    if (episodes.count() > 3) {
+                        episodes = episodes.subList(0, 3)
+                    }
+                    for (episode in episodes) {
                         if (!objectTypes.contains("episode")) {
                             objectTypes.add("episode")
                         }
@@ -58,7 +70,11 @@ class SearchViewModel : ViewModel() {
                             episode
                         )
                     }
-                    for (book in result.books) {
+                    var books = result.books
+                    if (books.count() > 3) {
+                        books = books.subList(0, 3)
+                    }
+                    for (book in books) {
                         if (!objectTypes.contains("book")) {
                             objectTypes.add("book")
                         }
