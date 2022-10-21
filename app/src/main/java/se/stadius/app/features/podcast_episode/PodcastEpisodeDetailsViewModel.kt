@@ -37,7 +37,7 @@ class PodcastEpisodeDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun saveEpisode(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 episode.value!!.isSaved = !episode.value!!.isSaved
                 Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()

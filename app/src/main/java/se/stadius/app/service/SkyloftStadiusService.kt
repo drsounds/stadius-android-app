@@ -23,6 +23,7 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     show.slug = showEntityFragment.genericEntityFragment.slug
     show.name=showEntityFragment.genericEntityFragment.name!!
     show.type = "show"
+    show.isFollowing = showEntityFragment.isFollowing!!
     show.description = showEntityFragment.genericEntityFragment.description
     show.imageUrl =  showEntityFragment.genericEntityFragment.imageUrl
     show.colorHex = showEntityFragment.genericEntityFragment.colorHex
@@ -176,6 +177,7 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
     episode.colorHex =genericEntityFragment.colorHex
     episode.uri = "skyloft:episode:${genericEntityFragment.slug}"
     episode.type = "episode"
+    episode.isFavorite = episodeEntityFragment.isFavorite!!
     episode.season = createSeasonFromFragment(
         episodeEntityFragment.season!!.seasonEntityFragment
     )
@@ -723,10 +725,6 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             e.printStackTrace()
             null
         }
-    }
-
-    override suspend fun toggleCreateFavorite(uri: String): Favorite? {
-        TODO("Not yet implemented")
     }
 
     override suspend fun getPublisherById(id: String): Publisher? {

@@ -141,6 +141,7 @@ class ShowDetailsViewModel : ViewModel() {
                         status.value = 200
 
                         if (show.value != null) {
+                            isFollowing.value = show.value!!.isFollowing
                             selectedSeasonId.value = ""
                             if (show.value!!.seasons.count() > 0) {
                                 val seasonSlug = show.value!!.seasons[0].slug

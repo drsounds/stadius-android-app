@@ -42,9 +42,9 @@ class SearchViewModel : ViewModel() {
                         if (!objectTypes.contains("segment")) {
                             objectTypes.add("segment")
                         }
-                        objects.add(
+                        /*objects.add(
                             segment
-                        )
+                        )*/
                     }
                     var shows = result.shows
                     if (shows.count() > 10) {

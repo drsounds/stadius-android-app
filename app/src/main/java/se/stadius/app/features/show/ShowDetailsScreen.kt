@@ -20,7 +20,6 @@ import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
-import se.stadius.app.ui.ShowDetailsView
 import se.stadius.app.ui.component.GenericViewShimmer
 import java.util.*
 

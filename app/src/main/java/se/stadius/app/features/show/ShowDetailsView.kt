@@ -1,6 +1,6 @@
-package se.stadius.app.ui
+package se.stadius.app.features.show
 
-import ShareButton
+import se.stadius.app.ui.component.ShareButton
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -115,22 +115,23 @@ fun ShowDetailsView(
             //}
 
             //AnimatedComponent(0) {
-                if (show.slug != null) {
-                    Row(
-                        modifier = Modifier.padding(13.dp)
-                    ) {
-                        FollowButton(
-                            isFollowing = isFollowing,
-                            onClick = onFollowButtonClick
-                        )
+            if (show.slug != null) {
+                Row(
+                    modifier = Modifier.padding(13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FollowButton(
+                        isFollowing = isFollowing,
+                        onClick = onFollowButtonClick
+                    )
 
-                        Row {
-                            ShareButton(
-                                onClick = onShareClicked
-                            )
-                        }
+                    Row {
+                        ShareButton(
+                            onClick = onShareClicked
+                        )
                     }
                 }
+            }
             //}
             //AnimatedComponent(0) {
             var episodes : List<Episode> = mutableListOf()

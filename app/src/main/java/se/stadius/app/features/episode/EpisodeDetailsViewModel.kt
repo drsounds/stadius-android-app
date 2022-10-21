@@ -37,7 +37,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -147,6 +147,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                         episode.value = episodeResult
                         isFavorite.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
+                        isFavorite.value = episode.value!!.isFavorite
                         if (show.value == null) {
                             throw Exception("Show is invalid")
                         }

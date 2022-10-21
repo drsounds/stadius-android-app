@@ -39,7 +39,7 @@ fun SecondaryButton(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(Color.Gray).clickable {
+        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(Color.DarkGray).clickable {
             if (!disabled) {
                 onClick()
             }

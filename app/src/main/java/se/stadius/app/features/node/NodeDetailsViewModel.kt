@@ -45,7 +45,7 @@ open class NodeDetailsViewModel<T : Node> : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(node.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(node.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {

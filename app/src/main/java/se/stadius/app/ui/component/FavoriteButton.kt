@@ -13,18 +13,13 @@ fun FavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit
 ) {
-    Button(
-        onClick=onClick,
-        modifier = modifier
-    ) {
-        if (isFavorite) {
-            Text(
-                stringResource(id = R.string.saved)
-            )
-        } else {
-            Text(
-                stringResource(id = R.string.save)
-            )
-        }
+    var label = stringResource(id = R.string.save)
+    if (isFavorite) {
+        label = stringResource(id = R.string.saved)
     }
+    SecondaryButton(
+        label = label,
+        onClick=onClick,
+        modifier = modifier,
+    )
 }

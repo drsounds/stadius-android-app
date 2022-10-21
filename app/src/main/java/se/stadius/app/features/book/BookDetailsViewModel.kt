@@ -31,7 +31,7 @@ class BookDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun saveBook(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(book.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(book.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {

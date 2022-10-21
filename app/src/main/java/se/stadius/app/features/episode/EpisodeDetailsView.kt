@@ -1,7 +1,7 @@
 package se.stadius.app.features.episode
 
 
-import ShareButton
+import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -115,8 +115,9 @@ fun EpisodeDetailsView(
                 )
             //}
         }
-        Column(
-            modifier = Modifier.padding(13.dp)
+        Row(
+            modifier = Modifier.padding(13.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             //AnimatedComponent(0) {
                 FavoriteButton(

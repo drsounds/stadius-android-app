@@ -29,7 +29,7 @@ class PlaylistViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun savePlaylist(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(playlist.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(playlist.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
 
             }
