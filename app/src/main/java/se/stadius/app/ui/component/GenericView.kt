@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
@@ -102,8 +103,12 @@ fun GenericView(
             Column(modifier = Modifier
                 .fillMaxHeight()
                 .background(Color.Transparent)) {
+                Spacer(
+                    Modifier.height(30.dp)
+                )
                 Row(
-                    modifier=Modifier.padding(13.dp)
+                    modifier=Modifier.padding(13.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "<- Back",
@@ -116,13 +121,22 @@ fun GenericView(
                     ) {
 
                     }
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
-                        DropdownMenuItem(onClick = {
-                            onShareClicked()
-                        }) {
-                            Text("Share")
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(
+                            painter=painterResource(R.drawable.more_vert),
+                            "more_vert",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
+                            DropdownMenuItem(onClick = {
+                                onShareClicked()
+                            }) {
+                                Text("Share")
+                            }
                         }
                     }
+
                 }
                 WebImage(
                     url=imageUrl,

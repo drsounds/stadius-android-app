@@ -43,4 +43,5 @@
     <string name="an_error_occurred">Oops! We had a problem...</string>
     <string name="not_playable">"Not playable "</string>
     <string name="share">Share</string>
+    <string name="go_to_item">Go to object</string>
 </resources>

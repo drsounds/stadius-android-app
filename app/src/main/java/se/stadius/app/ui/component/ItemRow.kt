@@ -5,14 +5,14 @@ import android.widget.ProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Divider
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,10 +20,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.R
 import se.stadius.app.models.Creator
 import se.stadius.app.models.Node
 import se.stadius.app.utils.formatDate
 import se.stadius.app.utils.substring
+import androidx.compose.ui.window.Dialog
+import se.stadius.app.models.Enclosure
+
 import java.text.SimpleDateFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -70,17 +74,27 @@ fun ItemRow(
     collection: Node?,
     playlist: Node?,
     showUrl: String?,
+    enclosure: Enclosure?,
     isExpanded: Boolean = false
 ) {
+    var openDialog by remember {
+        mutableStateOf(false) // Initially dialog is closed
+    }
     Column(
         modifier= modifier
             .fillMaxWidth(1f)
             .clickable {
                 if (type != null && id != null) {
                     Log.v("Item navigate", "$type/$id")
-                    navController.navigate(
-                        "$type/$id"
-                    )
+                    if (enclosure != null && enclosure.type.startsWith("video/")) {
+                        navController.navigate(
+                           "enclosure/" + enclosure.slug
+                        )
+                    }  else {
+                        navController.navigate(
+                            "$type/$id"
+                        )
+                    }
                 }
             }
     ){
@@ -98,7 +112,7 @@ fun ItemRow(
 
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
                 if (name != null) {
                     Text(
                         name,
@@ -119,6 +133,29 @@ fun ItemRow(
                     maxLines = 1,
                     modifier = Modifier.alpha(0.75f)
                 )
+
+            }
+
+            IconButton(onClick = { openDialog = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.more_vert),
+                    "more_vert",
+                    tint = Color.Gray,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Dialog(onDismissRequest = { openDialog = false }) {
+                if (description != null) {
+                    Text(description)
+                }
+                ButtonRow(onClick = {
+                    if (type != null && id != null) {
+                        Log.v("Item navigate", "$type/$id")
+                        navController.navigate(
+                            "$type/$id"
+                        )
+                    }
+                }, label = stringResource(id = R.string.go_to_item),)
 
             }
         }
