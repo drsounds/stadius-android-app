@@ -41,7 +41,7 @@ import se.stadius.app.utils.PaletteViewModel
 @ExperimentalCoilApi
 @Composable
 fun GenericView(
-    color: Color,
+    color: Color?,
     imageUrl: String?,
     height: Float = 50f,
     colorScheme: ColorScheme?,

@@ -171,19 +171,20 @@ fun EpisodeDetailsView(
                 )
             }
         }
-
+        var episodes : List<Episode> = mutableListOf()
         if (season != null) {
-            SeasonListView(
-                navController,
-                url = show.url!!,
-                seasons = show.seasons,
-                episodes = season.episodes,
-                selectedSeasonId = selectedSeasonId,
-                onSeasonChange = { sId ->
-                    onSeasonIdSelected(sId)
-                }
-            )
+            episodes = season.episodes
         }
+        SeasonListView(
+            navController,
+            url = show.url!!,
+            seasons = show.seasons,
+            episodes = episodes,
+            selectedSeasonId = selectedSeasonId,
+            onSeasonChange = { sId ->
+                onSeasonIdSelected(sId)
+            }
+        )
         Spacer(modifier = Modifier.height(100.dp))
     }
 }

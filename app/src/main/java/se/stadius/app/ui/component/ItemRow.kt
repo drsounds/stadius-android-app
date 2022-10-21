@@ -144,19 +144,32 @@ fun ItemRow(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Dialog(onDismissRequest = { openDialog = false }) {
-                if (description != null) {
-                    Text(description)
-                }
-                ButtonRow(onClick = {
-                    if (type != null && id != null) {
-                        Log.v("Item navigate", "$type/$id")
-                        navController.navigate(
-                            "$type/$id"
+            if (openDialog) {
+                Dialog(
+                    onDismissRequest = { openDialog = false }
+                ) {
+                    Column(
+                        modifier = Modifier.background(Color.DarkGray)
+                        ) {
+                        if (description != null) {
+                            Text(
+                                description,
+                                modifier=Modifier.padding(13.dp)
+                            )
+                        }
+                        ButtonRow(
+                            onClick = {
+                                if (type != null && id != null) {
+                                    Log.v("Item navigate", "$type/$id")
+                                    navController.navigate(
+                                        "$type/$id"
+                                    )
+                                }
+                            },
+                            label = stringResource(id = R.string.go_to_item),
                         )
                     }
-                }, label = stringResource(id = R.string.go_to_item),)
-
+                }
             }
         }
         if (position > 0 && duration > 0) {

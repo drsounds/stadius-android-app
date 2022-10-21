@@ -34,7 +34,7 @@ fun SegmentDetailsView(
     navController : NavController,
     segment : Segment,
     position: Long = 0,
-    color: Color,
+    color: Color?,
     season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,

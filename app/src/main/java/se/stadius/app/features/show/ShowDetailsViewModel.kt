@@ -89,6 +89,9 @@ class ShowDetailsViewModel : ViewModel() {
                 if (show.value != null) {
                     isFollowing.value = show.value!!.isSaved
                     selectedSeasonId.value = ""
+                    if (season.value != null) {
+                        loadSeasonById(season.value!!.id, context)
+                    }
                     status.value = 200
                 } else {
                     status.value = 500
@@ -108,7 +111,12 @@ class ShowDetailsViewModel : ViewModel() {
                     if (seasonResult != null) {
                         season.value = seasonResult
                         selectedSeasonId.value = seasonResult.slug
+                        if (selectedSeasonId.value == null) {
+                            throw NullPointerException("Selected season ID is NULL")
+                        }
                         status.value = 200
+                    } else {
+                        Toast.makeText(context, "Oops! We have some trouble loading the season", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -136,6 +144,7 @@ class ShowDetailsViewModel : ViewModel() {
                             selectedSeasonId.value = ""
                             if (show.value!!.seasons.count() > 0) {
                                 val seasonSlug = show.value!!.seasons[0].slug
+                                selectedSeasonId.value = seasonSlug
                                 if (seasonSlug != null) {
                                     loadSeasonById(seasonSlug, context)
                                 }

@@ -22,6 +22,7 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.AppState
 import se.stadius.app.R
+import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
@@ -132,18 +133,20 @@ fun ShowDetailsView(
                 }
             //}
             //AnimatedComponent(0) {
-                if (season != null) {
-                    SeasonListView(
-                        navController,
-                        url = show.url!!,
-                        seasons = show.seasons,
-                        episodes = season.episodes,
-                        selectedSeasonId = selectedSeasonId,
-                        onSeasonChange = { selectedSeasonId ->
-                            onSeasonSelected(selectedSeasonId)
-                        }
-                    )
+            var episodes : List<Episode> = mutableListOf()
+            if (season != null) {
+                episodes = season.episodes
+            }
+            SeasonListView(
+                navController,
+                url = show.url!!,
+                seasons = show.seasons,
+                episodes = episodes,
+                selectedSeasonId = selectedSeasonId,
+                onSeasonChange = { selectedSeasonId ->
+                    onSeasonSelected(selectedSeasonId)
                 }
+            )
             //}
             Spacer(modifier = Modifier.height(100.dp))
         }

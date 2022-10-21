@@ -121,7 +121,9 @@ class PlayerViewModel : ViewModel() {
         this.context = context
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+            Log.v("binding service", "")
         }
+        Log.v("playerItem", playerItem.value!!.playable!!.name)
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.load(playable)
         }
@@ -179,14 +181,11 @@ class PlayerViewModel : ViewModel() {
         var imageUrl = track.imageUrl
 
         val i = Intent(context, AudioPlayerService::class.java)
-        this.context = context
-        if (!bound) {
-            context.bindService(i, connection, Context.BIND_AUTO_CREATE)
-        }
         loadPlayerItem(track, position, context)
         Log.v("track", track.name)
         if (audioPlayerService != null && playerItem.value?.playable != null) {
             audioPlayerService!!.load(playerItem.value?.playable)
+            Log.v("Started playback of ", playerItem.value!!.playable!!.name)
             audioPlayerService!!.play()
             seekTo(position)
         }

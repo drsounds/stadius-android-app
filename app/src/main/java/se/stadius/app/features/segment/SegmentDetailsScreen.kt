@@ -55,7 +55,7 @@ fun SegmentDetailsScreen(
             SegmentDetailsView(
                 navController,
                 segment = segment!!,
-                color = color!!,
+                color = color,
                 position = position!!,
                 selectedSeasonId = selectedSeasonId!!,
                 isFavorite = isFavorite!!,

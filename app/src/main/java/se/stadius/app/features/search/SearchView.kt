@@ -145,7 +145,8 @@ fun SearchView(
                                 published = null,
                                 id = node.slug,
                                 showUrl = "",
-                                isExpanded = true
+                                isExpanded = true,
+                                enclosure = null
                             )
                         }
                     }

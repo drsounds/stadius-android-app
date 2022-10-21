@@ -96,9 +96,12 @@ class EpisodeDetailsViewModel : ViewModel() {
                                 season.value = _season
                                 selectedSeasonId.value = season.value!!.slug
 
-                                status.value = 200
                                 val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                                 position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
+                                loadSeasonById(season.value!!.id, context)
+
+                                status.value = 200
+
                             }
                         }
                     }

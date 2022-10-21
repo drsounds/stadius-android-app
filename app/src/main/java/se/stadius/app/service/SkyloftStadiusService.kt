@@ -57,6 +57,11 @@ fun createFullEpisodeFromFragment(fullEpisodeEntityFragment: FullEpisodeEntityFr
     if (fullEpisodeEntityFragment.enclosure != null) {
         episode.enclosure =
             createEnclosureFromFragment(fullEpisodeEntityFragment.enclosure!!.enclosureEntityFragment)
+        if (episode.enclosure != null) {
+            episode.enclosures.add(
+                episode.enclosure!!
+            )
+        }
     }
     if (fullEpisodeEntityFragment.season != null) {
         episode.season = createSeasonFromFragment(fullEpisodeEntityFragment.season!!.seasonEntityFragment)
@@ -97,6 +102,9 @@ fun createFullSeasonFromFragment(fullSeasonEntityFragment: FullSeasonEntityFragm
 
     for (episodeEntity in fullSeasonEntityFragment.episodes!!) {
         val episode = createEpisodeFromFragment(episodeEntity!!.episodeEntityFragment)
+        if (episode.enclosure == null) {
+            throw java.lang.NullPointerException("Enclosure is null")
+        }
         season.episodes.add(episode)
     }
     return season
@@ -180,9 +188,12 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
     if (episodeEntityFragment.enclosure != null) {
         val enclosure = createEnclosureFromFragment(episodeEntityFragment.enclosure.enclosureEntityFragment)
         enclosure.consumable = episode
+        episode.enclosure = enclosure
         episode.enclosures.add(
             enclosure
         )
+    } else {
+        throw java.lang.NullPointerException("Enclosure is NULL")
     }
     if (episodeEntityFragment.segments != null) {
         for (segmentEntity in episodeEntityFragment.segments) {
@@ -569,8 +580,9 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
             if (seasonEntity != null) {
                 createFullSeasonFromFragment(seasonEntity.fullSeasonEntityFragment)
+            } else {
+                null
             }
-            null
         } catch (e : Exception) {
             e.printStackTrace()
             Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()

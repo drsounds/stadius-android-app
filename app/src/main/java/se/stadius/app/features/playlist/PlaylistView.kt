@@ -156,7 +156,8 @@ fun PlaylistView(
                             published = null,
                             id = node.id,
                             showUrl = "",
-                            isExpanded = true
+                            isExpanded = true,
+                            enclosure = null
                         )
                     }
                 }

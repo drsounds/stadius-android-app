@@ -72,7 +72,8 @@ fun LibraryView(
 
                         published = null,
                         id = item.node!!.slug!!,
-                        showUrl = ""
+                        showUrl = "",
+                        enclosure = null
                     )
                 }
             }

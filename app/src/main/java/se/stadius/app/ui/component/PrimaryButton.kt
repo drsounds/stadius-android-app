@@ -39,12 +39,12 @@ fun PrimaryButton(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(colorScheme!!.foregroundColor).clickable {
+        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(colorScheme!!.primaryColor).clickable {
             if (!disabled) {
                 onClick()
             }
         }.padding(10.dp)
     ) {
-        Text(label.uppercase(), color = colorScheme!!.backgroundColor)
+        Text(label.uppercase(), color = Color.Black)
     }
 }

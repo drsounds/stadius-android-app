@@ -30,6 +30,8 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 
 import android.os.Build
+import android.util.Log
+import android.widget.Toast
 import se.stadius.app.models.PlayableCreativeNode
 
 
@@ -174,6 +176,8 @@ class AudioPlayerService() : Service()  {
             val notification = notificationBuilder.build()
             notificationManager.notify(28, notification)
 
+        } else {
+            Toast.makeText(this, "Missing enclosure or enclosure URL", Toast.LENGTH_LONG).show()
         }
 
     }

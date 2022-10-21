@@ -2,6 +2,7 @@ package se.stadius.app.ui.component
 
 import android.annotation.SuppressLint
 import android.graphics.ColorSpace
+import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -127,8 +128,12 @@ fun SeasonListView(
                                         expanded = true
                                     }
                                 ) {
-                                    Text(seasons[selectedIndex].name, fontWeight = FontWeight.Bold)
-
+                                    if (selectedIndex < seasons.size - 1 && selectedIndex > -1) {
+                                        Text(
+                                            seasons[selectedIndex].name,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
 
                                     DropdownMenu(
                                         expanded = expanded,
@@ -156,13 +161,18 @@ fun SeasonListView(
         }
         var i: Long = 0;
         for (season in seasons) {
-            if ("${season.slug}" == "${selectedSeasonId}" || mode == "television") {
+            Log.v("season", season.name)
+            Log.v("selectedSeasonId", selectedSeasonId!!)
+            Log.v("mode", mode)
+            Log.v("seasonSlug", season.slug!!)
+            if ("${season.slug}" == "$selectedSeasonId" || mode == "television") {
+                Log.v("episodes", season.episodes.toString())
                 if (mode == "television") {
                     Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
                     Row(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier=Modifier.padding(13.dp)
+                        modifier = Modifier.padding(13.dp)
                     ) {
                         /*IconButton(onClick={
                            season.isExpanded = !season.isExpanded
@@ -181,30 +191,30 @@ fun SeasonListView(
                                 )
                             }
                         }*/
-                        Text(season.name,  fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text(season.name, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                //if (season.isExpanded || mode != "television") {
-                    for (episode in episodes) {
-                        AnimatedComponent(i * 10) {
-                            EpisodeRow(
-                                navController,
-                                id = episode.slug,
-                                name = episode.name,
-                                description = episode.description,
-                                imageUrl = episode.imageUrl,
-                                published = episode.published,
-                                url = episode.url,
-                                showUrl = url,
-                                duration = episode.duration,
-                                position = episode.position,
-                                isExpanded = true
-                            )
-                        }
-                        i += 1
+                for (episode in episodes) {
+                    Log.v("Episode Row", episode.name)
+                    AnimatedComponent(i * 10) {
+                        EpisodeRow(
+                            navController,
+                            episode,
+                            id = episode.slug,
+                            name = episode.name,
+                            description = episode.description,
+                            imageUrl = episode.imageUrl,
+                            published = episode.published,
+                            url = episode.url,
+                            showUrl = url,
+                            duration = episode.duration,
+                            position = episode.position,
+                            isExpanded = false
+                        )
                     }
+                    i += 1
                 }
-            //}
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package se.stadius.app.features.show
 
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.Text
@@ -50,6 +51,7 @@ fun ShowDetailsScreen(
                 isFollowing = isFollowing!!,
                 onSeasonSelected = {
                         seasonId ->
+                    Log.v("seasonId", seasonId!!)
                     model.selectedSeasonId.value = seasonId
                     model.loadSeasonById(seasonId, context)
                 },
