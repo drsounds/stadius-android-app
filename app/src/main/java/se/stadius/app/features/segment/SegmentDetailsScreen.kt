@@ -40,7 +40,7 @@ fun SegmentDetailsScreen(
     val segment by model.segment.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
-    val isSaved by model.isSaved.observeAsState(false)
+    val isFavorite by model.isFavorite.observeAsState(false)
     val position by model.position.observeAsState(0)
     val isLoading by model.isLoading.observeAsState(false)
     val context = LocalContext.current
@@ -58,7 +58,7 @@ fun SegmentDetailsScreen(
                 color = color!!,
                 position = position!!,
                 selectedSeasonId = selectedSeasonId!!,
-                isSaved = isSaved!!,
+                isFavorite = isFavorite!!,
                 onSeasonIdSelected = { seasonId: String ->
                 },
                 onVibrantColorPaletteGenerated = {
@@ -110,8 +110,11 @@ fun SegmentDetailsScreen(
                         }
                     }
                 },
-                onSaveSegmentClick = {
-                    model.saveSegment(context)
+                onFavoriteButtonClick = {
+                    model.toggleFavorite(context)
+                },
+                onShareClicked = {
+                    model.startShare(context)
                 }
             )
         }

@@ -2,19 +2,13 @@ package se.stadius.app.features.book
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import java.util.Base64
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -23,12 +17,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Book
-import se.stadius.app.models.Node
 import se.stadius.app.models.Season
-import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
@@ -46,11 +37,12 @@ fun BookDetailsView(
     season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    isSaved: Boolean = false,
+    onShareClicked: () -> Unit,
+    isFavorite: Boolean = false,
     onPlayButtonClicked: (Book, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
-    onSaveBookClick: () -> Unit
+    onFavoriteBookClick: () -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
@@ -58,9 +50,15 @@ fun BookDetailsView(
         height = 48f,
         imageUrl = book.imageUrl,
         colorScheme = null,
+        onShareClicked = {
+            onShareClicked()
+        },
         onVibrantColorPaletteGenerated = {
-                colors ->
+            colors ->
             onVibrantColorPaletteGenerated(colors)
+        },
+        onBackClicked = {
+            navController.popBackStack()
         }
     ) {
         Row(
@@ -73,7 +71,7 @@ fun BookDetailsView(
                 modifier=Modifier.padding(13.dp)
             ) {
 
-                if (isSaved) {
+                if (isFavorite) {
                     Icon(
                         painter= painterResource(R.drawable.ic_refresh),
                         "refresh",
@@ -169,8 +167,8 @@ fun BookDetailsView(
             ) {
                 AnimatedComponent(0) {
                     FavoriteButton(
-                        uri = "stadius:book:${book.slug}",
-                        defaultIsFavorite = book.isFavorite
+                        isFavorite = isFavorite,
+                        onClick = onFavoriteBookClick
                     )
                 }
             }

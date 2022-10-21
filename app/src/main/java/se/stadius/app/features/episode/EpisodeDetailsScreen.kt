@@ -2,27 +2,17 @@ package se.stadius.app.features.episode
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat.startActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
-import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
-import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
@@ -46,7 +36,7 @@ fun EpisodeDetailsScreen(
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
-    val isSaved by model.isSaved.observeAsState(false)
+    val isFavorite by model.isFavorite.observeAsState(false)
     val position by model.position.observeAsState(0)
     val season by model.season.observeAsState()
     val context = LocalContext.current
@@ -62,7 +52,7 @@ fun EpisodeDetailsScreen(
                 color = color!!,
                 position = position!!,
                 selectedSeasonId = selectedSeasonId!!,
-                isSaved = isSaved!!,
+                isFavorite = isFavorite!!,
                 onSeasonIdSelected = { seasonId: String ->
                     model.loadSeasonById(seasonId, context)
                     model.selectedSeasonId.value = seasonId
@@ -84,8 +74,7 @@ fun EpisodeDetailsScreen(
                     if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
                         val enclosureUrl = enclosure.url!!
-                         val contentType = enclosure.contentType
-
+                        val contentType = enclosure.contentType
                         when {
                             contentType.startsWith("audio/") -> {
 
@@ -115,8 +104,11 @@ fun EpisodeDetailsScreen(
                         }
                     }
                 },
-                onSaveEpisodeClick = {
-                    model.saveEpisode(context)
+                onFavoriteEpisodeClick = {
+                    model.toggleFavorite(context)
+                },
+                onShareClicked = {
+                    model.startShare(context)
                 }
             )
         } else {

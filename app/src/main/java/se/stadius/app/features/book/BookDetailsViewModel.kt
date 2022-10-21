@@ -21,7 +21,7 @@ class BookDetailsViewModel : ViewModel() {
     var position: MutableLiveData<Long> = MutableLiveData(0)
     var book: MutableLiveData<Book?> = MutableLiveData(null)
     var isLoading: MutableLiveData<Boolean> = MutableLiveData(true)
-    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
+    var isFavorite : MutableLiveData<Boolean> = MutableLiveData(false)
     var showUrl by mutableStateOf("")
     var status: MutableLiveData<Int> = MutableLiveData(100)
     var bookId by mutableStateOf<String>("")
@@ -33,8 +33,8 @@ class BookDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             createStadiusService(context).toggleCreateFavorite(book.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
-                isSaved.value = !isSaved.value!!
-                if (isSaved.value!!) {
+                isFavorite.value = !isFavorite.value!!
+                if (isFavorite.value!!) {
                     Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG)
@@ -67,7 +67,7 @@ class BookDetailsViewModel : ViewModel() {
                 if (bookResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         book.value = bookResult
-                        isSaved.value = book.value!!.isSaved
+                        isFavorite.value = book.value!!.isSaved
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(book.value!!.uri + ":position", 0)
                     }

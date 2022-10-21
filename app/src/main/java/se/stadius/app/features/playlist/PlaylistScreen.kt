@@ -39,6 +39,7 @@ fun PlaylistScreen(
     playerViewModel: PlayerViewModel = viewModel()
 ) {
     val playlist by model.playlist.observeAsState()
+    val isFavorite = false
     val context = LocalContext.current
     if (playlist != null) {
         PlaylistView(
@@ -49,7 +50,14 @@ fun PlaylistScreen(
              },
             onVibrantColorPaletteGenerated = {
                 palette ->
-            }
+            },
+            onFavoriteButtonClick = {
+                model.savePlaylist(context)
+            },
+            onShareClicked = {
+                model.startShare(context)
+            },
+            isFavorite = isFavorite
         )
     } else {
         Box(modifier= Modifier.fillMaxSize(1f)) {

@@ -7,8 +7,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
@@ -21,6 +20,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -32,6 +32,7 @@ import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
+import se.stadius.app.R
 import se.stadius.app.models.ColorScheme
 import se.stadius.app.utils.PaletteViewModel
 
@@ -46,6 +47,8 @@ fun GenericView(
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel(),
     backgroundImageBlur: Dp = 0.dp,
+    onBackClicked: () -> Unit,
+    onShareClicked: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     var endColor by remember {mutableStateOf(Color.Gray)}
@@ -60,6 +63,7 @@ fun GenericView(
     if (colors!!.containsKey(imageUrl)) {
         endColor = colors!![imageUrl]!!
     }
+    var expanded by remember { mutableStateOf(false) }
 
     Box(
         modifier= Modifier
@@ -95,21 +99,36 @@ fun GenericView(
             ) {
             }
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
-            Column(modifier = Modifier.fillMaxHeight().background(Color.Transparent)) {
+            Column(modifier = Modifier
+                .fillMaxHeight()
+                .background(Color.Transparent)) {
                 Row(
                     modifier=Modifier.padding(13.dp)
                 ) {
-                    IconButton(onClick = {
+                    Text(
+                        text = "<- Back",
+                        modifier = Modifier.clickable {
+                            onBackClicked()
+                        }
+                    )
+                    Column(
+                        modifier=Modifier.weight(1f)
+                    ) {
 
-                    }) {
-
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
+                        DropdownMenuItem(onClick = {
+                            onShareClicked()
+                        }) {
+                            Text("Share")
+                        }
                     }
                 }
                 WebImage(
                     url=imageUrl,
                     modifier = Modifier
                         .background(Color.Transparent)
-                        .aspectRatio(16f/9f)
+                        .aspectRatio(16f / 9f)
                         .fillMaxWidth(1f)
                         .onGloballyPositioned { coordinates ->
                             imageSize = coordinates.size.toSize()

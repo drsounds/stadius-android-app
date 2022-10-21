@@ -1,6 +1,7 @@
 package se.stadius.app.features.show
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,22 +14,16 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
-import se.stadius.app.models.Favorite
 import se.stadius.app.models.Show
-import se.stadius.app.models.Result
 import se.stadius.app.models.Season
 import se.stadius.app.repositories.ShowRepository
-import se.stadius.app.service.StadiusClient
 
 
 class ShowDetailsViewModel : ViewModel() {
     var show : MutableLiveData<Show?> = MutableLiveData(null)
-    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
+    var isFollowing : MutableLiveData<Boolean> = MutableLiveData(false)
     var url by mutableStateOf("")
     var status : MutableLiveData<Int?> = MutableLiveData(100)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
@@ -42,37 +37,41 @@ class ShowDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun saveShow(context : Context) {
-        viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(show.value!!.uri!!)
-            GlobalScope.launch(Dispatchers.Main) {
-                isSaved.value = !isSaved.value!!
-                if (isSaved.value!!) {
-                    Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG).show()
-
-                }
-            }
-        }
-    }
-
-    @DelicateCoroutinesApi
     fun toggleFollow(context: Context) {
         viewModelScope.launch {
 
             val stadiusService = createStadiusService(context)
             if (show.value!!.slug != null) {
                 val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.slug}")
-                if (follower != null) {
-                    GlobalScope.launch(Dispatchers.Main) {
-
+                GlobalScope.launch(Dispatchers.Main) {
+                    isFollowing.value = follower != null
+                    if (follower != null) {
+                       Toast.makeText(context, "Thanks for following", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(context, "Sorry to see you go, but thanks for your time", Toast.LENGTH_LONG).show()
                     }
                 }
             }
         }
     }
 
+    fun startShare(context: Context) {
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+        share.putExtra(Intent.EXTRA_SUBJECT, show.value!!.name)
+        share.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://open.skyloft.nu/show/" + show.value!!.slug
+        )
+        context.startActivity(Intent.createChooser(share, "Share link!"));
+    }
 
     @DelicateCoroutinesApi
     fun loadPodcastByFeedUrl(url: String, context: Context) {
@@ -88,7 +87,7 @@ class ShowDetailsViewModel : ViewModel() {
                 show.value = podcast
 
                 if (show.value != null) {
-                    isSaved.value = show.value!!.isSaved
+                    isFollowing.value = show.value!!.isSaved
                     selectedSeasonId.value = ""
                     status.value = 200
                 } else {
@@ -130,7 +129,7 @@ class ShowDetailsViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     if (showResult != null) {
                         show.value = showResult
-                        isSaved.value = show.value!!.isSaved
+                        isFollowing.value = show.value!!.isSaved
                         status.value = 200
 
                         if (show.value != null) {

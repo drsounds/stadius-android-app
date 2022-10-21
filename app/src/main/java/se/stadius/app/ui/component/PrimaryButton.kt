@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -27,16 +28,23 @@ import se.stadius.app.themeViewModel
 fun PrimaryButton(
     modifier: Modifier = Modifier,
     label : String = "",
-    onClick : () -> Unit = {}
+    onClick : () -> Unit = {},
+    disabled: Boolean = false
 ) {
     val colorScheme by themeViewModel.colorScheme.observeAsState()
+    var opacity : Float = 1f
+    if (disabled) {
+        opacity = 0.5f
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).clickable {
-            onClick()
+        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(colorScheme!!.foregroundColor).clickable {
+            if (!disabled) {
+                onClick()
+            }
         }.padding(10.dp)
     ) {
-        Text(label.uppercase(), color = Color.Black)
+        Text(label.uppercase(), color = colorScheme!!.backgroundColor)
     }
 }

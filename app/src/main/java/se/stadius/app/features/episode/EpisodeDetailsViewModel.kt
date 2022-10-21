@@ -1,30 +1,24 @@
 package se.stadius.app.features.episode
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Result
-import se.stadius.app.models.Favorite
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.repositories.ShowRepository
-import se.stadius.app.service.StadiusClient
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
@@ -32,7 +26,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     var position: MutableLiveData<Long> = MutableLiveData(0)
     var episode: MutableLiveData<Episode?> = MutableLiveData(null)
     var isLoading: MutableLiveData<Boolean> = MutableLiveData(true)
-    var isSaved : MutableLiveData<Boolean> = MutableLiveData(false)
+    var isFavorite : MutableLiveData<Boolean> = MutableLiveData(false)
     var season: MutableLiveData<Season?> = MutableLiveData(null)
     var showUrl by mutableStateOf("")
     var status: MutableLiveData<Int> = MutableLiveData(100)
@@ -41,13 +35,13 @@ class EpisodeDetailsViewModel : ViewModel() {
     var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
 
     @DelicateCoroutinesApi
-    fun saveEpisode(context : Context) {
+    fun toggleFavorite(context : Context) {
         viewModelScope.launch {
             createStadiusService(context).toggleCreateFavorite(episode.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
-                isSaved.value = !isSaved.value!!
-                if (isSaved.value!!) {
-                    Toast.makeText(context, "You like that", Toast.LENGTH_LONG).show()
+                isFavorite.value = !isFavorite.value!!
+                if (isFavorite.value!!) {
+                    Toast.makeText(context, "Thanks for saving!", Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, "Sorry you no longer like this", Toast.LENGTH_LONG)
                         .show()
@@ -55,6 +49,24 @@ class EpisodeDetailsViewModel : ViewModel() {
                 }
             }
         }
+    }
+
+    fun startShare(context: Context) {
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+        share.putExtra(Intent.EXTRA_SUBJECT, episode.value!!.name)
+        share.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://open.skyloft.nu/episode/" + episode.value!!.slug
+        )
+        context.startActivity(Intent.createChooser(share, "Share link!"));
     }
 
     fun colorize(c: Color) {
@@ -130,7 +142,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 if (episodeResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         episode.value = episodeResult
-                        isSaved.value = episode.value!!.isSaved
+                        isFavorite.value = episode.value!!.isSaved
                         show.value = episode.value!!.season!!.show
                         if (show.value == null) {
                             throw Exception("Show is invalid")

@@ -1,18 +1,15 @@
 package se.stadius.app.features.episode
 
 
+import ShareButton
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
-import java.util.Base64
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,11 +36,12 @@ fun EpisodeDetailsView(
     season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    isSaved: Boolean = false,
+    isFavorite: Boolean = false,
     onPlayButtonClicked: (Episode, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
-    onSaveEpisodeClick: () -> Unit
+    onShareClicked: () -> Unit,
+    onFavoriteEpisodeClick: () -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
@@ -51,21 +49,31 @@ fun EpisodeDetailsView(
         height = 48f,
         imageUrl = episode.imageUrl,
         colorScheme = null,
+        onBackClicked = {
+                        navController.popBackStack()
+        },
+        onShareClicked = {
+            onShareClicked()
+        },
         onVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
+        var label = stringResource(R.string.play)
+        if (!episode.isPlayable) {
+            label = stringResource(id = R.string.not_playable)
+        }
         Column(
             modifier = Modifier.padding(13.dp)
         ) {
             //AnimatedComponent(0) {
                 PrimaryButton(
-                    label = stringResource(R.string.play),
+                    label = label,
                     onClick = {
                         onPlayButtonClicked(episode, 0)
                     },
-
+                    disabled = !episode.isPlayable,
                     modifier = Modifier.fillMaxWidth(1f)
                 )
             //}
@@ -112,8 +120,13 @@ fun EpisodeDetailsView(
         ) {
             //AnimatedComponent(0) {
                 FavoriteButton(
-                    uri = "stadius:episode:${episode.slug}",
-                    defaultIsFavorite = episode.isFavorite
+                    isFavorite = isFavorite,
+                    onClick = onFavoriteEpisodeClick,
+                    modifier = Modifier.weight(1f)
+                )
+                ShareButton(
+                    onClick = onShareClicked,
+                    modifier = Modifier.weight(1f)
                 )
             //}
         }

@@ -67,6 +67,7 @@ fun PlayerView(
     onSeeked : (Long) -> Unit,
     onCreateSegmentClicked: (Long, Long, String) -> Unit,
     onSkipBack15 : () -> Unit,
+    onShareClicked: () -> Unit,
     onSkipForward15 : () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
@@ -85,7 +86,13 @@ fun PlayerView(
         color = color,
         imageUrl = item.imageUrl,
         height = 300f,
-        colorScheme = null
+        colorScheme = null,
+        onShareClicked = {
+            onShareClicked()
+        },
+        onBackClicked = {
+            navController.popBackStack()
+        }
     ) {
         var isShowingSegment = false
 

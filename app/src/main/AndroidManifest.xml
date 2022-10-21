@@ -12,11 +12,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Stadius">
         <activity
-            android:name=".RecordBookActivity"
-            android:exported="false"
-            android:label="@string/title_activity_record_book"
-            android:theme="@style/Theme.Stadius.NoActionBar" />
-        <activity
             android:name=".MediaPlayerActivity"
             android:exported="false"
             android:label="@string/title_activity_media_player" />
@@ -24,7 +19,7 @@
             android:name=".features.player.VideoPlayerActivity"
             android:exported="true"
             android:label="@string/title_activity_media_player"
-            android:theme="@style/Theme.Stadius.NoActionBar">
+            android:theme="@style/Theme.AppCompat">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 

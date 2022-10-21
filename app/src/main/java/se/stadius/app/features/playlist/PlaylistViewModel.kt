@@ -1,6 +1,7 @@
 package se.stadius.app.features.episode
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.getValue
@@ -33,6 +34,24 @@ class PlaylistViewModel : ViewModel() {
 
             }
         }
+    }
+
+    fun startShare(context: Context) {
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+        share.putExtra(Intent.EXTRA_SUBJECT, playlist.value!!.name)
+        share.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://open.skyloft.nu/playlist/" + playlist.value!!.slug
+        )
+        context.startActivity(Intent.createChooser(share, "Share link!"));
     }
 
     @DelicateCoroutinesApi

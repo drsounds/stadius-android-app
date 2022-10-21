@@ -40,6 +40,9 @@ fun PlaylistView(
     navController : NavController,
     playlist: Playlist,
     onPlayButtonClicked: () -> Unit,
+    onFavoriteButtonClick: () -> Unit,
+    isFavorite: Boolean,
+    onShareClicked: () -> Unit,
     onVibrantColorPaletteGenerated: (Palette?) -> Unit
 ) {
     val verticalScrollState = rememberScrollState()
@@ -50,8 +53,14 @@ fun PlaylistView(
         imageUrl = null,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
-                colors ->
+            colors ->
             onVibrantColorPaletteGenerated(colors)
+        },
+        onShareClicked = {
+             onShareClicked()
+        },
+        onBackClicked = {
+            navController.popBackStack()
         }
     ) {
         Column(
@@ -88,8 +97,8 @@ fun PlaylistView(
             ) {
                 AnimatedComponent(0) {
                     FavoriteButton(
-                        uri = "stadius:playlist:${playlist.id}",
-                        defaultIsFavorite = playlist.isFavorite
+                        onClick = onFavoriteButtonClick,
+                        isFavorite = isFavorite
                     )
                 }
             }

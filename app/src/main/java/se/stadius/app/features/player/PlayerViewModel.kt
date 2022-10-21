@@ -127,6 +127,24 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
+    fun startShare(context: Context) {
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+        share.putExtra(Intent.EXTRA_SUBJECT, playerItem.value!!.playable!!.name)
+        share.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://open.skyloft.nu/${playerItem.value!!.playable!!.type}/${playerItem.value!!.playable!!.slug}"
+        )
+        context.startActivity(Intent.createChooser(share, "Share link!"));
+    }
+
     @OptIn(DelicateCoroutinesApi::class)
     fun createSegment(position: Long, duration: Long, name: String, context: Context) {
         if (this.playerItem.value != null) {

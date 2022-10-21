@@ -59,6 +59,9 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
             onCreateSegmentClicked = {
                 pos, duration, name ->
                 model.createSegment(pos,duration, name, context)
+            },
+            onShareClicked = {
+                model.startShare(context)
             }
         )
     } else {

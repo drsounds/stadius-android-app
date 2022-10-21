@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        //AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         Stetho.initializeWithDefaults(this);
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")

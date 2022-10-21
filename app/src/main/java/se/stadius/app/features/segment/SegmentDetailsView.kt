@@ -38,11 +38,12 @@ fun SegmentDetailsView(
     season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    isSaved: Boolean = false,
+    isFavorite: Boolean = false,
     onPlayButtonClicked: (Segment, Long) -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
-    onSaveSegmentClick: () -> Unit
+    onShareClicked: () -> Unit,
+    onFavoriteButtonClick: () -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
@@ -53,6 +54,12 @@ fun SegmentDetailsView(
         onVibrantColorPaletteGenerated = {
                 colors ->
             onVibrantColorPaletteGenerated(colors)
+        },
+        onBackClicked = {
+            navController.popBackStack()
+        },
+        onShareClicked = {
+            onShareClicked()
         }
     ) {
         Column(
@@ -111,8 +118,8 @@ fun SegmentDetailsView(
         ) {
             //AnimatedComponent(0) {
             FavoriteButton(
-                uri = "stadius:segment:${segment.slug}",
-                defaultIsFavorite = segment.isFavorite
+                onClick = onFavoriteButtonClick,
+                isFavorite = isFavorite
             )
             //}
         }

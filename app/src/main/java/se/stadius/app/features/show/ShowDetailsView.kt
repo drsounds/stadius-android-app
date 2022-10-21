@@ -1,5 +1,6 @@
 package se.stadius.app.ui
 
+import ShareButton
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -34,11 +35,13 @@ fun ShowDetailsView(
     color: Color,
     selectedSeasonId: String,
     season: Season? = null,
-    isSaved: Boolean = false,
+    isFollowing: Boolean = false,
+    onFollowButtonClick: () -> Unit,
     onRefreshClicked: () -> Unit,
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onSeasonSelected : (String) -> Unit,
-    onPlayButtonClicked: () -> Unit
+    onPlayButtonClicked: () -> Unit,
+    onShareClicked: () -> Unit
 ) {
     val context = LocalContext.current
     GenericView(
@@ -50,6 +53,12 @@ fun ShowDetailsView(
         onVibrantColorPaletteGenerated = {
             palette ->
             onVibrantColorPaletteGenerated(palette)
+        },
+        onBackClicked = {
+            navController.popBackStack()
+        },
+        onShareClicked = {
+            onShareClicked()
         }
     ) {
 
@@ -79,7 +88,7 @@ fun ShowDetailsView(
 
             //AnimatedComponent(0) {
                 Text(
-                    show.name!!,
+                    show.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
@@ -103,15 +112,22 @@ fun ShowDetailsView(
                     )
                 }
             //}
+
             //AnimatedComponent(0) {
                 if (show.slug != null) {
                     Row(
                         modifier = Modifier.padding(13.dp)
                     ) {
                         FollowButton(
-                            uri = "stadius:show:${show.slug}",
-                            defaultIsFollowing = show.isFollowing
+                            isFollowing = isFollowing,
+                            onClick = onFollowButtonClick
                         )
+
+                        Row {
+                            ShareButton(
+                                onClick = onShareClicked
+                            )
+                        }
                     }
                 }
             //}
