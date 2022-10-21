@@ -42,6 +42,21 @@ fragment FullSeasonEntityFragment on SeasonEntity {
     }
 }
 
+
+fragment CategoryEntityFragment on CategoryEntity {
+    ...CategoryEntityFragment
+}
+
+fragment FullCategoryEntityFragment on CategoryEntity {
+    ...CategoryEntityFragment
+    categories {
+        ...CategoryEntityFragment
+    }
+    shows {
+        ...ShowEntityFragment
+    }
+}
+
 fragment ShowEntityFragment on ShowEntity {
     ...GenericEntityFragment,
     isFollowing,
@@ -163,6 +178,12 @@ fragment FullBookEntityFragment on BookEntity {
     ...BookEntityFragment,
     enclosure {
         ...EnclosureEntityFragment
+    }
+}
+
+query getFullCategoryById($id: String!) {
+    category(id: $id) {
+        ...FullCategoryEntityFragment
     }
 }
 

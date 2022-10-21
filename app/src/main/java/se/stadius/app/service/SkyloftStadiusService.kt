@@ -533,6 +533,17 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+    override suspend fun getCategory(id: String): Hub? {
+        return try {
+            val hubEntity = apolloClient.query(GetCategoryByIdQuery(id)).execute().data!!
+            createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            //Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            return null
+        }
+    }
+
     override suspend fun generateAudiobook(name: String, description: String, text: String, language: String): Book? {
         TODO("Not yet implemented")
     }
