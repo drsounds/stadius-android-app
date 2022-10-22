@@ -82,7 +82,8 @@ fun ItemRow(
     enclosure: Enclosure?,
     isExpanded: Boolean = false,
     onClick: () -> Unit,
-    onContextMenuClick: () -> Unit
+    onContextMenuClick: () -> Unit,
+    isPlaying : Boolean = false
 ) {
 
     Column(
@@ -92,6 +93,10 @@ fun ItemRow(
                onClick()
             }
     ){
+        var foregroundColor = Color.White
+        if (isPlaying) {
+            foregroundColor = Color.Green
+        }
         Row(
             modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -113,7 +118,8 @@ fun ItemRow(
                         maxLines = 1,
                         fontSize = 13.sp,
                         overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = foregroundColor
                     )
                 }
                 Text(
@@ -121,10 +127,11 @@ fun ItemRow(
                         published = published,
                         type = type,
                         creators = creators,
-                        collection = collection
+                        collection = collection,
                     ),
                     fontSize = 13.sp,
                     maxLines = 1,
+                    color = foregroundColor,
                     modifier = Modifier.alpha(0.75f)
                 )
 

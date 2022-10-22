@@ -17,6 +17,7 @@ import se.stadius.app.R
 import se.stadius.app.features.add_to_playlist.AddToPlaylistScreen
 import se.stadius.app.models.Node
 import se.stadius.app.ui.component.ButtonRow
+import se.stadius.app.ui.component.HtmlText
 
 @Composable
 fun NodeContextDialog(
@@ -30,8 +31,8 @@ fun NodeContextDialog(
     GenericDialog(
         onDismissRequest = onDismissRequest
     ) {
-        Text(
-            node.description,
+        HtmlText(
+            html = node.description.substring(0, 150),
             modifier= Modifier.padding(13.dp)
         )
         ButtonRow(onClick = { addingToPlaylist = true }, label = stringResource(id = R.string.add_to_playlist) )

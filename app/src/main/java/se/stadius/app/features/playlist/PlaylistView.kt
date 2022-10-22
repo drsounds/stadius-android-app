@@ -61,7 +61,7 @@ fun PlaylistView(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            Column(
+            /*Column(
                 modifier = Modifier.padding(13.dp)
             ) {
                 AnimatedComponent(0) {
@@ -72,6 +72,16 @@ fun PlaylistView(
                         },
 
                         modifier = Modifier.fillMaxWidth(1f)
+                    )
+                }
+            }*/
+             AnimatedComponent(0) {
+                Row {
+                    Text(
+                        playlist.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold
                     )
                 }
             }
@@ -91,24 +101,12 @@ fun PlaylistView(
                 )
                 //}
             }
-             AnimatedComponent(0) {
-                Row {
-                    Text(
-                        playlist.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-            }
-            if (playlist.description != null) {
-                AnimatedComponent(0) {
-                    HtmlText(
-                        html = playlist.description!!,
-                        color = Color(1f, 1f, 1f, 0.9f),
-                        modifier = Modifier.padding(13.dp)
-                    )
-                }
+            AnimatedComponent(0) {
+                HtmlText(
+                    html = playlist.description,
+                    color = Color(1f, 1f, 1f, 0.9f),
+                    modifier = Modifier.padding(13.dp)
+                )
             }
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
@@ -133,7 +131,9 @@ fun PlaylistView(
                         GenericRow(
                             navController = navController,
                             node = node,
-                            onClick = { false }
+                            onClick = { false },
+                            type = "episode",
+                            isExpanded = true
                         )
                     }
                 }

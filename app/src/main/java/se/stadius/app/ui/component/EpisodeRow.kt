@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +53,8 @@ fun EpisodeRow(
     showUrl: String?,
     isExpanded: Boolean = false,
     onClick: () -> Unit,
-    onContextMenuClick: () -> Unit
+    onContextMenuClick: () -> Unit,
+    isPlaying : Boolean = false
 ) {
     Column(
         modifier= Modifier
@@ -61,6 +63,10 @@ fun EpisodeRow(
                 onClick()
             }
     ){
+        var foregroundColor = colorResource(id = android.R.color.white)
+        if (isPlaying) {
+            foregroundColor = Color.Green
+        }
         Row(
             modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -86,7 +92,7 @@ fun EpisodeRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 if (name != null) {
-                    Text(name, maxLines = 1, fontSize = 15.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                    Text(name, color=foregroundColor, maxLines = 1, fontSize = 15.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
                 if (published != null) {
                     DateDisplay(published)
@@ -94,7 +100,8 @@ fun EpisodeRow(
                     Text(
                         stringResource(id = R.string.episode),
                         maxLines = 1,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        color = foregroundColor
                     )
 
                 }
