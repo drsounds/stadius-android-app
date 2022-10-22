@@ -1,38 +1,29 @@
 package se.stadius.app.features.search
 
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
-import se.stadius.app.R
 import se.stadius.app.models.Category
 import se.stadius.app.models.Node
 import se.stadius.app.models.SearchResult
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
-import java.util.*
-import androidx.compose.foundation.lazy.items
 
 
 @ExperimentalCoilApi
@@ -156,24 +147,14 @@ fun SearchView(
                             LazyColumn {
                                 items(visibleNodes) {
                                     node ->
-                                    ItemRow(
+                                    GenericRow(
                                         navController = navController,
-                                        name = node.name,
-                                        description = node.description,
-                                        uri = node.uri!!,
-                                        imageUrl = node.imageUrl,
-                                        position = 0,
-                                        duration = 0,
-                                        type = node.type,
-                                        url = "",
-                                        creators = node.creators,
-                                        collection = node.collection,
-                                        playlist = null,
-                                        published = null,
-                                        id = node.slug,
-                                        showUrl = "",
+                                        node = node,
                                         isExpanded = true,
-                                        enclosure = null
+                                        position = 0,
+                                        onClick = {
+                                            false
+                                        }
                                     )
                                 }
                             }
@@ -207,9 +188,12 @@ fun SearchView(
                 LazyColumn {
 
                     items(categories) { node ->
-                        NodeRow(
+                        GenericRow(
                             navController = navController,
-                            node = node
+                            node = node,
+                            onClick = { false },
+                            isExpanded = true,
+                            position = 0
                         )
                     }
                 }

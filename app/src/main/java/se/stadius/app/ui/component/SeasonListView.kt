@@ -1,32 +1,18 @@
 package se.stadius.app.ui.component
 
 import android.annotation.SuppressLint
-import android.graphics.ColorSpace
 import android.util.Log
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.rememberScrollableState
-import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role.Companion.Button
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
-import coil.annotation.ExperimentalCoilApi
-import kotlinx.coroutines.launch
-import okhttp3.Dispatcher
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -197,7 +183,7 @@ fun SeasonListView(
                 for (episode in episodes) {
                     Log.v("Episode Row", episode.name)
                     AnimatedComponent(i * 10) {
-                        NodeRow(
+                        GenericRow(
                             navController = navController,
                             node = episode,
                             isExpanded = false,

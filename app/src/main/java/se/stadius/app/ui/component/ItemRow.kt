@@ -84,23 +84,7 @@ fun ItemRow(
     onClick: () -> Unit,
     onContextMenuClick: () -> Unit
 ) {
-    if (type == "episode") {
-        EpisodeRow(
-            name=name,
-            onClick = onClick,
-            description = description,
-            url = url,
-            showUrl = showUrl,
-            published = published,
-            position = position,
-            navController = navController,
-            isExpanded = isExpanded,
-            imageUrl = imageUrl,
-            id = id,
-            duration = duration,
-            onContextMenuClick = onContextMenuClick
-        )
-    }
+
     Column(
         modifier= modifier
             .fillMaxWidth(1f)

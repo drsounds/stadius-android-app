@@ -6,7 +6,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
-import se.stadius.app.ui.component.NodeRow
+import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.SecondaryButton
 
 @Composable
@@ -28,12 +28,13 @@ fun AddToPlaylistView(
             )
             if (playlists != null) {
                 for (playlist in playlists) {
-                    NodeRow(
+                    GenericRow(
                         navController = navController,
                         node = playlist,
                         onClick = {
                             onPlaylistClicked(playlist)
                             onDismissRequest(playlist)
+                            true
                         }
                     )
                 }
