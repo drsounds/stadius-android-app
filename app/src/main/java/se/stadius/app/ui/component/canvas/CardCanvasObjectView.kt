@@ -38,9 +38,9 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
     GradientView(colors=colors, start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)) {
         Column(modifier = Modifier.padding(13.dp)) {
             // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
-            if (canvasObject.name != null) {
-                Text(canvasObject.name!!, fontSize = 26.sp, modifier = Modifier.padding(13.dp))
-            }
+
+                Text(canvasObject.name, fontSize = 26.sp, modifier = Modifier.padding(13.dp))
+
             if (canvasObject.description != null) {
                 Text(canvasObject.description!!, modifier = Modifier.padding(13.dp))
             }

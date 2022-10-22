@@ -12,9 +12,9 @@ open class Node : BaseNode() {
     private var _uri : String? = null
     private var _url: String? = null
     var type : String = "node"
-    var colorHex: String? = "#888888"
+    var colorHex: String = "#888888"
     var name : String = ""
-    var description : String? = ""
+    var description : String = ""
     var showId : String? = null
     var _imageUrl : String? = null
     val color : Color
@@ -22,10 +22,10 @@ open class Node : BaseNode() {
             return colorFromHTML(colorHex)
         }
     var externalUrl : String? = null
-    var uri : String?
-        get() : String? {
+    var uri : String
+        get() : String {
             if (_uri != null) {
-                return _uri;
+                return _uri!!;
             } else {
                 return "stadius:${type}:${slug}"
             }
@@ -33,13 +33,14 @@ open class Node : BaseNode() {
         set(value) {
             _uri = value
         }
-    var url : String?
-        get() : String? {
+    var url : String
+        get() : String {
             if (_url != null) {
-                return _url;
+                return _url!!;
             } else {
                 return "https://open.skyloft.nu/${type}/${slug}"
             }
+            ""
         }
         set(value) {
             _url = value
@@ -49,10 +50,10 @@ open class Node : BaseNode() {
     var collection : Node? = null
     var belongsTo: Node? = null
     var belongsToContext: Node? = null
-    open var imageUrl : String?
+    open var imageUrl : String
         get() {
             if (_imageUrl != null) {
-                return _imageUrl
+                return _imageUrl!!
             }
             if (belongsToContext != null) {
                 if (belongsToContext!!.imageUrl != null) {
@@ -64,14 +65,10 @@ open class Node : BaseNode() {
                     return belongsTo!!.imageUrl
                 }
             }
-            return null
+            return ""
         }
-        set(value: String?) {
+        set(value: String) {
             _imageUrl = value
-            if (value != null) {
-                Log.v("imageUrl", value)
-            } else {
-                Log.v("imageUrl", "null")
-            }
+            Log.v("imageUrl", "null")
         }
 }

@@ -4,6 +4,6 @@ import java.util.Date
 
 open class BaseNode {
   var id: String = ""
-  var slug: String? = null
+  var slug: String = ""
   var deleted: Date? = null
 }
