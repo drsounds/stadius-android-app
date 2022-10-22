@@ -110,40 +110,41 @@ fun GenericRow(
                 openDialog = true
             }
         )
-    }
-    ItemRow(
-        navController = navController,
-        enclosure = null,
-        collection = null,
-        creators = node.creators,
-        description = node.description,
-        duration = 0,
-        id = node.id,
-        imageUrl = node.imageUrl,
-        isExpanded = isExpanded,
-        name = node.name,
-        modifier = modifier,
-        playlist = null,
-        position = 0,
-        published = node.published,
-        showUrl = null,
-        type = node.type,
-        uri = node.uri!!,
-        url = node.url,
-        onClick = {
-            if (!onClick()) {
-                Log.v("Item navigate", "${node.type}/${node.slug}")
+    } else {
+        ItemRow(
+            navController = navController,
+            enclosure = null,
+            collection = null,
+            creators = node.creators,
+            description = node.description,
+            duration = 0,
+            id = node.id,
+            imageUrl = node.imageUrl,
+            isExpanded = isExpanded,
+            name = node.name,
+            modifier = modifier,
+            playlist = null,
+            position = 0,
+            published = node.published,
+            showUrl = null,
+            type = node.type,
+            uri = node.uri!!,
+            url = node.url,
+            onClick = {
+                if (!onClick()) {
+                    Log.v("Item navigate", "${node.type}/${node.slug}")
 
-                navController.navigate(
-                   "${node.type}/${node.slug}"
-                )
+                    navController.navigate(
+                        "${node.type}/${node.slug}"
+                    )
+                }
+            },
+            isPlaying = isPlaying,
+            onContextMenuClick = {
+                openDialog = true
             }
-        },
-        isPlaying = isPlaying,
-        onContextMenuClick = {
-            openDialog = true
-        }
-    )
+        )
+    }
 
     if (openDialog) {
         NodeContextDialog(

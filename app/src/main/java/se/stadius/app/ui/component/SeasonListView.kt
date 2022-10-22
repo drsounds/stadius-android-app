@@ -35,7 +35,7 @@ fun SeasonListView(
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember {mutableStateOf(seasons.indexOf(seasons.find{s -> s.slug == selectedSeasonId}))}
     Column {
-        if (mode != "television") {
+        if (mode != "television" || seasons.count() < 5) {
             Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
             Row(
                 horizontalArrangement = Arrangement.Center,
@@ -102,7 +102,7 @@ fun SeasonListView(
                                     }
                                 }
                             }
-                        } else if (mode == "television") {
+                        } else if (mode == "television" || seasons.count() < 5) {
                         } else {
                             Spacer(modifier = Modifier.weight(1.0f))
                             Box(
@@ -151,9 +151,9 @@ fun SeasonListView(
             Log.v("selectedSeasonId", selectedSeasonId!!)
             Log.v("mode", mode)
             Log.v("seasonSlug", season.slug!!)
-            if ("${season.slug}" == "$selectedSeasonId" || mode == "television") {
+            if ("${season.slug}" == "$selectedSeasonId" || mode == "television" || seasons.count() < 5) {
                 Log.v("episodes", season.episodes.toString())
-                if (mode == "television") {
+                if (mode == "television" || seasons.count() < 5) {
                     Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
                     Row(
                         horizontalArrangement = Arrangement.Center,
@@ -186,7 +186,8 @@ fun SeasonListView(
                         GenericRow(
                             navController = navController,
                             node = episode,
-                            isExpanded = false,
+                            isExpanded = true,
+                            type = "episode",
                             onClick = {
                                 false
                             }
