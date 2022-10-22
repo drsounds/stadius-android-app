@@ -31,8 +31,12 @@ fun NodeContextDialog(
     GenericDialog(
         onDismissRequest = onDismissRequest
     ) {
+        var description = node.description
+        if (description.length > 150) {
+            description = description.substring(0, 150)
+        }
         HtmlText(
-            html = node.description.substring(0, 150),
+            html = description,
             modifier= Modifier.padding(13.dp)
         )
         ButtonRow(onClick = { addingToPlaylist = true }, label = stringResource(id = R.string.add_to_playlist) )
