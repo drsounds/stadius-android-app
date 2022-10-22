@@ -257,6 +257,44 @@ fun createFullHubFromFragment(fullHubEntityFragment: FullHubEntityFragment) : Hu
     return hub
 }
 
+
+
+fun createFullCategoryFromFragment(fullCategoryEntityFragment: FullCategoryEntityFragment) : Category {
+    val category = createCategoryFromFragment(fullCategoryEntityFragment.categoryEntityFragment)
+    for (blockEntity in fullCategoryEntityFragment.blocks!!) {
+        val block = createBlockFromFragment(blockEntity!!.blockEntityFragment)
+        for (blockItemEntity in blockEntity.items!!) {
+            val blockItem = createBlockItemFromFragment(blockItemEntity!!.blockItemEntityFragment)
+            block.objects.add(blockItem)
+        }
+        category.objects.add(block)
+    }
+    for (subCategoryEntity in fullCategoryEntityFragment.categorys!!) {
+        val subCategory = createCategoryFromFragment(subCategoryEntity!!.categoryEntityFragment)
+        for (subSubCategoryEntity in subCategoryEntity.categorys!!) {
+            val subSubCategory = createCategoryFromFragment(subSubCategoryEntity!!.categoryEntityFragment)
+            subCategory.categorys.add(subSubCategory)
+        }
+        category.categorys.add(subCategory)
+    }
+    return category
+}
+
+
+fun createCategoryFromFragment(categoryEntityFragment: CategoryEntityFragment) : Category {
+    val genericEntityFragment = categoryEntityFragment.genericEntityFragment
+    val category = Category()
+    category.name = genericEntityFragment.name!!
+    category.description = genericEntityFragment.description!!
+    category.categoryType = categoryEntityFragment.categoryType!!
+    category.uri = "skyloft:category:${genericEntityFragment.slug}"
+    category.imageUrl = genericEntityFragment.imageUrl
+    category.colorHex = genericEntityFragment.colorHex!!
+    category.type = "category"
+    category.slug = categoryEntityFragment.genericEntityFragment.slug
+    return category
+}
+
 fun createHubFromFragment(hubEntityFragment: HubEntityFragment) : Hub {
     val genericEntityFragment = hubEntityFragment.genericEntityFragment
     val hub = Hub()
@@ -522,10 +560,10 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun getHub(id: String): Hub? {
+    override suspend fun getCategory(id: String): Category? {
         return try {
-            val hubEntity = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
-            createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
+            val categoryEntity = apolloClient.query(GetCategoryByIdQuery(id)).execute().data!!
+            createFullCategoryFromFragment(categoryEntity.category!!.fullCategoryEntityFragment)
         } catch (e : Exception) {
             e.printStackTrace()
             //Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
@@ -533,9 +571,9 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
-    override suspend fun getCategory(id: String): Hub? {
+    override suspend fun getHub(id: String): Hub? {
         return try {
-            val hubEntity = apolloClient.query(GetCategoryByIdQuery(id)).execute().data!!
+            val hubEntity = apolloClient.query(GetFullHubByIdQuery(id)).execute().data!!
             createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
         } catch (e : Exception) {
             e.printStackTrace()

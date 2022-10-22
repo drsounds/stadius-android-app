@@ -1,4 +1,4 @@
-package se.stadius.app.category
+package se.stadius.app.features.category
 
 import se.stadius.app.features.browse.BrowseViewModel
 

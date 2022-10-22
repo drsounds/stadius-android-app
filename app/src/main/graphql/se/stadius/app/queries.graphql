@@ -44,7 +44,7 @@ fragment FullSeasonEntityFragment on SeasonEntity {
 
 
 fragment CategoryEntityFragment on CategoryEntity {
-    ...CategoryEntityFragment
+    ...GenericEntityFragment
 }
 
 fragment FullCategoryEntityFragment on CategoryEntity {
@@ -181,7 +181,7 @@ fragment FullBookEntityFragment on BookEntity {
     }
 }
 
-query getFullCategoryById($id: String!) {
+query getCategoryById($id: String!) {
     category(id: $id) {
         ...FullCategoryEntityFragment
     }
