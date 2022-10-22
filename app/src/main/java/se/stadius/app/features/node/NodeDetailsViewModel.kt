@@ -19,7 +19,7 @@ open class NodeDetailsViewModel<T : Node> : ViewModel() {
     var node : MutableLiveData<T> = MutableLiveData(null)
     var isFavorite : MutableLiveData<Boolean> = MutableLiveData(false)
     var color :MutableLiveData<Color> = MutableLiveData(null)
-
+    var status : MutableLiveData<Int> = MutableLiveData(0)
     open val type : String
         get() {
             return "type"

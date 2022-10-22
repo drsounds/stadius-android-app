@@ -1,11 +1,12 @@
 package se.stadius.app.models
 
-class SearchResult : BaseNode() {
+class SearchResult : Node() {
   var q : String = ""
-  var creators: MutableList<Creator> = mutableListOf()
   var shows: MutableList<Show> = mutableListOf()
   var books: MutableList<Book> = mutableListOf()
   var episodes: MutableList<Episode> = mutableListOf()
   var publishers: MutableList<Publisher> = mutableListOf()
   var segments: MutableList<Segment> = mutableListOf()
+  var categories : MutableList<Category> = mutableListOf()
+  var playlists : MutableList<Playlist> = mutableListOf()
 }

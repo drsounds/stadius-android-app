@@ -3,18 +3,14 @@ package se.stadius.app.features.playlist
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import java.util.Base64
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,13 +19,10 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
-import se.stadius.app.models.Episode
 import se.stadius.app.models.Playlist
-import se.stadius.app.models.Season
-import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
-import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
+import androidx.compose.foundation.lazy.items
 
 @ExperimentalTime
 @ExperimentalCoilApi
@@ -49,7 +42,7 @@ fun PlaylistView(
     val context = LocalContext.current
     GenericView(
         color = playlist.color,
-        height = 48f,
+        height = 28f,
         imageUrl = null,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
@@ -63,20 +56,11 @@ fun PlaylistView(
             navController.popBackStack()
         }
     ) {
+        var i: Long = 0;
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            AnimatedComponent(0) {
-                GenericHeader(
-                    name = null,
-                    imageUrl = playlist.imageUrl,
-                    onVibrantColorPaletteGenerated = { colors ->
-                        onVibrantColorPaletteGenerated(colors)
-                    }
-                )
-            }
-
             Column(
                 modifier = Modifier.padding(13.dp)
             ) {
@@ -91,18 +75,22 @@ fun PlaylistView(
                     )
                 }
             }
-
-            Column(
-                modifier = Modifier.padding(13.dp)
+            Row(
+                modifier = Modifier.padding(13.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                AnimatedComponent(0) {
-                    FavoriteButton(
-                        onClick = onFavoriteButtonClick,
-                        isFavorite = isFavorite
-                    )
-                }
+                //AnimatedComponent(0) {
+                FavoriteButton(
+                    isFavorite = isFavorite,
+                    onClick = onFavoriteButtonClick,
+                    modifier = Modifier.weight(1f)
+                )
+                ShareButton(
+                    onClick = onShareClicked,
+                    modifier = Modifier.weight(1f)
+                )
+                //}
             }
-
              AnimatedComponent(0) {
                 Row {
                     Text(
@@ -134,12 +122,14 @@ fun PlaylistView(
                     }
                 }
             }
-            Column(
-                modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
-            ) {
-                for (playlistEntry in playlist.items) {
-                    if (playlistEntry.node != null) {
-                        val node = playlistEntry.node!!
+            if (playlist.entries.isEmpty()) {
+                Text("This playlist is currently empty")
+            }
+
+            for (playlistEntry in playlist.entries) {
+                if (playlistEntry.node != null) {
+                    val node = playlistEntry.node!!
+                    AnimatedComponent(i * 10) {
                         ItemRow(
                             navController = navController,
                             name = node.name,
@@ -161,8 +151,8 @@ fun PlaylistView(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(100.dp))
             }
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

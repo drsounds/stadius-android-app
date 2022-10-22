@@ -18,12 +18,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.episode.PlaylistViewModel
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistView
+import se.stadius.app.ui.component.GenericViewShimmer
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 import kotlin.time.ExperimentalTime
@@ -39,29 +42,33 @@ fun PlaylistScreen(
     playerViewModel: PlayerViewModel = viewModel()
 ) {
     val playlist by model.playlist.observeAsState()
+    val status by model.status.observeAsState()
     val isFavorite = false
     val context = LocalContext.current
-    if (playlist != null) {
-        PlaylistView(
-            navController,
-                playlist=playlist!!,
-             onPlayButtonClicked = {
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
+    if (status == 200) {
+        if (playlist != null) {
+            PlaylistView(
+                navController,
+                playlist = playlist!!,
+                onPlayButtonClicked = {
 
-             },
-            onVibrantColorPaletteGenerated = {
-                palette ->
-            },
-            onFavoriteButtonClick = {
-                model.savePlaylist(context)
-            },
-            onShareClicked = {
-                model.startShare(context)
-            },
-            isFavorite = isFavorite
-        )
-    } else {
-        Box(modifier= Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                },
+                onVibrantColorPaletteGenerated = { palette ->
+                },
+                onFavoriteButtonClick = {
+                    model.savePlaylist(context)
+                },
+                onShareClicked = {
+                    model.startShare(context)
+                },
+                isFavorite = isFavorite
+            )
+        } else {
+
         }
+    } else if (status == 500) {
+    } else {
+        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

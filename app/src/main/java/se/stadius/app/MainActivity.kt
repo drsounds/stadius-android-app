@@ -37,6 +37,8 @@ import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
+import se.stadius.app.features.category.CategoryDetailsScreen
+import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.episode.EpisodeDetailsScreen
@@ -141,6 +143,7 @@ var browseViewModel = BrowseViewModel()
 var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
+val categoryDetailsViewModel = CategoryDetailsViewModel()
 val playerViewModel = PlayerViewModel()
 val segmentDetailsViewModel = SegmentDetailsViewModel()
 
@@ -264,6 +267,23 @@ fun StadiusApp(
                 ShowDetailsScreen(
                     navController,
                     showDetailsViewModel
+                )
+            }
+            composable(
+                "category/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                showDetailsViewModel.loadShowById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                CategoryDetailsScreen(
+                    navController,
+                    categoryDetailsViewModel
                 )
             }
             composable(

@@ -194,6 +194,8 @@ type CategoryEntity implements GenericEntity {
   categories: [CategoryEntity]
   events: [EventEntity]
   items: [BlockItemEntity]
+  isFavorite: Boolean
+  isFollowing: Boolean
 }
 
 type ChannelEntity {
@@ -956,6 +958,8 @@ type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
   creators: [CreatorEntity]
   enclosure: EnclosureEntity
   playlists: [PlaylistEntity]
+  isFavorite: Boolean
+  isFollowing: Boolean
 }
 
 type PlaylistEntryEntity implements GenericEntity, ContainerNode {
@@ -1209,6 +1213,8 @@ type SearchNode {
   melodies: [MelodyEntity]
   books: [BookEntity]
   segments: [SegmentEntity]
+  playlists: [PlaylistEntity]
+  categories: [CategoryEntity]
 }
 
 type SeasonEntity implements GenericEntity, CreatableNode {

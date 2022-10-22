@@ -261,21 +261,13 @@ fun createFullHubFromFragment(fullHubEntityFragment: FullHubEntityFragment) : Hu
 
 fun createFullCategoryFromFragment(fullCategoryEntityFragment: FullCategoryEntityFragment) : Category {
     val category = createCategoryFromFragment(fullCategoryEntityFragment.categoryEntityFragment)
-    for (blockEntity in fullCategoryEntityFragment.blocks!!) {
-        val block = createBlockFromFragment(blockEntity!!.blockEntityFragment)
-        for (blockItemEntity in blockEntity.items!!) {
-            val blockItem = createBlockItemFromFragment(blockItemEntity!!.blockItemEntityFragment)
-            block.objects.add(blockItem)
-        }
-        category.objects.add(block)
-    }
-    for (subCategoryEntity in fullCategoryEntityFragment.categorys!!) {
+    for (subCategoryEntity in fullCategoryEntityFragment.categories!!) {
         val subCategory = createCategoryFromFragment(subCategoryEntity!!.categoryEntityFragment)
-        for (subSubCategoryEntity in subCategoryEntity.categorys!!) {
+        for (subSubCategoryEntity in subCategoryEntity.categories!!) {
             val subSubCategory = createCategoryFromFragment(subSubCategoryEntity!!.categoryEntityFragment)
-            subCategory.categorys.add(subSubCategory)
+            subCategory.categories.add(subSubCategory)
         }
-        category.categorys.add(subCategory)
+        category.categories.add(subCategory)
     }
     return category
 }
@@ -286,10 +278,14 @@ fun createCategoryFromFragment(categoryEntityFragment: CategoryEntityFragment) :
     val category = Category()
     category.name = genericEntityFragment.name!!
     category.description = genericEntityFragment.description!!
-    category.categoryType = categoryEntityFragment.categoryType!!
+    if (categoryEntityFragment.categoryType != null) {
+        category.categoryType = categoryEntityFragment.categoryType!!
+    }
     category.uri = "skyloft:category:${genericEntityFragment.slug}"
     category.imageUrl = genericEntityFragment.imageUrl
-    category.colorHex = genericEntityFragment.colorHex!!
+    if (category.colorHex != null) {
+        category.colorHex = genericEntityFragment.colorHex!!
+    }
     category.type = "category"
     category.slug = categoryEntityFragment.genericEntityFragment.slug
     return category
@@ -353,6 +349,44 @@ fun createPublisherFromFragment(publisherEntityFragment: PublisherEntityFragment
     return publisher
 }
 
+fun createPlaylistFromFragment(playlistEntityFragment: PlaylistEntityFragment) : Playlist {
+    var playlist : Playlist = Playlist()
+    var nodeEntityFragment = playlistEntityFragment.genericEntityFragment
+    playlist.name = nodeEntityFragment.name!!
+    playlist.description = nodeEntityFragment.description
+    playlist.imageUrl = nodeEntityFragment.imageUrl
+    playlist.slug = nodeEntityFragment.slug
+    playlist.type = "playlist"
+    playlist.published = nodeEntityFragment.published
+    if (playlistEntityFragment.isFavorite != null) {
+        playlist.isFavorite = playlistEntityFragment.isFavorite!!
+    } else {
+        Log.v("PlaylistEntityFragment","Could not load isFavorite attribute on Playlist")
+    }
+    //    playlist.isFollowing = playlistEntityFragment.isFollowing
+    return playlist
+}
+fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntityFragment) : Playlist {
+    val playlist = createPlaylistFromFragment(fullPlaylistEntityFragment.playlistEntityFragment)
+    if (fullPlaylistEntityFragment.entries != null) {
+        for (entry in fullPlaylistEntityFragment.entries) {
+
+            if (entry != null) {
+                val playlistEntry =
+                    createPlaylistEntryFromFragment(entry.playlistEntryEntityFragment)
+               playlist.entries.add(playlistEntry)
+            } else {
+                Log.v("Playlist", "could not load playlist entry")
+
+            }
+        }
+    } else {
+        Log.v("Playlist", "Lacks entries")
+    }
+    return playlist
+}
+
+
 fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) : SearchResult {
     val searchResult = SearchResult()
     searchResult.q = searchEntityFragment.q!!
@@ -376,6 +410,14 @@ fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) :
     for (publisherEntity in searchEntityFragment.publishers!!) {
         val publisher = createPublisherFromFragment(publisherEntity!!.publisherEntityFragment)
         searchResult.publishers.add(publisher)
+    }
+    for (categoryEntity in searchEntityFragment.categories!!) {
+        val category = createCategoryFromFragment(categoryEntity!!.categoryEntityFragment)
+        searchResult.categories.add(category)
+    }
+    for (playlistEntity in searchEntityFragment.playlists!!) {
+        val playlist = createPlaylistFromFragment(playlistEntity!!.playlistEntityFragment)
+        searchResult.playlists.add(playlist)
     }
     return searchResult
 }
@@ -441,6 +483,7 @@ fun createEntityFromFragment(entityFragment: GenericEntityFragment) : Node {
     entity.id = entityFragment.slug!!
     entity.slug = entityFragment.slug
     entity.slug = entityFragment.slug
+    entity.imageUrl = entityFragment.imageUrl
     entity.name = entityFragment.name!!
     entity.description = entityFragment.description
     entity.type = entityFragment.type!!
@@ -478,14 +521,16 @@ fun createFullSegmentFromFragment(fullSegmentEntityFragment: FullSegmentEntityFr
 
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
-    playlistEntry.id = playlistEntryEntityFragment.slug!!
+    playlistEntry.id = playlistEntryEntityFragment.slug
     playlistEntry.slug = playlistEntryEntityFragment.slug
     playlistEntry.node = Node()
-    playlistEntry.node!!.id = playlistEntryEntityFragment.slug!!
-    playlistEntry.node!!.name = playlistEntryEntityFragment.node!!.name!!
-    playlistEntry.node!!.colorHex = playlistEntryEntityFragment.node!!.colorHex!!
-    playlistEntry.node!!.imageUrl = playlistEntryEntityFragment.node!!.imageUrl!!
-    /*for (creatorEntity in playlistEntryEntityFragment.node!!.creators!!) {
+    if (playlistEntryEntityFragment.node != null) {
+        val node = createEntityFromFragment(playlistEntryEntityFragment!!.node!!.genericEntityFragment)
+        playlistEntry.node = node
+    } else {
+        Log.v("Playlist entry node", "Could not playlist entry node")
+    }
+        /*for (creatorEntity in playlistEntryEntityFragment.node!!.creators!!) {
         val creator = Creator()
         creator.name = creatorEntity!!.name!!
         creator.type = "creator"
@@ -495,20 +540,6 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
     return playlistEntry
 }
 
-fun createFullPlaylistFromFragment(fullPlaylistEntityFragment: FullPlaylistEntityFragment) : Playlist {
-    val playlist = Playlist()
-    val genericEntityFragment = fullPlaylistEntityFragment.genericEntityFragment
-    playlist.name = genericEntityFragment.name!!
-    playlist.id = genericEntityFragment.slug!!
-    playlist.slug = genericEntityFragment.slug
-    playlist.slug = genericEntityFragment.slug
-    playlist.type = "playlist"
-    for (playlistEntryEntity in fullPlaylistEntityFragment.entries!!) {
-        val playlistEntry = createPlaylistEntryFromFragment(playlistEntryEntity!!.playlistEntryEntityFragment)
-        playlist.items.add(playlistEntry)
-    }
-    return playlist
-}
 
 class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
     val apolloClient : ApolloClient
@@ -560,6 +591,23 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+    override suspend fun getCategories(): List<Category>? {
+        return try {
+            val categoriesEntity = apolloClient.query(GetCategoriesQuery()).execute().data!!
+            var categories = mutableListOf<Category>()
+            for (categoryNode in categoriesEntity.categories!!) {
+                categories.add(
+                    createCategoryFromFragment(categoryNode!!.categoryEntityFragment)
+                )
+            }
+            categories
+        } catch (e : Exception) {
+            e.printStackTrace()
+            //Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            return null
+        }
+    }
+
     override suspend fun getCategory(id: String): Category? {
         return try {
             val categoryEntity = apolloClient.query(GetCategoryByIdQuery(id)).execute().data!!
@@ -573,7 +621,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun getHub(id: String): Hub? {
         return try {
-            val hubEntity = apolloClient.query(GetFullHubByIdQuery(id)).execute().data!!
+            val hubEntity = apolloClient.query(GetHubByIdQuery(id)).execute().data!!
             createFullHubFromFragment(hubEntity.hub!!.fullHubEntityFragment)
         } catch (e : Exception) {
             e.printStackTrace()

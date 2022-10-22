@@ -44,13 +44,17 @@ fragment FullSeasonEntityFragment on SeasonEntity {
 
 
 fragment CategoryEntityFragment on CategoryEntity {
+    categoryType
     ...GenericEntityFragment
 }
 
 fragment FullCategoryEntityFragment on CategoryEntity {
     ...CategoryEntityFragment
     categories {
-        ...CategoryEntityFragment
+        ...CategoryEntityFragment,
+        categories {
+            ...CategoryEntityFragment
+        }
     }
     shows {
         ...ShowEntityFragment
@@ -271,6 +275,18 @@ fragment SearchEntityFragment on SearchNode {
     segments {
         ...SegmentEntityFragment
     }
+    categories {
+        ...CategoryEntityFragment
+    }
+    playlists {
+         ...PlaylistEntityFragment
+    }
+}
+
+query GetCategories {
+    categories {
+        ...CategoryEntityFragment
+    }
 }
 
 query GetHubById($id: String!) {
@@ -342,7 +358,7 @@ fragment ContainerEntityFragment on ContainerNode {
 }
 
 fragment FullPlaylistEntityFragment on PlaylistEntity {
-    ...GenericEntityFragment,
+    ...PlaylistEntityFragment,
     entries {
         ...PlaylistEntryEntityFragment
     }
@@ -350,6 +366,8 @@ fragment FullPlaylistEntityFragment on PlaylistEntity {
 
 fragment PlaylistEntityFragment on PlaylistEntity {
     ...GenericEntityFragment
+    isFavorite,
+    isFollowing
 }
 
 query getPlaylistById($id: String!) {
@@ -377,20 +395,7 @@ fragment PlaylistEntryEntityFragment on PlaylistEntryEntity {
     slug,
     type,
     node {
-        id,
-        name,
-        creators {
-            id,
-            name,
-            type
-        },
-        colorHex,
-        type,
-        imageUrl,
-        belongsTo {
-            id,
-            name
-        }
+        ...GenericEntityFragment
     }
 }
 

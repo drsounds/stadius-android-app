@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.ColorScheme
+import se.stadius.app.models.ViewAction
 import se.stadius.app.utils.PaletteViewModel
 
 
@@ -50,6 +51,7 @@ fun GenericView(
     backgroundImageBlur: Dp = 0.dp,
     onBackClicked: () -> Unit,
     onShareClicked: () -> Unit,
+    actions: List<ViewAction> = mutableListOf(),
     content: @Composable () -> Unit,
 ) {
     var endColor by remember {mutableStateOf(Color.Gray)}
@@ -121,6 +123,19 @@ fun GenericView(
                     ) {
 
                     }
+                    for (action in actions) {
+                        if (action.showOnToolbar) {
+                            IconButton(onClick = action.onCommand) {
+                                Icon(
+                                    painter=action.icon,
+                                    "more_vert",
+                                    tint = Color.Gray,
+                                    modifier = Modifier.size(18.dp)
+                                )
+
+                            }
+                        }
+                    }
                     IconButton(onClick = { expanded = true }) {
                         Icon(
                             painter=painterResource(R.drawable.more_vert),
@@ -129,10 +144,12 @@ fun GenericView(
                             modifier = Modifier.size(18.dp)
                         )
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
-                            DropdownMenuItem(onClick = {
-                                onShareClicked()
-                            }) {
-                                Text("Share")
+                            for (action in actions) {
+                                if (!action.showOnToolbar) {
+                                    DropdownMenuItem(onClick = action.onCommand) {
+                                        Text(action.name)
+                                    }
+                                }
                             }
                         }
                     }

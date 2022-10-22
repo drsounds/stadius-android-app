@@ -23,7 +23,6 @@ class SegmentDetailsViewModel : NodeDetailsViewModel<Node>() {
     var position: MutableLiveData<Long> = MutableLiveData(0)
     var isLoading: MutableLiveData<Boolean> = MutableLiveData(true)
     var segmentUrl by mutableStateOf("")
-    var status: MutableLiveData<Int> = MutableLiveData(100)
     var segmentId by mutableStateOf<String>("")
     var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
     var segment: MutableLiveData<Segment>

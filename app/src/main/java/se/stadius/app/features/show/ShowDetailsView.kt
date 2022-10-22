@@ -116,20 +116,22 @@ fun ShowDetailsView(
 
             //AnimatedComponent(0) {
             if (show.slug != null) {
+
                 Row(
                     modifier = Modifier.padding(13.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    //AnimatedComponent(0) {
                     FollowButton(
                         isFollowing = isFollowing,
-                        onClick = onFollowButtonClick
+                        onClick = onFollowButtonClick,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Row {
-                        ShareButton(
-                            onClick = onShareClicked
-                        )
-                    }
+                    ShareButton(
+                        onClick = onShareClicked,
+                        modifier = Modifier.weight(1f)
+                    )
+                    //}
                 }
             }
             //}
