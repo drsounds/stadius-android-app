@@ -22,10 +22,14 @@ fun AddToPlaylistScreen(
     model: AddToPlaylistViewModel = viewModel()
 ) {
     val playlists by model.playlists.observeAsState()
+    val isLoadingPlaylists by model.isLoadingPlaylists.observeAsState(true)
     var showAddToNewPlaylistDialog by remember {
         mutableStateOf(false)
     }
     val context = LocalContext.current
+    LaunchedEffect(node) {
+        model.loadPlaylists(context)
+    }
 
     AddToPlaylistView(
         navController = navController,
@@ -39,8 +43,9 @@ fun AddToPlaylistScreen(
         },
         onPlaylistClicked = {
                 playlist ->
-            model.addNodeToPlaylist(node.uri!!, playlist.id, context)
+            model.addNodeToPlaylist(node.uri, playlist.slug, context)
         },
+        isLoadingPlaylists = isLoadingPlaylists!!,
         node=node
     )
     if (showAddToNewPlaylistDialog) {

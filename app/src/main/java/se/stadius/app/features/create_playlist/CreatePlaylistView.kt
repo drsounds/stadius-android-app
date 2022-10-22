@@ -1,5 +1,6 @@
 package se.stadius.app.features.create_playlist
 
+import GenericDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.Button
 import androidx.compose.material.TextField
@@ -22,7 +23,7 @@ fun CreatePlaylistView(
     var description by remember {
         mutableStateOf("")
     }
-    Dialog(
+    GenericDialog(
         onDismissRequest = {
             onDismissRequest(false)
         }

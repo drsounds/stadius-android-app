@@ -15,17 +15,19 @@ class AddToPlaylistViewModel : ViewModel() {
     var playlists : MutableLiveData<List<Playlist>> = MutableLiveData(null)
     var nodeToAdd: MutableLiveData<Node> = MutableLiveData(null)
     var status: MutableLiveData<Int> = MutableLiveData(0)
-
+    var isLoadingPlaylists: MutableLiveData<Boolean> = MutableLiveData(true)
     fun loadPlaylists(context: Context) {
         status.value = 100
         viewModelScope.launch {
             val playlistsResult = createStadiusService(context).getOwnPlaylists()
-            GlobalScope.launch {
+            GlobalScope.launch(Dispatchers.Main) {
                 if (playlistsResult != null) {
                     playlists.value = playlistsResult
+                    isLoadingPlaylists.value = false
                     status.value = 200
                 } else {
                     status.value = 500
+                    isLoadingPlaylists.value = false
                 }
             }
         }
@@ -36,7 +38,8 @@ class AddToPlaylistViewModel : ViewModel() {
         viewModelScope.launch {
             val playlistEntryResult = createStadiusService(context).addNodeToPlaylist(uri, playlistId, 0)
 
-            GlobalScope.launch {
+            GlobalScope.launch(Dispatchers.Main) {
+
                 if (playlistEntryResult != null) {
                     status.value = 200
                 } else {
