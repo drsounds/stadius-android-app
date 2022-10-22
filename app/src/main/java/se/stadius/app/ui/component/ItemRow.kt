@@ -75,7 +75,8 @@ fun ItemRow(
     playlist: Node?,
     showUrl: String?,
     enclosure: Enclosure?,
-    isExpanded: Boolean = false
+    isExpanded: Boolean = false,
+    onClick: () -> Boolean
 ) {
     var openDialog by remember {
         mutableStateOf(false) // Initially dialog is closed
@@ -159,11 +160,13 @@ fun ItemRow(
                         }
                         ButtonRow(
                             onClick = {
-                                if (type != null && id != null) {
-                                    Log.v("Item navigate", "$type/$id")
-                                    navController.navigate(
-                                        "$type/$id"
-                                    )
+                                if (!onClick()) {
+                                    if (type != null && id != null) {
+                                        Log.v("Item navigate", "$type/$id")
+                                        navController.navigate(
+                                            "$type/$id"
+                                        )
+                                    }
                                 }
                             },
                             label = stringResource(id = R.string.go_to_item),

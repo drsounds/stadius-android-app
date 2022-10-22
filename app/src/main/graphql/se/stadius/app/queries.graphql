@@ -341,6 +341,14 @@ query getFavoriteEpisodes {
     }
 }
 
+query getMyOwnPlaylists {
+    me {
+        playlists {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
 query getFollowingShows {
     me {
         shows {
@@ -373,6 +381,55 @@ fragment PlaylistEntityFragment on PlaylistEntity {
 query getPlaylistById($id: String!) {
     playlist(id: $id) {
         ...FullPlaylistEntityFragment
+    }
+}
+
+mutation addNodeToPlaylist(
+    $uri: String!,
+    $playlistId: String!,
+    $position: Int!
+) {
+    addNodeToPlaylist(
+        playlistId: $playlistId,
+        uri: $uri,
+        position: $position
+    ) {
+        playlistEntry {
+            ...PlaylistEntryEntityFragment
+        }
+    }
+}
+
+mutation createPlaylist(
+    $name: String!,
+    $description: String!
+) {
+    createPlaylist(name: $name, description: $description) {
+        playlist {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
+mutation deletePlaylist(
+    $id: String!
+) {
+    deletePlaylist(playlistId: $id) {
+        playlist {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
+mutation removeNodeFromPlaylist(
+    $id: String!
+) {
+    removeNodeFromPlaylist(
+        id: $id
+    ) {
+        playlistEntry {
+            ...PlaylistEntryEntityFragment
+        }
     }
 }
 

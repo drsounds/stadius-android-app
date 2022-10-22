@@ -51,4 +51,8 @@ abstract class SuspendStadiusService {
     abstract suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long) : Segment?
     abstract suspend fun getCategory(id: String): Category?
     abstract suspend fun getCategories() : List<Category>?
+    abstract suspend fun getOwnPlaylists() : List<Playlist>?
+    abstract suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos : Int) : PlaylistEntry?
+    abstract suspend fun deletePlaylist(playlistId: String) : Playlist?
+    abstract suspend fun createPlaylist(name: String, description: String): Playlist?
 }

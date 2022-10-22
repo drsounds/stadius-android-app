@@ -12,6 +12,7 @@ import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import se.stadius.app.type.DateTime
+import se.stadius.app.type.DeletePlaylist
 
 fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     var publisher : Publisher? = null
@@ -638,6 +639,44 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         TODO("Not yet implemented")
     }
 
+    override suspend fun getOwnPlaylists(): List<Playlist>? {
+        return try {
+            val playlistsResult = apolloClient.query(GetMyOwnPlaylistsQuery())
+                .execute().data!!.me!!.playlists
+            if (playlistsResult != null) {
+                val playlistEntries = mutableListOf<Playlist>()
+                for (playlistEntity in playlistsResult) {
+                    if (playlistEntity == null) {
+                        throw Exception("Playlist entity fragment is null")
+                    }
+                    val playlistEntry = createPlaylistFromFragment(
+                        playlistEntity.playlistEntityFragment
+                    )
+                    playlistEntries.add(playlistEntry)
+                }
+                return playlistEntries
+            } else {
+                null
+            }
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Error loading playlist", Toast.LENGTH_SHORT).show()
+            null
+        }
+    }
+
+    override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? {
+        return try {
+            val playlistEntryEntity = apolloClient.mutation(AddNodeToPlaylistMutation(uri, playlistId, pos))
+                .execute().data!!.addNodeToPlaylist
+            createPlaylistEntryFromFragment(playlistEntryEntity!!.playlistEntry!!.playlistEntryEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            null
+        }
+    }
+
     override suspend fun toggleFollowNode(uri: String) : Follower? {
         return try {
             val followerEntity = apolloClient.mutation(ToggleFollowNodeMutation(uri))
@@ -720,7 +759,36 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+    override suspend fun deletePlaylist(playlistId: String): Playlist? {
+        return try {
+            val deletePlaylistEntity =
+                apolloClient.mutation(DeletePlaylistMutation(playlistId)).execute().data!!
+            if (deletePlaylistEntity.deletePlaylist!!.playlist != null) {
+                createPlaylistFromFragment(deletePlaylistEntity!!.deletePlaylist!!.playlist!!.playlistEntityFragment)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 
+    override suspend fun createPlaylist(name: String, description: String): Playlist? {
+        return try {
+            val createPlaylistEntity =
+                apolloClient.mutation(CreatePlaylistMutation(name = name, description = description)).execute().data!!
+
+            if (createPlaylistEntity.createPlaylist!!.playlist != null) {
+                createPlaylistFromFragment(createPlaylistEntity.createPlaylist.playlist!!.playlistEntityFragment)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 
     override suspend fun getEnclosure(id: String): Enclosure? {
         return try {

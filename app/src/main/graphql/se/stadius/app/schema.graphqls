@@ -465,6 +465,11 @@ type CreatePlaylist {
   playlist: PlaylistEntity
 }
 
+
+type DeletePlaylist {
+  playlist: PlaylistEntity
+}
+
 type CreateSearch {
   search: LoggedSearchNode
 }
@@ -850,12 +855,13 @@ type Mutation {
   verifyToken(token: String): Verify
   refreshToken(refreshToken: String): Refresh
   updateNode(data: NodeInput!, id: String!, type: String!): UpdateNode
-  createPlaylist(description: String, name: String, spiritId: String): CreatePlaylist
+  createPlaylist(description: String, name: String): CreatePlaylist
   generateSpirit(nonce: String!): GenerateSpirit
   followNode(spiritId: String, uri: String!): FollowNode
   unfollowNode(spiritId: String, uri: String!): UnfollowNode
+  deletePlaylist(playlistId: String): DeletePlaylist
   addNodeToFavorites(spiritId: String, uri: String!): AddNodeToFavorites
-  addNodeToPlaylist(playlistId: String!, position: Int!, spiritId: String!, uri: String!): AddNodeToPlaylist
+  addNodeToPlaylist(playlistId: String!, position: Int!, uri: String!): AddNodeToPlaylist
   removeNodeFromFavorites(spiritId: String, uri: String!): RemoveNodeFromFavorites
   removeNodeFromPlaylist(id: String!, spiritId: String): RemoveNodeFromPlaylist
   reorderNodeInPlaylist(id: String!, position: Int!): ReorderNodeInPlaylist

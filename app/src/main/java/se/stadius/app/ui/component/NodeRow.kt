@@ -10,7 +10,8 @@ fun NodeRow(
     modifier : Modifier = Modifier,
     navController: NavController,
     node: Node,
-    isExpanded: Boolean = false
+    isExpanded: Boolean = false,
+    onClick: () -> Unit
 ) {
     ItemRow(
         navController = navController,
@@ -30,6 +31,7 @@ fun NodeRow(
         showUrl = null,
         type = node.type,
         uri = node.uri!!,
-        url = node.url
+        url = node.url,
+        onClick = onClick
     )
 }
