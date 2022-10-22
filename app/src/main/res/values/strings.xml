@@ -45,4 +45,5 @@
     <string name="share">Share</string>
     <string name="go_to_item">Go to object</string>
     <string name="episode">Episode</string>
+    <string name="add_to_playlist">Add to playlist</string>
 </resources>

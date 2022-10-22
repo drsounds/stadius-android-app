@@ -1,5 +1,7 @@
 package se.stadius.app.ui.component
 
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import android.widget.ProgressBar
 import androidx.compose.foundation.background
@@ -26,7 +28,10 @@ import se.stadius.app.models.Node
 import se.stadius.app.utils.formatDate
 import se.stadius.app.utils.substring
 import androidx.compose.ui.window.Dialog
+import se.stadius.app.features.add_to_playlist.AddToPlaylistScreen
+import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Enclosure
+import se.stadius.app.playerViewModel
 
 import java.text.SimpleDateFormat
 import java.time.ZoneId
@@ -76,27 +81,31 @@ fun ItemRow(
     showUrl: String?,
     enclosure: Enclosure?,
     isExpanded: Boolean = false,
-    onClick: () -> Boolean
+    onClick: () -> Unit,
+    onContextMenuClick: () -> Unit
 ) {
-    var openDialog by remember {
-        mutableStateOf(false) // Initially dialog is closed
+    if (type == "episode") {
+        EpisodeRow(
+            name=name,
+            onClick = onClick,
+            description = description,
+            url = url,
+            showUrl = showUrl,
+            published = published,
+            position = position,
+            navController = navController,
+            isExpanded = isExpanded,
+            imageUrl = imageUrl,
+            id = id,
+            duration = duration,
+            onContextMenuClick = onContextMenuClick
+        )
     }
     Column(
         modifier= modifier
             .fillMaxWidth(1f)
             .clickable {
-                if (type != null && id != null) {
-                    Log.v("Item navigate", "$type/$id")
-                    if (enclosure != null && enclosure.type.startsWith("video/")) {
-                        navController.navigate(
-                           "enclosure/" + enclosure.slug
-                        )
-                    }  else {
-                        navController.navigate(
-                            "$type/$id"
-                        )
-                    }
-                }
+               onClick()
             }
     ){
         Row(
@@ -137,42 +146,13 @@ fun ItemRow(
 
             }
 
-            IconButton(onClick = { openDialog = true }) {
+            IconButton(onClick = onContextMenuClick) {
                 Icon(
                     painter = painterResource(R.drawable.more_vert),
                     "more_vert",
                     tint = Color.Gray,
                     modifier = Modifier.size(18.dp)
                 )
-            }
-            if (openDialog) {
-                Dialog(
-                    onDismissRequest = { openDialog = false }
-                ) {
-                    Column(
-                        modifier = Modifier.background(Color.DarkGray)
-                        ) {
-                        if (description != null) {
-                            Text(
-                                description,
-                                modifier=Modifier.padding(13.dp)
-                            )
-                        }
-                        ButtonRow(
-                            onClick = {
-                                if (!onClick()) {
-                                    if (type != null && id != null) {
-                                        Log.v("Item navigate", "$type/$id")
-                                        navController.navigate(
-                                            "$type/$id"
-                                        )
-                                    }
-                                }
-                            },
-                            label = stringResource(id = R.string.go_to_item),
-                        )
-                    }
-                }
             }
         }
         if (position > 0 && duration > 0) {

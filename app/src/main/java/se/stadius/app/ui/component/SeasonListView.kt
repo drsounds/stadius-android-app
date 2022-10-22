@@ -197,19 +197,13 @@ fun SeasonListView(
                 for (episode in episodes) {
                     Log.v("Episode Row", episode.name)
                     AnimatedComponent(i * 10) {
-                        EpisodeRow(
-                            navController,
-                            episode,
-                            id = episode.slug,
-                            name = episode.name,
-                            description = episode.description,
-                            imageUrl = episode.imageUrl,
-                            published = episode.published,
-                            url = episode.url,
-                            showUrl = url,
-                            duration = episode.duration,
-                            position = episode.position,
-                            isExpanded = false
+                        NodeRow(
+                            navController = navController,
+                            node = episode,
+                            isExpanded = false,
+                            onClick = {
+                                false
+                            }
                         )
                     }
                     i += 1

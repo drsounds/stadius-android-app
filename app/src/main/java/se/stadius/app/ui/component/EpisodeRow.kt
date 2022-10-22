@@ -41,7 +41,6 @@ import java.util.*
 @Composable
 fun EpisodeRow(
     navController: NavController,
-    e: Episode,
     id: String?,
     name: String?,
     description: String?,
@@ -52,54 +51,14 @@ fun EpisodeRow(
     url: String?,
     showUrl: String?,
     isExpanded: Boolean = false,
+    onClick: () -> Unit,
+    onContextMenuClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    var openDialog by remember {
-        mutableStateOf(false) // Initially dialog is closed
-    }
     Column(
         modifier= Modifier
             .fillMaxWidth(1f)
             .clickable {
-
-                if (e.enclosures.isNotEmpty()) {
-                    val enclosure = e.enclosures[0]
-                    val enclosureUrl = enclosure.url!!
-                    val contentType = enclosure.contentType
-                    Log.v("enclosureUrl", enclosureUrl)
-                    when {
-                        contentType.startsWith("audio/") -> {
-                            Log.v("play track", e.name)
-                            playerViewModel.playTrack(e, 0, context)
-                            navController.navigate("player")
-                        }
-                        contentType.startsWith("video/") -> {
-
-                            val i = Intent(context, VideoPlayerActivity::class.java)
-                            if (enclosure.slug != null) {
-                                i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
-                                context.startActivity(i)
-                            }
-                        }
-                        enclosureUrl.endsWith(".json") -> {
-                            navController.navigate(
-                                "storylet/" + Base64.getEncoder()
-                                    .encodeToString(enclosureUrl.toByteArray())
-                            )
-
-                        }
-                        else -> {
-                            navController.navigate(
-                                "enclosure/" + Base64.getEncoder()
-                                    .encodeToString(enclosureUrl.toByteArray())
-                            )
-                        }
-                    }
-                } else {
-                    navController.navigate(
-                        "episode/" + id!!
-                    )
-                }
+                onClick()
             }
     ){
         Row(
@@ -140,7 +99,7 @@ fun EpisodeRow(
 
                 }
             }
-            IconButton(onClick = { openDialog = true }) {
+            IconButton(onClick = onContextMenuClick) {
                 Icon(
                     painter = painterResource(R.drawable.more_vert),
                     "more_vert",
@@ -148,33 +107,7 @@ fun EpisodeRow(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            if (openDialog) {
-                Dialog(
-                    onDismissRequest = { openDialog = false }
-                ) {
-                    Column(
-                        modifier = Modifier.background(Color.DarkGray)
-                    ) {
-                        if (description != null) {
-                            Text(
-                                description,
-                                modifier=Modifier.padding(13.dp)
-                            )
-                        }
-                        ButtonRow(
-                            onClick = {
-                                if (id != null) {
-                                    Log.v("Item navigate", "episode/$id")
-                                    navController.navigate(
-                                        "episode/$id"
-                                    )
-                                }
-                            },
-                            label = stringResource(id = R.string.go_to_item),
-                        )
-                    }
-                }
-            }
+
         }
         if (position > 0 && duration > 0) {
             Box(
