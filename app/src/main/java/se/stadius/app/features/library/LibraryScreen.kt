@@ -26,14 +26,16 @@ import se.stadius.app.utils.navigateStadiusUri
 fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewModel = viewModel()) {
     val objects by libraryViewModel.objects.observeAsState()
     val status by libraryViewModel.status.observeAsState(100)
+    val playlists by libraryViewModel.playlists.observeAsState()
     val context = LocalContext.current
-    if (objects != null) {
+    if (objects != null && playlists != null) {
         LibraryView(
             navController = navController,
             favorites = objects!!,
             status = status,
+            playlists = playlists!!,
             onFavoriteClicked = { favorite ->
-                Log.v("NAVURI", favorite.node!!.uri!!)
+                Log.v("NAVURI", favorite.node!!.uri)
                 navigateStadiusUri(
                     navController = navController,
                     uri = "skyloft:${favorite.node!!.type}:${favorite.node!!.slug}",

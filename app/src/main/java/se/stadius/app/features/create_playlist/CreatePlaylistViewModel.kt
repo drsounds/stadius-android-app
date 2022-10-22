@@ -31,7 +31,7 @@ class CreatePlaylistViewModel : ViewModel() {
                         playlistResult.slug!!,
                         0
                     )
-                    GlobalScope.launch {
+                    GlobalScope.launch(Dispatchers.Main) {
                         if (playlistEntryResult != null) {
                             playlistEntry.value = playlistEntryResult
                             status.value = 200

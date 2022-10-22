@@ -21,13 +21,14 @@ fun GenericRow(
     node: Node,
     isExpanded: Boolean = false,
     position: Long = 0,
+    type: String = "node",
     onClick: () -> Boolean
 ) {
     var openDialog by remember {
         mutableStateOf(false)
     }
     val context = LocalContext.current
-    if (node.type == "episode") {
+    if (type == "episode") {
         val e : Episode = node as Episode
         EpisodeRow(
             name=node.name,

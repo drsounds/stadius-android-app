@@ -1,6 +1,7 @@
 package se.stadius.app.features.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,8 +17,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
+import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.ItemRow
+import se.stadius.app.ui.component.PrimaryButton
+import se.stadius.app.ui.component.SecondaryButton
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -25,13 +29,19 @@ import se.stadius.app.ui.component.ItemRow
 fun LibraryView(
     navController : NavController,
     favorites : List<Favorite>,
+    playlists: List<Playlist>,
     onFavoriteClicked: (Favorite) -> Unit,
     onSearch: (String) -> Unit,
     status: Int = 100
 ) {
+    val horizontalScrollState = rememberScrollState()
     var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
+    var types = listOf("playlist", "episode")
     val context = LocalContext.current
+    var selectedNodeType by remember {
+        mutableStateOf("playlists")
+    }
     Column(modifier= Modifier.fillMaxSize(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.size(50.dp))
         Box(
@@ -53,19 +63,57 @@ fun LibraryView(
             }
         }
         Column(
-            modifier = Modifier.verticalScroll(verticalScrollState).fillMaxHeight(1f)
+            modifier = Modifier
+                .verticalScroll(verticalScrollState)
+                .fillMaxHeight(1f)
         ) {
-            for (item in favorites) {
-                if (item.node != null) {
+            Row(
+                modifier = Modifier.horizontalScroll(horizontalScrollState).padding(13.dp)
+            ) {
+                for (subType in types) {
+                    if (subType == selectedNodeType) {
+                        PrimaryButton(
+                            label = subType,
+                            onClick = {
+                                selectedNodeType = subType
+                            }
+                        )
+                    } else {
+                        SecondaryButton(
+                            label = subType,
+                            onClick = {
+                                selectedNodeType = subType
+                            }
+                        )
+                    }
+                }
+            }
+            if (selectedNodeType == "playlist") {
+                for (item in playlists) {
                     GenericRow(
                         navController = navController,
-                        node = item.node!!,
+                        node = item,
                         onClick = {
                             false
                         },
                         position = 0,
                         isExpanded = false
                     )
+                }
+            }
+            if (selectedNodeType == "episode") {
+                for (item in favorites) {
+                    if (item.node != null) {
+                        GenericRow(
+                            navController = navController,
+                            node = item.node!!,
+                            onClick = {
+                                false
+                            },
+                            position = 0,
+                            isExpanded = false
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(100.dp))
