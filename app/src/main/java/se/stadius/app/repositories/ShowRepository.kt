@@ -81,7 +81,7 @@ class ShowRepository {
                         name = item.title!!
                         description = item.description!!
                         colorHex = item.colorHex!!
-                        this.imageUrl = imageUrl2
+                        this.imageUrl = imageUrl2!!
                         this.season = season
                         this.url = "${url}#episode=" + item.guid
                         this.published = published
@@ -111,7 +111,7 @@ class ShowRepository {
                 number = 0
                 description = "Other"
                 id = "0"
-                imageUrl = channel.image?.url
+                imageUrl = channel.image!!.url!!
                 this.show = show
                 colorHex = "#0077ff"
                 this.url = "${url}#season=1"
@@ -142,7 +142,7 @@ class ShowRepository {
                             number = seasonNumber
                             description = "${currentSeason} ${year}"
                             id = seasonId
-                            imageUrl = channel.image?.url
+                            imageUrl = channel.image!!.url!!
                             this.show = show
                             colorHex = "#0077ff"
                             this.url = "${url}#season=" + seasonId
@@ -188,7 +188,7 @@ class ShowRepository {
                         id = _enclosure.url!!
                         name = ""
                         contentType = _enclosure.contentType!!
-                        this.url = _enclosure.url
+                        this.url = _enclosure.url!!
                         license = null
                         this.consumable = episode
                     }

@@ -25,12 +25,12 @@ fun CreatePlaylistScreen(
         navController = navController,
         onDismissRequest = {
             onDismissRequest(playlist, null)
-        },onCreatePlaylistClicked = {
+        },
+        onCreatePlaylistClicked = {
             subNode, name, description ->
             model.createPlaylist(subNode, name, description, context)
             onDismissRequest(playlist, null)
         },
         node = node
-        )
-    }
+    )
 }

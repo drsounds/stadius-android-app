@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
+import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.ItemRow
 
 @ExperimentalCoilApi
@@ -56,24 +57,14 @@ fun LibraryView(
         ) {
             for (item in favorites) {
                 if (item.node != null) {
-                    ItemRow(
+                    GenericRow(
                         navController = navController,
-                        name = item.node!!.name,
-                        description = "${item.node!!.description} ${item.node!!.uri}",
-                        uri = "skyloft:episode:${item.node!!.slug!!}",
-                        imageUrl = item.node!!.imageUrl,
+                        node = item.node!!,
+                        onClick = {
+                            false
+                        },
                         position = 0,
-                        duration = 0,
-                        url = "",
-                        type = item.node!!.type,
-                        collection = null,
-                        creators = mutableListOf(),
-                        playlist = null,
-
-                        published = null,
-                        id = item.node!!.slug!!,
-                        showUrl = "",
-                        enclosure = null
+                        isExpanded = false
                     )
                 }
             }

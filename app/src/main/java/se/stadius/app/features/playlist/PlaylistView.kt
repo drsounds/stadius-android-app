@@ -130,24 +130,10 @@ fun PlaylistView(
                 if (playlistEntry.node != null) {
                     val node = playlistEntry.node!!
                     AnimatedComponent(i * 10) {
-                        ItemRow(
+                        GenericRow(
                             navController = navController,
-                            name = node.name,
-                            description = node.description,
-                            uri = node.uri!!,
-                            imageUrl = node.imageUrl,
-                            position = 0,
-                            duration = 0,
-                            type = node.type,
-                            url = "",
-                            creators = node.creators,
-                            collection = node.collection,
-                            playlist = null,
-                            published = null,
-                            id = node.id,
-                            showUrl = "",
-                            isExpanded = true,
-                            enclosure = null
+                            node = node,
+                            onClick = { false }
                         )
                     }
                 }

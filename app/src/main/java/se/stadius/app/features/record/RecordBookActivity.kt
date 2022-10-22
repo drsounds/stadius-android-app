@@ -58,10 +58,10 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
         val stadiusService = createStadiusService(this)
 
         val audiobook = stadiusService.generateAudiobook(
-            titleTextField!!.text.toString(),
+            name = titleTextField!!.text.toString(),
             description = descriptionTextField!!.text.toString(),
             text = "",
-            "sv"
+            language = "sv"
         )
 
     }
