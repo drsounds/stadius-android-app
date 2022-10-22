@@ -17,6 +17,7 @@ import com.valentinilk.shimmer.shimmer
 import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.GenericRow
+import se.stadius.app.ui.component.PrimaryButton
 import se.stadius.app.ui.component.SecondaryButton
 
 @Composable
@@ -35,41 +36,39 @@ fun AddToPlaylistView(
     GenericDialog(onDismissRequest = {
         onDismissRequest(null)
     }) {
-        Column {
-            SecondaryButton(
+        Column(
+            modifier = Modifier
+                .verticalScroll(verticalScrollState)
+                .heightIn(0.dp, 300.dp)
+        ) {
+            PrimaryButton(
                 label = "Add to new playlist",
                 onClick = onAddToNewPlaylistClicked
             )
-            Column(
-                modifier = Modifier
-                    .verticalScroll(verticalScrollState)
-                    .heightIn(0.dp, 100.dp)
-            ) {
-                if (isLoadingPlaylists) {
-                    Column( modifier = Modifier.shimmer(customShimmer = shimmer), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                        Box(
-                            modifier = Modifier.shimmer().background(Color.White).height(50.dp)
-                        )
-                        Box(
-                            modifier = Modifier.shimmer().background(Color.White).height(50.dp)
-                        )
-                        Box(
-                            modifier = Modifier.shimmer().background(Color.White).height(50.dp)
-                        )
-                    }
+            if (isLoadingPlaylists) {
+                Column( modifier = Modifier.shimmer(customShimmer = shimmer), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Box(
+                        modifier = Modifier.shimmer().background(Color.White).height(50.dp)
+                    )
+                    Box(
+                        modifier = Modifier.shimmer().background(Color.White).height(50.dp)
+                    )
+                    Box(
+                        modifier = Modifier.shimmer().background(Color.White).height(50.dp)
+                    )
                 }
-                if (playlists != null) {
-                    for (playlist in playlists) {
-                        GenericRow(
-                            navController = navController,
-                            node = playlist,
-                            onClick = {
-                                onPlaylistClicked(playlist)
-                                onDismissRequest(playlist)
-                                true
-                            }
-                        )
-                    }
+            }
+            if (playlists != null) {
+                for (playlist in playlists) {
+                    GenericRow(
+                        navController = navController,
+                        node = playlist,
+                        onClick = {
+                            onPlaylistClicked(playlist)
+                            onDismissRequest(playlist)
+                            true
+                        }
+                    )
                 }
             }
         }
