@@ -66,15 +66,34 @@ fun SegmentDetailsView(
             modifier = Modifier.padding(13.dp)
         ) {
             //AnimatedComponent(0) {
-            PrimaryButton(
-                label = stringResource(R.string.play),
-                onClick = {
-                    onPlayButtonClicked(segment, 0)
-                },
 
-                modifier = Modifier.fillMaxWidth(1f)
-            )
+            var label = stringResource(id = R.string.play)
+            if (segment.isPlayable) {
+                PrimaryButton(
+                    label = label,
+                    onClick = {
+                        onPlayButtonClicked(segment, 0)
+                    },
+
+                    modifier = Modifier.fillMaxWidth(1f)
+                )
+            } else if (segment.externalUrl != null) {
+                PrimaryButton(
+                    label = "Open (external window)",
+                    onClick = {
+                        onPlayButtonClicked(segment, 0)
+                    }
+                )
+            } else if (segment.enclosure?.externalUrl != null) {
+                PrimaryButton(
+                    label = "Open (external window)",
+                    onClick = {
+                        onPlayButtonClicked(segment, 0)
+                    }
+                )
+            }
             //}
+
         if (segment.creative != null) {
                 //AnimatedComponent(0) {
                 Text(

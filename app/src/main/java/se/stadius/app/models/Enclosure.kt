@@ -6,4 +6,8 @@ open class Enclosure : Node() {
     var license: License? = null
     var book: Book? = null
     var body: String? = null
+    val isPlayable : Boolean
+        get() {
+            return this.url.isNotEmpty()
+        }
 }

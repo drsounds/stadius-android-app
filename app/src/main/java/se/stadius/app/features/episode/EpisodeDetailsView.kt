@@ -3,6 +3,8 @@ package se.stadius.app.features.episode
 
 import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -68,6 +70,7 @@ fun EpisodeDetailsView(
             modifier = Modifier.padding(13.dp)
         ) {
             //AnimatedComponent(0) {
+            if (episode.isPlayable) {
                 PrimaryButton(
                     label = label,
                     onClick = {
@@ -76,6 +79,15 @@ fun EpisodeDetailsView(
                     disabled = !episode.isPlayable,
                     modifier = Modifier.fillMaxWidth(1f)
                 )
+            } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
+                PrimaryButton(
+                    label = "View (In external page)",
+                    onClick = {
+                        onPlayButtonClicked(episode, 0)
+                    },
+                    modifier = Modifier.fillMaxWidth(1f)
+                )
+            }
             //}
         }
 

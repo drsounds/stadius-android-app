@@ -1,13 +1,20 @@
 package se.stadius.app.features.player
 
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
@@ -16,12 +23,13 @@ import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalComposeUiApi::class)
 @ExperimentalTime
 @ExperimentalPagerApi
 @ExperimentalAnimationApi
 @ExperimentalCoilApi
 @Composable
-fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
+fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, model : PlayerViewModel = viewModel()) {
     val position by model.position.observeAsState(0)
     val duration by model.duration.observeAsState(0)
     val item by model.playerItem.observeAsState(null)
@@ -29,42 +37,55 @@ fun PlayerScreen(navController: NavController, model : PlayerViewModel = viewMod
     val foreColor by model.foreColor.observeAsState(Color.White)
     val playbackState by model.playbackState.observeAsState(0)
     val context = LocalContext.current
-    if (item != null && color != null) {
-        PlayerView(
-            navController,
-            playbackState,
-            duration!!,
-            position!!,
-            item!!,
-            color!!,
-            foreColor!!,
-            onTogglePlayPause = {
-                playerViewModel.togglePlayPause()
-            },
-            onSeeked = { p ->
-                playerViewModel.seekTo(p)
-            },
-            onSkipBack15 = {
-                playerViewModel.skip(-15L)
-            },
-            onSkipForward15 = {
-                playerViewModel.skip(+15L)
-            },
-            onVibrantPaletteReceived = { colors ->
-                if (colors != null) {
-                    model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
-                    model.foreColor.value = Color(colors.getLightVibrantColor(Color.White.toArgb()))
+    Dialog(
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = onDismissRequest
+    ) {
+        Box(
+            modifier = Modifier.background(Color.Black).fillMaxSize(1f)
+        ) {
+            if (item != null && color != null) {
+                PlayerView(
+                    navController,
+                    playbackState,
+                    duration!!,
+                    position!!,
+                    item!!,
+                    color!!,
+                    foreColor!!,
+                    onTogglePlayPause = {
+                        playerViewModel.togglePlayPause()
+                    },
+                    onSeeked = { p ->
+                        playerViewModel.seekTo(p)
+                    },
+                    onSkipBack15 = {
+                        playerViewModel.skip(-15L)
+                    },
+                    onSkipForward15 = {
+                        playerViewModel.skip(+15L)
+                    },
+                    onVibrantPaletteReceived = { colors ->
+                        if (colors != null) {
+                            model.color.value =
+                                Color(colors.getDarkMutedColor(Color.Black.toArgb()))
+                            model.foreColor.value =
+                                Color(colors.getLightVibrantColor(Color.White.toArgb()))
+                        }
+                    },
+                    onCreateSegmentClicked = { pos, duration, name ->
+                        model.createSegment(pos, duration, name, context)
+                    },
+                    onDismissRequest = onDismissRequest,
+                    onShareClicked = {
+                        model.startShare(context)
+                    }
+                )
+            } else {
+                Box {
+
                 }
-            },
-            onCreateSegmentClicked = {
-                pos, duration, name ->
-                model.createSegment(pos,duration, name, context)
-            },
-            onShareClicked = {
-                model.startShare(context)
             }
-        )
-    } else {
-        CircularProgressIndicator()
+        }
     }
 }

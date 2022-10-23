@@ -66,44 +66,54 @@ fun EpisodeDetailsScreen(
                     }
                 },
                 onRefreshClicked = {
-                    if (episode!!.slug != null) {
-                        model.loadEpisodeById(episode!!.slug!!, true, context)
-                    }
+                    model.loadEpisodeById(episode!!.slug, true, context)
+
                 },
                 onPlayButtonClicked = { e, pos ->
                     if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
                         val enclosureUrl = enclosure.url!!
                         val contentType = enclosure.contentType
-                        when {
-                            contentType.startsWith("audio/") -> {
+                        if (enclosure.isPlayable) {
+                            when {
+                                contentType.startsWith("audio/") -> {
 
-                                playerViewModel.playTrack(e, pos, context)
-                                navController.navigate("player")
-                            }
-                            contentType.startsWith("video/") -> {
-                                val i = Intent(context, VideoPlayerActivity::class.java)
-                                if (enclosure.slug != null) {
-                                    if (enclosure.url == null || enclosure.url!!.isEmpty()) {
-                                        throw Exception("Enclosure is NULL. Enclosure ID was '" + enclosure.slug + "'")
+                                    playerViewModel.playTrack(e, pos, context)
+                                    //navController.navigate("player")
+                                }
+                                contentType.startsWith("video/") -> {
+                                    val i = Intent(context, VideoPlayerActivity::class.java)
+                                    if (enclosure.slug != null) {
+                                        if (enclosure.url == null || enclosure.url!!.isEmpty()) {
+                                            throw Exception("Enclosure is NULL. Enclosure ID was '" + enclosure.slug + "'")
+                                        }
+                                        i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
+                                        context.startActivity(i)
                                     }
-                                    i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
-                                    context.startActivity(i)
+                                }
+                                enclosureUrl.endsWith(".json") -> {
+                                    navController.navigate(
+                                        "storylet/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+
+                                }
+                                else -> {
+
+                                    navController.navigate(
+                                        "enclosure/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
                                 }
                             }
-                            enclosureUrl.endsWith(".json") -> {
-                                navController.navigate(
-                                    "storylet/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-
-                            }
-                            else -> {
-                                navController.navigate(
-                                    "enclosure/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-                            }
+                        } else if (e.externalUrl != null) {
+                            val i = Intent(Intent.ACTION_VIEW)
+                            i.setData(Uri.parse(e.externalUrl))
+                            context.startActivity(i)
+                        } else if (enclosure.externalUrl != null) {
+                            val i = Intent(Intent.ACTION_VIEW)
+                            i.setData(Uri.parse(enclosure.externalUrl))
+                            context.startActivity(i)
                         }
                     }
                 },

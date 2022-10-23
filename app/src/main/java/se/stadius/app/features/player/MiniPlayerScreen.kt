@@ -60,9 +60,16 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             onSkipForward15 = {
                 playerViewModel.skip(+15L)
             },
+            onMiniPlayerClicked = {
+                playerViewModel.showPlayer()
+            },
             onVibrantPaletteReceived = { colors ->
-
-            }
+                if (colors != null) {
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
+                    model.foreColor.value =
+                        Color(colors.getLightVibrantColor(Color.White.toArgb()))
+                }
+            },
         )
     }
 }

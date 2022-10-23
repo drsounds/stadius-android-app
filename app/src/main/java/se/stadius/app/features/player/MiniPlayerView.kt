@@ -44,6 +44,7 @@ fun MiniPlayerView(
     onClose: () -> Unit,
     onSkipBack15 : () -> Unit,
     onSkipForward15 : () -> Unit,
+    onMiniPlayerClicked: () -> Unit,
     onVibrantPaletteReceived : (Palette?) -> Unit
 ) {
     Column(
@@ -56,7 +57,8 @@ fun MiniPlayerView(
             .background(color)
             .padding(0.dp)
             .clickable {
-                navController.navigate("player")
+                onMiniPlayerClicked()
+                //navController.navigate("player")
             }
 
     ) {
@@ -66,6 +68,7 @@ fun MiniPlayerView(
             if (item.imageUrl != null) {
                 WebImage(
                     url = item.imageUrl!!,
+                    modifier = Modifier.fillMaxHeight(1f).aspectRatio(1f/1f),
                     onVibrantPaletteReceived = { colors ->
                         onVibrantPaletteReceived(colors)
                     }

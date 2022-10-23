@@ -72,7 +72,7 @@ fun ShowDetailsScreen(
                                     contentType.startsWith("audio/") -> {
 
                                         playerViewModel.playTrack(latestEpisode, 0, context)
-                                        navController.navigate("player")
+                                      //  navController.navigate("player")
                                     }
                                     contentType.startsWith("video/") -> {
                                         val i = Intent(context, VideoPlayerActivity::class.java)

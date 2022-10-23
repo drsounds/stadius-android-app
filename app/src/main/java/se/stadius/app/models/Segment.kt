@@ -1,13 +1,26 @@
 package se.stadius.app.models
 
 open class Segment : PlayableCreativeNode() {
-    var _creative : CreativeNode? = null
     var creative : CreativeNode?
         get() {
-            return _creative
+            return belongsTo as CreativeNode?
         }
         set(value) {
-            _creative = value
+            belongsTo = value
+        }
+    override var imageUrl: String
+        get() {
+            return if (_imageUrl != null) {
+                _imageUrl!!
+            } else if (creative != null) {
+                creative!!.imageUrl
+            } else {
+                "https://via.placeholder.com/150/000000/FFFFFF/?text=Skyloft"
+            }
+        }
+        set(value)
+        {
+            _imageUrl = value
         }
     var isVisual : Boolean = false
     var segmentType : String = "segment"

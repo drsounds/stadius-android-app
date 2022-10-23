@@ -43,59 +43,63 @@ fun GenericRow(
             }
         }
     }
+    val onRowClick = {
+        if (!onClick()) {
+            if (isEpisode) {
+                val e: Episode = node as Episode
+                if (e.enclosures.isNotEmpty()) {
+                    val enclosure = e.enclosures[0]
+                    val enclosureUrl = enclosure.url!!
+                    val contentType = enclosure.contentType
+                    Log.v("enclosureUrl", enclosureUrl)
+                    when {
+                        contentType.startsWith("audio/") -> {
+                            Log.v("play track", e.name)
+                            playerViewModel.playTrack(e, 0, context)
+                            // navController.navigate("player")
+                        }
+                        contentType.startsWith("video/") -> {
+                            val i = Intent(context, VideoPlayerActivity::class.java)
+                            i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
+                            context.startActivity(i)
+                        }
+                        enclosureUrl.endsWith(".json") -> {
+                            navController.navigate(
+                                "storylet/" + Base64.getEncoder()
+                                    .encodeToString(enclosureUrl.toByteArray())
+                            )
+
+                        }
+                        else -> {
+                            navController.navigate(
+                                "enclosure/" + Base64.getEncoder()
+                                    .encodeToString(enclosureUrl.toByteArray())
+                            )
+                        }
+                    }
+                }
+            } else {
+                if (!onClick()) {
+                    Log.v("Item navigate", "${node.type}/${node.slug}")
+
+                    navController.navigate(
+                        "${node.type}/${node.slug}"
+                    )
+                }
+            }
+        }
+    }
     if (type == "episode") {
         var duration : Long = 0
         if (isEpisode) {
             val e: Episode = node as Episode
             duration = e.duration
         }
+
         EpisodeRow(
             name=node.name,
             isPlaying = isPlaying,
-            onClick = {
-                if (isEpisode) {
-                    val e: Episode = node as Episode
-                    if (e.enclosures.isNotEmpty()) {
-                        val enclosure = e.enclosures[0]
-                        val enclosureUrl = enclosure.url!!
-                        val contentType = enclosure.contentType
-                        Log.v("enclosureUrl", enclosureUrl)
-                        when {
-                            contentType.startsWith("audio/") -> {
-                                Log.v("play track", e.name)
-                                playerViewModel.playTrack(e, 0, context)
-                                // navController.navigate("player")
-                            }
-                            contentType.startsWith("video/") -> {
-                                val i = Intent(context, VideoPlayerActivity::class.java)
-                                i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
-                                context.startActivity(i)
-                            }
-                            enclosureUrl.endsWith(".json") -> {
-                                navController.navigate(
-                                    "storylet/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-
-                            }
-                            else -> {
-                                navController.navigate(
-                                    "enclosure/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    if (!onClick()) {
-                        Log.v("Item navigate", "${node.type}/${node.slug}")
-
-                        navController.navigate(
-                            "${node.type}/${node.slug}"
-                        )
-                    }
-                }
-            },
+            onClick = onRowClick,
             description = node.description,
             url = node.url,
             showUrl = "",
@@ -130,15 +134,7 @@ fun GenericRow(
             type = node.type,
             uri = node.uri!!,
             url = node.url,
-            onClick = {
-                if (!onClick()) {
-                    Log.v("Item navigate", "${node.type}/${node.slug}")
-
-                    navController.navigate(
-                        "${node.type}/${node.slug}"
-                    )
-                }
-            },
+            onClick = onRowClick,
             isPlaying = isPlaying,
             onContextMenuClick = {
                 openDialog = true

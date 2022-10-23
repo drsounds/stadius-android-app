@@ -179,6 +179,7 @@ fun StadiusApp(
         }
         return
     }
+    val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
         bottomBar = {
             Column {
@@ -441,13 +442,6 @@ fun StadiusApp(
                 )
             }
             composable(
-                "player"
-            ) {
-                storyletViewModel.hideMiniPlayer()
-                playerViewModel.hideMiniPlayer()
-                PlayerScreen(navController, playerViewModel)
-            }
-            composable(
                 "account",
             ) { navBackStackEntry ->
                 AccountScreen(
@@ -477,6 +471,14 @@ fun StadiusApp(
                     model = storyletViewModel
                 )
             }
+        }
+
+        if (isShowingPlayer!!) {
+            PlayerScreen(
+                navController = navController,
+                onDismissRequest = { playerViewModel.closePlayer() },
+                model = playerViewModel
+            )
         }
     }
 }

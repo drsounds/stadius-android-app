@@ -52,23 +52,34 @@ open class Node : BaseNode() {
     var belongsToContext: Node? = null
     open var imageUrl : String
         get() {
-            if (_imageUrl != null) {
+            if (_imageUrl != null && _imageUrl != "") {
                 return _imageUrl!!
             }
             if (belongsToContext != null) {
-                if (belongsToContext!!.imageUrl != null) {
+                if (belongsToContext!!.imageUrl != "") {
                     return belongsToContext!!.imageUrl
                 }
             }
             if (belongsTo != null) {
-                if (belongsTo!!.imageUrl != null) {
+                if (belongsTo!!.imageUrl != "") {
                     return belongsTo!!.imageUrl
                 }
             }
-            return ""
+            return "https://via.placeholder.com/150/000000/FFFFFF/?text=IPaddress.net"
         }
         set(value: String) {
             _imageUrl = value
             Log.v("imageUrl", "null")
         }
+    fun toNode() : Node {
+        var node = Node()
+        node.name = name
+        node.description = description
+        node.colorHex = colorHex
+        node.type = type
+        node.id = id
+        node.slug = slug
+        node.uri = uri
+        return node
+    }
 }

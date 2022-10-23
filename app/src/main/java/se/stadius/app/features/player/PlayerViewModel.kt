@@ -15,6 +15,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
+import com.facebook.stetho.json.ObjectMapper
 import com.google.gson.Gson
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,8 @@ class PlayerViewModel : ViewModel() {
     var bound by mutableStateOf(false)
     var playableContext: MutableLiveData<Node> = MutableLiveData(null)
     var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
+    var isShowingPlayer : MutableLiveData<Boolean> = MutableLiveData(false)
+
     @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {
 
@@ -96,12 +99,14 @@ class PlayerViewModel : ViewModel() {
         with (sharedPref!!.edit()) {
             if (playerItem.value != null) {
                 val gson = Gson()
+                var playable = PlayableCreativeNode()
+
                 val playerState = PlayerState(
                     position = pos,
                     duration = duration,
-                    playable = playerItem.value!!.playable!!
+                    playable = playerItem.value!!.playable!!.toPlayable()
                 )
-                /*try {
+                try {
                     val json = gson.toJson(playerState)
                     putString("stadius:player", json)
                     putLong("${playerItem.value!!.uri}:position", pos)
@@ -109,7 +114,7 @@ class PlayerViewModel : ViewModel() {
                     apply()
                 } catch (e : Exception) {
                     e.printStackTrace()
-                }*/
+                }
             }
         }
     }
@@ -117,6 +122,7 @@ class PlayerViewModel : ViewModel() {
     fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
         this.playerItem.value = PlayerItem()
         this.playerItem.value!!.playable = playable
+        this.color.value = this.playerItem.value!!.playable!!.color
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {
@@ -260,6 +266,12 @@ class PlayerViewModel : ViewModel() {
             playbackState.value = PlaybackState.STATE_PAUSED
         }
 
+    }
+    fun showPlayer() {
+        isShowingPlayer.value = true
+    }
+    fun closePlayer() {
+        isShowingPlayer.value = false
     }
     fun togglePlayPause() {
         if (bound && audioPlayerService != null) {

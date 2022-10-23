@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
@@ -69,6 +70,7 @@ fun PlayerView(
     onSkipBack15 : () -> Unit,
     onShareClicked: () -> Unit,
     onSkipForward15 : () -> Unit,
+    onDismissRequest: () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
     var segmentListScrollState = rememberScrollState()
@@ -80,7 +82,6 @@ fun PlayerView(
     var isSeeking by mutableStateOf(false)
 
     val segmentName = remember { mutableStateOf("") }
-
 
     GenericView(
         color = color,
@@ -137,25 +138,29 @@ fun PlayerView(
             }*/
             Row(
                 horizontalArrangement = Arrangement.Center,
-                modifier=Modifier.padding(horizontal=13.dp).clickable {
-                    navigateStadiusUri(
-                        navController,
-                        item.uri,
-                        context
-                    )
-                }
-            ) {
-                Text(
-                    item.playable!!.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    modifier = Modifier.padding(3.dp).clickable {
+                modifier= Modifier
+                    .padding(horizontal = 13.dp)
+                    .clickable {
                         navigateStadiusUri(
                             navController,
                             item.uri,
                             context
                         )
-                    },
+                    }
+            ) {
+                Text(
+                    item.playable!!.name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    modifier = Modifier
+                        .padding(3.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                item.uri,
+                                context
+                            )
+                        },
                     color = foreColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -171,17 +176,19 @@ fun PlayerView(
                     )
                 }
             ) {
-                if (item.playable!!.belongsToContext != null) {
+                if (item.playable!!.belongsTo != null) {
                     Text(
-                        item.playable!!.belongsToContext!!.name,
-                        modifier = Modifier.padding(3.dp).clickable {
-                            Log.v("contextUri", item.contextUri)
-                            navigateStadiusUri(
-                                navController,
-                                item.playable!!.uri!!,
-                                context
-                            )
-                        },
+                        item.playable!!.belongsTo!!.name,
+                        modifier = Modifier
+                            .padding(3.dp)
+                            .clickable {
+                                Log.v("contextUri", item.contextUri)
+                                navigateStadiusUri(
+                                    navController,
+                                    item.playable!!.uri!!,
+                                    context
+                                )
+                            },
                         color = foreColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -261,6 +268,8 @@ fun PlayerView(
                         activeTrackColor = foreColor
                     )
                 )
+            } else {
+                Box(modifier = Modifier.fillMaxWidth(1f).height(3.dp))
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,

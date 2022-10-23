@@ -17,4 +17,16 @@ open class Episode : PlayableCreativeNode() {
         set(value) {
             belongsTo = value
         }
+    fun toEpisode() : Episode {
+        var node = Episode()
+        node.name = name
+        node.description = description
+        node.colorHex = colorHex
+        node.type = type
+        node.id = id
+        node.slug = slug
+        node.uri = uri
+        node.number = number
+        return node
+    }
 }

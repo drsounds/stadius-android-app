@@ -112,12 +112,16 @@ fun GenericView(
                     modifier=Modifier.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "<- Back",
-                        modifier = Modifier.clickable {
-                            onBackClicked()
-                        }
-                    )
+                    IconButton(onClick = { onBackClicked() }) {
+                        Icon(
+                            painter = painterResource(
+                                id = R.drawable.arrow_back
+                            ),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                            contentDescription = "back"
+                        )
+                    }
                     Column(
                         modifier=Modifier.weight(1f)
                     ) {
@@ -135,6 +139,14 @@ fun GenericView(
 
                             }
                         }
+                    }
+                    IconButton(onClick = onShareClicked) {
+                        Icon(
+                            painter= painterResource(id = R.drawable.ic_share),
+                            "share",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                     IconButton(onClick = { expanded = true }) {
                         Icon(
@@ -190,7 +202,7 @@ fun GenericView(
                     }
                 )
                 content()
-                Spacer(modifier=Modifier.height(100.dp))
+                Box(modifier=Modifier.height(20.dp))
             }
         }
     }
