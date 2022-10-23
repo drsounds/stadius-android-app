@@ -19,19 +19,21 @@ private val DarkColorPalette = darkColors(
 private val LightColorPalette = lightColors(
         primary = Purple500,
         primaryVariant = Purple700,
-        secondary = Teal200
-        /* Other default colors to override
-        background = Color.White,
-        surface = Color.White,
-        onPrimary = Color.White,
-        onSecondary = Color.Black,
-        onBackground = Color.Black,
-        onSurface = Color.Black,
-        */
+        secondary = Teal200,
+
+        background = Color(0.99f, 0.99f,0.99f, 1f),
+    /*
+     Other default colors to override,
+       surface = Color.White,
+       onPrimary = Color.White,
+       onSecondary = Color.Black,
+       onBackground = Color.Black,
+       onSurface = Color.Black,
+       */
 )
 
 @Composable
-fun StadiusTheme(darkTheme: Boolean = true, themeViewModel: ThemeViewModel = viewModel(), content: @Composable() () -> Unit) {
+fun StadiusTheme(darkTheme: Boolean = false, themeViewModel: ThemeViewModel = viewModel(), content: @Composable() () -> Unit) {
     val colors = if (darkTheme) {
         DarkColorPalette
     } else {

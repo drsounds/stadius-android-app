@@ -2,10 +2,7 @@ package se.stadius.app
 
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.material.BottomNavigation
-import androidx.compose.material.BottomNavigationItem
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -17,6 +14,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
+import com.google.android.material.color.MaterialColors
 
 @Composable
 fun BottomNavigationBar(navController: NavController) {
@@ -32,15 +30,15 @@ fun BottomNavigationBar(navController: NavController) {
         Log.v("T", backgroundColor.value.toString())
     }
     BottomNavigation (
-        backgroundColor = Color.Transparent,
-        modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+        backgroundColor = MaterialTheme.colors.surface,
+        //modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = item.icon), contentDescription = item.title) },
                 label = { Text(text = item.title) },
-                selectedContentColor = Color.White,
-                unselectedContentColor = Color.White.copy(0.4f),
+                selectedContentColor = contentColorFor(MaterialTheme.colors.surface),
+                unselectedContentColor = contentColorFor(MaterialTheme.colors.surface).copy(0.4f),
                 alwaysShowLabel = true,
                 selected = false,
                 onClick = {

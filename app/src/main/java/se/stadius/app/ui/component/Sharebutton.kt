@@ -1,6 +1,12 @@
 package se.stadius.app.ui.component;
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import se.stadius.app.R
 import se.stadius.app.ui.component.SecondaryButton
@@ -11,8 +17,21 @@ fun ShareButton(
     onClick: () -> Unit
 ) {
     SecondaryButton(
-        label= stringResource(id = R.string.share),
+        label=null,
         onClick = onClick,
         modifier = modifier
-    )
+    ) {
+
+        Icon(
+            painter = painterResource(id = R.drawable.ic_share),
+            tint = contentColorFor(backgroundColor = MaterialTheme.colors.surface),
+            contentDescription = "",
+            modifier = Modifier.fillMaxSize(0.2f)
+        )
+        Text(
+            stringResource(id = R.string.share),
+            color = contentColorFor(backgroundColor = MaterialTheme.colors.surface),
+            modifier = Modifier.fillMaxSize(0.2f)
+        )
+    }
 }

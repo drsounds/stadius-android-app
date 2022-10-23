@@ -79,7 +79,6 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
-        //AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         Stetho.initializeWithDefaults(this);
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")
@@ -181,17 +180,7 @@ fun StadiusApp(
     }
     val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
-        bottomBar = {
-            Column {
-                Box(modifier = Modifier.padding(13.dp)) {
-                    MiniStoryletPlayerScreen(navController, storyletViewModel)
-                }
-                Box(modifier = Modifier.padding(13.dp)) {
-                    MiniPlayerScreen(navController, playerViewModel)
-                }
-                BottomNavigationBar(navController)
-            }
-        }
+        bottomBar = { BottomNavigationBar(navController) }
     ) { it ->
         NavHost(
             navController = navController,
@@ -480,5 +469,14 @@ fun StadiusApp(
                 model = playerViewModel
             )
         }
+        /*
+        Column {
+            Box(modifier = Modifier.padding(13.dp)) {
+                MiniStoryletPlayerScreen(navController, storyletViewModel)
+            }
+            Box(modifier = Modifier.padding(13.dp)) {
+                MiniPlayerScreen(navController, playerViewModel)
+            }
+        }*/
     }
 }

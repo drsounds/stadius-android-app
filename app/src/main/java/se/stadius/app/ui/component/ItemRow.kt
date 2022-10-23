@@ -90,10 +90,10 @@ fun ItemRow(
         modifier= modifier
             .fillMaxWidth(1f)
             .clickable {
-               onClick()
+                onClick()
             }
     ){
-        var foregroundColor = Color.White
+        var foregroundColor = contentColorFor(MaterialTheme.colors.surface)
         if (isPlaying) {
             foregroundColor = Color.Green
         }
@@ -157,7 +157,11 @@ fun ItemRow(
         }
         if (description != null && isExpanded) {
 
-            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
+            HtmlText(
+                html = substring(description, 200),
+                modifier=Modifier.padding(horizontal = 13.dp),
+                color= contentColorFor(backgroundColor = MaterialTheme.colors.surface)
+            )
         }
     }
 }

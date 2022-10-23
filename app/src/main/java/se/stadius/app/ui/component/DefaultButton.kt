@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -32,9 +34,9 @@ fun DefaultButton(
         modifier = modifier.background(SolidColor(Color.Transparent)).clickable {
             onClick()
         }.border(
-            BorderStroke(2.dp, Color.White)
+            BorderStroke(2.dp, contentColorFor(MaterialTheme.colors.surface))
         ).clip(RoundedCornerShape(20.dp))
     ) {
-        Text(label, color = Color.White)
+        Text(label, color = contentColorFor(MaterialTheme.colors.surface))
     }
 }

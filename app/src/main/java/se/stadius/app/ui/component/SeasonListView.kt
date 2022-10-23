@@ -1,5 +1,6 @@
 package se.stadius.app.ui.component
 
+import se.stadius.app.ui.component.DropDownButton
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -108,33 +110,26 @@ fun SeasonListView(
                             Box(
                                 modifier = Modifier.padding(13.dp)
                             ) {
-
-                                Button(
+                                var dropDownLabel = stringResource(id = R.string.season)
+                                if (selectedIndex < seasons.size - 1 && selectedIndex > -1) {
+                                    dropDownLabel = seasons[selectedIndex].name
+                                }
+                                DropDownButton(
+                                    modifier = Modifier,
+                                    label = dropDownLabel,
+                                    expanded = expanded,
+                                    onDismissRequest = { expanded = false },
                                     onClick = {
                                         expanded = true
                                     }
                                 ) {
-                                    if (selectedIndex < seasons.size - 1 && selectedIndex > -1) {
-                                        Text(
-                                            seasons[selectedIndex].name,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-
-                                    DropdownMenu(
-                                        expanded = expanded,
-                                        onDismissRequest = { expanded = false }
-                                    ) {
-                                        seasons.forEachIndexed { index, season ->
-                                            DropdownMenuItem(onClick = {
-                                                selectedIndex = index
-                                                if (season.slug != null) {
-                                                    onSeasonChange(season.slug!!)
-                                                }
-                                                expanded = false
-                                            }) {
-                                                Text(season.name)
-                                            }
+                                    seasons.forEachIndexed { index, season ->
+                                        DropdownMenuItem(onClick = {
+                                            selectedIndex = index
+                                            onSeasonChange(season.slug)
+                                            expanded = false
+                                        }) {
+                                            Text(season.name)
                                         }
                                     }
                                 }

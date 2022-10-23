@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +28,7 @@ import se.stadius.app.models.CanvasObject
 @Composable
 fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject, delay : Long = 0) {
 
-    var colors = arrayOf(Color.White, Color.Transparent)
+    var colors = arrayOf(contentColorFor(MaterialTheme.colors.surface), Color.Transparent)
     if (canvasObject.colorScheme != null) {
         val colorScheme = canvasObject.colorScheme!!
         val startColor = colorScheme.primaryColor
@@ -51,7 +53,7 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
                             navController = navController,
                             canvasObject = co,
                             delay = delay + index * 10,
-                            color = Color.White
+                            color = contentColorFor(MaterialTheme.colors.surface)
                         )
                     }
                 }

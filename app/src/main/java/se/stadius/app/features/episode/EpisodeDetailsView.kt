@@ -119,14 +119,14 @@ fun EpisodeDetailsView(
             //}
 
 
-        if (episode.description != null) {
-            //AnimatedComponent(0) {
-                HtmlText(html = episode.description!!,
-                    color = Color(1f, 1f, 1f, 0.8f),
-                    modifier = Modifier.padding(13.dp)
-                )
-            //}
-        }
+        //AnimatedComponent(0) {
+            HtmlText(html = episode.description,
+                color = contentColorFor(
+                    backgroundColor = MaterialTheme.colors.surface.copy(0.8f)
+                ),
+                modifier = Modifier.padding(13.dp)
+            )
+        //}
         Row(
             modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -160,7 +160,7 @@ fun EpisodeDetailsView(
             Divider()
             Text("Segments", modifier=Modifier.padding(13.dp))
             for(segment in segments) {
-                var foreColor = Color.White
+                var foreColor = contentColorFor(MaterialTheme.colors.surface)
                 if (position >= segment.position && position <= segment.position + segment.duration) {
                     foreColor = Color.Green
 

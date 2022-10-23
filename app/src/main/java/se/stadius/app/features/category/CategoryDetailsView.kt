@@ -3,7 +3,9 @@ package se.stadius.app.features.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,7 +54,7 @@ fun CategoryDetailsView(
                 navController = navController,
                 canvasObject = subObj,
                 fillSize = 0.5f,
-                color= Color.White,
+                color= contentColorFor(MaterialTheme.colors.surface),
                 delay = 10 * i
             )
             i += 1

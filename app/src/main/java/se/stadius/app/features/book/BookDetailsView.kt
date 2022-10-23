@@ -189,7 +189,7 @@ fun BookDetailsView(
                 Divider()
                 Text("Segments", modifier=Modifier.padding(13.dp))
                 for(segment in segments) {
-                    var foreColor = Color.White
+                    var foreColor = contentColorFor(MaterialTheme.colors.surface)
                     if (position >= segment.position && position <= segment.position + segment.duration) {
                         foreColor = Color.Green
 

@@ -199,7 +199,7 @@ fun PlayerView(
                 Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))
                 Column {
                     for (segment in segments) {
-                        var foreColor = Color.White
+                        var foreColor = contentColorFor(MaterialTheme.colors.surface)
                         if (position >= segment.position && position <= segment.position + segment.duration) {
                             foreColor = Color.Green
                         }

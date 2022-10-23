@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.widget.TextView
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,7 +27,7 @@ fun HtmlText(
     fontSize: Dp = 10.dp
 ) {
     Log.v("html", html)
-    var foregroundColor = colorResource(id = android.R.color.white)
+    var foregroundColor = contentColorFor(MaterialTheme.colors.surface)
     var textColor = foregroundColor
     if (color != null) {
         textColor = color

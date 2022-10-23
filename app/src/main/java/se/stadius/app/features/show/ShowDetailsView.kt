@@ -4,9 +4,7 @@ import se.stadius.app.ui.component.ShareButton
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,7 +75,7 @@ fun ShowDetailsView(
                 )
             //}*/
 
-            //AnimatedComponent(0) {
+            /*//AnimatedComponent(0) {
                 PrimaryButton(
                     label = stringResource(R.string.play_latest),
                     onClick = {
@@ -85,7 +83,7 @@ fun ShowDetailsView(
                     },
                     modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
                 )
-            //}
+            //} */
 
             //AnimatedComponent(0) {
                 Text(
@@ -105,13 +103,12 @@ fun ShowDetailsView(
             //}
 
             //AnimatedComponent(0) {
-                if (show.description != null) {
-                    Text(
-                        show.description!!,
-                        color = Color(1f, 1f, 1f, 0.8f),
-                        modifier = Modifier.padding(13.dp)
-                    )
-                }
+            HtmlText(html = show.description,
+                color = contentColorFor(
+                    backgroundColor = MaterialTheme.colors.surface.copy(0.8f)
+                ),
+                modifier = Modifier.padding(13.dp)
+            )
             //}
 
             //AnimatedComponent(0) {
@@ -125,10 +122,6 @@ fun ShowDetailsView(
                     FollowButton(
                         isFollowing = isFollowing,
                         onClick = onFollowButtonClick,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ShareButton(
-                        onClick = onShareClicked,
                         modifier = Modifier.weight(1f)
                     )
                     //}

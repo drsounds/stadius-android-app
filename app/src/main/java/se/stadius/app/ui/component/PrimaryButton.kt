@@ -9,8 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Colors
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -27,24 +26,31 @@ import se.stadius.app.themeViewModel
 @Composable
 fun PrimaryButton(
     modifier: Modifier = Modifier,
-    label : String = "",
+    label : String? = null,
     onClick : () -> Unit = {},
-    disabled: Boolean = false
+    disabled: Boolean = false,
+    content: @Composable () -> Unit = {}
 ) {
     val colorScheme by themeViewModel.colorScheme.observeAsState()
     var opacity : Float = 1f
     if (disabled) {
         opacity = 0.5f
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).alpha(opacity).background(colorScheme!!.primaryColor).clickable {
+    Button(
+        modifier = modifier,
+        shape = RoundedCornerShape(53.dp),
+        border = BorderStroke(1.dp, contentColorFor(MaterialTheme.colors.surface)),
+
+        colors = ButtonDefaults.buttonColors(contentColorFor(backgroundColor = MaterialTheme.colors.surface)),
+        onClick = {
             if (!disabled) {
                 onClick()
             }
-        }.padding(10.dp)
+        }
     ) {
-        Text(label.uppercase(), color = Color.Black)
+        if (label != null) {
+            Text(label.uppercase(), color = Color.White)
+        }
+        content()
     }
 }

@@ -63,7 +63,7 @@ fun EpisodeRow(
                 onClick()
             }
     ){
-        var foregroundColor = colorResource(id = android.R.color.white)
+        var foregroundColor = contentColorFor(MaterialTheme.colors.surface)
         if (isPlaying) {
             foregroundColor = Color.Green
         }
@@ -126,7 +126,9 @@ fun EpisodeRow(
             }
         }
         if (description != null && isExpanded) {
-            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color=Color(1f, 1f, 1f, 0.5f))
+            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color= contentColorFor(
+                backgroundColor = contentColorFor(backgroundColor = MaterialTheme.colors.surface.copy(0.8f))
+            ))
         }
     }
 }

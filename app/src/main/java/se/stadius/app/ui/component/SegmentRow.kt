@@ -4,9 +4,7 @@ import android.widget.ProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Divider
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,7 +38,7 @@ fun SegmentRow(
     currentPosition: Long = 0,
     duration: Long,
     position: Long,
-    color: Color = Color.White,
+    color: Color = contentColorFor(MaterialTheme.colors.surface),
     onClick: (Long) -> Unit
 ) {    Column(
         modifier=Modifier.fillMaxWidth(1f).clickable {

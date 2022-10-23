@@ -1,11 +1,17 @@
 package se.stadius.app.ui.component
 
-import androidx.compose.material.Button
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import se.stadius.app.R
+import se.stadius.app.themeViewModel
 
 @Composable
 fun FavoriteButton(
@@ -13,13 +19,39 @@ fun FavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit
 ) {
-    var label = stringResource(id = R.string.save)
+    val colorScheme by themeViewModel.colorScheme.observeAsState()
+    var color = contentColorFor(MaterialTheme.colors.surface)
+    var label = stringResource(id = R.string.favorite)
+    var icon = painterResource(id = R.drawable.favorite)
     if (isFavorite) {
-        label = stringResource(id = R.string.saved)
+        icon = painterResource(id = R.drawable.favorite_fill)
+        label =  stringResource(id = R.string.following)
+        color = Color.White //MaterialTheme.colors.primary // colorScheme!!.primaryColor
     }
-    SecondaryButton(
-        label = label,
-        onClick=onClick,
-        modifier = modifier,
-    )
+    if (isFavorite) {
+        PrimaryButton(
+            modifier = modifier,
+            onClick = onClick
+        ) {
+            Icon(
+                painter = icon,
+                tint = color,
+                contentDescription = "",
+                modifier = Modifier.fillMaxSize(0.2f)
+            )
+            Text(label, color = Color.White)
+        }
+    } else {
+        SecondaryButton(
+            onClick = onClick
+        ) {
+            Icon(
+                painter = icon,
+                tint = color,
+                contentDescription = "",
+                modifier = Modifier.fillMaxSize(0.2f)
+            )
+            Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.surface))
+        }
+    }
 }

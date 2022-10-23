@@ -133,7 +133,7 @@ fun GenericView(
                                 Icon(
                                     painter=action.icon,
                                     "more_vert",
-                                    tint = Color.Gray,
+                                    tint = contentColorFor(MaterialTheme.colors.surface),
                                     modifier = Modifier.size(18.dp)
                                 )
 
@@ -144,7 +144,7 @@ fun GenericView(
                         Icon(
                             painter= painterResource(id = R.drawable.ic_share),
                             "share",
-                            tint = Color.Gray,
+                            tint = contentColorFor(MaterialTheme.colors.surface),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -152,7 +152,7 @@ fun GenericView(
                         Icon(
                             painter=painterResource(R.drawable.more_vert),
                             "more_vert",
-                            tint = Color.Gray,
+                            tint = contentColorFor(MaterialTheme.colors.surface),
                             modifier = Modifier.size(18.dp)
                         )
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
