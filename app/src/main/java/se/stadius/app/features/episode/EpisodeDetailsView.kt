@@ -71,7 +71,7 @@ fun EpisodeDetailsView(
         ) {
             //AnimatedComponent(0) {
             if (episode.isPlayable) {
-                PrimaryButton(
+                FilledButton(
                     label = label,
                     onClick = {
                         onPlayButtonClicked(episode, 0)
@@ -80,7 +80,7 @@ fun EpisodeDetailsView(
                     modifier = Modifier.fillMaxWidth(1f)
                 )
             } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
-                PrimaryButton(
+                FilledButton(
                     label = "View (In external page)",
                     onClick = {
                         onPlayButtonClicked(episode, 0)

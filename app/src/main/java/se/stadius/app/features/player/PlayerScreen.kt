@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -42,7 +43,7 @@ fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, mod
         onDismissRequest = onDismissRequest
     ) {
         Box(
-            modifier = Modifier.background(Color.Black).fillMaxSize(1f)
+            modifier = Modifier.background(MaterialTheme.colors.surface).fillMaxSize(1f)
         ) {
             if (item != null && color != null) {
                 PlayerView(

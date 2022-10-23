@@ -24,6 +24,7 @@ import se.stadius.app.models.Node
 import se.stadius.app.models.SearchResult
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
+import se.stadius.app.utils.stringByResource
 
 
 @ExperimentalCoilApi
@@ -94,14 +95,14 @@ fun SearchView(
                                 for (nodeType in types) {
                                     if (nodeType == selectedNodeType) {
                                         PrimaryButton(
-                                            label = nodeType,
+                                            label = stringByResource(nodeType),
                                             onClick = {
                                                 selectedNodeType = "all"
                                             }
                                         )
                                     } else {
                                         SecondaryButton(
-                                            label = nodeType,
+                                            label = stringByResource(nodeType),
                                             onClick = {
                                                 selectedNodeType = nodeType
                                             }

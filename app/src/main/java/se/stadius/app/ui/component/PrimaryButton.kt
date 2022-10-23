@@ -39,9 +39,9 @@ fun PrimaryButton(
     Button(
         modifier = modifier,
         shape = RoundedCornerShape(53.dp),
-        border = BorderStroke(1.dp, contentColorFor(MaterialTheme.colors.surface)),
+        //border = BorderStroke(0.dp, contentColorFor(MaterialTheme.colors.surface)),
 
-        colors = ButtonDefaults.buttonColors(contentColorFor(backgroundColor = MaterialTheme.colors.surface)),
+        colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.primary),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -49,7 +49,7 @@ fun PrimaryButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = Color.White)
+            Text(label.uppercase(), color = contentColorFor(backgroundColor = MaterialTheme.colors.primary))
         }
         content()
     }

@@ -38,7 +38,7 @@ fun SecondaryButton(
     }
     OutlinedButton(
         modifier = modifier,
-        border = BorderStroke(2.dp, brush = SolidColor(contentColorFor(MaterialTheme.colors.surface))),
+        border = BorderStroke(2.dp, brush = SolidColor(contentColorFor(MaterialTheme.colors.surface).copy(0.5f))),
         shape = RoundedCornerShape(53.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColorFor(backgroundColor = MaterialTheme.colors.surface)),
         onClick = {

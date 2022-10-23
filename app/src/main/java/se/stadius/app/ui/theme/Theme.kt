@@ -11,15 +11,16 @@ import se.stadius.app.AppState
 import se.stadius.app.features.theme.ThemeViewModel
 
 private val DarkColorPalette = darkColors(
-        primary = Color.White,
+        primary = Gold28,
         primaryVariant = Purple700,
-        secondary = Teal200
+        secondary = Teal200,
+        background = SVTDark
 )
 
 private val LightColorPalette = lightColors(
         primary = Purple500,
         primaryVariant = Purple700,
-        secondary = Teal200,
+        secondary = Gold200,
 
         background = Color(0.99f, 0.99f,0.99f, 1f),
     /*
@@ -33,7 +34,7 @@ private val LightColorPalette = lightColors(
 )
 
 @Composable
-fun StadiusTheme(darkTheme: Boolean = false, themeViewModel: ThemeViewModel = viewModel(), content: @Composable() () -> Unit) {
+fun StadiusTheme(darkTheme: Boolean = isSystemInDarkTheme(), themeViewModel: ThemeViewModel = viewModel(), content: @Composable() () -> Unit) {
     val colors = if (darkTheme) {
         DarkColorPalette
     } else {

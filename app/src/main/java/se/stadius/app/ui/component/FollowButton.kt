@@ -31,16 +31,22 @@ fun FollowButton(
     }
     if (isFollowing) {
 
-        PrimaryButton(onClick = onClick) {
+        PrimaryButton(
+            onClick = onClick,
+            modifier = modifier
+        ) {
             Icon(
                 painter = icon,
-                tint = color,
+                tint = contentColorFor(backgroundColor = MaterialTheme.colors.primary),
                 contentDescription = ""
             )
-            Text(label, color = Color.White)
+            Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.surface))
         }
     } else {
-        SecondaryButton(onClick = onClick) {
+        SecondaryButton(
+            modifier = modifier,
+            onClick = onClick
+        ) {
             Icon(
                 painter = icon,
                 tint = color,

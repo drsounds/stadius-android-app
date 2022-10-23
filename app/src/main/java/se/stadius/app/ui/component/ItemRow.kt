@@ -32,6 +32,7 @@ import se.stadius.app.features.add_to_playlist.AddToPlaylistScreen
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
+import se.stadius.app.utils.stringByResource
 
 import java.text.SimpleDateFormat
 import java.time.ZoneId
@@ -39,23 +40,22 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
 
+@Composable
 fun getDescription(published: Date?, type: String?, creators: List<Node>?, collection: Node?) : String {
     val texts : MutableList<String> = MutableList(0 ) { index -> ""}
     if (published != null) {
         texts.add(formatDate(published))
     }
     if (type != null) {
-        texts.add(type.capitalize())
+        texts.add(stringByResource(type))
     }
     if (creators != null) {
         for (creator in creators) {
-            if (creator.name != null) {
-                texts.add(creator.name!!)
-            }
+            texts.add(creator.name)
         }
     }
     if (collection?.name != null) {
-        texts.add(collection.name!!)
+        texts.add(collection.name)
     }
     return texts.joinToString( " · ")
 }

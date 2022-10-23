@@ -1,6 +1,7 @@
 package se.stadius.app.ui.component
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,21 +36,22 @@ fun FavoriteButton(
         ) {
             Icon(
                 painter = icon,
-                tint = color,
+                tint = contentColorFor(backgroundColor = MaterialTheme.colors.primary),
                 contentDescription = "",
-                modifier = Modifier.fillMaxSize(0.2f)
+                modifier = Modifier.size(20.dp)
             )
-            Text(label, color = Color.White)
+            Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.primary))
         }
     } else {
         SecondaryButton(
+            modifier = modifier,
             onClick = onClick
         ) {
             Icon(
                 painter = icon,
                 tint = color,
                 contentDescription = "",
-                modifier = Modifier.fillMaxSize(0.2f)
+                modifier = Modifier.size(20.dp)
             )
             Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.surface))
         }

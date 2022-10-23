@@ -9,10 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.runtime.*
@@ -65,6 +62,7 @@ import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.service.SkyloftStadiusService
 import se.stadius.app.ui.theme.StadiusTheme
+
 import se.stadius.app.utils.PaletteViewModel
 
 fun createStadiusService(context: Context) : SkyloftStadiusService {
@@ -180,16 +178,26 @@ fun StadiusApp(
     }
     val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
-        bottomBar = { BottomNavigationBar(navController) }
+        bottomBar = {
+            Column {
+                Box(modifier = Modifier.padding(13.dp)) {
+                    MiniStoryletPlayerScreen(navController, storyletViewModel)
+                }
+                Box(modifier = Modifier.padding(13.dp)) {
+                    MiniPlayerScreen(navController, playerViewModel)
+                }
+                BottomNavigationBar(navController)
+            }
+        }
     ) { it ->
         NavHost(
             navController = navController,
-            startDestination = /*"episode/{id}",*/"view/?uri={uri}&q={q}",
+            startDestination = /*"episode/{id}",*/ "search", //"view/?uri={uri}&q={q}",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
-            composable(
+            /*composable(
                 "view/?uri={uri}&q={q}",
                 arguments = listOf(
                     navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:start".toByteArray()) },
@@ -207,7 +215,7 @@ fun StadiusApp(
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)
-            }
+            }*/
             composable(
                 "search",
             ) {
@@ -469,14 +477,6 @@ fun StadiusApp(
                 model = playerViewModel
             )
         }
-        /*
-        Column {
-            Box(modifier = Modifier.padding(13.dp)) {
-                MiniStoryletPlayerScreen(navController, storyletViewModel)
-            }
-            Box(modifier = Modifier.padding(13.dp)) {
-                MiniPlayerScreen(navController, playerViewModel)
-            }
-        }*/
+
     }
 }
