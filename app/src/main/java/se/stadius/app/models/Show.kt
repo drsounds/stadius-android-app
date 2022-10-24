@@ -8,6 +8,7 @@ import java.util.*
 
 class Show : CreativeSeries<Season>() {
     var isFollowing : Boolean = false
+    var rssFeedUrl: String? = null
     var memberships : MutableList<Membership> = mutableListOf()
     var seasons: MutableList<Season>
         get() {

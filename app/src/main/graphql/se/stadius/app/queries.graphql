@@ -64,6 +64,7 @@ fragment FullCategoryEntityFragment on CategoryEntity {
 fragment ShowEntityFragment on ShowEntity {
     ...GenericEntityFragment,
     isFollowing,
+    rssFeedUrl,
     publisher {
         ...PublisherEntityFragment
     }
@@ -381,6 +382,36 @@ fragment PlaylistEntityFragment on PlaylistEntity {
 query getPlaylistById($id: String!) {
     playlist(id: $id) {
         ...FullPlaylistEntityFragment
+    }
+}
+
+mutation registerVisit(
+    $uri: String!
+) {
+    registerVisit(uri: $uri) {
+        visit {
+            id
+        }
+    }
+}
+
+mutation registerStream(
+    $uri: String!
+) {
+    registerStream(uri: $uri) {
+        stream {
+            id
+        }
+    }
+}
+
+mutation registerShowFeed(
+    $url: String!
+) {
+    registerShowFeed(url: $url) {
+        show {
+            ...ShowEntityFragment
+        }
     }
 }
 

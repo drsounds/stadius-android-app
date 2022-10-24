@@ -868,6 +868,7 @@ type Mutation {
   toggleFollowNode(uri: String): ToggleFollowNode
   toggleFavoriteNode(uri: String): ToggleFavoriteNode
   registerStream(uri: String): RegisterStream
+  registerShowFeed(url: String): RegisterShowFeed
   updateStream(duration: Int!, id: String!): UpdateStream
   createSearch(q: String): CreateSearch
   registerVisit(uri: String): RegisterVisit
@@ -1191,6 +1192,10 @@ type RegisterStream {
   stream: StreamNode
 }
 
+type RegisterShowFeed {
+  show: ShowEntity
+}
+
 type RegisterVisit {
   visit: VisitNode
 }
@@ -1293,6 +1298,7 @@ type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode 
   publisher: PublisherEntity
   season(id: String): SeasonEntity
   isFollowing(spiritId: String): Boolean
+  rssFeedUrl: String
 }
 
 type SpiritEntity {

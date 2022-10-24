@@ -52,4 +52,10 @@
     <string name="music">Music</string>
     <string name="playlist">Playlist</string>
     <string name="show">Show</string>
+    <string name="add_show">Add show</string>
+    <string name="enter_rss_url">Enter show RSS URL</string>
+    <string name="adding_show">Adding show</string>
+    <string name="goto_show">Go to show</string>
+    <string name="title_activity_add_rssfeed">AddRSSFeed</string>
+    <string name="show_added_successfully">Show added successfully</string>
 </resources>

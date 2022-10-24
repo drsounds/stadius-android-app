@@ -192,12 +192,12 @@ fun StadiusApp(
     ) { it ->
         NavHost(
             navController = navController,
-            startDestination = /*"episode/{id}",*/ "search", //"view/?uri={uri}&q={q}",
+            startDestination = /*"episode/{id}",*/ "view/?uri={uri}&q={q}",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
-            /*composable(
+            composable(
                 "view/?uri={uri}&q={q}",
                 arguments = listOf(
                     navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:start".toByteArray()) },
@@ -215,7 +215,7 @@ fun StadiusApp(
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)
-            }*/
+            }
             composable(
                 "search",
             ) {

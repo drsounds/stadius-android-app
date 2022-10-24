@@ -23,6 +23,7 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     show.slug = showEntityFragment.genericEntityFragment.slug
     show.name=showEntityFragment.genericEntityFragment.name!!
     show.type = "show"
+    show.rssFeedUrl = showEntityFragment.rssFeedUrl
     show.isFollowing = showEntityFragment.isFollowing!!
     if (showEntityFragment.genericEntityFragment.description != null) {
         show.description = showEntityFragment.genericEntityFragment.description
@@ -213,7 +214,7 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
         episodeEntityFragment.season!!.seasonEntityFragment
     )
     episode.number = 0
-    episode.published = null
+    episode.published = episodeEntityFragment.published
     if (episodeEntityFragment.duration != null) {
     episode.duration = episodeEntityFragment.duration.toLong()
     }
@@ -624,6 +625,28 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             e.printStackTrace()
             Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
             return null
+        }
+    }
+    override suspend fun registerShowFeed(url: String): Show? {
+        return try {
+            val registerShowEntity = apolloClient.mutation(RegisterShowFeedMutation(url)).execute().data!!
+            val show = createShowFromFragment(registerShowEntity.registerShowFeed!!.show!!.showEntityFragment!!)
+            show
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            e.printStackTrace()
+            null
+        }
+    }
+    override suspend fun registerStream(uri: String): Stream? {
+        return try {
+            val streamEntity = apolloClient.mutation(RegisterStreamMutation(uri)).execute().data!!
+            null
+        } catch (e: Exception) {
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            e.printStackTrace()
+            null
         }
     }
 

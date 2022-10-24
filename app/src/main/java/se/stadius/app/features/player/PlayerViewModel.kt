@@ -194,6 +194,10 @@ class PlayerViewModel : ViewModel() {
             Log.v("Started playback of ", playerItem.value!!.playable!!.name)
             audioPlayerService!!.play()
             seekTo(position)
+            viewModelScope.launch {
+                val stadiusService = createStadiusService(context)
+                val stream = stadiusService.registerStream(track.uri)
+            }
         }
 
     }

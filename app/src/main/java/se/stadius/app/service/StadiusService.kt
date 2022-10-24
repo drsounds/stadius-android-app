@@ -55,4 +55,6 @@ abstract class SuspendStadiusService {
     abstract suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos : Int) : PlaylistEntry?
     abstract suspend fun deletePlaylist(playlistId: String) : Playlist?
     abstract suspend fun createPlaylist(name: String, description: String): Playlist?
+    abstract suspend fun registerShowFeed(url: String): Show?
+    abstract suspend fun registerStream(uri: String): Stream?
 }

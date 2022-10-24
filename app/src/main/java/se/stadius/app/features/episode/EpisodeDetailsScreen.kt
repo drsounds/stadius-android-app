@@ -80,6 +80,7 @@ fun EpisodeDetailsScreen(
 
                                     playerViewModel.playTrack(e, pos, context)
                                     //navController.navigate("player")
+
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
