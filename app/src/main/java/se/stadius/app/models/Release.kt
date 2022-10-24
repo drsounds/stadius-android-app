@@ -1,6 +1,7 @@
 package se.stadius.app.models
 
 open class Release : CreativeUnit<Track>() {
+    var isPlayable : Boolean = false
     var tracks : MutableList<Track>
         get() {
             return contents

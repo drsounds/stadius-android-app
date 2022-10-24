@@ -8,4 +8,5 @@ open class Track : PlayableCreativeNode() {
         set(value) {
             belongsTo = value
         }
+    var recording: Recording? = null
 }

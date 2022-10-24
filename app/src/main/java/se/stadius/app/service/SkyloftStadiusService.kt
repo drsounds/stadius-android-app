@@ -617,10 +617,32 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .build()
     }
 
-        override suspend fun getPlaylist(id: String): Playlist? {
+    override suspend fun getPlaylist(id: String): Playlist? {
         return try {
             val playlistEntity = apolloClient.query(GetPlaylistByIdQuery(id)).execute().data!!
             createFullPlaylistFromFragment(playlistEntity.playlist!!.fullPlaylistEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            return null
+        }
+    }
+    
+    override suspend fun getTrack(id: String): Track? {
+        return try {
+            val trackEntity = apolloClient.query(GetTrackByIdQuery(id)).execute().data!!
+            createFullTrackFromFragment(trackEntity.track!!.fullTrackEntityFragment)
+        } catch (e : Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()
+            return null
+        }
+    }
+
+    override suspend fun getRelease(id: String): Release? {
+        return try {
+            val releaseEntity = apolloClient.query(GetReleaseByIdQuery(id)).execute().data!!
+            createFullReleaseFromFragment(releaseEntity.release!!.fullReleaseEntityFragment)
         } catch (e : Exception) {
             e.printStackTrace()
             Toast.makeText(context, "Oops! An error occurred", Toast.LENGTH_LONG).show()

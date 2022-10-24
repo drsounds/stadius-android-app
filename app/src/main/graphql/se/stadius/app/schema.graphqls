@@ -118,6 +118,7 @@ type BookEntity implements GenericEntity, CreatableNode {
   audiobook: ChapterEntity
   textbook: ChapterEntity
   lastProducedAudiobook: ChapterEntity
+  show: ShowEntity
   books: [ChapterEntity!]!
   textbooks: [ChapterEntity!]!
   audiobooks: [ChapterEntity!]!
@@ -194,8 +195,8 @@ type CategoryEntity implements GenericEntity {
   categories: [CategoryEntity]
   events: [EventEntity]
   items: [BlockItemEntity]
-  isFavorite: Boolean
   isFollowing: Boolean
+  isFavorite: Boolean
 }
 
 type ChannelEntity {
@@ -258,6 +259,7 @@ type ChapterEntity implements GenericEntity, CreatableNode {
   audiobook: ChapterEntity
   textbook: ChapterEntity
   lastProducedAudiobook: ChapterEntity
+  show: ShowEntity
   books: [ChapterEntity!]!
   textbooks: [ChapterEntity!]!
   audiobooks: [ChapterEntity!]!
@@ -465,11 +467,6 @@ type CreatePlaylist {
   playlist: PlaylistEntity
 }
 
-
-type DeletePlaylist {
-  playlist: PlaylistEntity
-}
-
 type CreateSearch {
   search: LoggedSearchNode
 }
@@ -531,6 +528,10 @@ type CustomerEntity implements GenericEntity {
 scalar Date
 
 scalar DateTime
+
+type DeletePlaylist {
+  playlist: PlaylistEntity
+}
 
 type EducationEntity {
   id: UUID!
@@ -856,10 +857,11 @@ type Mutation {
   refreshToken(refreshToken: String): Refresh
   updateNode(data: NodeInput!, id: String!, type: String!): UpdateNode
   createPlaylist(description: String, name: String): CreatePlaylist
+  deletePlaylist(playlistId: String): DeletePlaylist
   generateSpirit(nonce: String!): GenerateSpirit
+  registerShowFeed(name: String, url: String!): RegisterShowFeed
   followNode(spiritId: String, uri: String!): FollowNode
   unfollowNode(spiritId: String, uri: String!): UnfollowNode
-  deletePlaylist(playlistId: String): DeletePlaylist
   addNodeToFavorites(spiritId: String, uri: String!): AddNodeToFavorites
   addNodeToPlaylist(playlistId: String!, position: Int!, uri: String!): AddNodeToPlaylist
   removeNodeFromFavorites(spiritId: String, uri: String!): RemoveNodeFromFavorites
@@ -868,7 +870,6 @@ type Mutation {
   toggleFollowNode(uri: String): ToggleFollowNode
   toggleFavoriteNode(uri: String): ToggleFavoriteNode
   registerStream(uri: String): RegisterStream
-  registerShowFeed(url: String): RegisterShowFeed
   updateStream(duration: Int!, id: String!): UpdateStream
   createSearch(q: String): CreateSearch
   registerVisit(uri: String): RegisterVisit
@@ -965,8 +966,8 @@ type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
   creators: [CreatorEntity]
   enclosure: EnclosureEntity
   playlists: [PlaylistEntity]
-  isFavorite: Boolean
   isFollowing: Boolean
+  isFavorite: Boolean
 }
 
 type PlaylistEntryEntity implements GenericEntity, ContainerNode {
@@ -1107,6 +1108,9 @@ type Query {
   app(id: String!): ApplicationEntity
   vod(id: String!): VODServiceEntity
   vods: [VODServiceEntity]
+  release(id: String): ReleaseEntity
+  track(id: String): TrackEntity
+  song(id: String): SongEntity
   sport(id: String!): SportEntity
   hub(id: String!): HubEntity
   story(id: String!): StoryEntity
@@ -1142,15 +1146,12 @@ type Query {
 
 type RecordingEntity implements GenericEntity, GenericCreatableEntity {
   id: ID!
+  slug: String!
   name: String
   description: String
-  slug: String!
+  colorHex: String
   imageUrl: String
   headerImageUrl: String
-  colorHex: String
-  backgroundColorHex: String!
-  primaryColorHex: String!
-  externalUrl: String
   published: DateTime
   type: String
   isUnavailable: Boolean
@@ -1158,6 +1159,7 @@ type RecordingEntity implements GenericEntity, GenericCreatableEntity {
   belongsTo: GenericEntity
   creators: [CreatorEntity]
   enclosure: EnclosureEntity
+  tracks: [TrackEntity]
 }
 
 type Refresh {
@@ -1188,16 +1190,37 @@ type RegionEntity implements GenericEntity {
   enclosure: EnclosureEntity
 }
 
-type RegisterStream {
-  stream: StreamNode
-}
-
 type RegisterShowFeed {
   show: ShowEntity
 }
 
+type RegisterStream {
+  stream: StreamNode
+}
+
 type RegisterVisit {
   visit: VisitNode
+}
+
+type ReleaseEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  tracks: [TrackEntity]
 }
 
 type RemoveNodeFromFavorites {
@@ -1226,6 +1249,10 @@ type SearchNode {
   segments: [SegmentEntity]
   playlists: [PlaylistEntity]
   categories: [CategoryEntity]
+  tracks: [TrackEntity]
+  releases: [ReleaseEntity]
+  songs: [SongEntity]
+  recordings: [RecordingEntity]
 }
 
 type SeasonEntity implements GenericEntity, CreatableNode {
@@ -1272,6 +1299,7 @@ type SegmentEntity implements GenericEntity {
   creators: [CreatorEntity]
   enclosure: EnclosureEntity
   episode: SegmentEntity
+  show: ShowEntity
 }
 
 type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode {
@@ -1285,6 +1313,7 @@ type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode 
   backgroundColorHex: String!
   primaryColorHex: String!
   externalUrl: String
+  rssFeedUrl: String
   isVideo: Boolean!
   published: DateTime
   type: String
@@ -1296,9 +1325,27 @@ type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode 
   seasons: [SeasonEntity]
   episodes: [EpisodeEntity]
   publisher: PublisherEntity
+  segments: [SegmentEntity]
   season(id: String): SeasonEntity
   isFollowing(spiritId: String): Boolean
-  rssFeedUrl: String
+}
+
+type SongEntity implements GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  tracks: [TrackEntity]
 }
 
 type SpiritEntity {
@@ -1525,6 +1572,25 @@ type ToggleFavoriteNode {
 
 type ToggleFollowNode {
   follower: FollowerEntity
+}
+
+type TrackEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  release: ReleaseEntity
+  recording: RecordingEntity
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
 }
 
 scalar UUID

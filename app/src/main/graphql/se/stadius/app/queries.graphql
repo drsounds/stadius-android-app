@@ -442,6 +442,37 @@ mutation createPlaylist(
     }
 }
 
+fragment ReleaseEntityFragment on ReleaseEntity {
+    ...GenericEntityFragment
+    creators {
+        id,
+        name
+    }
+}
+
+fragment FullReleaseEntityFragment on ReleaseEntity {
+    ...ReleaseEntityFragment
+    tracks {
+        ...TrackEntityFragment
+    }
+}
+
+fragment TrackEntityFragment on TrackEntity {
+    ...GenericEntityFragment,
+    release {
+        ...
+    }
+    creators {
+        ...CreatorEntityFragment
+    }
+    recording {
+        ...GenericEntityFragment,
+        enclosure {
+            ...EnclosureEntityFragment
+        }
+    }
+}
+
 mutation deletePlaylist(
     $id: String!
 ) {

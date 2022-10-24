@@ -57,4 +57,6 @@ abstract class SuspendStadiusService {
     abstract suspend fun createPlaylist(name: String, description: String): Playlist?
     abstract suspend fun registerShowFeed(url: String): Show?
     abstract suspend fun registerStream(uri: String): Stream?
+    abstract suspend fun getRelease(id: String): Release?
+    abstract suspend fun getTrack(id: String): Track?
 }
