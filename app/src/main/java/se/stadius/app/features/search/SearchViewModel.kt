@@ -64,7 +64,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         }
                         var segments = result.segments
                         if (segments.count() > 10) {
-                            segments = segments.subList(0, 10)
+                        //    segments = segments.subList(0, 10)
                         }
                         for (segment in segments) {
                             if (!objectTypes.contains("segment")) {
@@ -76,7 +76,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         }
                         var episodes = result.episodes
                         if (episodes.count() > 10) {
-                            episodes = episodes.subList(0, 10)
+                     //       episodes = episodes.subList(0, 10)
                         }
                         for (episode in episodes) {
                             if (!objectTypes.contains("episode")) {
@@ -88,7 +88,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         }
                         var shows = result.shows
                         if (shows.count() > 10) {
-                            shows = shows.subList(0, 10)
+                       //     shows = shows.subList(0, 10)
                         }
                         for (show in shows) {
                             if (!objectTypes.contains("show")) {
@@ -101,7 +101,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         var playlists = result.playlists
                         if (playlists.count() > 10) {
 
-                            playlists = playlists.subList(0, 10)
+                         //   playlists = playlists.subList(0, 10)
                         }
                         for (playlist in playlists) {
                             if (!objectTypes.contains("playlist")) {
@@ -114,7 +114,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         var categories = result.categories
                         if (categories.count() > 10) {
 
-                            categories = categories.subList(0, 10)
+                         //   categories = categories.subList(0, 10)
                         }
                         for (category in categories) {
                             if (!objectTypes.contains("category")) {
@@ -134,6 +134,30 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                             }
                             objects.add(
                                 book
+                            )
+                        }
+                        var tracks = result.tracks
+                        if (tracks.count() > 10) {
+                            tracks = tracks.subList(0, 10)
+                        }
+                        for (track in tracks) {
+                            if (!objectTypes.contains("track")) {
+                                objectTypes.add("track")
+                            }
+                            objects.add(
+                                track
+                            )
+                        }
+                        var releases = result.releases
+                        if (releases.count() > 10) {
+                            releases = releases.subList(0, 10)
+                        }
+                        for (release in releases) {
+                            if (!objectTypes.contains("release")) {
+                                objectTypes.add("release")
+                            }
+                            objects.add(
+                                release
                             )
                         }
                         node.value = result
