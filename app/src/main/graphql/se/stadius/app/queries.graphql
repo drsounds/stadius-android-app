@@ -282,6 +282,12 @@ fragment SearchEntityFragment on SearchNode {
     playlists {
          ...PlaylistEntityFragment
     }
+    tracks {
+        ...TrackEntityFragment
+    }
+    releases {
+        ...ReleaseEntityFragment
+    }
 }
 
 query GetCategories {
@@ -469,7 +475,7 @@ fragment RecordingEntityFragment on RecordingEntity {
 }
 
 fragment TrackEntityFragment on TrackEntity {
-    ...GenericEntityFragment,
+    ...GenericEntityFragment
     release {
         ...ReleaseEntityFragment
     }
@@ -479,6 +485,10 @@ fragment TrackEntityFragment on TrackEntity {
     recording {
         ...RecordingEntityFragment
     }
+}
+
+fragment FullTrackEntityFragment on TrackEntity {
+    ...TrackEntityFragment
 }
 
 mutation deletePlaylist(
@@ -560,5 +570,16 @@ mutation createSegment($episodeId: String!, $position: Int!, $duration: Int!, $n
         segment {
             ...SegmentEntityFragment
         }
+    }
+}
+
+query getTrackById($id: String!) {
+    track(id: $id) {
+        ...FullTrackEntityFragment
+    }
+}
+query getReleaseById($id: String!) {
+    release(id: $id) {
+        ...FullReleaseEntityFragment
     }
 }

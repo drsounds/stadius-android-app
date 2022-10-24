@@ -9,4 +9,6 @@ class SearchResult : Node() {
   var segments: MutableList<Segment> = mutableListOf()
   var categories : MutableList<Category> = mutableListOf()
   var playlists : MutableList<Playlist> = mutableListOf()
+  var tracks : MutableList<Track> = mutableListOf()
+  var releases : MutableList<Release> = mutableListOf()
 }

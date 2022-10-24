@@ -465,6 +465,14 @@ fun createSearchResultFromFragment(searchEntityFragment: SearchEntityFragment) :
         val playlist = createPlaylistFromFragment(playlistEntity!!.playlistEntityFragment)
         searchResult.playlists.add(playlist)
     }
+    for (trackEntity in searchEntityFragment.tracks!!) {
+        val track = createTrackFromFragment(trackEntity!!.trackEntityFragment)
+        searchResult.tracks.add(track)
+    }
+    for (releaseEntity in searchEntityFragment.releases!!) {
+        val release = createReleaseFromFragment(releaseEntity!!.releaseEntityFragment)
+        searchResult.releases.add(release)
+    }
     return searchResult
 }
 
@@ -567,7 +575,74 @@ fun createFullSegmentFromFragment(fullSegmentEntityFragment: FullSegmentEntityFr
     return segment
 }
 
-fun createRecordingFromFragment(recordi)
+fun createFullReleaseFromFragment(fullReleaseEntityFragment: FullReleaseEntityFragment) : Release {
+    val release = createReleaseFromFragment(fullReleaseEntityFragment.releaseEntityFragment)
+    if (fullReleaseEntityFragment.tracks != null) {
+        for (trackEntity in fullReleaseEntityFragment.tracks) {
+            if (trackEntity != null) {
+                val track = createTrackFromFragment(trackEntity.trackEntityFragment)
+                release.tracks.add(track)
+            }
+        }
+    }
+    return release
+}
+
+fun createReleaseFromFragment(releaseEntityFragment: ReleaseEntityFragment) : Release {
+    val release = Release()
+    val entityFragment  = releaseEntityFragment.genericEntityFragment
+    if (entityFragment.name != null) {
+        release.name = entityFragment.name
+    }
+    release.id = entityFragment.id
+    release.slug = entityFragment.slug
+    if (entityFragment.description != null) {
+        release.description = entityFragment.description
+    }
+    return release
+}
+fun createFullTrackFromFragment(fullTrackEntityFragment: FullTrackEntityFragment) : Track {
+    val track = createTrackFromFragment(fullTrackEntityFragment.trackEntityFragment)
+    return track
+}
+
+fun createTrackFromFragment(trackEntityFragment: TrackEntityFragment): Track {
+    val track = Track()
+    val entityFragment  = trackEntityFragment.genericEntityFragment
+    if (entityFragment.name != null) {
+        track.name = entityFragment.name
+    }
+    track.id = entityFragment.id
+    track.number = 0 //trackEntityFragment.number
+    track.slug = entityFragment.slug
+    if (entityFragment.description != null) {
+        track.description = entityFragment.description
+    }
+    if (trackEntityFragment.recording != null) {
+        track.recording = createRecordingFromFragment(trackEntityFragment.recording.recordingEntityFragment)
+    }
+    if (trackEntityFragment.release != null) {
+        track.release = createReleaseFromFragment(trackEntityFragment.release.releaseEntityFragment)
+    }
+    return track
+}
+
+fun createRecordingFromFragment(recordingEntityFragment: RecordingEntityFragment) : Recording {
+    val recording = Recording()
+    val entityFragment  = recordingEntityFragment.genericEntityFragment
+    if (entityFragment.name != null) {
+        recording.name = entityFragment.name!!
+    }
+    recording.id = entityFragment.id
+    recording.slug = entityFragment.slug
+    if (entityFragment.description != null) {
+        recording.description = entityFragment.description!!
+    }
+    if (recordingEntityFragment.enclosure != null) {
+        recording.enclosure = createEnclosureFromFragment(recordingEntityFragment.enclosure.enclosureEntityFragment)
+    }
+    return recording
+}
 
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
