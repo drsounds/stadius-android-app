@@ -50,6 +50,8 @@ import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistScreen
+import se.stadius.app.features.release.ReleaseDetailsScreen
+import se.stadius.app.features.release.ReleaseDetailsViewModel
 import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.segment.SegmentDetailsScreen
@@ -60,6 +62,8 @@ import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
 import se.stadius.app.features.storylet.StoryletScreen
 import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
+import se.stadius.app.features.track.TrackDetailsScreen
+import se.stadius.app.features.track.TrackDetailsViewModel
 import se.stadius.app.service.SkyloftStadiusService
 import se.stadius.app.ui.theme.StadiusTheme
 
@@ -88,6 +92,10 @@ class MainActivity : ComponentActivity() {
                         startUri = "episode/${path[2]}"
                     } else if (strUri.startsWith("stadius:segment")) {
                         startUri = "segment/${path[2]}"
+                    } else if (strUri.startsWith("stadius:release")) {
+                        startUri = "release/${path[2]}"
+                    } else if (strUri.startsWith("stadius:track")) {
+                        startUri = "track/${path[2]}"
                     } else if (strUri.startsWith("stadius:show")) {
                         startUri = "show/${path[2]}"
                     }
@@ -143,6 +151,8 @@ val libraryViewModel = LibraryViewModel()
 val categoryDetailsViewModel = CategoryDetailsViewModel()
 val playerViewModel = PlayerViewModel()
 val segmentDetailsViewModel = SegmentDetailsViewModel()
+val trackDetailsViewModel = TrackDetailsViewModel()
+val releaseDetailsViewModel = ReleaseDetailsViewModel()
 
 @ExperimentalCoilApi
 @OptIn(ExperimentalComposeUiApi::class)
@@ -265,6 +275,40 @@ fun StadiusApp(
                 ShowDetailsScreen(
                     navController,
                     showDetailsViewModel
+                )
+            }
+            composable(
+                "release/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                releaseDetailsViewModel.loadReleaseById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ReleaseDetailsScreen(
+                    navController,
+                    releaseDetailsViewModel
+                )
+            }
+            composable(
+                "track/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                trackDetailsViewModel.loadTrackById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                TrackDetailsScreen(
+                    navController,
+                    trackDetailsViewModel
                 )
             }
             composable(

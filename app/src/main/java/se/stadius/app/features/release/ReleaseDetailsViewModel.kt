@@ -76,7 +76,7 @@ class ReleaseDetailsViewModel : ViewModel() {
             }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val releaseResult = stadiusService.getRelease(id, false)
+                val releaseResult = stadiusService.getRelease(id)
                 if (releaseResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         release.value = releaseResult

@@ -76,7 +76,7 @@ class TrackDetailsViewModel : ViewModel() {
             }
             val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val trackResult = stadiusService.getTrack(id, false)
+                val trackResult = stadiusService.getTrack(id)
                 if (trackResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         track.value = trackResult
