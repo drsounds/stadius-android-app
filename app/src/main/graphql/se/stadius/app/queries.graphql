@@ -457,7 +457,7 @@ fragment FullReleaseEntityFragment on ReleaseEntity {
     }
 }
 
-fragment RecordingFragment on ReleaseEntity {
+fragment RecordingEntityFragment on RecordingEntity {
     ...GenericEntityFragment,
     creators {
         id,
@@ -477,10 +477,7 @@ fragment TrackEntityFragment on TrackEntity {
         ...CreatorEntityFragment
     }
     recording {
-        ...GenericEntityFragment,
-        enclosure {
-            ...EnclosureEntityFragment
-        }
+        ...RecordingEntityFragment
     }
 }
 
