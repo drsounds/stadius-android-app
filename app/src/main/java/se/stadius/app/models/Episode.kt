@@ -17,6 +17,17 @@ open class Episode : PlayableCreativeNode() {
         set(value) {
             belongsTo = value
         }
+    override var isVideo: Boolean
+        get() {
+            return if (show != null && show!!.isVideo) {
+                show!!.isVideo
+            } else {
+                super.isVideo
+            }
+        }
+        set(value) {
+            super.isVideo = value
+        }
     fun toEpisode() : Episode {
         var node = Episode()
         node.name = name

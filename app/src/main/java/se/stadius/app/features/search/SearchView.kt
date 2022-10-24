@@ -153,6 +153,7 @@ fun SearchView(
                                         node = node,
                                         isExpanded = true,
                                         position = 0,
+                                        isVideo = node.isVideo,
                                         onClick = {
                                             false
                                         }

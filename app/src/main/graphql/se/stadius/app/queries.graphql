@@ -64,6 +64,7 @@ fragment FullCategoryEntityFragment on CategoryEntity {
 fragment ShowEntityFragment on ShowEntity {
     ...GenericEntityFragment,
     isFollowing,
+    isVideo,
     rssFeedUrl,
     publisher {
         ...PublisherEntityFragment

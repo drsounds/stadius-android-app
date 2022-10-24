@@ -135,7 +135,8 @@ fun ShowDetailsView(
             }
             SeasonListView(
                 navController,
-                url = show.url!!,
+                url = show.url,
+                isVideo = show.isVideo,
                 seasons = show.seasons,
                 episodes = episodes,
                 selectedSeasonId = selectedSeasonId,

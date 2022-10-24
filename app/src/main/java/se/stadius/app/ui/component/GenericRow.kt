@@ -27,6 +27,7 @@ fun GenericRow(
     type: String = "node",
     isEpisode: Boolean = false,
     onClick: () -> Boolean,
+    isVideo: Boolean = false,
     playerViewModel: PlayerViewModel = viewModel()
 ) {
     val playerItem by playerViewModel.playerItem.observeAsState()
@@ -89,7 +90,7 @@ fun GenericRow(
             }
         }
     }
-    if (type == "episode") {
+    if (type == "episode" && node.isVideo || isVideo) {
         var duration : Long = 0
         if (isEpisode) {
             val e: Episode = node as Episode
@@ -106,7 +107,7 @@ fun GenericRow(
             published = node.published,
             position = position,
             navController = navController,
-            isExpanded = isExpanded,
+            isExpanded = isExpanded && !node.isVideo,
             imageUrl = node.imageUrl,
             id = node.id,
             duration = duration,

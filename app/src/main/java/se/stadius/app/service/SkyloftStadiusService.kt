@@ -23,6 +23,7 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     show.slug = showEntityFragment.genericEntityFragment.slug
     show.name=showEntityFragment.genericEntityFragment.name!!
     show.type = "show"
+    show.isVideo = showEntityFragment.isVideo
     show.rssFeedUrl = showEntityFragment.rssFeedUrl
     show.isFollowing = showEntityFragment.isFollowing!!
     if (showEntityFragment.genericEntityFragment.description != null) {
@@ -594,6 +595,7 @@ fun createReleaseFromFragment(releaseEntityFragment: ReleaseEntityFragment) : Re
     if (entityFragment.name != null) {
         release.name = entityFragment.name
     }
+    release.type = "release"
     release.id = entityFragment.id
     release.slug = entityFragment.slug
     if (entityFragment.description != null) {
@@ -612,6 +614,7 @@ fun createTrackFromFragment(trackEntityFragment: TrackEntityFragment): Track {
     if (entityFragment.name != null) {
         track.name = entityFragment.name
     }
+    track.type = "track"
     track.id = entityFragment.id
     track.number = 0 //trackEntityFragment.number
     track.slug = entityFragment.slug
@@ -633,6 +636,7 @@ fun createRecordingFromFragment(recordingEntityFragment: RecordingEntityFragment
     if (entityFragment.name != null) {
         recording.name = entityFragment.name!!
     }
+    recording.type = "recording"
     recording.id = entityFragment.id
     recording.slug = entityFragment.slug
     if (entityFragment.description != null) {
@@ -649,6 +653,7 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
     playlistEntry.id = playlistEntryEntityFragment.slug
     playlistEntry.slug = playlistEntryEntityFragment.slug
     playlistEntry.node = Node()
+
     if (playlistEntryEntityFragment.node != null) {
         val node = createEntityFromFragment(playlistEntryEntityFragment.node.genericEntityFragment)
         playlistEntry.node = node

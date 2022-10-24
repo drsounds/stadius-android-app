@@ -28,6 +28,7 @@ fun SeasonListView(
     url: String,
     seasons: List<Season>,
     episodes: List<Episode>,
+    isVideo: Boolean = false,
     selectedSeasonId : String? = null,
     onSeasonChange : (String) -> Unit = {},
     mode : String = ""
@@ -76,7 +77,7 @@ fun SeasonListView(
                 }
             }*/
                     if (seasons.count() > 0) {
-                        if (mode == "commercial") {
+                        if (mode == "commercial" /*|| seasons.count() < 10*/) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                                 /*modifier = Modifier.scrollable(
@@ -145,8 +146,8 @@ fun SeasonListView(
             Log.v("season", season.name)
             Log.v("selectedSeasonId", selectedSeasonId!!)
             Log.v("mode", mode)
-            Log.v("seasonSlug", season.slug!!)
-            if ("${season.slug}" == "$selectedSeasonId" || mode == "television" || seasons.count() < 5) {
+            val v = Log.v("seasonSlug", season.slug!!)
+            if (season.slug == selectedSeasonId || mode == "television" || seasons.count() < 5) {
                 Log.v("episodes", season.episodes.toString())
                 if (mode == "television" || seasons.count() < 5) {
                     Divider(color = Color(1f, 1f, 1f, 0.1f), thickness = 1.dp)
@@ -183,6 +184,7 @@ fun SeasonListView(
                             node = episode,
                             isExpanded = true,
                             type = "episode",
+                            isVideo = isVideo,
                             onClick = {
                                 false
                             }

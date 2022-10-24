@@ -81,7 +81,6 @@ class ReleaseDetailsViewModel : ViewModel() {
                     GlobalScope.launch(Dispatchers.Main) {
                         release.value = releaseResult
                         isFavorite.value = release.value!!.isSaved
-                        isFavorite.value = release.value!!.isFavorite
                         if (release.value == null) {
                             throw Exception("Release is invalid")
                         }

@@ -50,7 +50,7 @@ fun ShowDetailsScreen(
                 isFollowing = isFollowing!!,
                 onSeasonSelected = {
                         seasonId ->
-                    Log.v("seasonId", seasonId!!)
+                    Log.v("seasonId", seasonId)
                     model.selectedSeasonId.value = seasonId
                     model.loadSeasonById(seasonId, context)
                 },

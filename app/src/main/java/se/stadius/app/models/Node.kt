@@ -15,6 +15,14 @@ open class Node : BaseNode() {
     var colorHex: String = "#888888"
     var name : String = ""
     var description : String = ""
+    var _isVideo : Boolean = false
+    open var isVideo: Boolean
+        get() {
+            return _isVideo
+        }
+        set(value) {
+            _isVideo = value
+        }
     var showId : String? = null
     var _imageUrl : String? = null
     val color : Color

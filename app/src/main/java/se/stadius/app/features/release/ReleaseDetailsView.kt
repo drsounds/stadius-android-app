@@ -137,18 +137,18 @@ fun ReleaseDetailsView(
             //}
         }
         //AnimatedComponent(0) {
-            Row(modifier = Modifier.padding(13.dp)) {
-                Column {
-                    Text(
-                        stringResource(R.string.published),
-                        modifier = Modifier.padding(0.dp),
-                        color = Color(1f, 1f, 1f, 0.4f)
-                    )
-                    DateDisplay(date = release.published)
-                }
+        Row(modifier = Modifier.padding(13.dp)) {
+            Column {
+                Text(
+                    stringResource(R.string.published),
+                    modifier = Modifier.padding(0.dp),
+                    color = Color(1f, 1f, 1f, 0.4f)
+                )
+                DateDisplay(date = release.published)
             }
-        //}
         }
+        //}
+
         TrackListView(
             navController,
             tracks = release.tracks

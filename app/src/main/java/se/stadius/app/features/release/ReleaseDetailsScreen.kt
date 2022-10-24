@@ -31,7 +31,6 @@ fun ReleaseDetailsScreen(
     val color by model.color.observeAsState()
     val release by model.release.observeAsState()
     val status by model.status.observeAsState()
-    val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isFavorite by model.isFavorite.observeAsState(false)
     val position by model.position.observeAsState(0)
     val context = LocalContext.current
