@@ -457,6 +457,17 @@ fragment FullReleaseEntityFragment on ReleaseEntity {
     }
 }
 
+fragment RecordingFragment on ReleaseEntity {
+    ...GenericEntityFragment,
+    creators {
+        id,
+        name
+    }
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
 fragment TrackEntityFragment on TrackEntity {
     ...GenericEntityFragment,
     release {

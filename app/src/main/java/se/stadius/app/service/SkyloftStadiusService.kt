@@ -567,6 +567,8 @@ fun createFullSegmentFromFragment(fullSegmentEntityFragment: FullSegmentEntityFr
     return segment
 }
 
+fun createRecordingFromFragment(recordi)
+
 fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEntityFragment) : PlaylistEntry {
     val playlistEntry = PlaylistEntry()
     playlistEntry.id = playlistEntryEntityFragment.slug
