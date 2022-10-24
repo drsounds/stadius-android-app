@@ -460,7 +460,7 @@ fragment FullReleaseEntityFragment on ReleaseEntity {
 fragment TrackEntityFragment on TrackEntity {
     ...GenericEntityFragment,
     release {
-        ...
+        ...ReleaseEntityFragment
     }
     creators {
         ...CreatorEntityFragment
