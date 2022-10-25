@@ -192,11 +192,12 @@ fun SearchView(
         } else {
             if (categories != null) {
                 LazyVerticalGrid(
-                    modifier = Modifier.padding(43.dp),
+                    modifier = Modifier.padding(0.dp).fillMaxSize(1f),
                     columns = GridCells.Adaptive(minSize = 128.dp),
                 ) {
                     grid_items(categories) { node ->
                         GenericCard(
+                            modifier = Modifier.padding(5.dp),
                             navController = navController,
                             node = node
                         )

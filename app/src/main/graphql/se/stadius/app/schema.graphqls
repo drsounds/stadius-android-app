@@ -169,6 +169,11 @@ type BroadcastEntity implements GenericEntity {
 type CategoryEntity implements GenericEntity {
   id: ID!
   name: String
+  uri: String
+  nodeType: String
+  nodeSlug: String
+  nodeUri: String
+  node: GenericCreatableEntity
   description: String
   slug: String!
   imageUrl: String

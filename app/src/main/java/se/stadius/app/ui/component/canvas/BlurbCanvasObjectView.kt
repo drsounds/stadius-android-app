@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.models.Node
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -31,18 +33,20 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
     var imageUrl = canvasObject.imageUrl
     val context = LocalContext.current
     var color = "#888888"
+    var node : Node = canvasObject
+    if (canvasObject.node != null) {
+        node = canvasObject.node!!
+    }
     if (canvasObject.color != null) {
         color = color
     }
     Box(
         modifier=Modifier.clickable {
-            if (canvasObject.uri != null) {
-               navigateStadiusUri(
-                   navController,
-                   canvasObject.uri!!,
-                   context
-                )
-            }
+           navigateStadiusUri(
+               navController,
+               canvasObject.uri,
+               context
+            )
         }
     ) {
 
@@ -65,7 +69,7 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
             ) {
                 if (imageUrl != null) {
                     Image(
-                        painter = rememberImagePainter(canvasObject.imageUrl),
+                        painter = rememberImagePainter(node.imageUrl),
                         contentDescription = null,
                         contentScale = ContentScale.FillBounds,
                         modifier = Modifier.fillMaxSize(1f).shadow(5.dp)
@@ -84,12 +88,10 @@ fun BlurbCanvasObjectView(navController: NavController, canvasObject: CanvasObje
             }
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
             Column(modifier = Modifier.fillMaxHeight(1.2f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                if (canvasObject.name != null) {
-                    Text(canvasObject.name!!, fontSize=15.sp, fontWeight = FontWeight.Bold)
-                }
-                if (canvasObject.description != null) {
-                    Text(canvasObject.description!!, fontSize=10.sp, color = Color(1f, 1f, 1f, 0.5f))
-                }
+                LabelText(text = node.name, fontSize=15.sp, fontWeight = FontWeight.Bold)
+
+                LabelText(text = node.description, fontSize=10.sp, color = Color(1f, 1f, 1f, 0.5f))
+
             }
         }
     }

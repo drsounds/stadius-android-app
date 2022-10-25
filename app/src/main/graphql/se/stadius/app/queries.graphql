@@ -4,6 +4,7 @@ fragment GenericEntityFragment on GenericEntity {
     name,
     type,
     imageUrl,
+    headerImageUrl,
     description,
     colorHex,
     published
@@ -45,6 +46,10 @@ fragment FullSeasonEntityFragment on SeasonEntity {
 
 fragment CategoryEntityFragment on CategoryEntity {
     categoryType
+    uri
+    node {
+        ...GenericEntityFragment
+    }
     ...GenericEntityFragment
 }
 

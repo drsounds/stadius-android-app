@@ -1,13 +1,11 @@
 package se.stadius.app.features.category
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -15,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.google.accompanist.flowlayout.FlowRow
 import se.stadius.app.models.Category
 import se.stadius.app.ui.component.GenericBlurb
 import se.stadius.app.ui.component.GenericCard
@@ -32,8 +31,8 @@ fun CategoryDetailsView(
 ) {
     GenericView(
         color = category.color,
-        imageUrl = category.imageUrl,
-        headerImageUrl = category.headerImageUrl,
+        imageUrl = null,
+        headerImageUrl = category.imageUrl,
         colorScheme = null,
         onBackClicked = {
             navController.popBackStack()
@@ -47,7 +46,7 @@ fun CategoryDetailsView(
                 text = category.name,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(1f, 1f, 1f, .8f),
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(vertical=20.dp)
             )
         }
@@ -58,23 +57,21 @@ fun CategoryDetailsView(
                 navController = navController,
                 canvasObject = subObj,
                 fillSize = 0.5f,
-                color= contentColorFor(MaterialTheme.colors.surface),
+                color= MaterialTheme.colorScheme.onSurface,
                 delay = 10 * i
             )
             i += 1
         }
 
-        for (show in category.shows) {
-            LazyVerticalGrid(
-                modifier = Modifier.padding(13.dp),
-                columns = GridCells.Adaptive(minSize = 128.dp),
-            ) {
-                items(category.shows) { node ->
-                    GenericBlurb(
-                        navController = navController,
-                        node = node
-                    )
-                }
+        FlowRow(
+            modifier = Modifier.padding(13.dp),
+        ) {
+            for (node in category.shows) {
+                GenericBlurb(
+                    modifier = Modifier.fillMaxWidth(0.5f).padding(10.dp),
+                    navController = navController,
+                    node = node
+                )
             }
             i += 1
         }

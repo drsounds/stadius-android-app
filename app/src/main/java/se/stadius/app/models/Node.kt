@@ -10,7 +10,14 @@ open class Node : BaseNode() {
     var colorScheme: ColorScheme? = null
     private var _uri : String? = null
     private var _url: String? = null
-    var type : String = "node"
+    var _type : String = "_node"
+    open var type : String
+        get() {
+            return _type
+        }
+        set(value) {
+            _type = value
+        }
     var colorHex: String = "#888888"
     var name : String = ""
     var description : String = ""

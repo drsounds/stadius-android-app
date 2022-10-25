@@ -16,13 +16,14 @@ import se.stadius.app.utils.navigateStadiusUri
 
 @Composable
 fun GenericBlurb(
+    modifier: Modifier = Modifier,
     navController: NavController,
     node: Node
 ) {
     val context = LocalContext.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable {
+        modifier = modifier.clickable {
             navigateStadiusUri(
                 navController,
                 node.uri,
@@ -33,9 +34,8 @@ fun GenericBlurb(
         WebImage(
             url = node.imageUrl,
             Modifier
-                .aspectRatio(16f / 9f)
+                .aspectRatio(1f / 1f)
                 .fillMaxSize(1f)
-                .alpha(0.2f)
         )
         LabelText(
             text = node.name

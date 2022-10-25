@@ -307,8 +307,17 @@ fun createFullCategoryFromFragment(fullCategoryEntityFragment: FullCategoryEntit
         for (subSubCategoryEntity in subCategoryEntity.categories!!) {
             val subSubCategory = createCategoryFromFragment(subSubCategoryEntity!!.categoryEntityFragment)
             subCategory.categories.add(subSubCategory)
+            Log.v("subSubCategory", subSubCategory.name)
         }
         category.categories.add(subCategory)
+    }
+    if (fullCategoryEntityFragment.shows != null) {
+        for (showEntity in fullCategoryEntityFragment.shows) {
+            if (showEntity != null) {
+                val show = createShowFromFragment(showEntity.showEntityFragment)
+                category.shows.add(show)
+            }
+        }
     }
     return category
 }
@@ -318,16 +327,35 @@ fun createCategoryFromFragment(categoryEntityFragment: CategoryEntityFragment) :
     val genericEntityFragment = categoryEntityFragment.genericEntityFragment
     val category = Category()
     category.name = genericEntityFragment.name!!
-    category.description = genericEntityFragment.description!!
+    if (genericEntityFragment.description != null) {
+        category.description = genericEntityFragment.description
+    }
+    if (categoryEntityFragment.categoryType != null) {
+        Log.v("categoryType", categoryEntityFragment.categoryType)
+        category.categoryType = categoryEntityFragment.categoryType
+    }
+    if (categoryEntityFragment.node != null) {
+        if (categoryEntityFragment.node.genericEntityFragment != null) {
+            category.node =
+                createEntityFromFragment(categoryEntityFragment.node.genericEntityFragment)
+        }
+    }
     if (categoryEntityFragment.categoryType != null) {
         category.categoryType = categoryEntityFragment.categoryType
     }
-    category.uri = "skyloft:category:${genericEntityFragment.slug}"
+    if (categoryEntityFragment.uri != null) {
+        category.uri = categoryEntityFragment.uri
+    } else {
+        category.uri = "skyloft:category:${genericEntityFragment.slug}"
+    }
     if (genericEntityFragment.imageUrl != null) {
         category.imageUrl = genericEntityFragment.imageUrl
     }
     if (genericEntityFragment.colorHex != null) {
         category.colorHex = genericEntityFragment.colorHex
+    }
+    if (genericEntityFragment.headerImageUrl != null) {
+        category.headerImageUrl = genericEntityFragment.headerImageUrl
     }
     category.type = "category"
     category.slug = categoryEntityFragment.genericEntityFragment.slug

@@ -194,13 +194,13 @@ fun GenericView(
                                     }
                                 },
                             onVibrantPaletteReceived = { colors ->
-                                /*if (colors != null) {
+                                if (colors != null) {
                                     endColor =
                                         Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
-                                            alpha = 0.8f
+                                            alpha = 0.5f
                                         )
                                 }
-                                onVibrantColorPaletteGenerated(colors)*/
+                                onVibrantColorPaletteGenerated(colors)
                             }
                         )
                     }
