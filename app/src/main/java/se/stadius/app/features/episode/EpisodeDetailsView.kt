@@ -5,7 +5,7 @@ import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -76,7 +76,7 @@ fun EpisodeDetailsView(
         ) {
             //AnimatedComponent(0) {
             if (episode.isPlayable) {
-                FilledButton(
+                PrimaryButton(
                     label = label,
                     onClick = {
                         onPlayButtonClicked(episode, 0)
@@ -99,6 +99,7 @@ fun EpisodeDetailsView(
             //AnimatedComponent(0) {
                 LabelText(
                     text = show.name,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
@@ -126,7 +127,7 @@ fun EpisodeDetailsView(
 
         //AnimatedComponent(0) {
             HtmlText(html = episode.description,
-                color = MaterialTheme.colors.onSurface.copy(0.8f),
+                color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
         //}
@@ -152,7 +153,7 @@ fun EpisodeDetailsView(
                     LabelText(
                         text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
-                        color = MaterialTheme.colors.onSurface
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     DateDisplay(date = episode.published)
                 }
@@ -163,7 +164,7 @@ fun EpisodeDetailsView(
             Divider()
             LabelText(text = "Segments", modifier =Modifier.padding(13.dp))
             for(segment in segments) {
-                var foreColor = contentColorFor(MaterialTheme.colors.surface)
+                var foreColor = contentColorFor(MaterialTheme.colorScheme.surface)
                 if (position >= segment.position && position <= segment.position + segment.duration) {
                     foreColor = Color.Green
 

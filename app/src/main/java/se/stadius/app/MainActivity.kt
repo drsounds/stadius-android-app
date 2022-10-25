@@ -156,13 +156,13 @@ val playerViewModel = PlayerViewModel()
 val segmentDetailsViewModel = SegmentDetailsViewModel()
 val trackDetailsViewModel = TrackDetailsViewModel()
 val releaseDetailsViewModel = ReleaseDetailsViewModel()
+val loginViewModel = LoginViewModel()
 
 @ExperimentalCoilApi
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StadiusApp(
-    navController: NavHostController,
-    loginViewModel: LoginViewModel = viewModel()
+    navController: NavHostController
 ) {
     val context = LocalContext.current
 

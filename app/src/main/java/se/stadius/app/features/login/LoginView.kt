@@ -1,7 +1,7 @@
 package se.stadius.app.features.login
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,10 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import se.stadius.app.R
-import se.stadius.app.ui.component.InfoBanner
-import se.stadius.app.ui.component.InfoType
-import se.stadius.app.ui.component.LabelText
-import se.stadius.app.ui.component.PrimaryButton
+import se.stadius.app.ui.component.*
 
 enum class LoginMode {
     LOGIN, REGISTER, RECOVER
@@ -26,16 +23,19 @@ enum class LoginStatus {
     ERROR,
     SUCCESS
 }
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginView(
     loginStatus: LoginStatus,
     loginMode: LoginMode,
+    isLoggingIn: Boolean,
     onSubmit : (String, String, String, String, LoginMode) -> Unit
 ) {
     val emailAddress = remember { mutableStateOf ("") }
-    val userName = remember { mutableStateOf("alecca") }
+    val userName = remember { mutableStateOf("") }
     val passWord = remember { mutableStateOf("") }
     val repeatPassWord = remember { mutableStateOf ("") }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -51,7 +51,7 @@ fun LoginView(
         Spacer(modifier = Modifier.weight(1f))
         Icon(
             painter = painterResource(id = R.drawable.logo),
-            tint = contentColorFor(backgroundColor = MaterialTheme.colors.surface),
+            tint = MaterialTheme.colorScheme.onSurface,
             contentDescription = "Logotype",
             modifier = Modifier.size(180.dp)
         )
@@ -95,26 +95,29 @@ fun LoginView(
                     )
                 }
             }
-            PrimaryButton(
-                onClick = {
-                    onSubmit(
-                        emailAddress.value,
-                        userName.value,
-                        passWord.value,
-                        repeatPassWord.value,
-                        loginMode
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(0.8f)
-            ) {
-                if (loginMode == LoginMode.REGISTER) {
-                    LabelText(text = stringResource(R.string.register))
-                }
-                if (loginMode == LoginMode.LOGIN) {
-                    LabelText(text = stringResource(R.string.login))
-                }
-                if (loginMode == LoginMode.RECOVER) {
-                    LabelText(text = stringResource(R.string.recover_password))
+            var label = stringResource(R.string.register)
+            if (loginMode == LoginMode.LOGIN) {
+                label = stringResource(R.string.login)
+            }
+            if (loginMode == LoginMode.RECOVER) {
+                label = stringResource(R.string.recover_password)
+            }
+            if (isLoggingIn) {
+                CircularProgressIndicator()
+            } else {
+                FilledButton(
+                    label = label,
+                    onClick = {
+                        onSubmit(
+                            emailAddress.value,
+                            userName.value,
+                            passWord.value,
+                            repeatPassWord.value,
+                            loginMode
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(0.8f)
+                ) {
                 }
             }
         }

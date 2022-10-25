@@ -30,7 +30,7 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
 
    val lightColorPalette = lightColorScheme(
         tertiary = tertiary,
-        background = Color(1f, 1f,1f, 1f),
+        background = Color(0.95f, 0.95f, 0.95f, 1f),
         /*
          Other default colors to override,
            surface = Color.White,

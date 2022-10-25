@@ -8,9 +8,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import se.skyloft.app.features.account.AccountView
 import se.stadius.app.features.login.LoginViewModel
+import se.stadius.app.loginViewModel
 
 @Composable
-fun AccountScreen(navController: NavController, loginViewModel: LoginViewModel = viewModel()) {
+fun AccountScreen(navController: NavController) {
     val user by loginViewModel.user.observeAsState()
     val context = LocalContext.current
     AccountView(
