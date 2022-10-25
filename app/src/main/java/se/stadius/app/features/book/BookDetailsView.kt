@@ -49,6 +49,7 @@ fun BookDetailsView(
         color = color,
         height = 48f,
         imageUrl = book.imageUrl,
+        headerImageUrl = book.headerImageUrl,
         colorScheme = null,
         onShareClicked = {
             onShareClicked()

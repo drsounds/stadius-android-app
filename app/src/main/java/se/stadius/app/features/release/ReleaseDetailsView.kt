@@ -43,6 +43,7 @@ fun ReleaseDetailsView(
         color = color,
         height = 48f,
         imageUrl = release.imageUrl,
+        headerImageUrl =  null,
         colorScheme = null,
         onBackClicked = {
                         navController.popBackStack()

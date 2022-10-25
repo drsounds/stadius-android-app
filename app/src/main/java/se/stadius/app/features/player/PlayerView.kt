@@ -86,6 +86,7 @@ fun PlayerView(
     GenericView(
         color = color,
         imageUrl = item.imageUrl,
+        headerImageUrl = null,
         height = 300f,
         colorScheme = null,
         onShareClicked = {

@@ -196,23 +196,23 @@ class VideoPlayerActivity : AppCompatActivity() {
     @OptIn(DelicateCoroutinesApi::class)
     fun togglePlayerOverlay() {
         if (playerControlsLayout!!.visibility == LinearLayout.VISIBLE) {
-            playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+            /*playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator?) {
                     super.onAnimationEnd(animation)
                     playerControlsLayout!!.visibility = LinearLayout.GONE
                 }
-            }).start()
+            }).start()*/
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()
                 isOverlayTimerActive = false
             }
         } else {
             playerControlsLayout!!.visibility = LinearLayout.VISIBLE
-            playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+            /*playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator?) {
                     super.onAnimationEnd(animation)
                 }
-            }).start()
+            }).start()*/
             /*
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()

@@ -1,38 +1,22 @@
 package se.stadius.app.ui.component
-import android.graphics.LinearGradient
-import android.media.Image
-import android.widget.ScrollView
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
-import coil.compose.ImagePainter
-import coil.compose.rememberImagePainter
-import kotlinx.coroutines.launch
-import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.ColorScheme
 import se.stadius.app.models.ViewAction
@@ -44,6 +28,7 @@ import se.stadius.app.utils.PaletteViewModel
 fun GenericView(
     color: Color?,
     imageUrl: String?,
+    headerImageUrl: String?,
     height: Float = 50f,
     colorScheme: ColorScheme?,
     onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
@@ -59,6 +44,7 @@ fun GenericView(
         endColor = colorScheme.secondaryColor
     }
     var size by remember { mutableStateOf(Size.Zero)}
+    var headerImageSize by remember { mutableStateOf(Size.Zero)}
     var imageSize by remember { mutableStateOf(Size.Zero)}
     var scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
@@ -67,7 +53,7 @@ fun GenericView(
         endColor = colors!![imageUrl]!!
     }
     var expanded by remember { mutableStateOf(false) }
-
+    var isDarkTheme = isSystemInDarkTheme()
     Box(
         modifier= Modifier
             .verticalScroll(scrollState, true)
@@ -90,14 +76,15 @@ fun GenericView(
                             Color.Transparent,
                         )
                         drawContent()
-
-                        drawRect(
-                            brush = Brush.verticalGradient(
-                                gradientColors,
-                                startY = 0f,
-                                endY = 2111f
-                            ),
-                        )
+                        if (isDarkTheme) {
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    gradientColors,
+                                    startY = 0f,
+                                    endY = 2111f
+                                ),
+                            )
+                        }
                     }
             ) {
             }
@@ -167,40 +154,77 @@ fun GenericView(
                     }
 
                 }
-                WebImage(
-                    url=imageUrl,
+                Box(
                     modifier = Modifier
-                        .background(Color.Transparent)
                         .aspectRatio(16f / 9f)
                         .fillMaxWidth(1f)
-                        .onGloballyPositioned { coordinates ->
-                            imageSize = coordinates.size.toSize()
-                        }
-                        .graphicsLayer { alpha = 0.99f }
-                        .drawWithContent {
-                            val colors = listOf(
-                                Color.Black,
-                                Color.Transparent
-                            )
-                            drawContent()
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    colors,
-                                    startY = 0f,
-                                    endY = imageSize.height * 1.0f
-                                ),
-                                blendMode = BlendMode.DstIn
-                            )
-                        }
-                    ,
-                    onVibrantPaletteReceived = {
-                            colors ->
-                        if (colors != null) {
-                            endColor = Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(alpha=0.5f)
-                        }
-                        onVibrantColorPaletteGenerated(colors)
+                ) {
+                    if (headerImageUrl != null) {
+                        WebImage(
+                            url = headerImageUrl,
+                            modifier = Modifier
+                                .background(Color.Transparent)
+                                .aspectRatio(16f / 9f)
+                                .fillMaxWidth(1f)
+                                .onGloballyPositioned { coordinates ->
+                                    headerImageSize = coordinates.size.toSize()
+                                }
+                                .graphicsLayer { alpha = 0.99f }
+                                .drawWithContent {
+                                    val colors = listOf(
+                                        Color.Black,
+                                        Color.Transparent
+                                    )
+                                    drawContent()
+
+                                    if (isDarkTheme) {
+                                        drawRect(
+                                            brush = Brush.verticalGradient(
+                                                colors,
+                                                startY = 0f,
+                                                endY = headerImageSize.height * 1.0f
+                                            ),
+                                            blendMode = BlendMode.DstIn
+                                        )
+                                    }
+                                },
+                            onVibrantPaletteReceived = { colors ->
+                                if (colors != null) {
+                                    endColor =
+                                        Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
+                                            alpha = 0.5f
+                                        )
+                                }
+                                onVibrantColorPaletteGenerated(colors)
+                            }
+                        )
                     }
-                )
+                    if (imageUrl != null) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            WebImage(
+                                url = headerImageUrl,
+                                modifier = Modifier
+                                    .background(Color.Transparent)
+                                    .aspectRatio(16f / 9f)
+                                    .fillMaxWidth(1f)
+                                    .onGloballyPositioned { coordinates ->
+                                        imageSize = coordinates.size.toSize()
+                                    },
+                                onVibrantPaletteReceived = { colors ->
+                                    if (colors != null) {
+                                        endColor =
+                                            Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
+                                                alpha = 0.5f
+                                            )
+                                    }
+                                    onVibrantColorPaletteGenerated(colors)
+                                }
+                            )
+                        }
+                    }
+                }
                 content()
                 Box(modifier=Modifier.height(20.dp))
             }

@@ -3,7 +3,6 @@ package se.stadius.app.models
 import android.util.Log
 import java.util.Date
 import androidx.compose.ui.graphics.Color
-import androidx.room.ColumnInfo
 import se.stadius.app.utils.colorFromHTML
 
 open class Node : BaseNode() {
@@ -16,6 +15,14 @@ open class Node : BaseNode() {
     var name : String = ""
     var description : String = ""
     var _isVideo : Boolean = false
+    var _headerImageUrl : String? = null
+    open var headerImageUrl : String?
+        get() {
+            return _headerImageUrl
+        }
+        set (value) {
+            _headerImageUrl =value
+        }
     open var isVideo: Boolean
         get() {
             return _isVideo

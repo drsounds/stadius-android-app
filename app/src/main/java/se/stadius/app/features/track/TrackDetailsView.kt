@@ -40,6 +40,7 @@ fun TrackDetailsView(
         color = color,
         height = 48f,
         imageUrl = track.imageUrl,
+        headerImageUrl = track.headerImageUrl,
         colorScheme = null,
         onBackClicked = {
                         navController.popBackStack()

@@ -46,10 +46,17 @@ fun EpisodeDetailsView(
     onFavoriteEpisodeClick: () -> Unit
 ) {
     val context = LocalContext.current
+    var imageUrl : String? = episode.imageUrl
+    var headerImageUrl : String? = episode.headerImageUrl
+    if (episode.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
     GenericView(
         color = color,
         height = 48f,
-        imageUrl = episode.imageUrl,
+        headerImageUrl = headerImageUrl,
+        imageUrl = imageUrl,
         colorScheme = null,
         onBackClicked = {
                         navController.popBackStack()

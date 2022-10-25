@@ -40,10 +40,18 @@ fun PlaylistView(
 ) {
     val verticalScrollState = rememberScrollState()
     val context = LocalContext.current
+    var imageUrl : String? = playlist.imageUrl
+    var headerImageUrl: String? = playlist.headerImageUrl
+
+    if (playlist.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
     GenericView(
         color = playlist.color,
         height = 28f,
-        imageUrl = null,
+        headerImageUrl = headerImageUrl,
+        imageUrl = imageUrl,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
             colors ->

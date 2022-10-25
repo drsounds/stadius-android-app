@@ -46,10 +46,18 @@ fun SegmentDetailsView(
     onFavoriteButtonClick: () -> Unit
 ) {
     val context = LocalContext.current
+    var imageUrl : String? = segment.imageUrl
+    var headerImageUrl: String? = segment.headerImageUrl
+
+    if (segment.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
     GenericView(
         color = color,
         height = 48f,
-        imageUrl = segment.imageUrl,
+        headerImageUrl = headerImageUrl,
+        imageUrl = imageUrl,
         colorScheme = null,
         onVibrantColorPaletteGenerated = {
                 colors ->

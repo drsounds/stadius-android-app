@@ -28,6 +28,7 @@ fun CategoryDetailsView(
     GenericView(
         color = category.color,
         imageUrl = category.imageUrl,
+        headerImageUrl = category.headerImageUrl,
         colorScheme = null,
         onBackClicked = {
             navController.popBackStack()

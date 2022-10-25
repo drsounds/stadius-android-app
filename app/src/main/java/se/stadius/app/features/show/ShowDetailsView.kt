@@ -43,10 +43,18 @@ fun ShowDetailsView(
     onShareClicked: () -> Unit
 ) {
     val context = LocalContext.current
+    var imageUrl : String? = show.imageUrl
+    var headerImageUrl: String? = show.headerImageUrl
+
+    if (show.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
     GenericView(
         color = color,
         height = 8f,
-        imageUrl = show.imageUrl,
+        imageUrl = imageUrl,
+        headerImageUrl = headerImageUrl,
         colorScheme = null,
         backgroundImageBlur = 30.dp,
         onVibrantColorPaletteGenerated = {
