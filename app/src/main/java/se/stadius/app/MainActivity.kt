@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         playerViewModel.loadState(this)
         setContent {
             StadiusTheme(
-                darkTheme = isSystemInDarkTheme(),
+                defaultDarkTheme = isSystemInDarkTheme(),
                 themeViewModel = themeViewModel
             ) {
                 var bColor by remember { mutableStateOf(Color.Transparent) }

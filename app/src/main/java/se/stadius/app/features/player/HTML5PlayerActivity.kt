@@ -1,6 +1,4 @@
 package se.stadius.app.features.player
-
-import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -29,10 +27,14 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.You
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.utils.formatDuration
 import java.util.*
+import kotlin.concurrent.schedule
 import kotlin.time.ExperimentalTime
 
 
@@ -190,24 +192,25 @@ class HTML5PlayerActivity : AppCompatActivity() {
     @OptIn(DelicateCoroutinesApi::class)
     fun togglePlayerOverlay() {
         if (playerControlsLayout!!.visibility == LinearLayout.VISIBLE) {
-            playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+            /*playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+
                 override fun onAnimationEnd(animation: Animator?) {
                     super.onAnimationEnd(animation)
                     playerControlsLayout!!.visibility = LinearLayout.GONE
                 }
-            }).start()
+            }).start()*/
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()
                 isOverlayTimerActive = false
             }
         } else {
             playerControlsLayout!!.visibility = LinearLayout.VISIBLE
-            playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+            /*playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator?) {
                     super.onAnimationEnd(animation)
                 }
-            }).start()
-            /*
+            }).start()*/
+
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()
                 isOverlayTimerActive = false
@@ -220,7 +223,6 @@ class HTML5PlayerActivity : AppCompatActivity() {
                 }
             }
             isOverlayTimerActive = true
-            */
         }
     }
     @SuppressLint("ClickableViewAccessibility")
@@ -427,7 +429,7 @@ class HTML5PlayerActivity : AppCompatActivity() {
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
-        youTubePlayerView = findViewById(R.id.youtube_player_view)
+                //        youTubePlayerView = findViewById(R.id.youtube_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
