@@ -1,12 +1,15 @@
 package se.stadius.app.ui.component
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -76,7 +79,7 @@ fun GenericView(
                             Color.Transparent,
                         )
                         drawContent()
-                        if (isDarkTheme) {
+                        if (isDarkTheme || imageUrl != null) {
                             drawRect(
                                 brush = Brush.verticalGradient(
                                     gradientColors,
@@ -201,14 +204,17 @@ fun GenericView(
                     }
                     if (imageUrl != null) {
                         Column(
+                            modifier = Modifier.fillMaxWidth(1f),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             WebImage(
-                                url = headerImageUrl,
+                                url = imageUrl,
                                 modifier = Modifier
+                                    .shadow(15.dp)
                                     .background(Color.Transparent)
-                                    .aspectRatio(16f / 9f)
-                                    .fillMaxWidth(1f)
+                                    .aspectRatio(1f /1f)
+                                    .fillMaxWidth(0.9f)
+                                    .clip(RoundedCornerShape(12.dp))
                                     .onGloballyPositioned { coordinates ->
                                         imageSize = coordinates.size.toSize()
                                     },
