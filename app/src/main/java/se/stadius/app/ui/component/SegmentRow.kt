@@ -3,7 +3,7 @@ package se.stadius.app.ui.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,7 +29,7 @@ fun SegmentRow(
     currentPosition: Long = 0,
     duration: Long,
     position: Long,
-    color: Color = contentColorFor(MaterialTheme.colors.surface),
+    color: Color = MaterialTheme.colorScheme.onSurface,
     onClick: (Long) -> Unit
 ) {    Column(
         modifier=Modifier.fillMaxWidth(1f).clickable {
@@ -61,8 +61,7 @@ fun SegmentRow(
 
             }
         }
-        if (description != null && false) {
-
+        if (description != null) {
             LabelText(text = description, fontSize =12.sp, modifier =Modifier.padding(horizontal = 13.dp), color = color.copy(0.5f))
         }
         if (currentPosition > 0 && duration > 0) {

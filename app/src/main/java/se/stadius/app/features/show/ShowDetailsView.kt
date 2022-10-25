@@ -2,7 +2,7 @@ package se.stadius.app.features.show
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -96,7 +96,7 @@ fun ShowDetailsView(
                                 context
                             )
                         },
-                    color = contentColorFor(MaterialTheme.colors.surface),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -104,9 +104,7 @@ fun ShowDetailsView(
 
             //AnimatedComponent(0) {
             HtmlText(html = show.description,
-                color = contentColorFor(
-                    backgroundColor = MaterialTheme.colors.surface.copy(0.8f)
-                ),
+                color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
             //}
@@ -122,6 +120,10 @@ fun ShowDetailsView(
                     FollowButton(
                         isFollowing = isFollowing,
                         onClick = onFollowButtonClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ShareButton(
+                        onClick = onShareClicked,
                         modifier = Modifier.weight(1f)
                     )
                     //}

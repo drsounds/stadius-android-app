@@ -1,8 +1,8 @@
 package se.stadius.app.ui.component
 
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -14,9 +14,9 @@ import androidx.compose.ui.unit.TextUnit
 fun LabelText(
     modifier: Modifier = Modifier,
     text: String,
-    color: Color = contentColorFor(backgroundColor = MaterialTheme.colors.surface),
-    fontSize: TextUnit = MaterialTheme.typography.body1.fontSize,
-    fontWeight: FontWeight? = MaterialTheme.typography.body1.fontWeight,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    fontSize: TextUnit = MaterialTheme.typography.bodyMedium.fontSize,
+    fontWeight: FontWeight? = MaterialTheme.typography.bodyMedium.fontWeight,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {

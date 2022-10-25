@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Stadius">
         <activity
-            android:name=".PreferencesActivity"
+            android:name=".features.config.ConfigActivity"
             android:exported="false"
             android:label="@string/title_activity_preferences"
             android:theme="@style/Theme.Stadius">

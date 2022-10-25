@@ -2,7 +2,7 @@ package se.stadius.app.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,9 +77,9 @@ fun ItemRow(
                 onClick()
             }
     ){
-        var foregroundColor = contentColorFor(MaterialTheme.colors.surface)
+        var foregroundColor = MaterialTheme.colorScheme.onSurface
         if (isPlaying) {
-            foregroundColor = Color.Green
+            foregroundColor = MaterialTheme.colorScheme.tertiary
         }
         Row(
             modifier = Modifier.padding(13.dp),
@@ -143,8 +143,8 @@ fun ItemRow(
 
             HtmlText(
                 html = substring(description, 200),
-                modifier=Modifier.padding(horizontal = 13.dp),
-                color= contentColorFor(backgroundColor = MaterialTheme.colors.surface)
+                modifier = Modifier.padding(horizontal = 13.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(0.9f)
             )
         }
     }

@@ -1,7 +1,9 @@
 package se.stadius.app
 
 import android.util.Log
-import androidx.compose.material.*
+import androidx.compose.material.BottomNavigation
+import androidx.compose.material.BottomNavigationItem
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -23,15 +25,15 @@ fun BottomNavigationBar(navController: NavController) {
         Log.v("T", backgroundColor.value.toString())
     }
     BottomNavigation (
-        backgroundColor = MaterialTheme.colors.surface,
+        backgroundColor = MaterialTheme.colorScheme.surface,
         //modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = item.icon), contentDescription = item.title) },
                 label = { LabelText(text = item.title) },
-                selectedContentColor = contentColorFor(MaterialTheme.colors.surface),
-                unselectedContentColor = contentColorFor(MaterialTheme.colors.surface).copy(0.4f),
+                selectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface),
+                unselectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface).copy(0.4f),
                 alwaysShowLabel = true,
                 selected = false,
                 onClick = {

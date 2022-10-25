@@ -1,8 +1,7 @@
 package se.stadius.app.ui.component
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -21,39 +20,26 @@ fun FavoriteButton(
     onClick: () -> Unit
 ) {
     val colorScheme by themeViewModel.colorScheme.observeAsState()
-    var color = contentColorFor(MaterialTheme.colors.surface)
+    var color = MaterialTheme.colorScheme.onSurface
     var label = stringResource(id = R.string.favorite)
     var icon = painterResource(id = R.drawable.favorite)
     if (isFavorite) {
         icon = painterResource(id = R.drawable.favorite_fill)
         label =  stringResource(id = R.string.following)
-        color = Color.White //MaterialTheme.colors.primary // colorScheme!!.primaryColor
+        color = MaterialTheme.colorScheme.tertiary
     }
-    if (isFavorite) {
-        PrimaryButton(
-            modifier = modifier,
-            onClick = onClick
-        ) {
-            Icon(
-                painter = icon,
-                tint = contentColorFor(backgroundColor = MaterialTheme.colors.primary),
-                contentDescription = "",
-                modifier = Modifier.size(20.dp)
-            )
-            Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.primary))
-        }
-    } else {
-        SecondaryButton(
-            modifier = modifier,
-            onClick = onClick
-        ) {
-            Icon(
-                painter = icon,
-                tint = color,
-                contentDescription = "",
-                modifier = Modifier.size(20.dp)
-            )
-            Text(label, color = contentColorFor(backgroundColor = MaterialTheme.colors.surface))
-        }
+    BorderedButton(
+        modifier = modifier,
+        onClick = onClick,
+        isActive = isFavorite
+    ) {
+        Icon(
+            painter = icon,
+            tint = color,
+            contentDescription = "",
+            modifier = Modifier.size(20.dp)
+        )
+        Text(label, color = color)
+
     }
 }

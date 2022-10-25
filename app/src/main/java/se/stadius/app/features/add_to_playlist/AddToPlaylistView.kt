@@ -9,9 +9,7 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
@@ -20,7 +18,6 @@ import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.PrimaryButton
-import se.stadius.app.ui.component.SecondaryButton
 
 @Composable
 fun AddToPlaylistView(

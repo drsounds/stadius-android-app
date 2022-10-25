@@ -2,7 +2,7 @@ package se.stadius.app.ui.component
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -40,7 +40,8 @@ fun GenericView(
     onBackClicked: () -> Unit,
     onShareClicked: () -> Unit,
     actions: List<ViewAction> = mutableListOf(),
-    content: @Composable () -> Unit,
+    isDarkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
 ) {
     var endColor by remember {mutableStateOf(Color.Gray)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
@@ -56,15 +57,15 @@ fun GenericView(
         endColor = colors!![imageUrl]!!
     }
     var expanded by remember { mutableStateOf(false) }
-    var isDarkTheme = isSystemInDarkTheme()
     Box(
         modifier= Modifier
             .verticalScroll(scrollState, true)
             .fillMaxSize(1f)
             .onGloballyPositioned { coordinates ->
                 size = coordinates.size.toSize()
-            }
-    ) {
+            },
+
+        ) {
         Box(
             modifier=Modifier.fillMaxSize(1f)
         ) {
@@ -79,7 +80,7 @@ fun GenericView(
                             Color.Transparent,
                         )
                         drawContent()
-                        if (isDarkTheme || imageUrl != null) {
+                        if (isDarkTheme) {
                             drawRect(
                                 brush = Brush.verticalGradient(
                                     gradientColors,
@@ -123,7 +124,7 @@ fun GenericView(
                                 Icon(
                                     painter=action.icon,
                                     "more_vert",
-                                    tint = contentColorFor(MaterialTheme.colors.surface),
+                                    tint = contentColorFor(MaterialTheme.colorScheme.primary),
                                     modifier = Modifier.size(18.dp)
                                 )
 
@@ -134,7 +135,7 @@ fun GenericView(
                         Icon(
                             painter= painterResource(id = R.drawable.ic_share),
                             "share",
-                            tint = contentColorFor(MaterialTheme.colors.surface),
+                            tint = contentColorFor(MaterialTheme.colorScheme.onPrimaryContainer),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -142,18 +143,19 @@ fun GenericView(
                         Icon(
                             painter=painterResource(R.drawable.more_vert),
                             "more_vert",
-                            tint = contentColorFor(MaterialTheme.colors.surface),
+                            tint = contentColorFor(MaterialTheme.colorScheme.onPrimaryContainer),
                             modifier = Modifier.size(18.dp)
                         )
+                        /*
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
                             for (action in actions) {
                                 if (!action.showOnToolbar) {
                                     DropdownMenuItem(onClick = action.onCommand) {
-                                        Text(action.name)
+                                        LabelText(text = action.name)
                                     }
                                 }
                             }
-                        }
+                        }*/
                     }
 
                 }
@@ -192,28 +194,30 @@ fun GenericView(
                                     }
                                 },
                             onVibrantPaletteReceived = { colors ->
-                                if (colors != null) {
+                                /*if (colors != null) {
                                     endColor =
                                         Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
-                                            alpha = 0.5f
+                                            alpha = 0.8f
                                         )
                                 }
-                                onVibrantColorPaletteGenerated(colors)
+                                onVibrantColorPaletteGenerated(colors)*/
                             }
                         )
                     }
                     if (imageUrl != null) {
                         Column(
-                            modifier = Modifier.fillMaxWidth(1f),
+                            modifier = Modifier
+                                .fillMaxWidth(1f)
+                                .padding(13.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             WebImage(
                                 url = imageUrl,
                                 modifier = Modifier
+                                    .fillMaxWidth(1f)
                                     .shadow(15.dp)
                                     .background(Color.Transparent)
-                                    .aspectRatio(1f /1f)
-                                    .fillMaxWidth(0.9f)
+                                    .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .onGloballyPositioned { coordinates ->
                                         imageSize = coordinates.size.toSize()
@@ -222,7 +226,7 @@ fun GenericView(
                                     if (colors != null) {
                                         endColor =
                                             Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
-                                                alpha = 0.5f
+                                                alpha = 0.8f
                                             )
                                     }
                                     onVibrantColorPaletteGenerated(colors)
@@ -231,6 +235,9 @@ fun GenericView(
                         }
                     }
                 }
+                Spacer(
+                    modifier=Modifier.height(90.dp)
+                )
                 content()
                 Box(modifier=Modifier.height(20.dp))
             }

@@ -19,9 +19,8 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.GenericRow
-import se.stadius.app.ui.component.ItemRow
 import se.stadius.app.ui.component.PrimaryButton
-import se.stadius.app.ui.component.SecondaryButton
+import se.stadius.app.ui.component.BorderedButton
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -79,7 +78,7 @@ fun LibraryView(
                             }
                         )
                     } else {
-                        SecondaryButton(
+                        BorderedButton(
                             label = subType,
                             onClick = {
                                 selectedNodeType = subType

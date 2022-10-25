@@ -126,9 +126,7 @@ fun EpisodeDetailsView(
 
         //AnimatedComponent(0) {
             HtmlText(html = episode.description,
-                color = contentColorFor(
-                    backgroundColor = MaterialTheme.colors.surface.copy(0.8f)
-                ),
+                color = MaterialTheme.colors.onSurface.copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
         //}
@@ -154,7 +152,7 @@ fun EpisodeDetailsView(
                     LabelText(
                         text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
-                        color = contentColorFor(MaterialTheme.colors.surface)
+                        color = MaterialTheme.colors.onSurface
                     )
                     DateDisplay(date = episode.published)
                 }

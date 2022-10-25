@@ -49,11 +49,10 @@ fun SeasonListView(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        stringResource(R.string.season),
+                    LabelText(
+                        text = stringResource(R.string.season),
                         modifier = Modifier.padding(13.dp),
-                        fontSize = 19.sp,
-                        color = Color(1f, 1f, 1f, 0.5f)
+                        fontSize = 19.sp
                     )
                     /*if ("${season.id}" == "${currentSeasonId.value}") {
                 Button(
@@ -92,9 +91,8 @@ fun SeasonListView(
                                     Button(
                                         onClick = {
                                             selectedIndex = index
-                                            if (season.slug != null) {
-                                                onSeasonChange(season.slug!!)
-                                            }
+                                            onSeasonChange(season.slug)
+
                                             expanded = false
                                         }
                                     ) {
@@ -146,7 +144,7 @@ fun SeasonListView(
             Log.v("season", season.name)
             Log.v("selectedSeasonId", selectedSeasonId!!)
             Log.v("mode", mode)
-            val v = Log.v("seasonSlug", season.slug!!)
+            val v = Log.v("seasonSlug", season.slug)
             if (season.slug == selectedSeasonId || mode == "television" || seasons.count() < 5) {
                 Log.v("episodes", season.episodes.toString())
                 if (mode == "television" || seasons.count() < 5) {

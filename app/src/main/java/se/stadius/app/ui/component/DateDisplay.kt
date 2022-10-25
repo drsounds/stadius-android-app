@@ -8,7 +8,7 @@ import se.stadius.app.utils.formatDate
 import java.util.*
 
 @Composable
-fun DateDisplay(date : Date?, color : Color = contentColorFor(backgroundColor = MaterialTheme.colors.surface)) {
+fun DateDisplay(date : Date?, color : Color = MaterialTheme.colors.onSurface) {
     val text = formatDate(date)
     LabelText(text = text, color = color)
 }

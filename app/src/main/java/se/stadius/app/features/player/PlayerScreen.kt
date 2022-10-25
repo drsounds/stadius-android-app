@@ -4,8 +4,7 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -22,6 +21,8 @@ import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
 import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
+import se.stadius.app.themeViewModel
+import se.stadius.app.ui.theme.StadiusTheme
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -42,49 +43,54 @@ fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, mod
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismissRequest
     ) {
-        Box(
-            modifier = Modifier.background(MaterialTheme.colors.surface).fillMaxSize(1f)
+        StadiusTheme(
+            defaultDarkTheme = true,
+            themeViewModel = themeViewModel
         ) {
-            if (item != null && color != null) {
-                PlayerView(
-                    navController,
-                    playbackState,
-                    duration!!,
-                    position!!,
-                    item!!,
-                    color!!,
-                    foreColor!!,
-                    onTogglePlayPause = {
-                        playerViewModel.togglePlayPause()
-                    },
-                    onSeeked = { p ->
-                        playerViewModel.seekTo(p)
-                    },
-                    onSkipBack15 = {
-                        playerViewModel.skip(-15L)
-                    },
-                    onSkipForward15 = {
-                        playerViewModel.skip(+15L)
-                    },
-                    onVibrantPaletteReceived = { colors ->
-                        if (colors != null) {
-                            model.color.value =
-                                Color(colors.getDarkMutedColor(Color.Black.toArgb()))
-                            model.foreColor.value =
-                                Color(colors.getLightVibrantColor(Color.White.toArgb()))
+            Box(
+                modifier = Modifier.background(Color.Black).fillMaxSize(1f)
+            ) {
+                if (item != null && color != null) {
+                    PlayerView(
+                        navController,
+                        playbackState,
+                        duration!!,
+                        position!!,
+                        item!!,
+                        color!!,
+                        foreColor!!,
+                        onTogglePlayPause = {
+                            playerViewModel.togglePlayPause()
+                        },
+                        onSeeked = { p ->
+                            playerViewModel.seekTo(p)
+                        },
+                        onSkipBack15 = {
+                            playerViewModel.skip(-15L)
+                        },
+                        onSkipForward15 = {
+                            playerViewModel.skip(+15L)
+                        },
+                        onVibrantPaletteReceived = { colors ->
+                            if (colors != null) {
+                                model.color.value =
+                                    Color(colors.getDarkMutedColor(Color.Black.toArgb()))
+                                model.foreColor.value =
+                                    Color(colors.getLightVibrantColor(Color.White.toArgb()))
+                            }
+                        },
+                        onCreateSegmentClicked = { pos, duration, name ->
+                            model.createSegment(pos, duration, name, context)
+                        },
+                        onDismissRequest = onDismissRequest,
+                        onShareClicked = {
+                            model.startShare(context)
                         }
-                    },
-                    onCreateSegmentClicked = { pos, duration, name ->
-                        model.createSegment(pos, duration, name, context)
-                    },
-                    onDismissRequest = onDismissRequest,
-                    onShareClicked = {
-                        model.startShare(context)
-                    }
-                )
-            } else {
-                Box {
+                    )
+                } else {
+                    Box {
 
+                    }
                 }
             }
         }

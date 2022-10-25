@@ -2,24 +2,12 @@ package se.stadius.app.ui.component
 
 import android.graphics.ColorFilter
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import se.stadius.app.themeViewModel
 
@@ -31,7 +19,6 @@ fun FilledButton(
     disabled: Boolean = false,
     content: @Composable () -> Unit = {}
 ) {
-    val colorScheme by themeViewModel.colorScheme.observeAsState()
     var opacity : Float = 1f
     if (disabled) {
         opacity = 0.5f
@@ -39,9 +26,8 @@ fun FilledButton(
     Button(
         modifier = modifier,
         shape = RoundedCornerShape(53.dp),
-        border = BorderStroke(0.dp, contentColorFor(MaterialTheme.colors.surface)),
-
-        colors = ButtonDefaults.buttonColors(backgroundColor = contentColorFor(MaterialTheme.colors.surface)),
+        border = BorderStroke(0.dp, MaterialTheme.colorScheme.onSurface),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -49,7 +35,7 @@ fun FilledButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = contentColorFor(backgroundColor = MaterialTheme.colors.primary))
+            Text(label.uppercase(), color = MaterialTheme.colorScheme.surface)
         }
         content()
     }

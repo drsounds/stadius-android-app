@@ -3,6 +3,7 @@ package se.stadius.app.features.book
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -60,7 +61,8 @@ fun BookDetailsView(
         },
         onBackClicked = {
             navController.popBackStack()
-        }
+        },
+        isDarkTheme = isSystemInDarkTheme()
     ) {
         Row(
             modifier=Modifier.height(80.dp)

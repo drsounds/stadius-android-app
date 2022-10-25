@@ -8,7 +8,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import se.stadius.app.R
-import se.stadius.app.ui.component.SecondaryButton
 
 @Composable
 fun DropDownButton(
@@ -19,7 +18,7 @@ fun DropDownButton(
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    SecondaryButton(
+    BorderedButton(
         modifier = modifier,
         label = null,
         onClick = onClick,

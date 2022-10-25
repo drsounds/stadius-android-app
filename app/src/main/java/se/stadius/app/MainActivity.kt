@@ -11,8 +11,10 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Surface
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -109,17 +111,14 @@ class MainActivity : ComponentActivity() {
                 defaultDarkTheme = isSystemInDarkTheme(),
                 themeViewModel = themeViewModel
             ) {
-                var bColor by remember { mutableStateOf(Color.Transparent) }
-                val animatedBackgroundColor by animateColorAsState(bColor)
-                AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
-                    color -> bColor = color
-                        Log.v("T", bColor.value.toString())
+                LaunchedEffect(themeViewModel) {
+                    themeViewModel.loadTheme(this@MainActivity)
                 }
                 // A surface container using the 'background' color from the theme
-                Surface(color = animatedBackgroundColor) {
+                Surface {
                     val navController = rememberNavController()
                     globalNavController = navController
-                    StadiusApp(navController = navController, animatedBackgroundColor)
+                    StadiusApp(navController = navController)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {
                             var uri = startUri
@@ -159,11 +158,10 @@ val trackDetailsViewModel = TrackDetailsViewModel()
 val releaseDetailsViewModel = ReleaseDetailsViewModel()
 
 @ExperimentalCoilApi
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StadiusApp(
     navController: NavHostController,
-    backgroundColor: Color,
     loginViewModel: LoginViewModel = viewModel()
 ) {
     val context = LocalContext.current

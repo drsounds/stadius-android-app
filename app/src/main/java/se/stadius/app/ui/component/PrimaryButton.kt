@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -41,7 +41,7 @@ fun PrimaryButton(
         shape = RoundedCornerShape(53.dp),
         //border = BorderStroke(0.dp, contentColorFor(MaterialTheme.colors.surface)),
 
-        colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.primary),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.primaryContainer),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -49,7 +49,7 @@ fun PrimaryButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = contentColorFor(backgroundColor = MaterialTheme.colors.primary))
+            Text(label.uppercase(), color = contentColorFor(backgroundColor = MaterialTheme.colorScheme.tertiary))
         }
         content()
     }

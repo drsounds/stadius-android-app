@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +27,7 @@ import se.stadius.app.utils.navigateStadiusUri
 import se.stadius.app.utils.stringByResource
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalCoilApi
 @Composable
 fun SearchView(
@@ -101,7 +102,7 @@ fun SearchView(
                                             }
                                         )
                                     } else {
-                                        SecondaryButton(
+                                        BorderedButton(
                                             label = stringByResource(nodeType),
                                             onClick = {
                                                 selectedNodeType = nodeType

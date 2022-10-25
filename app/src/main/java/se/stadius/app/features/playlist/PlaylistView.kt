@@ -60,7 +60,8 @@ fun PlaylistView(
         },
         onBackClicked = {
             navController.popBackStack()
-        }
+        },
+        isDarkTheme = true
     ) {
         var i: Long = 0;
         Column(

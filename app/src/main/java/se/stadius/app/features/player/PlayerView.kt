@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import GenericDialog
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
 import android.util.Log
@@ -9,7 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.material.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -39,10 +40,7 @@ import se.stadius.app.features.storylet.HTML5CanvasObjectView
 import se.stadius.app.features.storylet.SegmentView
 import se.stadius.app.models.*
 import se.stadius.app.playerViewModel
-import se.stadius.app.ui.component.GenericView
-import se.stadius.app.ui.component.HTML5PlayerView
-import se.stadius.app.ui.component.SegmentRow
-import se.stadius.app.ui.component.WebImage
+import se.stadius.app.ui.component.*
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.formatDuration
 import se.stadius.app.utils.navigateStadiusUri
@@ -50,6 +48,7 @@ import se.stadius.features.player.PlayerControls
 import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalTime
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
@@ -78,9 +77,11 @@ fun PlayerView(
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
     val segments = item.playable!!.segments
-    var isShowingControls = remember { false }
+//    var isShowingControls = remember { false }
     var isSeeking by mutableStateOf(false)
-
+    var showCreateSegmentDialog by remember {
+        mutableStateOf(false)
+    }
     val segmentName = remember { mutableStateOf("") }
 
     GenericView(
@@ -200,7 +201,7 @@ fun PlayerView(
                 Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))
                 Column {
                     for (segment in segments) {
-                        var foreColor = contentColorFor(MaterialTheme.colors.surface)
+                        var foreColor = contentColorFor(MaterialTheme.colorScheme.onSurface)
                         if (position >= segment.position && position <= segment.position + segment.duration) {
                             foreColor = Color.Green
                         }
@@ -228,27 +229,30 @@ fun PlayerView(
                     pos = seekPosition.toFloat()
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
-            ) {
-                TextField(
-                    value = segmentName.value,
-                    onValueChange = { value: String ->
-                        segmentName.value = value
-                    },
-                    placeholder = { Text(stringResource(R.string.segment_name)) },
-                    modifier = Modifier.fillMaxWidth(0.8f)
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center, modifier=Modifier.padding(horizontal=50.dp)
-            ) {
-                Button(onClick = {
-                    onCreateSegmentClicked(pos.toLong(), 1, segmentName.value)
+            if (showCreateSegmentDialog) {
+                GenericDialog(onDismissRequest = {
+                    showCreateSegmentDialog = false
                 }) {
-                    Text(stringResource(R.string.create_segment))
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.padding(10.dp)
+                    ) {
+                        TextField(
+                            value = segmentName.value,
+                            onValueChange = { value: String ->
+                                segmentName.value = value
+                            },
+                            placeholder = { Text(stringResource(R.string.segment_name)) },
+                            modifier = Modifier.fillMaxWidth(0.8f)
+                        )
+                        FilledButton(
+                            onClick = {
+                                onCreateSegmentClicked(pos.toLong(), 1, segmentName.value)
+                                showCreateSegmentDialog = false
+                            },
+                            label = stringResource(R.string.create_segment)
+                        )
+                    }
                 }
             }
             if (pos > 0) {
@@ -270,7 +274,9 @@ fun PlayerView(
                     )
                 )
             } else {
-                Box(modifier = Modifier.fillMaxWidth(1f).height(3.dp))
+                Box(modifier = Modifier
+                    .fillMaxWidth(1f)
+                    .height(3.dp))
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -286,12 +292,12 @@ fun PlayerView(
                     }
                 }
                 if (pos >= 0 && duration >= 0) {
-                    Text(
-                        formatDuration(position),
+                    LabelText(
+                        text = formatDuration(position),
                         modifier=Modifier.padding(13.dp)
                     )
-                    Text(
-                        formatDuration(duration),
+                    LabelText(
+                        text = formatDuration(duration),
                         modifier=Modifier.padding(13.dp)
                     )
                 }
@@ -300,6 +306,20 @@ fun PlayerView(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
+                IconButton(
+                    onClick = {
+                        showCreateSegmentDialog = true
+                        if (playbackState == PlaybackState.STATE_PLAYING) {
+                            onTogglePlayPause()
+                        }
+                    }
+                ) {
+                    Icon(
+                        tint = foreColor,
+                        painter = painterResource(id = R.drawable.bookmark_add),
+                        contentDescription = ""
+                    )
+                }
                 IconButton(
                     onClick = {
                         onSkipBack15()
@@ -344,6 +364,17 @@ fun PlayerView(
                         "skip_forward_15",
                         tint = foreColor,
                         modifier = Modifier.size(58.dp)
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        onShareClicked()
+                    }
+                ) {
+                    Icon(
+                        tint = foreColor,
+                        painter = painterResource(id = R.drawable.ic_share),
+                        contentDescription = ""
                     )
                 }
             }

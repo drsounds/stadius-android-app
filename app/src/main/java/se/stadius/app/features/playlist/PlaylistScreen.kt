@@ -43,7 +43,7 @@ fun PlaylistScreen(
 ) {
     val playlist by model.playlist.observeAsState()
     val status by model.status.observeAsState()
-    val isFavorite = false
+    val isFavorite by model.isFavorite.observeAsState()
     val context = LocalContext.current
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (status == 200) {
@@ -51,18 +51,18 @@ fun PlaylistScreen(
             PlaylistView(
                 navController,
                 playlist = playlist!!,
+                isFavorite = isFavorite!!,
                 onPlayButtonClicked = {
 
                 },
                 onVibrantColorPaletteGenerated = { palette ->
                 },
                 onFavoriteButtonClick = {
-                    model.savePlaylist(context)
+                    model.toggleFavorite(context)
                 },
                 onShareClicked = {
                     model.startShare(context)
-                },
-                isFavorite = isFavorite
+                }
             )
         } else {
 

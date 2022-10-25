@@ -210,7 +210,9 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
     }
     episode.uri = "skyloft:episode:${genericEntityFragment.slug}"
     episode.type = "episode"
-    episode.isFavorite = episodeEntityFragment.isFavorite!!
+    if (episodeEntityFragment.isFavorite != null) {
+        episode.isFavorite = episodeEntityFragment.isFavorite!!
+    }
     episode.season = createSeasonFromFragment(
         episodeEntityFragment.season!!.seasonEntityFragment
     )

@@ -4,7 +4,7 @@ package se.stadius.app.features.segment
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -121,15 +121,15 @@ fun SegmentDetailsView(
             LabelText(
                 text = segment.name,
                 modifier = Modifier.padding(13.dp),
-                color = contentColorFor(MaterialTheme.colors.surface),
                 fontSize = 18.sp
             )
         }
         //}
 
         //AnimatedComponent(0) {
-        HtmlText(html = segment.description,
-            color = contentColorFor(MaterialTheme.colors.surface),
+        HtmlText(
+            html = segment.description,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(13.dp)
         )
         //}
@@ -155,11 +155,11 @@ fun SegmentDetailsView(
                 LabelText(
                     modifier = Modifier.padding(0.dp),
                     text = stringResource(R.string.published),
-                    color = contentColorFor(MaterialTheme.colors.surface)
+                    color = contentColorFor(MaterialTheme.colorScheme.onSurface)
                 )
                 DateDisplay(
                     date = segment.published,
-                    color = contentColorFor(MaterialTheme.colors.surface)
+                    color = contentColorFor(MaterialTheme.colorScheme.onSurface)
                 )
             }
         }
