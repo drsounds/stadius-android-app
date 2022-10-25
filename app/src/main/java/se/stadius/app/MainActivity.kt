@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
@@ -104,7 +105,10 @@ class MainActivity : ComponentActivity() {
         }
         playerViewModel.loadState(this)
         setContent {
-            StadiusTheme {
+            StadiusTheme(
+                darkTheme = isSystemInDarkTheme(),
+                themeViewModel = themeViewModel
+            ) {
                 var bColor by remember { mutableStateOf(Color.Transparent) }
                 val animatedBackgroundColor by animateColorAsState(bColor)
                 AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
