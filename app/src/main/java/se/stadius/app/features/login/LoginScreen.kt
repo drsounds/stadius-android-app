@@ -15,6 +15,7 @@ fun LoginScreen(navController: NavController, loginMode: LoginMode) {
     val isLoggingIn by loginViewModel.isLoggingIn.observeAsState()
     val context = LocalContext.current
     LoginView(
+        navController = navController,
         loginStatus = loginStatus!!,
         loginMode = loginMode,
         isLoggingIn = isLoggingIn!!,

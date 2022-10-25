@@ -14,7 +14,7 @@ import se.stadius.app.ui.component.LabelText
 @Composable
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
-        NavigationItem.Browse,
+        //NavigationItem.Browse,
         NavigationItem.Search,
         NavigationItem.Library,
         NavigationItem.Account

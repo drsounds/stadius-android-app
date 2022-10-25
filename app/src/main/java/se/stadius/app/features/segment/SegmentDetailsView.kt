@@ -155,7 +155,7 @@ fun SegmentDetailsView(
                 LabelText(
                     modifier = Modifier.padding(0.dp),
                     text = stringResource(R.string.published),
-                    color = contentColorFor(MaterialTheme.colorScheme.onSurface)
+                    color = contentColorFor(MaterialTheme.colorScheme.onSurface.copy(0.8f))
                 )
                 DateDisplay(
                     date = segment.published,

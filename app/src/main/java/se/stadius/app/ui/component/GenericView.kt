@@ -80,7 +80,7 @@ fun GenericView(
                             Color.Transparent,
                         )
                         drawContent()
-                        if (isDarkTheme) {
+                        //if (isDarkTheme) {
                             drawRect(
                                 brush = Brush.verticalGradient(
                                     gradientColors,
@@ -88,7 +88,7 @@ fun GenericView(
                                     endY = 2111f
                                 ),
                             )
-                        }
+                        //}
                     }
             ) {
             }

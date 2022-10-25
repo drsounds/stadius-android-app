@@ -1,5 +1,8 @@
+@file:Suppress("OPT_IN_IS_NOT_ENABLED")
+
 package se.stadius.app.features.login
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import se.stadius.app.R
 import se.stadius.app.ui.component.*
 
@@ -26,6 +30,7 @@ enum class LoginStatus {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginView(
+    navController: NavController,
     loginStatus: LoginStatus,
     loginMode: LoginMode,
     isLoggingIn: Boolean,
@@ -120,6 +125,12 @@ fun LoginView(
                 ) {
                 }
             }
+            LabelText(
+                modifier = Modifier.clickable {
+                    navController.popBackStack()
+                },
+                text = stringResource(R.string.back_to_splash)
+            )
         }
         Spacer(modifier = Modifier.weight(1f))
     }

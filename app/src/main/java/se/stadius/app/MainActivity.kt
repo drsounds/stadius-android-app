@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import se.stadius.app.features.splash.SplashScreen
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -174,11 +175,16 @@ fun StadiusApp(
     if (accessToken == null) {
         NavHost(
             navController = navController,
-            startDestination = /*"episode/{id}",*/"login",
+            startDestination = /*"episode/{id}",*/"splash",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
+            composable("splash") {
+                SplashScreen(
+                    navController
+                )
+            }
            composable("login") {
                LoginScreen(
                    navController,
@@ -204,7 +210,7 @@ fun StadiusApp(
     ) { it ->
         NavHost(
             navController = navController,
-            startDestination = /*"episode/{id}",*/ "view/?uri={uri}&q={q}",
+            startDestination = /*"episode/{id}",*/ "search",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
@@ -233,6 +239,7 @@ fun StadiusApp(
             ) {
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
+                searchViewModel.loadCategories(context)
                 SearchScreen(navController, searchViewModel)
             }
             composable(
@@ -322,9 +329,13 @@ fun StadiusApp(
                 )
             ) { navBackStackEntry ->
                 val id = navBackStackEntry.arguments?.getString("id")
-                showDetailsViewModel.loadShowById(id!!, false, context)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
+                LaunchedEffect(id) {
+                    if (id != null) {
+                        categoryDetailsViewModel.loadCategory(id, context)
+                    }
+                }
                 CategoryDetailsScreen(
                     navController,
                     categoryDetailsViewModel

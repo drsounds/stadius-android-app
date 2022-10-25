@@ -1,7 +1,7 @@
 package se.stadius.app.ui.component
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,13 +24,13 @@ fun DropDownButton(
         onClick = onClick,
         disabled = false,
     ) {
-        Text(
-            label,
+        LabelText(
+            text = label,
             fontWeight = FontWeight.Bold
         )
         Icon(
             painter = painterResource(id = R.drawable.expand_more),
-            tint = contentColorFor(backgroundColor = MaterialTheme.colors.background),
+            tint = MaterialTheme.colorScheme.onSurface,
             contentDescription = "expand",
             modifier = Modifier.size(20.dp)
         )

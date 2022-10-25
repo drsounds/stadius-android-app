@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.foundation.lazy.grid.items as grid_items
 import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
@@ -188,15 +191,14 @@ fun SearchView(
             }
         } else {
             if (categories != null) {
-                LazyColumn {
-
-                    items(categories) { node ->
-                        GenericRow(
+                LazyVerticalGrid(
+                    modifier = Modifier.padding(43.dp),
+                    columns = GridCells.Adaptive(minSize = 128.dp),
+                ) {
+                    grid_items(categories) { node ->
+                        GenericBlurb(
                             navController = navController,
-                            node = node,
-                            onClick = { false },
-                            isExpanded = true,
-                            position = 0
+                            node = node
                         )
                     }
                 }

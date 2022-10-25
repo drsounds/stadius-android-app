@@ -50,6 +50,11 @@ fun navigateStadiusUri(
                 val bookId = parts[2]
                 navController.navigate("book/$bookId")
             }
+        } else if (parts[1] == "category") {
+            if (parts.count() > 2) {
+                val categoryId = parts[2]
+                navController.navigate("category/$categoryId")
+            }
         }
     } else if (uri.startsWith("aquatify:")) {
     } else if (uri.startsWith("http:")) {

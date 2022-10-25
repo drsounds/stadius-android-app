@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -76,7 +77,7 @@ fun EpisodeDetailsView(
         ) {
             //AnimatedComponent(0) {
             if (episode.isPlayable) {
-                PrimaryButton(
+                FilledButton(
                     label = label,
                     onClick = {
                         onPlayButtonClicked(episode, 0)
@@ -96,34 +97,37 @@ fun EpisodeDetailsView(
             //}
         }
 
-            //AnimatedComponent(0) {
-                LabelText(
-                    text = show.name,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier
-                        .padding(13.dp)
-                        .clickable {
-                            navigateStadiusUri(
-                                navController,
-                                show.uri,
-                                context
-                            )
-                        },
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            //}
 
             //AnimatedComponent(0) {
                 Row {
                     LabelText(
                         text = episode.name,
                         modifier = Modifier.padding(13.dp),
-                        fontSize = 18.sp
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        overflow = TextOverflow.Visible
                     )
                 }
             //}
 
+        //AnimatedComponent(0) {
+        LabelText(
+            text = show.name,
+            color = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier
+                .padding(13.dp)
+                .clickable {
+                    navigateStadiusUri(
+                        navController,
+                        show.uri,
+                        context
+                    )
+                },
+            fontSize = 28.sp,
+            overflow = TextOverflow.Visible,
+            fontWeight = FontWeight.ExtraBold
+        )
+        //}
 
         //AnimatedComponent(0) {
             HtmlText(html = episode.description,
@@ -153,9 +157,9 @@ fun EpisodeDetailsView(
                     LabelText(
                         text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
                     )
-                    DateDisplay(date = episode.published)
+                    DateDisplay(date = episode.published, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         //}

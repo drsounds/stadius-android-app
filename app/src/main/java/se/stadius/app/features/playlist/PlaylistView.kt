@@ -5,7 +5,7 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -121,9 +121,9 @@ fun PlaylistView(
                         LabelText(
                             text = stringResource(R.string.published),
                             modifier = Modifier.padding(0.dp),
-                            color = Color(1f, 1f, 1f, 0.4f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
                         )
-                        DateDisplay(date = playlist.published)
+                        DateDisplay(date = playlist.published, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
