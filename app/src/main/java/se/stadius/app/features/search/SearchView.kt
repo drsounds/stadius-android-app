@@ -196,7 +196,7 @@ fun SearchView(
                     columns = GridCells.Adaptive(minSize = 128.dp),
                 ) {
                     grid_items(categories) { node ->
-                        GenericBlurb(
+                        GenericCard(
                             navController = navController,
                             node = node
                         )

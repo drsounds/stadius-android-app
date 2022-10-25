@@ -20,7 +20,8 @@ fun GenericBlurb(
     node: Node
 ) {
     val context = LocalContext.current
-    Box(
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable {
             navigateStadiusUri(
                 navController,
@@ -36,20 +37,8 @@ fun GenericBlurb(
                 .fillMaxSize(1f)
                 .alpha(0.2f)
         )
-        Surface(
-            color = MaterialTheme.colorScheme.surface.copy(0.5f),
-            modifier = Modifier.fillMaxSize()
-        ) {
-
-        }
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize(1f).padding(top = 50.dp)
-        ) {
-            LabelText(
-                text = node.name
-            )
-        }
+        LabelText(
+            text = node.name
+        )
     }
 }
