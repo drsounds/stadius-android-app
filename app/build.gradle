@@ -12,7 +12,7 @@ apollo {
 }
 
 android {
-    compileSdk 32
+    compileSdk 33
     packagingOptions {
         resources.excludes.add("META-INF/*")
     }

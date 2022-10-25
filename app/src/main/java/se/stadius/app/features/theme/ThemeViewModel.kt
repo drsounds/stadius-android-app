@@ -6,7 +6,7 @@ import se.stadius.app.models.ColorScheme
 
 class ThemeViewModel : ViewModel() {
     var colorScheme : MutableLiveData<ColorScheme?> = MutableLiveData(null)
-    var isDynamicColors : MutableLiveData<Boolean> = MutableLiveData(null)
+    var isDynamicColors : MutableLiveData<Boolean> = MutableLiveData(false)
     var lightOrDarkMode : MutableLiveData<String> = MutableLiveData("auto")
     fun setColorScheme(colorScheme: ColorScheme) {
         this.colorScheme.value = colorScheme
