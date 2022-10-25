@@ -1,30 +1,21 @@
 package se.stadius.app.features.show
 
-import se.stadius.app.ui.component.ShareButton
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
-import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.AppState
-import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
-import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.navigateStadiusUri
 
 @Composable
@@ -94,8 +85,8 @@ fun ShowDetailsView(
             //} */
 
             //AnimatedComponent(0) {
-                Text(
-                    show.name,
+                LabelText(
+                    text = show.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
@@ -105,6 +96,7 @@ fun ShowDetailsView(
                                 context
                             )
                         },
+                    color = contentColorFor(MaterialTheme.colors.surface),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold
                 )

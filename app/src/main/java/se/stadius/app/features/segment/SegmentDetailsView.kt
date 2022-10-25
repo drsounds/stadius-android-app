@@ -3,16 +3,12 @@ package se.stadius.app.features.segment
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
-import java.util.Base64
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,7 +18,6 @@ import androidx.palette.graphics.Palette
 import se.stadius.app.R
 import se.stadius.app.models.Segment
 import se.stadius.app.models.Season
-import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
@@ -77,7 +72,7 @@ fun SegmentDetailsView(
 
             var label = stringResource(id = R.string.play)
             if (segment.isPlayable) {
-                PrimaryButton(
+                FilledButton(
                     label = label,
                     onClick = {
                         onPlayButtonClicked(segment, 0)
@@ -86,14 +81,14 @@ fun SegmentDetailsView(
                     modifier = Modifier.fillMaxWidth(1f)
                 )
             } else if (segment.externalUrl != null) {
-                PrimaryButton(
+                FilledButton(
                     label = "Open (external window)",
                     onClick = {
                         onPlayButtonClicked(segment, 0)
                     }
                 )
             } else if (segment.enclosure?.externalUrl != null) {
-                PrimaryButton(
+                FilledButton(
                     label = "Open (external window)",
                     onClick = {
                         onPlayButtonClicked(segment, 0)
@@ -104,14 +99,14 @@ fun SegmentDetailsView(
 
         if (segment.creative != null) {
                 //AnimatedComponent(0) {
-                Text(
-                    segment.creative!!.name,
+                LabelText(
+                    text = segment.creative!!.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
                             navigateStadiusUri(
                                 navController,
-                                segment.creative!!.uri!!,
+                                segment.creative!!.uri,
                                 context
                             )
                         },
@@ -123,42 +118,49 @@ fun SegmentDetailsView(
         }
         //AnimatedComponent(0) {
         Row {
-            Text(
-                segment.name,
+            LabelText(
+                text = segment.name,
                 modifier = Modifier.padding(13.dp),
+                color = contentColorFor(MaterialTheme.colors.surface),
                 fontSize = 18.sp
             )
         }
         //}
 
+        //AnimatedComponent(0) {
+        HtmlText(html = segment.description,
+            color = contentColorFor(MaterialTheme.colors.surface),
+            modifier = Modifier.padding(13.dp)
+        )
+        //}
 
-        if (segment.description != null) {
-            //AnimatedComponent(0) {
-            HtmlText(html = segment.description!!,
-                color = Color(1f, 1f, 1f, 0.8f),
-                modifier = Modifier.padding(13.dp)
-            )
-            //}
-        }
         Column(
             modifier = Modifier.padding(13.dp)
         ) {
             //AnimatedComponent(0) {
             FavoriteButton(
                 onClick = onFavoriteButtonClick,
-                isFavorite = isFavorite
+                isFavorite = isFavorite,
+                modifier = Modifier.weight(1f)
+            )
+            ShareButton(
+                onClick = onShareClicked,
+                modifier = Modifier.weight(1f)
             )
             //}
         }
         //AnimatedComponent(0) {
         Row(modifier = Modifier.padding(13.dp)) {
             Column {
-                Text(
-                    stringResource(R.string.published),
+                LabelText(
                     modifier = Modifier.padding(0.dp),
-                    color = Color(1f, 1f, 1f, 0.4f)
+                    text = stringResource(R.string.published),
+                    color = contentColorFor(MaterialTheme.colors.surface)
                 )
-                DateDisplay(date = segment.published)
+                DateDisplay(
+                    date = segment.published,
+                    color = contentColorFor(MaterialTheme.colors.surface)
+                )
             }
         }
         //}

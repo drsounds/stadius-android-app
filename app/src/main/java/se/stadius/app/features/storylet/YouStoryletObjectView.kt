@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.ui.Alignment
@@ -20,6 +19,8 @@ import se.stadius.app.models.SegmentObject
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import se.stadius.app.ui.component.HtmlText
+import se.stadius.app.ui.component.LabelText
 
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -31,10 +32,8 @@ fun YouStoryletObjectView(
 ) {
     val context = LocalContext.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.fillMaxSize(1f)) {
-        Text("Now it is your time to become a part of the show")
-        if (segmentObject.description != null) {
-            Text(segmentObject.description!!)
-        }
+        LabelText(text = "Now it is your time to become a part of the show")
+        HtmlText(html = segmentObject.description)
         IconButton(
             modifier = Modifier.then(Modifier.size(28.dp)),
             onClick = {
@@ -47,7 +46,7 @@ fun YouStoryletObjectView(
                 tint = Color.Red
             )
         }
-        Text("At the moment your record will only be stored locally on your device and can't be shared with anyone else.")
+        LabelText(text = "At the moment your record will only be stored locally on your device and can't be shared with anyone else.")
 
 
     }

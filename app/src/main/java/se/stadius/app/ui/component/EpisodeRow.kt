@@ -1,10 +1,5 @@
 package se.stadius.app.ui.component
 
-import android.content.Intent
-import android.net.Uri
-import android.util.Log
-import android.widget.ProgressBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -12,30 +7,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import com.google.android.exoplayer2.ui.PlayerView
 import se.stadius.app.R
-import se.stadius.app.features.player.PlayerViewModel
-import se.stadius.app.features.player.VideoPlayerActivity
-import se.stadius.app.models.Enclosure
-import se.stadius.app.models.Episode
-import se.stadius.app.playerViewModel
 import se.stadius.app.utils.substring
-import java.text.SimpleDateFormat
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.*
 
 @ExperimentalCoilApi
@@ -92,13 +73,13 @@ fun EpisodeRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 if (name != null) {
-                    Text(name, color=foregroundColor, maxLines = 1, fontSize = 15.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                    LabelText(text = name, color=foregroundColor, maxLines = 1, fontSize = 15.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
                 if (published != null) {
                     DateDisplay(published)
                 } else {
-                    Text(
-                        stringResource(id = R.string.episode),
+                    LabelText(
+                        text = stringResource(id = R.string.episode),
                         maxLines = 1,
                         fontSize = 15.sp,
                         color = foregroundColor

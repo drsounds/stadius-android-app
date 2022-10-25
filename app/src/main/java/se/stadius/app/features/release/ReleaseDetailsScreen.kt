@@ -1,6 +1,5 @@
 package se.stadius.app.features.release
 
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
@@ -14,8 +13,8 @@ import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.PaletteViewModel
-import java.util.*
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
@@ -67,7 +66,7 @@ fun ReleaseDetailsScreen(
                 }
             )
         } else {
-            Text("An error occurred when loading the Release")
+            LabelText(text = "An error occurred when loading the Release")
         }
     } else {
         GenericViewShimmer(customsShimmer = shimmer)

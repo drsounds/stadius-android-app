@@ -83,8 +83,8 @@ fun TrackDetailsView(
         }
 
             //AnimatedComponent(0) {
-                Text(
-                    track.name,
+                LabelText(
+                    text = track.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
@@ -101,8 +101,8 @@ fun TrackDetailsView(
 
             //AnimatedComponent(0) {
                 Row {
-                    Text(
-                        track.name,
+                    LabelText(
+                        text = track.name,
                         modifier = Modifier.padding(13.dp),
                         fontSize = 18.sp
                     )
@@ -137,8 +137,8 @@ fun TrackDetailsView(
         //AnimatedComponent(0) {
             Row(modifier = Modifier.padding(13.dp)) {
                 Column {
-                    Text(
-                        stringResource(R.string.published),
+                    LabelText(
+                        text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
                         color = Color(1f, 1f, 1f, 0.4f)
                     )

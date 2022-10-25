@@ -5,7 +5,6 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.accompanist.pager.ExperimentalPagerApi
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.views.StoryletView
 
 @ExperimentalAnimationApi
@@ -38,7 +38,7 @@ fun StoryletScreen(navController: NavController, model : StoryletViewModel = vie
             )
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
-                Text("An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
+                LabelText(text = "An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
             }
         }
     } else if (status == 100) {
@@ -47,7 +47,7 @@ fun StoryletScreen(navController: NavController, model : StoryletViewModel = vie
         }
     } else {
         Box(modifier= Modifier.fillMaxSize(1f)) {
-            Text("An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
+            LabelText(text = "An error occurred when loading the storylet", modifier = Modifier.align(Alignment.Center))
         }
     }
 

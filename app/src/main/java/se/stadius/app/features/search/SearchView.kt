@@ -129,8 +129,8 @@ fun SearchView(
                                     modifier = Modifier.padding(20.dp),
                                     horizontalArrangement = Arrangement.Center
                                 ) {
-                                    Text(
-                                        "No results for"
+                                    LabelText(
+                                        text ="No results for"
                                     )
                                 }
                             }
@@ -162,7 +162,7 @@ fun SearchView(
                             }
                             Spacer(modifier = Modifier.height(100.dp))
                         } else {
-                            Text("Error")
+                            LabelText(text = "Error")
                         }
                     }
                     100 -> {
@@ -180,8 +180,8 @@ fun SearchView(
                     modifier = Modifier.padding(20.dp),
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Text(
-                        "No results for"
+                    LabelText(
+                        text = "No results for"
                     )
                 }
             }

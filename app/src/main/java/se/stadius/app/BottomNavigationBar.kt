@@ -1,20 +1,13 @@
 package se.stadius.app
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.material.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
-import com.google.android.material.color.MaterialColors
+import se.stadius.app.ui.component.LabelText
 
 @Composable
 fun BottomNavigationBar(navController: NavController) {
@@ -36,7 +29,7 @@ fun BottomNavigationBar(navController: NavController) {
         items.forEach { item ->
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = item.icon), contentDescription = item.title) },
-                label = { Text(text = item.title) },
+                label = { LabelText(text = item.title) },
                 selectedContentColor = contentColorFor(MaterialTheme.colors.surface),
                 unselectedContentColor = contentColorFor(MaterialTheme.colors.surface).copy(0.4f),
                 alwaysShowLabel = true,

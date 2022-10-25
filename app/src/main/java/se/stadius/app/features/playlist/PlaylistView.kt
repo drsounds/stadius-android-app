@@ -4,7 +4,6 @@ package se.stadius.app.features.playlist
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -22,7 +21,6 @@ import se.stadius.app.R
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.*
 import kotlin.time.ExperimentalTime
-import androidx.compose.foundation.lazy.items
 
 @ExperimentalTime
 @ExperimentalCoilApi
@@ -85,8 +83,8 @@ fun PlaylistView(
             }*/
              AnimatedComponent(0) {
                 Row {
-                    Text(
-                        playlist.name,
+                    LabelText(
+                        text = playlist.name,
                         modifier = Modifier.padding(13.dp),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold
@@ -119,8 +117,8 @@ fun PlaylistView(
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
-                        Text(
-                            stringResource(R.string.published),
+                        LabelText(
+                            text = stringResource(R.string.published),
                             modifier = Modifier.padding(0.dp),
                             color = Color(1f, 1f, 1f, 0.4f)
                         )
@@ -129,7 +127,7 @@ fun PlaylistView(
                 }
             }
             if (playlist.entries.isEmpty()) {
-                Text("This playlist is currently empty")
+                 LabelText(text = "This playlist is currently empty")
             }
 
             for (playlistEntry in playlist.entries) {

@@ -1,21 +1,13 @@
 package se.stadius.app.ui.component
 
-import android.content.Intent
-import android.net.Uri
-import android.util.Log
-import android.widget.ProgressBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,17 +19,9 @@ import se.stadius.app.models.Creator
 import se.stadius.app.models.Node
 import se.stadius.app.utils.formatDate
 import se.stadius.app.utils.substring
-import androidx.compose.ui.window.Dialog
-import se.stadius.app.features.add_to_playlist.AddToPlaylistScreen
-import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Enclosure
-import se.stadius.app.playerViewModel
 import se.stadius.app.utils.stringByResource
 
-import java.text.SimpleDateFormat
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.*
 
 @Composable
@@ -113,8 +97,8 @@ fun ItemRow(
 
             Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
                 if (name != null) {
-                    Text(
-                        name,
+                    LabelText(
+                        text = name,
                         maxLines = 1,
                         fontSize = 13.sp,
                         overflow = TextOverflow.Ellipsis,
@@ -122,8 +106,8 @@ fun ItemRow(
                         color = foregroundColor
                     )
                 }
-                Text(
-                    getDescription(
+                LabelText(
+                    text = getDescription(
                         published = published,
                         type = type,
                         creators = creators,

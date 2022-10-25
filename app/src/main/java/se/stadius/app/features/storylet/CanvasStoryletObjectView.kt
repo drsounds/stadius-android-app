@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import se.stadius.app.models.SegmentObject
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -14,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.ui.component.HtmlText
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.WebImage
 import se.stadius.app.ui.views.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
@@ -82,14 +83,12 @@ fun CanvasStoryletObjectView(
                          }
                      )
                  }
-                    Text(canvasObject!!.name,  color=foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
-                    if (canvasObject.description != null) {
-                        Text(
-                            canvasObject.description!!,
-                            color = foregroundColor,
-                            modifier = Modifier.padding(26.dp)
-                        )
-                    }
+                    LabelText(text = canvasObject!!.name,  color =foregroundColor, fontSize = 28.sp, modifier = Modifier.padding(26.dp))
+                    HtmlText(
+                        html = canvasObject.description,
+                        color = foregroundColor,
+                        modifier = Modifier.padding(26.dp)
+                    )
                  for (subObj in canvasObject.objects) {
                      Box(
                          modifier=Modifier.padding(26.dp)

@@ -2,25 +2,19 @@ package se.stadius.app.ui.views
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.WebImage
 
 @ExperimentalCoilApi
@@ -65,12 +59,8 @@ fun PlainCanvasObjectView(
                 }
             )
         }
-        if (canvasObject.name != null) {
-            Text(canvasObject.name!!, color=foregroundColor)
-        }
-        if (canvasObject.description != null) {
-            Text(canvasObject.description!!, color=foregroundColor)
-        }
+        LabelText(text = canvasObject.name, color =foregroundColor)
+        LabelText(text = canvasObject.description, color =foregroundColor)
         if (canvasObject.type == "carousel") {
             if (canvasObject.subType == "row") {
                 Row {

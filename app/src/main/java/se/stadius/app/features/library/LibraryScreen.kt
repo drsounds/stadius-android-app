@@ -2,21 +2,15 @@ package se.stadius.app.features.library
 
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.navigateStadiusUri
 
 @ExperimentalCoilApi
@@ -47,6 +41,6 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
             }
         )
     } else {
-        Text("Library")
+        LabelText(text = "Library")
     }
 }

@@ -3,8 +3,6 @@ package se.stadius.app.features.episode
 
 import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -99,14 +97,14 @@ fun EpisodeDetailsView(
         }
 
             //AnimatedComponent(0) {
-                Text(
-                    show.name,
+                LabelText(
+                    text = show.name,
                     modifier = Modifier
                         .padding(13.dp)
                         .clickable {
                             navigateStadiusUri(
                                 navController,
-                                show.uri!!,
+                                show.uri,
                                 context
                             )
                         },
@@ -117,8 +115,8 @@ fun EpisodeDetailsView(
 
             //AnimatedComponent(0) {
                 Row {
-                    Text(
-                        episode.name,
+                    LabelText(
+                        text = episode.name,
                         modifier = Modifier.padding(13.dp),
                         fontSize = 18.sp
                     )
@@ -153,19 +151,19 @@ fun EpisodeDetailsView(
         //AnimatedComponent(0) {
             Row(modifier = Modifier.padding(13.dp)) {
                 Column {
-                    Text(
-                        stringResource(R.string.published),
+                    LabelText(
+                        text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
-                        color = Color(1f, 1f, 1f, 0.4f)
+                        color = contentColorFor(MaterialTheme.colors.surface)
                     )
                     DateDisplay(date = episode.published)
                 }
             }
         //}
         val segments = episode.segments
-        if (segments != null && segments.count() > 0) {
+        if (segments.isNotEmpty()) {
             Divider()
-            Text("Segments", modifier=Modifier.padding(13.dp))
+            LabelText(text = "Segments", modifier =Modifier.padding(13.dp))
             for(segment in segments) {
                 var foreColor = contentColorFor(MaterialTheme.colors.surface)
                 if (position >= segment.position && position <= segment.position + segment.duration) {

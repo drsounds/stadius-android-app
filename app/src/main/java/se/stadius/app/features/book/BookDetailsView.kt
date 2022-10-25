@@ -118,8 +118,8 @@ fun BookDetailsView(
                         Column(
                             verticalArrangement = Arrangement.Top
                         ) {
-                            Text(
-                                text=book.name
+                            LabelText(
+                                text =book.name
                             )
                             AnimatedComponent(0) {
                                 PrimaryButton(
@@ -139,8 +139,8 @@ fun BookDetailsView(
 
             for (creator in book.creators) {
                 AnimatedComponent(0) {
-                    Text(
-                        creator.name!!,
+                    LabelText(
+                        text = creator.name,
                         modifier = Modifier
                             .padding(13.dp)
                             .clickable {
@@ -176,8 +176,8 @@ fun BookDetailsView(
             AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
-                        Text(
-                            stringResource(R.string.published),
+                        LabelText(
+                            text = stringResource(R.string.published),
                             modifier = Modifier.padding(0.dp),
                             color = Color(1f, 1f, 1f, 0.4f)
                         )
@@ -188,7 +188,7 @@ fun BookDetailsView(
             val segments = book.segments
             if (segments != null && segments.count() > 0) {
                 Divider()
-                Text("Segments", modifier=Modifier.padding(13.dp))
+                LabelText(text = "Segments", modifier=Modifier.padding(13.dp))
                 for(segment in segments) {
                     var foreColor = contentColorFor(MaterialTheme.colors.surface)
                     if (position >= segment.position && position <= segment.position + segment.duration) {

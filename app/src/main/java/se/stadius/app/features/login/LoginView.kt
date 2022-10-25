@@ -1,6 +1,5 @@
 package se.stadius.app.features.login
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import se.stadius.app.R
 import se.stadius.app.ui.component.InfoBanner
 import se.stadius.app.ui.component.InfoType
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PrimaryButton
 
 enum class LoginMode {
@@ -62,7 +62,7 @@ fun LoginView(
                     onValueChange = { value: String ->
                         emailAddress.value = value
                     },
-                    placeholder = { Text(stringResource(R.string.email)) },
+                    placeholder = { LabelText(text = stringResource(R.string.email)) },
                     modifier = Modifier.fillMaxWidth(0.8f)
                 )
 
@@ -73,7 +73,7 @@ fun LoginView(
                     onValueChange = { value: String ->
                         userName.value = value
                     },
-                    placeholder = { Text(stringResource(R.string.username)) },
+                    placeholder = { LabelText(text = stringResource(R.string.username)) },
                     modifier = Modifier.fillMaxWidth(0.8f)
                 )
                 TextField(
@@ -81,7 +81,7 @@ fun LoginView(
                     onValueChange = { value: String ->
                         passWord.value = value
                     },
-                    placeholder = { Text(stringResource(R.string.password)) },
+                    placeholder = { LabelText(text = stringResource(R.string.password)) },
                     modifier = Modifier.fillMaxWidth(0.8f)
                 )
                 if (loginMode == LoginMode.REGISTER) {
@@ -90,7 +90,7 @@ fun LoginView(
                         onValueChange = { value: String ->
                             repeatPassWord.value = value
                         },
-                        placeholder = { Text(stringResource(R.string.repeat_password)) },
+                        placeholder = { LabelText(text = stringResource(R.string.repeat_password)) },
                         modifier = Modifier.fillMaxWidth(0.8f)
                     )
                 }
@@ -108,13 +108,13 @@ fun LoginView(
                 modifier = Modifier.fillMaxWidth(0.8f)
             ) {
                 if (loginMode == LoginMode.REGISTER) {
-                    Text(stringResource(R.string.register))
+                    LabelText(text = stringResource(R.string.register))
                 }
                 if (loginMode == LoginMode.LOGIN) {
-                    Text(stringResource(R.string.login))
+                    LabelText(text = stringResource(R.string.login))
                 }
                 if (loginMode == LoginMode.RECOVER) {
-                    Text(stringResource(R.string.recover_password))
+                    LabelText(text = stringResource(R.string.recover_password))
                 }
             }
         }

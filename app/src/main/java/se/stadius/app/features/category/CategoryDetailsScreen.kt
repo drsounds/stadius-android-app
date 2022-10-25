@@ -1,6 +1,5 @@
 package se.stadius.app.features.category
 
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -10,6 +9,7 @@ import androidx.navigation.NavController
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import se.stadius.app.ui.component.GenericViewShimmer
+import se.stadius.app.ui.component.LabelText
 
 @Composable
 fun CategoryDetailsScreen(navController: NavController, model: CategoryDetailsViewModel = viewModel()) {
@@ -33,7 +33,7 @@ fun CategoryDetailsScreen(navController: NavController, model: CategoryDetailsVi
                 }
             )
         } else {
-            Text("Error")
+            LabelText(text = "Error")
         }
     } else if (status == 500) {
     } else {

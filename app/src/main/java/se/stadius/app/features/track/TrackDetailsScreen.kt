@@ -14,6 +14,7 @@ import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 import kotlin.time.ExperimentalTime
@@ -62,7 +63,7 @@ fun TrackDetailsScreen(
                 }
             )
         } else {
-            Text("An error occurred when loading the Track")
+            LabelText(text = "An error occurred when loading the Track")
         }
     } else {
         GenericViewShimmer(customsShimmer = shimmer)
