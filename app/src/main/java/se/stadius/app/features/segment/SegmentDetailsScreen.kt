@@ -129,7 +129,7 @@ fun SegmentDetailsScreen(
             )
         }
         Box(modifier= Modifier.fillMaxSize(1f)) {
-            LabelText("Error")
+            LabelText(text = "Error")
         }
     } else {
         GenericViewShimmer(customsShimmer = shimmer)
