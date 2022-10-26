@@ -10,6 +10,12 @@ fragment GenericEntityFragment on GenericEntity {
     published
 }
 
+query getPublisherById($id: String!) {
+    publisher(id: $id) {
+        ...FullPublisherEntityFragment
+    }
+}
+
 query getShowById($id: String!) {
     show(id: $id) {
         ...FullShowEntityFragment
@@ -234,6 +240,8 @@ fragment EpisodeEntityFragment on EpisodeEntity {
 
 fragment PublisherEntityFragment on PublisherEntity {
     ...GenericEntityFragment
+    fundingType
+    publisherType
 }
 
 fragment FullPublisherEntityFragment on PublisherEntity {

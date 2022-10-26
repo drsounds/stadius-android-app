@@ -42,10 +42,10 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
     )
     val isDynamicColors by themeViewModel.isDynamicColors.observeAsState()
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val dynamicColors = false //isDynamicColors!! && supportsDynamicColor
+    val dynamicColors = supportsDynamicColor&& isDynamicColors!!
 
     var darkTheme = defaultDarkTheme
-    if (lightOrDarkMode == "dark") {
+    if (lightOrDarkMode == "night") {
         darkTheme = true
     } else if (lightOrDarkMode == "day") {
         darkTheme = false

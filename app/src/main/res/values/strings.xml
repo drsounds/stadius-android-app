@@ -103,6 +103,9 @@
     <string name="use_material_you">Use Material You</string>
     <string name="login_successful">Login successful!</string>
     <string name="back_to_splash">Back to splash</string>
+    <string name="invitation_code">Invitation code</string>
+    <string name="create_account">Create account</string>
+    <string name="show_from">Show from</string>
     <string-array name="light_or_dark_mode_labels">
         <item>System default</item>
         <item>Day</item>

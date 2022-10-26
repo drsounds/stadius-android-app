@@ -2,6 +2,7 @@ package se.stadius.app.features.theme
 
 import android.content.Context
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
@@ -25,7 +26,11 @@ class ThemeViewModel : ViewModel() {
         this.colorScheme.value = colorScheme
         this.isDynamicColors.value = sharedPreferences.getBoolean("use_material_you", false)
         this.lightOrDarkMode.value = sharedPreferences.getString("theme", "auto")
-
+        when (this.lightOrDarkMode.value!!) {
+            "night" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            "day" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
     }
     init {
         val colorScheme = ColorScheme()

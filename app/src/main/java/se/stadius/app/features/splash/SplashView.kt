@@ -18,10 +18,6 @@ import se.stadius.app.ui.component.*
 fun SplashView(
     navController: NavController
 ) {
-    val emailAddress = remember { mutableStateOf ("") }
-    val userName = remember { mutableStateOf("") }
-    val passWord = remember { mutableStateOf("") }
-    val repeatPassWord = remember { mutableStateOf ("") }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -44,6 +40,14 @@ fun SplashView(
             modifier = Modifier.fillMaxWidth(0.8f)
         ) {
         }
+        /*FilledButton(
+            label = stringResource(id = R.string.create_account),
+            onClick = {
+                navController.navigate("register")
+            },
+            modifier = Modifier.fillMaxWidth(0.8f)
+        ) {
+        }*/
         Spacer(modifier = Modifier.weight(1f))
     }
 }

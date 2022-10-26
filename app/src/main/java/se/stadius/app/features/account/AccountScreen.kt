@@ -12,13 +12,13 @@ import se.stadius.app.loginViewModel
 
 @Composable
 fun AccountScreen(navController: NavController) {
-    val user by loginViewModel.user.observeAsState()
+    val user by loginViewModel!!.user.observeAsState()
     val context = LocalContext.current
     AccountView(
         navController = navController,
         user = user,
         onLogoutClicked = {
-            loginViewModel.logout(context)
+            loginViewModel!!.logout(context)
         }
     )
 }

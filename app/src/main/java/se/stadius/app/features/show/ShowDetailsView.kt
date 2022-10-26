@@ -7,11 +7,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -65,16 +67,16 @@ fun ShowDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
 
-            /*//AnimatedComponent(0) {
+            /*AnimatedComponent(0) {
 
 
                 GenericHeader(
                     name = show.name,
                     imageUrl = show.imageUrl
                 )
-            //}*/
+            }*/
 
-            /*//AnimatedComponent(0) {
+            /*AnimatedComponent(0) {
                 PrimaryButton(
                     label = stringResource(R.string.play_latest),
                     onClick = {
@@ -82,9 +84,8 @@ fun ShowDetailsView(
                     },
                     modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
                 )
-            //} */
-
-            //AnimatedComponent(0) {
+            } */
+            AnimatedComponent(0) {
                 LabelText(
                     text = show.name,
                     modifier = Modifier
@@ -92,7 +93,7 @@ fun ShowDetailsView(
                         .clickable {
                             navigateStadiusUri(
                                 navController,
-                                show.uri!!,
+                                show.uri,
                                 context
                             )
                         },
@@ -100,53 +101,75 @@ fun ShowDetailsView(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
-            //}
+            }
+            if (show.publisher != null) {
+                val publisher = show.publisher
+                if (publisher != null) {
+                    Row {
+                        LabelText(
+                            text = stringResource(R.string.show_from)
+                        )
+                        LabelText(
+                            text = publisher.name,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.padding(13.dp).clickable {
+                                navigateStadiusUri(
+                                    navController,
+                                    publisher.uri,
+                                    context
+                                )
+                            }
+                        )
+                    }
+                }
+            }
 
-            //AnimatedComponent(0) {
-            HtmlText(html = show.description,
-                color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
-                modifier = Modifier.padding(13.dp)
-            )
-            //}
+            AnimatedComponent(0) {
+                HtmlText(html = show.description,
+                    color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                    modifier = Modifier.padding(13.dp)
+                )
+            }
 
-            //AnimatedComponent(0) {
-            if (show.slug != null) {
+            AnimatedComponent(0) {
 
                 Row(
                     modifier = Modifier.padding(13.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    //AnimatedComponent(0) {
-                    FollowButton(
-                        isFollowing = isFollowing,
-                        onClick = onFollowButtonClick,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ShareButton(
-                        onClick = onShareClicked,
-                        modifier = Modifier.weight(1f)
-                    )
-                    //}
+                    AnimatedComponent(0) {
+                        FollowButton(
+                            isFollowing = isFollowing,
+                            onClick = onFollowButtonClick,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    AnimatedComponent(0) {
+                        ShareButton(
+                            onClick = onShareClicked,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
-            //}
-            //AnimatedComponent(0) {
-            var episodes : List<Episode> = mutableListOf()
-            if (season != null) {
-                episodes = season.episodes
-            }
-            SeasonListView(
-                navController,
-                url = show.url,
-                isVideo = show.isVideo,
-                seasons = show.seasons,
-                episodes = episodes,
-                selectedSeasonId = selectedSeasonId,
-                onSeasonChange = { selectedSeasonId ->
-                    onSeasonSelected(selectedSeasonId)
+
+            AnimatedComponent(0) {
+                var episodes : List<Episode> = mutableListOf()
+                if (season != null) {
+                    episodes = season.episodes
                 }
-            )
-            //}
+                SeasonListView(
+                    navController,
+                    url = show.url,
+                    isVideo = show.isVideo,
+                    seasons = show.seasons,
+                    episodes = episodes,
+                    selectedSeasonId = selectedSeasonId,
+                    onSeasonChange = { selectedSeasonId ->
+                        onSeasonSelected(selectedSeasonId)
+                    }
+                )
+            }
             Spacer(modifier = Modifier.height(100.dp))
         }
     }

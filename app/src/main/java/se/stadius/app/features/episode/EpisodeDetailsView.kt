@@ -75,30 +75,30 @@ fun EpisodeDetailsView(
         Column(
             modifier = Modifier.padding(13.dp)
         ) {
-            //AnimatedComponent(0) {
-            if (episode.isPlayable) {
-                FilledButton(
-                    label = label,
-                    onClick = {
-                        onPlayButtonClicked(episode, 0)
-                    },
-                    disabled = !episode.isPlayable,
-                    modifier = Modifier.fillMaxWidth(1f)
-                )
-            } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
-                FilledButton(
-                    label = "View (In external page)",
-                    onClick = {
-                        onPlayButtonClicked(episode, 0)
-                    },
-                    modifier = Modifier.fillMaxWidth(1f)
-                )
+            AnimatedComponent(0) {
+                if (episode.isPlayable) {
+                    FilledButton(
+                        label = label,
+                        onClick = {
+                            onPlayButtonClicked(episode, 0)
+                        },
+                        disabled = !episode.isPlayable,
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
+                    FilledButton(
+                        label = "View (In external page)",
+                        onClick = {
+                            onPlayButtonClicked(episode, 0)
+                        },
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                }
             }
-            //}
         }
 
 
-            //AnimatedComponent(0) {
+            AnimatedComponent(0) {
                 Row {
                     LabelText(
                         text = episode.name,
@@ -108,38 +108,39 @@ fun EpisodeDetailsView(
                         overflow = TextOverflow.Visible
                     )
                 }
-            //}
+            }
 
-        //AnimatedComponent(0) {
-        LabelText(
-            text = show.name,
-            color = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier
-                .padding(13.dp)
-                .clickable {
-                    navigateStadiusUri(
-                        navController,
-                        show.uri,
-                        context
-                    )
-                },
-            fontSize = 28.sp,
-            overflow = TextOverflow.Visible,
-            fontWeight = FontWeight.ExtraBold
-        )
-        //}
+        AnimatedComponent(0) {
+            LabelText(
+                text = show.name,
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier
+                    .padding(13.dp)
+                    .clickable {
+                        navigateStadiusUri(
+                            navController,
+                            show.uri,
+                            context
+                        )
+                    },
+                fontSize = 28.sp,
+                overflow = TextOverflow.Visible,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
 
-        //AnimatedComponent(0) {
-            HtmlText(html = episode.description,
+        AnimatedComponent(0) {
+            HtmlText(
+                html = episode.description,
                 color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
-        //}
+        }
         Row(
             modifier = Modifier.padding(13.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            //AnimatedComponent(0) {
+            AnimatedComponent(0) {
                 FavoriteButton(
                     isFavorite = isFavorite,
                     onClick = onFavoriteEpisodeClick,
@@ -149,9 +150,9 @@ fun EpisodeDetailsView(
                     onClick = onShareClicked,
                     modifier = Modifier.weight(1f)
                 )
-            //}
+            }
         }
-        //AnimatedComponent(0) {
+        AnimatedComponent(0) {
             Row(modifier = Modifier.padding(13.dp)) {
                 Column {
                     LabelText(
@@ -160,9 +161,28 @@ fun EpisodeDetailsView(
                         color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
                     )
                     DateDisplay(date = episode.published, color = MaterialTheme.colorScheme.onSurface)
+                    if (episode.show != null) {
+                        val episodeShow = episode.show
+                        if (episodeShow!!.publisher != null) {
+                            val publisher = episodeShow.publisher
+                            if (publisher != null) {
+                                LabelText(
+                                    text = publisher.name,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.clickable {
+                                        navigateStadiusUri(
+                                            navController,
+                                            publisher.uri,
+                                            context
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
-        //}
+        }
         val segments = episode.segments
         if (segments.isNotEmpty()) {
             Divider()
@@ -174,7 +194,7 @@ fun EpisodeDetailsView(
 
 
                 }
-                var currentPosition = position - segment.position
+                val currentPosition = position - segment.position
                 SegmentRow(
                     navController = navController,
                     name = segment.name,
@@ -198,7 +218,7 @@ fun EpisodeDetailsView(
         }
         SeasonListView(
             navController,
-            url = show.url!!,
+            url = show.url,
             seasons = show.seasons,
             episodes = episodes,
             selectedSeasonId = selectedSeasonId,

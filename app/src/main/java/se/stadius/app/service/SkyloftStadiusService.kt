@@ -13,6 +13,19 @@ import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import se.stadius.app.type.DateTime
 
+fun createFullPublisherFromFragment(fullPublisherEntityFragment: FullPublisherEntityFragment) : Publisher {
+    val publisher = createPublisherFromFragment(fullPublisherEntityFragment.publisherEntityFragment)
+    if (fullPublisherEntityFragment.shows != null) {
+        for (showEntity in fullPublisherEntityFragment.shows) {
+            if (showEntity != null) {
+                val show = createShowFromFragment(showEntity.showEntityFragment)
+                publisher.shows.add(show)
+            }
+        }
+    }
+    return publisher
+}
+
 fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     var publisher : Publisher? = null
     if (showEntityFragment.publisher != null) {
@@ -211,7 +224,7 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
     episode.uri = "skyloft:episode:${genericEntityFragment.slug}"
     episode.type = "episode"
     if (episodeEntityFragment.isFavorite != null) {
-        episode.isFavorite = episodeEntityFragment.isFavorite!!
+        episode.isFavorite = episodeEntityFragment.isFavorite
     }
     episode.season = createSeasonFromFragment(
         episodeEntityFragment.season!!.seasonEntityFragment
@@ -519,6 +532,7 @@ fun getUserSession(context: Context): UserSession? {
     }
 }
 
+/*
 fun saveUserSession(value : UserSession?, context : Context) {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
     with (prefs.edit()) {
@@ -532,6 +546,7 @@ fun saveUserSession(value : UserSession?, context : Context) {
         apply()
     }
 }
+*/
 
 fun getAccessToken(context: Context): String? {
     val prefs = context.getSharedPreferences("stadius", Context.MODE_PRIVATE)
@@ -633,9 +648,8 @@ fun createReleaseFromFragment(releaseEntityFragment: ReleaseEntityFragment) : Re
     }
     return release
 }
-fun createFullTrackFromFragment(fullTrackEntityFragment: FullTrackEntityFragment) : Track {
-    val track = createTrackFromFragment(fullTrackEntityFragment.trackEntityFragment)
-    return track
+fun createFullTrackFromFragment(fullTrackEntityFragment: FullTrackEntityFragment): Track {
+    return createTrackFromFragment(fullTrackEntityFragment.trackEntityFragment)
 }
 
 fun createTrackFromFragment(trackEntityFragment: TrackEntityFragment): Track {
@@ -664,13 +678,13 @@ fun createRecordingFromFragment(recordingEntityFragment: RecordingEntityFragment
     val recording = Recording()
     val entityFragment  = recordingEntityFragment.genericEntityFragment
     if (entityFragment.name != null) {
-        recording.name = entityFragment.name!!
+        recording.name = entityFragment.name
     }
     recording.type = "recording"
     recording.id = entityFragment.id
     recording.slug = entityFragment.slug
     if (entityFragment.description != null) {
-        recording.description = entityFragment.description!!
+        recording.description = entityFragment.description
     }
     if (recordingEntityFragment.enclosure != null) {
         recording.enclosure = createEnclosureFromFragment(recordingEntityFragment.enclosure.enclosureEntityFragment)
@@ -761,10 +775,29 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             return null
         }
     }
+    override suspend fun getPublisher(id: String): Publisher? {
+        return try {
+            val publisherEntity = apolloClient.query(GetPublisherByIdQuery(id)).execute().data!!.publisher!!
+            return createFullPublisherFromFragment(publisherEntity.fullPublisherEntityFragment)
+        } catch (e: Exception) {
+            null
+        }
+    }
+    override suspend fun register(
+        invitationCode: String,
+        email: String,
+        username: String,
+        password: String
+    ) {
+
+    }
+    override suspend fun resetPassword(email: String) {
+
+    }
     override suspend fun registerShowFeed(url: String): Show? {
         return try {
             val registerShowEntity = apolloClient.mutation(RegisterShowFeedMutation(url)).execute().data!!
-            val show = createShowFromFragment(registerShowEntity.registerShowFeed!!.show!!.showEntityFragment!!)
+            val show = createShowFromFragment(registerShowEntity.registerShowFeed!!.show!!.showEntityFragment)
             show
         } catch (e: Exception) {
             e.printStackTrace()

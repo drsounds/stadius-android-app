@@ -51,7 +51,7 @@ fun AccountView(
 
         if (user != null) {
             LabelText(text = stringResource(R.string.you_are_logged_in_as, user.username))
-            Button(
+            BorderedButton(
                 onClick = {
                     onLogoutClicked()
                 },

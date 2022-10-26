@@ -59,4 +59,7 @@ abstract class SuspendStadiusService {
     abstract suspend fun registerStream(uri: String): Stream?
     abstract suspend fun getRelease(id: String): Release?
     abstract suspend fun getTrack(id: String): Track?
+    abstract suspend fun resetPassword(email: String)
+    abstract suspend fun register(invitationCode : String, email: String, username: String, password: String)
+    abstract suspend fun getPublisher(id: String): Publisher?
 }

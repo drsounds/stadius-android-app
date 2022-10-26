@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import se.stadius.app.R
@@ -32,9 +33,8 @@ enum class LoginStatus {
 fun LoginView(
     navController: NavController,
     loginStatus: LoginStatus,
-    loginMode: LoginMode,
     isLoggingIn: Boolean,
-    onSubmit : (String, String, String, String, LoginMode) -> Unit
+    onSubmit : (String, String) -> Unit
 ) {
     val emailAddress = remember { mutableStateOf ("") }
     val userName = remember { mutableStateOf("") }
@@ -61,64 +61,32 @@ fun LoginView(
             modifier = Modifier.size(180.dp)
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (loginMode == LoginMode.REGISTER || loginMode == LoginMode.RECOVER) {
-                TextField(
-                    value = emailAddress.value,
-                    onValueChange = { value: String ->
-                        emailAddress.value = value
-                    },
-                    placeholder = { LabelText(text = stringResource(R.string.email)) },
-                    modifier = Modifier.fillMaxWidth(0.8f)
-                )
-
-            }
-            if (loginMode == LoginMode.REGISTER || loginMode == LoginMode.LOGIN) {
-                TextField(
-                    value = userName.value,
-                    onValueChange = { value: String ->
-                        userName.value = value
-                    },
-                    placeholder = { LabelText(text = stringResource(R.string.username)) },
-                    modifier = Modifier.fillMaxWidth(0.8f)
-                )
-                TextField(
-                    value = passWord.value,
-                    onValueChange = { value: String ->
-                        passWord.value = value
-                    },
-                    placeholder = { LabelText(text = stringResource(R.string.password)) },
-                    modifier = Modifier.fillMaxWidth(0.8f)
-                )
-                if (loginMode == LoginMode.REGISTER) {
-                    TextField(
-                        value = repeatPassWord.value,
-                        onValueChange = { value: String ->
-                            repeatPassWord.value = value
-                        },
-                        placeholder = { LabelText(text = stringResource(R.string.repeat_password)) },
-                        modifier = Modifier.fillMaxWidth(0.8f)
-                    )
-                }
-            }
-            var label = stringResource(R.string.register)
-            if (loginMode == LoginMode.LOGIN) {
-                label = stringResource(R.string.login)
-            }
-            if (loginMode == LoginMode.RECOVER) {
-                label = stringResource(R.string.recover_password)
-            }
+           TextInput(
+                value = userName.value,
+                onValueChange = { value: String ->
+                    userName.value = value
+                },
+                placeholder = { LabelText(text = stringResource(R.string.username)) },
+                modifier = Modifier.fillMaxWidth(0.8f)
+            )
+            TextInput(
+                value = passWord.value,
+                onValueChange = { value: String ->
+                    passWord.value = value
+                },
+                visualTransformation = PasswordVisualTransformation(),
+                placeholder = { LabelText(text = stringResource(R.string.password)) },
+                modifier = Modifier.fillMaxWidth(0.8f)
+            )
             if (isLoggingIn) {
                 CircularProgressIndicator()
             } else {
                 FilledButton(
-                    label = label,
+                    label = stringResource(id = R.string.login),
                     onClick = {
                         onSubmit(
-                            emailAddress.value,
                             userName.value,
-                            passWord.value,
-                            repeatPassWord.value,
-                            loginMode
+                            passWord.value
                         )
                     },
                     modifier = Modifier.fillMaxWidth(0.8f)

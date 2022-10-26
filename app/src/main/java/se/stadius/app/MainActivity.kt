@@ -9,28 +9,24 @@ import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.preference.PreferenceManager
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
 import se.stadius.app.features.account.AccountScreen
@@ -47,15 +43,18 @@ import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.episode.PlaylistViewModel
 import se.stadius.app.features.library.LibraryScreen
 import se.stadius.app.features.library.LibraryViewModel
-import se.stadius.app.features.login.LoginMode
 import se.stadius.app.features.login.LoginScreen
 import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistScreen
+import se.stadius.app.features.publisher.PublisherDetailsScreen
+import se.stadius.app.features.publisher.PublisherDetailsViewModel
+import se.stadius.app.features.register.RegisterScreen
 import se.stadius.app.features.release.ReleaseDetailsScreen
 import se.stadius.app.features.release.ReleaseDetailsViewModel
+import se.stadius.app.features.reset_password.ResetPasswordScreen
 import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.segment.SegmentDetailsScreen
@@ -106,7 +105,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
+        val theme = sharedPreferences.getString("theme", "auto")
+        when (theme) {
+            "night" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            "day" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
+
         playerViewModel.loadState(this)
+        loginViewModel = LoginViewModel(application = application)
         setContent {
             StadiusTheme(
                 defaultDarkTheme = isSystemInDarkTheme(),
@@ -157,7 +165,9 @@ val playerViewModel = PlayerViewModel()
 val segmentDetailsViewModel = SegmentDetailsViewModel()
 val trackDetailsViewModel = TrackDetailsViewModel()
 val releaseDetailsViewModel = ReleaseDetailsViewModel()
-val loginViewModel = LoginViewModel()
+val publisherDetailsViewModel = PublisherDetailsViewModel()
+var loginViewModel : LoginViewModel? = null
+
 
 @ExperimentalCoilApi
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
@@ -168,10 +178,10 @@ fun StadiusApp(
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        loginViewModel.loadActiveSession(context)
+        loginViewModel!!.loadActiveSession(context)
     }
-    val user by loginViewModel.user.observeAsState()
-    val accessToken by loginViewModel.accessToken.observeAsState()
+//    val user by loginViewModel!!.user.observeAsState()
+    val accessToken by loginViewModel!!.accessToken.observeAsState()
     if (accessToken == null) {
         NavHost(
             navController = navController,
@@ -187,10 +197,19 @@ fun StadiusApp(
             }
            composable("login") {
                LoginScreen(
-                   navController,
-                   LoginMode.LOGIN
+                   navController
                )
            }
+            composable("register") {
+                RegisterScreen(
+                    navController
+                )
+            }
+            composable("resetPassword") {
+                ResetPasswordScreen(
+                    navController
+                )
+            }
         }
         return
     }
@@ -223,9 +242,9 @@ fun StadiusApp(
                 )
             ) {
                 navBackStackEntry ->
-                var encodedUri = navBackStackEntry.arguments?.getString("uri")
-                var q = navBackStackEntry.arguments?.getString("q")
-                var decodedUri = Base64.getDecoder().decode(encodedUri).toString(
+                val encodedUri = navBackStackEntry.arguments?.getString("uri")
+                val q = navBackStackEntry.arguments?.getString("q")
+                val decodedUri = Base64.getDecoder().decode(encodedUri).toString(
                     charset("UTF-8")
                 )
 
@@ -258,7 +277,7 @@ fun StadiusApp(
                     }
                 )
             ) { navBackStackEntry ->
-                var url = Base64.getDecoder().decode(
+                val url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(charset("UTF-8"))
                 showDetailsViewModel.loadPodcastByFeedUrl(url, LocalContext.current)
@@ -267,6 +286,23 @@ fun StadiusApp(
                 ShowDetailsScreen(
                     navController,
                     showDetailsViewModel
+                )
+            }
+            composable(
+                "publisher/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                publisherDetailsViewModel.loadPublisher(id!!, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                PublisherDetailsScreen(
+                    navController,
+                    publisherDetailsViewModel
                 )
             }
             composable(
@@ -418,7 +454,7 @@ fun StadiusApp(
                 Log.i("T", url)
                 Log.i("T", id)
                 LaunchedEffect(url) {
-                    episodeDetailsViewModel.loadEpisodeById(id, false, context)
+                    episodeDetailsViewModel.loadEpisodeById(id, context)
                 }
                 EpisodeDetailsScreen(
                     navController = navController,

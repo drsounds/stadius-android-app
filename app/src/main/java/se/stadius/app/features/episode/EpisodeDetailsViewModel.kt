@@ -37,7 +37,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -66,7 +66,7 @@ class EpisodeDetailsViewModel : ViewModel() {
             Intent.EXTRA_TEXT,
             "https://open.skyloft.nu/episode/" + episode.value!!.slug
         )
-        context.startActivity(Intent.createChooser(share, "Share link!"));
+        context.startActivity(Intent.createChooser(share, "Share link!"))
     }
 
     fun colorize(c: Color) {
@@ -76,14 +76,14 @@ class EpisodeDetailsViewModel : ViewModel() {
 
     @DelicateCoroutinesApi
     fun loadPodcastEpisodeByFeedUrl(showUrl: String, id: String, context: Context) {
-        if (this.showUrl == showUrl && this.episodeId == id) return;
+        if (this.showUrl == showUrl && this.episodeId == id) return
         this.showUrl = showUrl
         this.episodeId = id
         viewModelScope.launch(dispatcher) {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = ShowRepository()
+            val showService = ShowRepository()
 
             val podcast = showService.loadPodcast(showUrl, context)
             GlobalScope.launch(Dispatchers.Main) {
@@ -110,6 +110,7 @@ class EpisodeDetailsViewModel : ViewModel() {
         }
     }
 
+    @Suppress("OPT_IN_IS_NOT_ENABLED")
     @OptIn(DelicateCoroutinesApi::class)
     fun loadSeasonById(id: String, context: Context) {
         season.value = null
@@ -129,9 +130,9 @@ class EpisodeDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun loadEpisodeById(id: String, refresh : Boolean = false, context: Context) {
+    fun loadEpisodeById(id: String, context: Context) {
         Log.v("id", id)
-        if (this.showUrl == showUrl && this.episodeId == id) return;
+        if (this.showUrl == showUrl && this.episodeId == id) return
         this.showUrl = showUrl
         this.episodeId = id
         viewModelScope.launch(dispatcher) {
@@ -154,7 +155,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         season.value = episode.value!!.season
-                        loadSeasonById(season.value!!.slug!!, context)
+                        loadSeasonById(season.value!!.slug, context)
                         status.value = 200
                     }
                 } else {

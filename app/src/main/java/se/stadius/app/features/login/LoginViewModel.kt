@@ -1,9 +1,10 @@
 package se.stadius.app.features.login
 
+import android.app.Application
 import android.content.Context
 import android.widget.Toast
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -12,7 +13,7 @@ import se.stadius.app.R
 import se.stadius.app.createStadiusService
 import se.stadius.app.service.*
 
-class LoginViewModel : ViewModel() {
+class LoginViewModel(application: Application) : AndroidViewModel(application) {
     var user : MutableLiveData<User> = MutableLiveData(null)
     var accessToken : MutableLiveData<String> = MutableLiveData(null)
     var loginStatus : MutableLiveData<LoginStatus> = MutableLiveData(LoginStatus.READY)
@@ -34,7 +35,8 @@ class LoginViewModel : ViewModel() {
             }
         }
     }
-    fun login(username: String, password: String, context: Context) {
+    fun login(username: String, password: String) {
+        val context = getApplication<Application>()
         val stadiusService = createStadiusService(
             context
         )
@@ -56,9 +58,6 @@ class LoginViewModel : ViewModel() {
                 isLoggingIn.value = false
             }
         }
-
-    }
-    fun register(email: String, username: String, password: String, context: Context) {
 
     }
 }

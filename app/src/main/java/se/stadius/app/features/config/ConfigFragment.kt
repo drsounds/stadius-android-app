@@ -3,6 +3,7 @@ package se.stadius.app.features.config
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -30,6 +31,7 @@ class ConfigFragment : PreferenceFragmentCompat(),
     override fun onSharedPreferenceChanged(preference: SharedPreferences?, newValue: String?) {
         //Log.v(preference.key, newValue!!.toString())
         themeViewModel.loadTheme(requireContext())
+
         Log.v("SharedPreferences", "changed")
     }
 }

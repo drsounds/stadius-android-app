@@ -17,7 +17,6 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
-import se.stadius.app.utils.PaletteViewModel
 import java.util.*
 import kotlin.time.ExperimentalTime
 
@@ -28,8 +27,7 @@ import kotlin.time.ExperimentalTime
 fun EpisodeDetailsScreen(
     navController: NavController,
     model : EpisodeDetailsViewModel = viewModel(),
-    playerViewModel: PlayerViewModel = viewModel(),
-    paletteViewModel : PaletteViewModel = viewModel()
+    playerViewModel: PlayerViewModel = viewModel()
 ) {
     val color by model.color.observeAsState()
     val episode by model.episode.observeAsState()
@@ -66,13 +64,13 @@ fun EpisodeDetailsScreen(
                     }
                 },
                 onRefreshClicked = {
-                    model.loadEpisodeById(episode!!.slug, true, context)
+                    model.loadEpisodeById(episode!!.slug, context)
 
                 },
                 onPlayButtonClicked = { e, pos ->
                     if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
-                        val enclosureUrl = enclosure.url!!
+                        val enclosureUrl = enclosure.url
                         val contentType = enclosure.contentType
                         if (enclosure.isPlayable) {
                             when {
@@ -84,13 +82,12 @@ fun EpisodeDetailsScreen(
                                 }
                                 contentType.startsWith("video/") -> {
                                     val i = Intent(context, VideoPlayerActivity::class.java)
-                                    if (enclosure.slug != null) {
-                                        if (enclosure.url == null || enclosure.url!!.isEmpty()) {
-                                            throw Exception("Enclosure is NULL. Enclosure ID was '" + enclosure.slug + "'")
-                                        }
-                                        i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
-                                        context.startActivity(i)
+                                    if (enclosure.url.isEmpty()) {
+                                        throw Exception("Enclosure is NULL. Enclosure ID was '" + enclosure.slug + "'")
                                     }
+                                    i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug)
+                                    context.startActivity(i)
+
                                 }
                                 enclosureUrl.endsWith(".json") -> {
                                     navController.navigate(
@@ -109,11 +106,11 @@ fun EpisodeDetailsScreen(
                             }
                         } else if (e.externalUrl != null) {
                             val i = Intent(Intent.ACTION_VIEW)
-                            i.setData(Uri.parse(e.externalUrl))
+                            i.data = Uri.parse(e.externalUrl)
                             context.startActivity(i)
                         } else if (enclosure.externalUrl != null) {
                             val i = Intent(Intent.ACTION_VIEW)
-                            i.setData(Uri.parse(enclosure.externalUrl))
+                            i.data = Uri.parse(enclosure.externalUrl)
                             context.startActivity(i)
                         }
                     }

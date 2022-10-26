@@ -1084,6 +1084,8 @@ type PublisherEntity implements GenericEntity {
   enclosure: EnclosureEntity
   episodes: [EpisodeEntity]
   events: [EventEntity]
+  fundingType: String
+  publisherType: String
   categories: [CategoryEntity]
 }
 

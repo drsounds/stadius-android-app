@@ -41,8 +41,7 @@ fun BorderedButton(
     ) {
         if (label != null) {
             LabelText(
-                text = label.uppercase(),
-                color = MaterialTheme.colorScheme.onSurface
+                text = label.uppercase()
             )
         }
         content()
