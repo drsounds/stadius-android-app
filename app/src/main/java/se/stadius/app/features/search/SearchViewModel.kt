@@ -136,7 +136,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                                 book
                             )
                         }
-                        var tracks = result.tracks
+                        /*var tracks = result.tracks
                         if (tracks.count() > 10) {
                             tracks = tracks.subList(0, 10)
                         }
@@ -159,7 +159,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                             objects.add(
                                 release
                             )
-                        }
+                        }*/
                         node.value = result
                         nodes.value = objects
                         types.value = objectTypes
