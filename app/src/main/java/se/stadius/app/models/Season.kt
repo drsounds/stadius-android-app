@@ -1,15 +1,22 @@
 package se.stadius.app.models
 
-data class Season(
-    val id: String,
-    val name: String,
-    val description: String,
-    val imageUrl: String?,
-    val number: Int,
-    val show: Show,
-    val url : String?,
-    var color : String?,
-    var uri : String?
-) {
-    val episodes: MutableList<Episode> = mutableListOf()
+import androidx.compose.ui.graphics.Color
+import se.stadius.app.utils.colorFromHTML
+
+
+class Season : CreativeSeries<Episode>() {
+    var show: Show?
+        get(){
+            return belongsTo as Show?
+        }
+        set(value) {
+            belongsTo = value
+        }
+    var episodes : MutableList<Episode>
+        get() {
+            return this.contents
+        }
+        set(value) {
+            contents = value
+        }
 }

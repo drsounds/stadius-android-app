@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.player
 
 import android.annotation.SuppressLint
 import android.media.session.PlaybackState
@@ -11,25 +11,22 @@ import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
-import se.stadius.app.models.Enclosure
-import se.stadius.app.playerViewModel
+import se.stadius.app.models.PlayerItem
 import se.stadius.app.ui.component.WebImage
-import se.stadius.app.utils.colorFromHTML
 
 
 @ExperimentalCoilApi
@@ -38,70 +35,118 @@ import se.stadius.app.utils.colorFromHTML
 fun MiniPlayerView(
     navController: NavController,
     playbackState: Int,
-    track: Enclosure,
+    item: PlayerItem,
     color: Color,
+    foreColor: Color,
     duration: Long,
     position: Long,
-    onTogglePlayPause : () -> Unit
+    onTogglePlayPause : () -> Unit,
+    onClose: () -> Unit,
+    onSkipBack15 : () -> Unit,
+    onSkipForward15 : () -> Unit,
+    onMiniPlayerClicked: () -> Unit,
+    onVibrantPaletteReceived : (Palette?) -> Unit
 ) {
-    if (track.episode != null) {
-        val episode = track.episode!!
-        Column(
-            modifier = Modifier
-                .padding(0.dp)
-                .shadow(25.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .height(50.dp)
-                .fillMaxWidth(1f)
-                .background(color!!)
-                .padding(0.dp)
-                .clickable {
-                    navController.navigate("player")
-                }
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                WebImage(
-                    url = episode.imageUrl!!
-                )
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(0.dp).weight(1f)
-                ) {
-                    if (episode.name != null) {
-                        Text(episode.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
-                    }
-                    if (episode.season != null) {
-                        val season = episode.season
-                        val show = season.show
-                        if (show.name != null) {
-                            Text(show.name, fontSize=10.sp, modifier=Modifier.padding(5.dp))
-                        }
+    Column(
+        modifier = Modifier
+            .padding(0.dp)
+            .shadow(25.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .height(50.dp)
+            .fillMaxWidth(1f)
+            .background(color)
+            .padding(0.dp)
+            .clickable {
+                onMiniPlayerClicked()
+                //navController.navigate("player")
+            }
 
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (item.imageUrl != null) {
+                WebImage(
+                    url = item.imageUrl!!,
+                    modifier = Modifier.fillMaxHeight(1f).aspectRatio(1f/1f),
+                    onVibrantPaletteReceived = { colors ->
+                        onVibrantPaletteReceived(colors)
                     }
-                }
-                IconButton(onClick = {
-                    onTogglePlayPause()
-                }) {
-                    if (playbackState == PlaybackState.STATE_PLAYING) {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_pause),
-                            "pause",
-                            modifier=Modifier.size(258.dp)
-                        )
-                    } else {
-                        Icon(
-                            painter= painterResource(R.drawable.ic_play),
-                            "play",
-                            modifier=Modifier.size(258.dp)
-                        )
-                    }
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .padding(0.dp)
+                    .weight(1f)
+            ) {
+                Text(
+                    item.name,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = foreColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+
+                Text(
+                    item.contextName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = foreColor,
+                    fontSize = 8.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+
+
+            }
+            /*IconButton(onClick = {
+                onSkipBack15()
+            }) {
+                Icon(
+                    painter=painterResource(R.drawable.ic_skip_back_15),
+                    "skip_back_15",
+                    tint = foreColor,
+                    modifier=Modifier.size(35.dp)
+                )
+            }*/
+            IconButton(onClick = {
+                onTogglePlayPause()
+            }) {
+                if (playbackState == PlaybackState.STATE_PLAYING) {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_pause),
+                        "pause",
+                        tint = foreColor,
+                        modifier=Modifier.size(38.dp)
+                    )
+                } else {
+                    Icon(
+                        painter= painterResource(R.drawable.ic_play),
+                        "play",
+                        tint = foreColor,
+                        modifier=Modifier.size(38.dp)
+                    )
                 }
             }
-            if (duration > 0 && position > 0) {
-                LinearProgressIndicator(progress = position.toFloat() / duration.toFloat())
-            }
+            /*IconButton(onClick = {
+                onSkipForward15()
+            }) {
+                Icon(
+                    painter=painterResource(R.drawable.ic_skip_forward_15),
+                    "skip_forward_15",
+                    tint = foreColor,
+                    modifier=Modifier.size(35.dp)
+                )
+            }*/
+        }
+        if (duration > 0 && position > 0) {
+            LinearProgressIndicator(
+                progress = position.toFloat() / duration.toFloat(),
+                modifier = Modifier.weight(0.15f)
+            )
         }
     }
+
 }

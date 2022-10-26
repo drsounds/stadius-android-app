@@ -1,51 +1,60 @@
 package se.stadius.app.features.player
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
-import android.media.session.PlaybackState
-import android.os.IBinder
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
-import se.stadius.app.service.AudioPlayerService
-import se.stadius.app.ui.views.MiniPlayerView
-import se.stadius.app.ui.views.PlayerView
 
 @ExperimentalCoilApi
 @Composable
 fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
-    val position by model.position.observeAsState(0)
-    val duration by model.duration.observeAsState()
-    val track by model.track.observeAsState(null)
-    val color by model.color.observeAsState(Color.Transparent)
+    val position by model.position.observeAsState(1)
+    val duration by model.duration.observeAsState(2)
+    val item by model.playerItem.observeAsState(null)
+    val color by model.color.observeAsState(Color.Gray)
+    val foreColor by model.foreColor.observeAsState(contentColorFor(MaterialTheme.colors.surface))
     val playbackState by model.playbackState.observeAsState(0)
-    if (track != null && color != null) {
+    val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
+    val context = LocalContext.current
+    if (item != null && color != null && !isMiniPlayerHidden) {
         MiniPlayerView(
             navController,
             playbackState!!,
-            track!!,
+            item!!,
             color!!,
+            foreColor!!,
             duration!!,
             position!!,
             onTogglePlayPause = {
                 playerViewModel.togglePlayPause()
-            }
+            },
+            onClose = {
+                playerViewModel.closePlayer(context)
+            },
+            onSkipBack15 = {
+                playerViewModel.skip(-15L)
+            },
+            onSkipForward15 = {
+                playerViewModel.skip(+15L)
+            },
+            onMiniPlayerClicked = {
+                playerViewModel.showPlayer()
+            },
+            onVibrantPaletteReceived = { colors ->
+                if (colors != null) {
+                    model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
+                    model.foreColor.value =
+                        Color(colors.getLightVibrantColor(Color.Gray.toArgb()))
+                }
+            },
         )
     }
 }

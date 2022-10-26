@@ -1,0 +1,583 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type ApplicationNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  frameworks: [FrameworkNode]
+  programmingLanguages: [ProgrammingLanguageNode]
+}
+
+type BookNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  creators: [CreatorNode]
+  categories: [CategoryNode!]!
+  parent: BookNode
+  released: Date
+  enclosure: EnclosureNode
+  isbn: String
+  books: [BookNode!]!
+  type: String
+}
+
+type BroadcastNode {
+  broadcasted: DateTime!
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+  episode: EpisodeNode
+}
+
+type CategoryNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  contents: [ContentNode]
+}
+
+type ChannelNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  shows: [ShowNode!]!
+  episodes: [EpisodeNode!]!
+  broadcastSet: [BroadcastNode!]!
+  type: String
+  broadcasts: [BroadcastNode]
+}
+
+type CommitmentNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  started: DateTime
+  ended: DateTime
+  type: String
+  organization: OrganizationNode
+  frameworks: [FrameworkNode]
+  libraries: [ProgrammingLibraryNode]
+  programmingLanguages: [ProgrammingLanguageNode]
+  commitmentType: CommitmentTypeNode
+}
+
+type CommitmentTypeNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  commitments: [CommitmentNode!]!
+  type: String
+}
+
+type ContentNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  creators: [CreatorNode]
+  enclosures: [EnclosureNode]
+}
+
+type CoverageNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  subType: CoverageSubType!
+  type: String
+  creators: [CreatorNode]
+  contents: [ContentNode]
+  outlet: OutletNode
+}
+
+enum CoverageSubType {
+  SEGMENT
+  ARTICLE
+}
+
+type CreatePlaylist {
+  playlist: PlaylistNode
+}
+
+type CreatorNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  contents: [ContentNode]
+  coverages: [CoverageNode]
+  commitments: [CommitmentNode]
+  educations: [EducationNode]
+  apps: [ApplicationNode]
+  books: [BookNode]
+}
+
+type CustomerNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  projects: [ProjectNode]
+}
+
+scalar Date
+
+scalar DateTime
+
+type EducationNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  organization: OrganizationNode
+  frameworks: [FrameworkNode]
+  libraries: [ProgrammingLibraryNode]
+  programmingLanguages: [ProgrammingLanguageNode]
+  educationType: EducationTypeNode
+}
+
+type EducationTypeNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  educationLevel: Int!
+  educations: [EducationNode!]!
+  type: String
+}
+
+type EnclosureNode {
+  id: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  url: String!
+  name: String
+  duration: Int!
+  contentType: String!
+  type: String
+}
+
+type EpisodeNode {
+  id: String!
+  published: DateTime
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  number: Int!
+  show: ShowNode
+  type: String
+  enclosure: EnclosureNode
+  segments: [SegmentNode]
+}
+
+type FrameworkNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+}
+
+interface GenericNode {
+  id: String
+  name: String
+  uri: String
+  creators: [CreatorNode]
+}
+
+scalar GenericScalar
+
+type Mutation {
+  tokenAuth(username: String!, password: String!): ObtainJSONWebToken
+  verifyToken(token: String): Verify
+  refreshToken(refreshToken: String): Refresh
+  createPlaylist(id: String, name: String): CreatePlaylist
+}
+
+type ObtainJSONWebToken {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+type OrganizationNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type OutletNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type PageNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  body: String!
+  published: DateTime
+  type: String
+}
+
+type PlaylistEntryNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  nodeId: String!
+  nodeType: String!
+  nodeUri: String!
+  user: UserNode
+  added: DateTime!
+  playlist: PlaylistNode
+  type: String
+  node: [GenericNode]
+}
+
+type PlaylistNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  creators: [CreatorNode!]!
+  categories: [CategoryNode!]!
+  user: UserNode
+  items: [PlaylistEntryNode]
+  type: String
+}
+
+type ProgrammingLanguageNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type ProgrammingLibraryNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type ProjectNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  customer: CustomerNode
+}
+
+type Query {
+  contents: [ContentNode]
+  coverages: [CoverageNode]
+  commitments: [CommitmentNode]
+  educations: [EducationNode]
+  apps: [ApplicationNode]
+  customers: [CustomerNode]
+  projects: [ProjectNode]
+  programmingLanguages: [ProgrammingLanguageNode]
+  pages: [PageNode]
+  books: [BookNode]
+  shows: [ShowNode]
+  seasons: [SeasonNode]
+  episodes: [EpisodeNode]
+  channels: [BroadcastNode]
+  playlists: [PlaylistNode]
+  me: UserNode
+  days: [StateNode]
+  category(id: String!): CategoryNode
+  content(id: String!): ContentNode
+  page(id: String!): PageNode
+  creator(id: String!): CreatorNode
+  show(id: String!): ShowNode
+  season(id: String!): SeasonNode
+  episode(id: String!): EpisodeNode
+  segment(id: String!): SegmentNode
+  book(id: String!): BookNode
+  channel(id: String!): [ChannelNode]
+  playlist(id: String!): PlaylistNode
+}
+
+type Refresh {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+type SeasonNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  number: Int!
+  show: [ShowNode]
+  type: String
+  episodes: [EpisodeNode]
+}
+
+type SegmentNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  position: Int!
+  duration: Int!
+  type: String
+  episode: SegmentNode
+}
+
+type ShowNode {
+  id: String!
+  name: String!
+  description: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  externalUrl: String
+  type: String
+  seasons: [SeasonNode]
+  episodes: [EpisodeNode]
+}
+
+type StateNode {
+  id: String!
+  productivity: Float!
+  yang: Float!
+  yin: Float!
+  motioness: Float!
+  veganess: Float!
+  recorded: DateTime!
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+}
+
+type TeamNode {
+  id: String!
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  users: [UserNode!]!
+  creators: [CreatorNode]
+}
+
+type UserNode {
+  id: ID!
+  password: String!
+  lastLogin: DateTime
+  isSuperuser: Boolean!
+  username: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  isStaff: Boolean!
+  isActive: Boolean!
+  dateJoined: DateTime!
+  teams: [TeamNode]
+  playlistSet: [PlaylistNode!]!
+  playlistentrySet: [PlaylistEntryNode!]!
+  states: [StateNode!]!
+  playlists: [PlaylistNode]
+}
+
+type Verify {
+  payload: GenericScalar!
+}

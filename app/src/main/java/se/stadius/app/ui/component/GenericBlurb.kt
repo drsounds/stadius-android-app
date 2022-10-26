@@ -1,0 +1,44 @@
+package se.stadius.app.ui.component
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import se.stadius.app.models.Node
+import se.stadius.app.utils.navigateStadiusUri
+
+@Composable
+fun GenericBlurb(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    node: Node
+) {
+    val context = LocalContext.current
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.clickable {
+            navigateStadiusUri(
+                navController,
+                node.uri,
+                context
+            )
+        }
+    ) {
+        WebImage(
+            url = node.imageUrl,
+            Modifier
+                .aspectRatio(1f / 1f)
+                .fillMaxSize(1f)
+        )
+        LabelText(
+            text = node.name
+        )
+    }
+}

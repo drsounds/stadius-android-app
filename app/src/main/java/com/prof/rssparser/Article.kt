@@ -17,6 +17,8 @@
 
 package com.prof.rssparser
 
+import androidx.compose.ui.graphics.Color
+import se.stadius.app.utils.colorFromHTML
 import java.io.Serializable
 import java.lang.reflect.Array.get
 import java.text.SimpleDateFormat
@@ -35,11 +37,14 @@ data class Article(
         var video: String? = null,
         var sourceName: String? = null,
         var sourceUrl: String? = null,
-        var color: String? = null,
+        var colorHex: String? = null,
 
         private var _categories: MutableList<String> = mutableListOf()
 ): Serializable {
-
+    val color : Color
+      get() : Color {
+      return colorFromHTML(colorHex)
+    }
         private var _enclosures: MutableList<Enclosure> = mutableListOf()
 
     val enclosures: MutableList<Enclosure>

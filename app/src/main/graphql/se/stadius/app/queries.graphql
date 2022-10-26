@@ -1,0 +1,599 @@
+fragment GenericEntityFragment on GenericEntity {
+    id,
+    slug,
+    name,
+    type,
+    imageUrl,
+    headerImageUrl,
+    description,
+    colorHex,
+    published
+}
+
+query getPublisherById($id: String!) {
+    publisher(id: $id) {
+        ...FullPublisherEntityFragment
+    }
+}
+
+query getShowById($id: String!) {
+    show(id: $id) {
+        ...FullShowEntityFragment
+    }
+}
+
+
+query getSeasonById($id: String!) {
+    season(id: $id) {
+        ...FullSeasonEntityFragment
+    }
+}
+
+fragment SeasonEntityFragment on SeasonEntity {
+    ...GenericEntityFragment,
+    show {
+        ...ShowEntityFragment
+    }
+    number
+}
+fragment FullSeasonEntityFragment on SeasonEntity {
+    ...SeasonEntityFragment,
+    show {
+        ...ShowEntityFragment,
+        seasons {
+            ...SeasonEntityFragment
+        }
+    },
+    episodes {
+        ...EpisodeEntityFragment
+    }
+}
+
+
+fragment CategoryEntityFragment on CategoryEntity {
+    categoryType
+    uri
+    node {
+        ...GenericEntityFragment
+    }
+    ...GenericEntityFragment
+}
+
+fragment FullCategoryEntityFragment on CategoryEntity {
+    ...CategoryEntityFragment
+    categories {
+        ...CategoryEntityFragment,
+        categories {
+            ...CategoryEntityFragment
+        }
+    }
+    shows {
+        ...ShowEntityFragment
+    }
+}
+
+fragment ShowEntityFragment on ShowEntity {
+    ...GenericEntityFragment,
+    isFollowing,
+    isVideo,
+    rssFeedUrl,
+    publisher {
+        ...PublisherEntityFragment
+    }
+}
+
+fragment FullShowEntityFragment on ShowEntity {
+    ...ShowEntityFragment,
+    season {
+        ...SeasonEntityFragment,
+        episodes {
+            ...EpisodeEntityFragment
+        }
+    }
+    seasons {
+        ...SeasonEntityFragment
+    }
+}
+
+fragment GenericConsumableEntityFragment on GenericConsumableEntity {
+    ...GenericEntityFragment
+    belongsTo {
+        ...GenericEntityFragment
+    }
+    belongsToContext {
+        ...GenericEntityFragment
+    }
+}
+
+fragment EnclosureEntityFragment on EnclosureEntity {
+    id,
+    slug,
+    url,
+    contentType,
+    consumable {
+        ...GenericConsumableEntityFragment
+    }
+}
+
+fragment BlockEntityFragment on BlockEntity {
+    ...GenericEntityFragment,
+    blockType,
+    type
+}
+
+fragment BlockItemEntityFragment on BlockItemEntity {
+    ...GenericEntityFragment,
+    type,
+    itemType,
+    uri
+}
+
+fragment FullSegmentEntityFragment on SegmentEntity {
+    ...SegmentEntityFragment,
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
+fragment HubEntityFragment on HubEntity {
+    ...GenericEntityFragment,
+    type
+}
+
+fragment FullHubEntityFragment on HubEntity {
+    ...HubEntityFragment,
+    blocks {
+        ...BlockEntityFragment,
+        items {
+            ...BlockItemEntityFragment,
+            type,
+            uri
+        }
+    }
+    hubs {
+        ...HubEntityFragment
+        hubs {
+            ...HubEntityFragment
+        }
+    }
+}
+
+fragment SegmentEntityFragment on SegmentEntity {
+    ...GenericEntityFragment,
+    duration,
+    position
+}
+
+fragment CountryEntityFragment on CountryEntity {
+    ...GenericEntityFragment
+}
+
+fragment CountyEntityFragment on CountyEntity {
+    ...GenericEntityFragment
+}
+
+fragment CityEntityFragment on CityEntity {
+    ...GenericEntityFragment
+}
+
+fragment RegionEntityFragment on RegionEntity {
+    ...GenericEntityFragment
+}
+
+fragment CreatorEntityFragment on CreatorEntity {
+    ...GenericEntityFragment
+}
+
+fragment BookEntityFragment on BookEntity {
+    ...GenericEntityFragment,
+    creators {
+        ...CreatorEntityFragment
+    }
+}
+
+fragment FullBookEntityFragment on BookEntity {
+    ...BookEntityFragment,
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
+query getCategoryById($id: String!) {
+    category(id: $id) {
+        ...FullCategoryEntityFragment
+    }
+}
+
+query getSegmentById($id: String!) {
+    segment(id: $id) {
+        ...FullSegmentEntityFragment
+    }
+}
+
+query getBookById($id: String!) {
+    book(id: $id) {
+        ...FullBookEntityFragment
+    }
+}
+
+fragment EpisodeEntityFragment on EpisodeEntity {
+    ...GenericEntityFragment,
+    published,
+    isFavorite,
+    duration,
+    show {
+        ...ShowEntityFragment
+    }
+    segments {
+        ...SegmentEntityFragment
+    },
+    season {
+        ...SeasonEntityFragment,
+        show {
+            ...ShowEntityFragment
+        }
+    }
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
+fragment PublisherEntityFragment on PublisherEntity {
+    ...GenericEntityFragment
+    fundingType
+    publisherType
+}
+
+fragment FullPublisherEntityFragment on PublisherEntity {
+    ...PublisherEntityFragment,
+    shows {
+        ...ShowEntityFragment
+    }
+}
+
+fragment FullEpisodeEntityFragment on EpisodeEntity {
+    ...EpisodeEntityFragment,
+    season {
+        ...SeasonEntityFragment,
+        show {
+            ...ShowEntityFragment,
+            seasons {
+                ...SeasonEntityFragment
+            }
+        }
+    }
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+    visual {
+        ...EnclosureEntityFragment
+    }
+    show {
+        ...ShowEntityFragment
+    }
+}
+
+fragment SearchEntityFragment on SearchNode {
+    q,
+    episodes {
+        ...EpisodeEntityFragment
+    },
+    books {
+        ...BookEntityFragment
+    }
+    shows {
+        ...ShowEntityFragment
+    },
+    publishers {
+        ...PublisherEntityFragment
+    }
+    segments {
+        ...SegmentEntityFragment
+    }
+    categories {
+        ...CategoryEntityFragment
+    }
+    playlists {
+         ...PlaylistEntityFragment
+    }
+    tracks {
+        ...TrackEntityFragment
+    }
+    releases {
+        ...ReleaseEntityFragment
+    }
+}
+
+query GetCategories {
+    categories {
+        ...CategoryEntityFragment
+    }
+}
+
+query GetHubById($id: String!) {
+    hub(id: $id) {
+        ...FullHubEntityFragment
+    }
+}
+
+query getEpisodeById($id: String!) {
+    episode(id: $id) {
+        ...FullEpisodeEntityFragment
+    }
+}
+
+
+query getPublisher($id: String!) {
+    publisher(id: $id) {
+        ...FullPublisherEntityFragment
+    }
+}
+
+fragment UserEntityFragment on UserNode {
+    id,
+    slug: username,
+    username,
+    email
+}
+
+query search($q: String!) {
+    search(q: $q) {
+        ...SearchEntityFragment
+    }
+}
+
+query getEnclosureById($id: String!) {
+    enclosure (id: $id) {
+        ...EnclosureEntityFragment
+    }
+}
+
+query getMe {
+    me {
+        ...UserEntityFragment
+    }
+}
+
+query getFavoriteEpisodes {
+    me {
+        episodes {
+            ...FavoriteEntityFragment
+        }
+    }
+}
+
+query getMyOwnPlaylists {
+    me {
+        playlists {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
+query getFollowingShows {
+    me {
+        shows {
+            ...FollowerEntityFragment
+        }
+    }
+}
+
+fragment ContainerEntityFragment on ContainerNode {
+    id,
+    slug
+    node {
+        ...GenericEntityFragment
+    }
+}
+
+fragment FullPlaylistEntityFragment on PlaylistEntity {
+    ...PlaylistEntityFragment,
+    entries {
+        ...PlaylistEntryEntityFragment
+    }
+}
+
+fragment PlaylistEntityFragment on PlaylistEntity {
+    ...GenericEntityFragment
+    isFavorite,
+    isFollowing
+}
+
+query getPlaylistById($id: String!) {
+    playlist(id: $id) {
+        ...FullPlaylistEntityFragment
+    }
+}
+
+mutation registerVisit(
+    $uri: String!
+) {
+    registerVisit(uri: $uri) {
+        visit {
+            id
+        }
+    }
+}
+
+mutation registerStream(
+    $uri: String!
+) {
+    registerStream(uri: $uri) {
+        stream {
+            id
+        }
+    }
+}
+
+mutation registerShowFeed(
+    $url: String!
+) {
+    registerShowFeed(url: $url) {
+        show {
+            ...ShowEntityFragment
+        }
+    }
+}
+
+mutation addNodeToPlaylist(
+    $uri: String!,
+    $playlistId: String!,
+    $position: Int!
+) {
+    addNodeToPlaylist(
+        playlistId: $playlistId,
+        uri: $uri,
+        position: $position
+    ) {
+        playlistEntry {
+            ...PlaylistEntryEntityFragment
+        }
+    }
+}
+
+mutation createPlaylist(
+    $name: String!,
+    $description: String!
+) {
+    createPlaylist(name: $name, description: $description) {
+        playlist {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
+fragment ReleaseEntityFragment on ReleaseEntity {
+    ...GenericEntityFragment
+    creators {
+        id,
+        name
+    }
+}
+
+fragment FullReleaseEntityFragment on ReleaseEntity {
+    ...ReleaseEntityFragment
+    tracks {
+        ...TrackEntityFragment
+    }
+}
+
+fragment RecordingEntityFragment on RecordingEntity {
+    ...GenericEntityFragment,
+    creators {
+        id,
+        name
+    }
+    enclosure {
+        ...EnclosureEntityFragment
+    }
+}
+
+fragment TrackEntityFragment on TrackEntity {
+    ...GenericEntityFragment
+    release {
+        ...ReleaseEntityFragment
+    }
+    creators {
+        ...CreatorEntityFragment
+    }
+    recording {
+        ...RecordingEntityFragment
+    }
+}
+
+fragment FullTrackEntityFragment on TrackEntity {
+    ...TrackEntityFragment
+}
+
+mutation deletePlaylist(
+    $id: String!
+) {
+    deletePlaylist(playlistId: $id) {
+        playlist {
+            ...PlaylistEntityFragment
+        }
+    }
+}
+
+mutation removeNodeFromPlaylist(
+    $id: String!
+) {
+    removeNodeFromPlaylist(
+        id: $id
+    ) {
+        playlistEntry {
+            ...PlaylistEntryEntityFragment
+        }
+    }
+}
+
+mutation login($username: String!, $password: String!) {
+    tokenAuth(username: $username, password: $password) {
+        token,
+        refreshToken,
+        payload,
+        refreshExpiresIn
+    }
+}
+
+fragment FollowerEntityFragment on FollowerEntity {
+    ...ContainerEntityFragment
+}
+
+fragment PlaylistEntryEntityFragment on PlaylistEntryEntity {
+    id,
+    name,
+    slug,
+    type,
+    node {
+        ...GenericEntityFragment
+    }
+}
+
+fragment FavoriteEntityFragment on FavoriteEntity {
+    id,
+    slug,
+    deleted,
+    node {
+        ...GenericEntityFragment
+    }
+}
+
+mutation toggleFollowNode($uri: String!) {
+    toggleFollowNode(uri: $uri) {
+        follower {
+            ...FollowerEntityFragment
+        }
+    }
+}
+mutation toggleFavoriteNode($uri: String!) {
+    toggleFavoriteNode(uri: $uri) {
+        favorite {
+            ...FavoriteEntityFragment
+        }
+    }
+}
+
+mutation createSegment($episodeId: String!, $position: Int!, $duration: Int!, $name: String!) {
+    createSegment(
+        episodeId: $episodeId,
+        position: $position,
+        duration: $duration,
+        name: $name
+    ) {
+        segment {
+            ...SegmentEntityFragment
+        }
+    }
+}
+
+query getTrackById($id: String!) {
+    track(id: $id) {
+        ...FullTrackEntityFragment
+    }
+}
+query getReleaseById($id: String!) {
+    release(id: $id) {
+        ...FullReleaseEntityFragment
+    }
+}

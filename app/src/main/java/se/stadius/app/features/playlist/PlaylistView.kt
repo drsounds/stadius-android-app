@@ -1,0 +1,151 @@
+package se.stadius.app.features.playlist
+
+
+import android.annotation.SuppressLint
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
+import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.R
+import se.stadius.app.models.Playlist
+import se.stadius.app.ui.component.*
+import kotlin.time.ExperimentalTime
+
+@ExperimentalTime
+@ExperimentalCoilApi
+@SuppressLint("UnrememberedMutableState")
+@ExperimentalAnimationApi
+@Composable
+fun PlaylistView(
+    navController : NavController,
+    playlist: Playlist,
+    onPlayButtonClicked: () -> Unit,
+    onFavoriteButtonClick: () -> Unit,
+    isFavorite: Boolean,
+    onShareClicked: () -> Unit,
+    onVibrantColorPaletteGenerated: (Palette?) -> Unit
+) {
+    val verticalScrollState = rememberScrollState()
+    val context = LocalContext.current
+    var imageUrl : String? = playlist.imageUrl
+    var headerImageUrl: String? = playlist.headerImageUrl
+
+    if (playlist.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
+    GenericView(
+        color = playlist.color,
+        height = 28f,
+        headerImageUrl = headerImageUrl,
+        imageUrl = imageUrl,
+        colorScheme = null,
+        onVibrantColorPaletteGenerated = {
+            colors ->
+            onVibrantColorPaletteGenerated(colors)
+        },
+        onShareClicked = {
+             onShareClicked()
+        },
+        onBackClicked = {
+            navController.popBackStack()
+        },
+        isDarkTheme = true
+    ) {
+        var i: Long = 0;
+        Column(
+            modifier = Modifier.padding(3.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            /*Column(
+                modifier = Modifier.padding(13.dp)
+            ) {
+                AnimatedComponent(0) {
+                    PrimaryButton(
+                        label = stringResource(R.string.play),
+                        onClick = {
+                            onPlayButtonClicked()
+                        },
+
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                }
+            }*/
+             AnimatedComponent(0) {
+                Row {
+                    LabelText(
+                        text = playlist.name,
+                        modifier = Modifier.padding(13.dp),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.padding(13.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                //AnimatedComponent(0) {
+                FavoriteButton(
+                    isFavorite = isFavorite,
+                    onClick = onFavoriteButtonClick,
+                    modifier = Modifier.weight(1f)
+                )
+                ShareButton(
+                    onClick = onShareClicked,
+                    modifier = Modifier.weight(1f)
+                )
+                //}
+            }
+            AnimatedComponent(0) {
+                HtmlText(
+                    html = playlist.description,
+                    color = Color(1f, 1f, 1f, 0.9f),
+                    modifier = Modifier.padding(13.dp)
+                )
+            }
+            AnimatedComponent(0) {
+                Row(modifier = Modifier.padding(13.dp)) {
+                    Column {
+                        LabelText(
+                            text = stringResource(R.string.published),
+                            modifier = Modifier.padding(0.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
+                        )
+                        DateDisplay(date = playlist.published, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+            if (playlist.entries.isEmpty()) {
+                 LabelText(text = "This playlist is currently empty")
+            }
+
+            for (playlistEntry in playlist.entries) {
+                if (playlistEntry.node != null) {
+                    val node = playlistEntry.node!!
+                    AnimatedComponent(i * 10) {
+                        GenericRow(
+                            navController = navController,
+                            node = node,
+                            onClick = { false },
+                            type = "episode",
+                            isExpanded = true
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(100.dp))
+        }
+    }
+}

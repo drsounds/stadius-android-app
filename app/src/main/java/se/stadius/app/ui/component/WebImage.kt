@@ -22,36 +22,43 @@ import se.stadius.app.utils.PaletteViewModel
 @ExperimentalCoilApi
 @Composable
 fun WebImage(
-    url: String,
-    modifier: Modifier = Modifier.aspectRatio(1f / 1f),
+    url: String?,
+    modifier: Modifier = Modifier,
     onVibrantPaletteReceived: (Palette?) -> Unit = {},
-    paletteViewModel: PaletteViewModel = viewModel()
+    scrollY: Float = 0f,
+    paletteViewModel: PaletteViewModel = viewModel(),
+    contentScale : ContentScale = ContentScale.Crop
 ) {
     val context = LocalContext.current
-
+    var imageUrl = url
+    if (url == null) {
+        imageUrl = "https://picsum.photos/id/870/200/300?grayscale&blur=2"
+    }
     val imageRequest = ImageRequest.Builder(context)
-        .data(url)
+        .data(imageUrl)
         .allowHardware(false)
         .build()
     val painter = rememberImagePainter(imageRequest)
+
     Image(
         painter = painter,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        contentScale = contentScale,
         modifier = modifier
     )
     var color = Color.Gray
-    if (!paletteViewModel.palettes.value!!.containsKey(url)) {
+    if (paletteViewModel.palettes.value!!.containsKey(url)) {
+        val colors = paletteViewModel.palettes.value!![url]
+        onVibrantPaletteReceived(colors)
+    } else {
         (painter.state as? ImagePainter.State.Success)?.let { successState ->
             val image = successState.result.drawable
             val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
             val colors = Palette.Builder(bitmap).generate()
-            if (colors != null) {
-                color = Color(colors.getDarkMutedColor(color.toArgb()))
-                //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
-                onVibrantPaletteReceived(colors)
-                paletteViewModel.put(url, colors)
-            }
+            color = Color(colors.getDarkMutedColor(color.toArgb()))
+            //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
+            onVibrantPaletteReceived(colors)
+            paletteViewModel.put(imageUrl!!, colors)
         }
     }
 }

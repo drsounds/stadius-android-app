@@ -6,29 +6,43 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.media.session.PlaybackState
 import android.os.IBinder
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.preference.PreferenceManager
+import com.facebook.stetho.json.ObjectMapper
+import com.google.gson.Gson
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.models.Enclosure
+import se.stadius.app.createStadiusService
+import se.stadius.app.models.*
 import se.stadius.app.service.AudioPlayerService
 
 
 class PlayerViewModel : ViewModel() {
     var context : Context? = null
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
-    var track : MutableLiveData<Enclosure?> = MutableLiveData(null)
+    var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
     var position  : MutableLiveData<Long> = MutableLiveData(0)
+    var startPosition : MutableLiveData<Long> = MutableLiveData(0)
     var duration : MutableLiveData<Long> = MutableLiveData(0)
     var color : MutableLiveData<Color> = MutableLiveData(Color.Gray)
+    var foreColor : MutableLiveData<Color> = MutableLiveData(Color.White)
     var audioPlayerServiceBinder by mutableStateOf<AudioPlayerService.LocalBinder?>(null)
     var audioPlayerService by mutableStateOf<AudioPlayerService?>(null)
     var bound by mutableStateOf(false)
+    var playableContext: MutableLiveData<Node> = MutableLiveData(null)
+    var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
+    var isShowingPlayer : MutableLiveData<Boolean> = MutableLiveData(false)
+
+    @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {
 
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -47,9 +61,12 @@ class PlayerViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d
+                    saveState(pos, d, context!!)
                 }
             }
-            audioPlayerService!!.load(track.value)
+            if (playerItem.value != null) {
+                audioPlayerService!!.load(playerItem.value!!.playable)
+            }
             bound = true
         }
 
@@ -57,19 +74,166 @@ class PlayerViewModel : ViewModel() {
             bound = false
         }
     }
-    fun playTrack(track : Enclosure?, context : Context) {
-        this.track.value = track
+    fun hideMiniPlayer() {
+        this.isMiniPlayerHidden.value = true
+    }
+    fun showMiniPlayer() {
+        this.isMiniPlayerHidden.value = false
+    }
+    fun closePlayer(context: Context) {
+        if (bound && audioPlayerService != null) {
+            stop()
+            playerItem.value = null
+            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+            if (sharedPref != null) {
+                with(sharedPref.edit()) {
+                    remove("stadius:player")
+                    apply()
+                }
+            }
+        }
+    }
+    fun saveState(pos : Long, duration: Long, context: Context) {
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+
+        with (sharedPref!!.edit()) {
+            if (playerItem.value != null) {
+                val gson = Gson()
+                var playable = PlayableCreativeNode()
+
+                val playerState = PlayerState(
+                    position = pos,
+                    duration = duration,
+                    playable = playerItem.value!!.playable!!.toPlayable()
+                )
+                try {
+                    val json = gson.toJson(playerState)
+                    putString("stadius:player", json)
+                    putLong("${playerItem.value!!.uri}:position", pos)
+                    putLong("${playerItem.value!!.uri}:duration", duration)
+                    apply()
+                } catch (e : Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
+    @DelicateCoroutinesApi
+    fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
+        this.playerItem.value = PlayerItem()
+        this.playerItem.value!!.playable = playable
+        this.color.value = this.playerItem.value!!.playable!!.color
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
-        context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+        if (!bound) {
+            context.bindService(i, connection, Context.BIND_AUTO_CREATE)
+            Log.v("binding service", "")
+        }
+        Log.v("playerItem", playerItem.value!!.playable!!.name)
         if (bound && audioPlayerService != null) {
-            audioPlayerService!!.load(track)
+            audioPlayerService!!.load(playable)
+        }
+    }
+
+    fun startShare(context: Context) {
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+
+        // Add data to the intent, the receiving app will decide
+        // what to do with it.
+        share.putExtra(Intent.EXTRA_SUBJECT, playerItem.value!!.playable!!.name)
+        share.putExtra(
+            Intent.EXTRA_TEXT,
+            "https://open.skyloft.nu/${playerItem.value!!.playable!!.type}/${playerItem.value!!.playable!!.slug}"
+        )
+        context.startActivity(Intent.createChooser(share, "Share link!"));
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun createSegment(position: Long, duration: Long, name: String, context: Context) {
+        if (this.playerItem.value != null) {
+            val playerItem = this.playerItem.value!!
+            val segments = playerItem.uri!!.split(":")
+            if (segments[1] == "episode") {
+                val episodeId = segments[2]
+                viewModelScope.launch {
+                    val stadiusService = createStadiusService(context)
+                    val segment = stadiusService.createSegmentFromPosition(
+                        episodeId,
+                        name,
+                        position,
+                        duration
+                    )
+                    if (segment != null) {
+                        GlobalScope.launch(Dispatchers.Main) {
+                            playerItem.playable!!.segments.add(segment)
+                            playerItem.playable!!.segments.sortBy {
+                                it -> it.position
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun playTrack(track : PlayableCreativeNode, position: Long, context : Context) {
+        var imageUrl = track.imageUrl
+
+        val i = Intent(context, AudioPlayerService::class.java)
+        loadPlayerItem(track, position, context)
+        Log.v("track", track.name)
+        if (audioPlayerService != null && playerItem.value?.playable != null) {
+            audioPlayerService!!.load(playerItem.value?.playable)
+            Log.v("Started playback of ", playerItem.value!!.playable!!.name)
+            audioPlayerService!!.play()
+            seekTo(position)
+            viewModelScope.launch {
+                val stadiusService = createStadiusService(context)
+                val stream = stadiusService.registerStream(track.uri)
+            }
         }
 
+    }
+    @OptIn(DelicateCoroutinesApi::class)
+    fun loadState(context: Context) {
+
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
+        if (sharedPref != null) {
+            val jsonPlayerState = sharedPref.getString("stadius:player", null)
+            if (jsonPlayerState != null) {
+                val gson = Gson()
+                val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
+
+                if (playerState?.playable != null) {
+                    loadPlayerItem(playerState.playable!!, playerState.position, context)
+
+                    startPosition.value = playerState.position
+                    position.value = playerState.position
+                    duration.value = playerState.duration
+                    playbackState.value = PlaybackState.STATE_PAUSED
+
+                }
+            }
+        }
+    }
+    init {
     }
     fun play() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.play()
+            if (startPosition.value != null) {
+                if (startPosition.value!! > 0) {
+                    seekTo(startPosition.value!!)
+                    startPosition.value = 0
+                }
+            }
         }
     }
     fun stop() {
@@ -83,10 +247,21 @@ class PlayerViewModel : ViewModel() {
             audioPlayerService!!.seek(pos)
         }
     }
+    fun skip(offset : Long) {
+        if (bound && audioPlayerService != null) {
+            audioPlayerService!!.seek(position.value!! + offset)
+        }
+    }
     fun resume() {
         if (bound && audioPlayerService != null) {
             audioPlayerService!!.resume()
             playbackState.value = PlaybackState.STATE_PLAYING
+            if (startPosition.value != null) {
+                if (startPosition.value!! > 0) {
+                    seekTo(startPosition.value!!)
+                    startPosition.value = 0
+                }
+            }
         }
     }
     fun pause() {
@@ -95,6 +270,12 @@ class PlayerViewModel : ViewModel() {
             playbackState.value = PlaybackState.STATE_PAUSED
         }
 
+    }
+    fun showPlayer() {
+        isShowingPlayer.value = true
+    }
+    fun closePlayer() {
+        isShowingPlayer.value = false
     }
     fun togglePlayPause() {
         if (bound && audioPlayerService != null) {

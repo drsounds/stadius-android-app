@@ -1,63 +1,125 @@
 package se.stadius.app.features.show
 
-import android.content.Context
-import androidx.compose.animation.ExperimentalAnimationApi
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import se.stadius.app.models.Show
-import se.stadius.app.service.RSSFeedService
-import se.stadius.app.showDetailsViewModel
-import se.stadius.app.ui.ShowDetailsView
+import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.player.VideoPlayerActivity
+import se.stadius.app.ui.component.GenericViewShimmer
+import se.stadius.app.ui.component.LabelText
+import java.util.*
 
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
-    model: ShowDetailsViewModel = viewModel()
+    model: ShowDetailsViewModel = viewModel(),
+    playerViewModel : PlayerViewModel = viewModel()
 ) {
     val status by model.status.observeAsState()
     val show by model.show.observeAsState()
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
+    val isFollowing by model.isFollowing.observeAsState(false)
+    val season by model.season.observeAsState()
+    val context = LocalContext.current
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
                 navController,
+                season = season,
                 show = show!!,
                 color = color!!,
                 selectedSeasonId = selectedSeasonId!!,
+                isFollowing = isFollowing!!,
                 onSeasonSelected = {
-                    seasonId ->
+                        seasonId ->
+                    Log.v("seasonId", seasonId)
                     model.selectedSeasonId.value = seasonId
+                    model.loadSeasonById(seasonId, context)
+                },
+                onRefreshClicked = {
+                    if (show!!.slug != null) {
+                        model.loadShowById(show!!.slug!!, true, context)
+                    }
+               },
+                onPlayButtonClicked = {
+                    if (model.season.value != null) {
+                        if (model.season.value!!.episodes.count() > 0) {
+                            val latestEpisode = model.season.value!!.episodes.first()
+                            if (latestEpisode.enclosures.count() > 0) {
+                                val enclosure = latestEpisode.enclosures[0]
+                                val enclosureUrl = enclosure.url!!
+                                val contentType = enclosure.contentType
+
+                                when {
+                                    contentType.startsWith("audio/") -> {
+
+                                        playerViewModel.playTrack(latestEpisode, 0, context)
+                                      //  navController.navigate("player")
+                                    }
+                                    contentType.startsWith("video/") -> {
+                                        val i = Intent(context, VideoPlayerActivity::class.java)
+                                        if (enclosure.slug != null) {
+                                            i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
+                                            context.startActivity(i)
+                                        }
+                                    }
+                                    enclosureUrl.endsWith(".json") -> {
+                                        navController.navigate(
+                                            "storylet/" + Base64.getEncoder()
+                                                .encodeToString(enclosureUrl.toByteArray())
+                                        )
+
+                                    }
+                                    else -> {
+                                        navController.navigate(
+                                            "enclosure/" + Base64.getEncoder()
+                                                .encodeToString(enclosureUrl.toByteArray())
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                onVibrantColorPaletteGenerated = {
+                        colors : Palette? ->
+                    if (colors != null) {
+                        val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                        model.colorize(c)
+
+                    }
+                },
+                onFollowButtonClick = {
+                    model.toggleFollow(context)
+                },
+                onShareClicked = {
+                    model.startShare(context)
                 }
             )
         } else {
             Box(modifier= Modifier.fillMaxSize(1f)) {
-                Text("An error occurred")
+                LabelText(text = "An error occurred")
             }
         }
     } else {
-        Box(modifier= Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
+        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

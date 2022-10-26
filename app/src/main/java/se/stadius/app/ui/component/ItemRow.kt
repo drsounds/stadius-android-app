@@ -1,0 +1,151 @@
+package se.stadius.app.ui.component
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
+import se.stadius.app.R
+import se.stadius.app.models.Creator
+import se.stadius.app.models.Node
+import se.stadius.app.utils.formatDate
+import se.stadius.app.utils.substring
+import se.stadius.app.models.Enclosure
+import se.stadius.app.utils.stringByResource
+
+import java.util.*
+
+@Composable
+fun getDescription(published: Date?, type: String?, creators: List<Node>?, collection: Node?) : String {
+    val texts : MutableList<String> = MutableList(0 ) { index -> ""}
+    if (published != null) {
+        texts.add(formatDate(published))
+    }
+    if (type != null) {
+        texts.add(stringByResource(type))
+    }
+    if (creators != null) {
+        for (creator in creators) {
+            texts.add(creator.name)
+        }
+    }
+    if (collection?.name != null) {
+        texts.add(collection.name)
+    }
+    return texts.joinToString( " · ")
+}
+
+@ExperimentalCoilApi
+@Composable
+fun ItemRow(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    id: String?,
+    name: String?,
+    description: String?,
+    imageUrl: String?,
+    type: String?,
+    published: Date?,
+    uri: String,
+    duration: Long,
+    position: Long,
+    url: String?,
+    creators: MutableList<Creator> = mutableListOf(),
+    collection: Node?,
+    playlist: Node?,
+    showUrl: String?,
+    enclosure: Enclosure?,
+    isExpanded: Boolean = false,
+    onClick: () -> Unit,
+    onContextMenuClick: () -> Unit,
+    isPlaying : Boolean = false
+) {
+
+    Column(
+        modifier= modifier
+            .fillMaxWidth(1f)
+            .clickable {
+                onClick()
+            }
+    ){
+        var foregroundColor = MaterialTheme.colorScheme.onSurface
+        if (isPlaying) {
+            foregroundColor = MaterialTheme.colorScheme.tertiary
+        }
+        Row(
+            modifier = Modifier.padding(13.dp),
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+
+            ) {
+            Column(
+                modifier=Modifier.width(56.dp)
+            ) {
+                    WebImage(imageUrl, modifier = Modifier
+                        .fillMaxWidth(1f)
+                        .aspectRatio(1f / 1f))
+
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
+                if (name != null) {
+                    LabelText(
+                        text = name,
+                        maxLines = 1,
+                        fontSize = 13.sp,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold,
+                        color = foregroundColor
+                    )
+                }
+                LabelText(
+                    text = getDescription(
+                        published = published,
+                        type = type,
+                        creators = creators,
+                        collection = collection,
+                    ),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    color = foregroundColor,
+                    modifier = Modifier.alpha(0.75f)
+                )
+
+            }
+
+            IconButton(onClick = onContextMenuClick) {
+                Icon(
+                    painter = painterResource(R.drawable.more_vert),
+                    "more_vert",
+                    tint = Color.Gray,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        if (position > 0 && duration > 0) {
+            Box(
+                modifier=Modifier.padding(13.dp)
+            ) {
+                LinearProgressIndicator(
+                    progress = position.toFloat() / duration.toFloat()
+                )
+            }
+        }
+        if (description != null && isExpanded) {
+
+            HtmlText(
+                html = substring(description, 200),
+                modifier = Modifier.padding(horizontal = 13.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(0.9f)
+            )
+        }
+    }
+}

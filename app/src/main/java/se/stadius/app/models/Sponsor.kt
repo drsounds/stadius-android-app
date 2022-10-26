@@ -1,8 +1,7 @@
 package se.stadius.app.models
 
-data class Sponsor(
-    var product : Product?,
-    var price : Price?,
-    var company : Company?
-
-)
+class Sponsor : Node() {
+    var product: Product? = null
+    var price: Price? = null
+    var company: Company? = null
+}

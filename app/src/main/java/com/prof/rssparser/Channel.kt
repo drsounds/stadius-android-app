@@ -1,5 +1,7 @@
 package com.prof.rssparser
 
+import androidx.compose.ui.graphics.Color
+import se.stadius.app.utils.colorFromHTML
 import java.io.Serializable
 
 data class Channel(
@@ -12,5 +14,10 @@ data class Channel(
         val updatePeriod: String? = null,
         val articles: MutableList<Article> = mutableListOf(),
         val seasons: MutableList<Season> = mutableListOf(),
-        var color: String? = null
-): Serializable
+        var colorHex: String? = null
+): Serializable {
+        val color : Color
+                get() : Color {
+                return colorFromHTML(colorHex)
+        }
+}

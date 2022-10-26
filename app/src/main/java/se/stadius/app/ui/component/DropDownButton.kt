@@ -1,0 +1,45 @@
+package se.stadius.app.ui.component
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import se.stadius.app.R
+
+@Composable
+fun DropDownButton(
+    modifier : Modifier = Modifier,
+    label: String = "",
+    expanded: Boolean = false,
+    onDismissRequest: () -> Unit,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    BorderedButton(
+        modifier = modifier,
+        label = null,
+        onClick = onClick,
+        disabled = false,
+    ) {
+        LabelText(
+            text = label,
+            fontWeight = FontWeight.Bold
+        )
+        Icon(
+            painter = painterResource(id = R.drawable.expand_more),
+            tint = MaterialTheme.colorScheme.onSurface,
+            contentDescription = "expand",
+            modifier = Modifier.size(20.dp)
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest
+        ) {
+            content()
+        }
+    }
+}

@@ -11,14 +11,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 
 
+@ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun BlockCanvasObjectView(
     navController: NavController,
     canvasObject: CanvasObject,
+    color: Color,
     delay: Long = 0
 ) {
     Column {
@@ -29,7 +32,7 @@ fun BlockCanvasObjectView(
             Text(canvasObject.description!!, color= Color(1f, 1f, 1f, 0.5f), modifier=Modifier.padding(13.dp))
         }
         if (canvasObject.subType == "carousel") {
-            CarouselCanvasObjectView(navController, canvasObject, delay)
+            CarouselCanvasObjectView(navController, canvasObject, color, delay)
         }
     }
 }

@@ -1,29 +1,23 @@
 package se.stadius.app
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
+import se.stadius.app.ui.component.LabelText
 
 @Composable
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
-        NavigationItem.Browse,
+        //NavigationItem.Browse,
         NavigationItem.Search,
-        NavigationItem.Library
+        NavigationItem.Library,
+        NavigationItem.Account
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }
     AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
@@ -31,15 +25,15 @@ fun BottomNavigationBar(navController: NavController) {
         Log.v("T", backgroundColor.value.toString())
     }
     BottomNavigation (
-        backgroundColor = Color.Transparent,
-        modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+        backgroundColor = MaterialTheme.colorScheme.surface,
+        //modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = item.icon), contentDescription = item.title) },
-                label = { Text(text = item.title) },
-                selectedContentColor = Color.White,
-                unselectedContentColor = Color.White.copy(0.4f),
+                label = { LabelText(text = item.title) },
+                selectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface),
+                unselectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface).copy(0.4f),
                 alwaysShowLabel = true,
                 selected = false,
                 onClick = {

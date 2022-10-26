@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory
+        android:title="@string/appearance">
+        <EditTextPreference
+            android:title="@string/accent_color"
+            android:defaultValue="@color/primary"
+            android:key="accent_color"
+        />
+        <DropDownPreference
+            android:key="theme"
+            android:title="@string/light_or_dark_mode"
+            android:entries="@array/light_or_dark_mode_labels"
+            app:useSimpleSummaryProvider="true"
+            android:defaultValue="auto"
+            android:entryValues="@array/light_or_dark_mode_values" />
+        <SwitchPreference
+            android:title="@string/use_material_you"
+            android:defaultValue="false"
+            android:key="use_material_you"
+            />
+    </PreferenceCategory>
+</androidx.preference.PreferenceScreen>

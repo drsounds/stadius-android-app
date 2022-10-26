@@ -1,9 +1,13 @@
 package se.stadius.app.models
 
-data class Enclosure(
-    val name : String?,
-    val contentType : String?,
-    val url: String?,
-    val episode: Episode?,
-    val license: License?
-)
+open class Enclosure : Node() {
+    var contentType : String = ""
+    var consumable: ConsumableCreativeNode? = null
+    var license: License? = null
+    var book: Book? = null
+    var body: String? = null
+    val isPlayable : Boolean
+        get() {
+            return this.url.isNotEmpty()
+        }
+}

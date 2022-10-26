@@ -1,38 +1,28 @@
-package se.stadius.app.ui.screen
+package se.stadius.app.features.episode
 
-import android.content.Context
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
+import kotlinx.coroutines.DelicateCoroutinesApi
+import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
-import se.stadius.app.models.Episode
-import se.stadius.app.models.Season
-import se.stadius.app.models.Show
-import se.stadius.app.service.RSSFeedService
-import se.stadius.app.ui.EpisodeDetailsView
+import se.stadius.app.ui.component.GenericViewShimmer
 import java.util.*
+import kotlin.time.ExperimentalTime
 
+@ExperimentalTime
+@DelicateCoroutinesApi
 @ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsScreen(
     navController: NavController,
@@ -44,62 +34,98 @@ fun EpisodeDetailsScreen(
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
+    val isFavorite by model.isFavorite.observeAsState(false)
+    val position by model.position.observeAsState(0)
+    val season by model.season.observeAsState()
     val context = LocalContext.current
+
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (status == 200) {
         if (episode != null && show != null) {
             EpisodeDetailsView(
                 navController,
+                season = season,
                 show = show!!,
                 episode = episode!!,
                 color = color!!,
+                position = position!!,
                 selectedSeasonId = selectedSeasonId!!,
+                isFavorite = isFavorite!!,
                 onSeasonIdSelected = { seasonId: String ->
+                    model.loadSeasonById(seasonId, context)
                     model.selectedSeasonId.value = seasonId
                 },
                 onVibrantColorPaletteGenerated = {
-                    colors : Palette? ->
+                        colors : Palette? ->
                     if (colors != null) {
-                        val c  = Color(colors.getDominantColor(Color.Transparent.value.toInt()))
+                        val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
                         model.colorize(c)
 
                     }
                 },
-                onPlayButtonClicked = { e ->
-                    if (e.enclosures.count() > 0) {
+                onRefreshClicked = {
+                    model.loadEpisodeById(episode!!.slug, context)
+
+                },
+                onPlayButtonClicked = { e, pos ->
+                    if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
-                        val enclosureUrl = enclosure!!.url!!
-                        val contentType = enclosure!!.contentType!!
+                        val enclosureUrl = enclosure.url
+                        val contentType = enclosure.contentType
+                        if (enclosure.isPlayable) {
+                            when {
+                                contentType.startsWith("audio/") -> {
 
-                        when {
-                            contentType.startsWith("audio/") -> {
-                                playerViewModel.playTrack(enclosure, context)
-                                navController.navigate("player")
-                            }
-                            enclosureUrl.endsWith(".json") -> {
-                                navController.navigate(
-                                    "storylet/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
+                                    playerViewModel.playTrack(e, pos, context)
+                                    //navController.navigate("player")
 
+                                }
+                                contentType.startsWith("video/") -> {
+                                    val i = Intent(context, VideoPlayerActivity::class.java)
+                                    if (enclosure.url.isEmpty()) {
+                                        throw Exception("Enclosure is NULL. Enclosure ID was '" + enclosure.slug + "'")
+                                    }
+                                    i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug)
+                                    context.startActivity(i)
+
+                                }
+                                enclosureUrl.endsWith(".json") -> {
+                                    navController.navigate(
+                                        "storylet/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+
+                                }
+                                else -> {
+
+                                    navController.navigate(
+                                        "enclosure/" + Base64.getEncoder()
+                                            .encodeToString(enclosureUrl.toByteArray())
+                                    )
+                                }
                             }
-                            else -> {
-                                navController.navigate(
-                                    "enclosure/" + Base64.getEncoder()
-                                        .encodeToString(enclosureUrl.toByteArray())
-                                )
-                            }
+                        } else if (e.externalUrl != null) {
+                            val i = Intent(Intent.ACTION_VIEW)
+                            i.data = Uri.parse(e.externalUrl)
+                            context.startActivity(i)
+                        } else if (enclosure.externalUrl != null) {
+                            val i = Intent(Intent.ACTION_VIEW)
+                            i.data = Uri.parse(enclosure.externalUrl)
+                            context.startActivity(i)
                         }
                     }
+                },
+                onFavoriteEpisodeClick = {
+                    model.toggleFavorite(context)
+                },
+                onShareClicked = {
+                    model.startShare(context)
                 }
             )
         } else {
-            Box(modifier= Modifier.fillMaxSize(1f)) {
-                Text("Error")
-            }
+            Text("An error occurred when loading the episode")
         }
     } else {
-        Box(modifier= Modifier.fillMaxSize(1f)) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
+        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

@@ -7,4 +7,10 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="warning">#ffca28</color>
+    <color name="success">#66bb6a</color>
+    <color name="error">#ef5350</color>
+    <color name="info">#2196f3</color>
+    <color name="fade">#00000055</color>
+    <color name="primary">#ff0088aa</color>
 </resources>

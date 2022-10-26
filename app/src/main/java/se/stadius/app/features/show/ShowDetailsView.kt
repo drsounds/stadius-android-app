@@ -1,94 +1,176 @@
-package se.stadius.app.ui
+package se.stadius.app.features.show
 
-import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.AppState
+import androidx.palette.graphics.Palette
 import se.stadius.app.R
+import se.stadius.app.models.Episode
+import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
-import se.stadius.app.utils.colorFromHTML
+import se.stadius.app.utils.navigateStadiusUri
 
-@ExperimentalCoilApi
-@ExperimentalAnimationApi
 @Composable
 fun ShowDetailsView(
     navController: NavController,
     show: Show,
     color: Color,
     selectedSeasonId: String,
-    onSeasonSelected : (String) -> Unit
+    season: Season? = null,
+    isFollowing: Boolean = false,
+    onFollowButtonClick: () -> Unit,
+    onRefreshClicked: () -> Unit,
+    onVibrantColorPaletteGenerated : (Palette?) -> Unit,
+    onSeasonSelected : (String) -> Unit,
+    onPlayButtonClicked: () -> Unit,
+    onShareClicked: () -> Unit
 ) {
+    val context = LocalContext.current
+    var imageUrl : String? = show.imageUrl
+    var headerImageUrl: String? = show.headerImageUrl
 
-    if (show.color != null) {
-    //    color = colorFromHTML(show.color!!)
+    if (show.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
     }
     GenericView(
         color = color,
         height = 8f,
-        imageUrl = show.imageUrl,
-        colorScheme = null
+        imageUrl = imageUrl,
+        headerImageUrl = headerImageUrl,
+        colorScheme = null,
+        backgroundImageBlur = 30.dp,
+        onVibrantColorPaletteGenerated = {
+            palette ->
+            onVibrantColorPaletteGenerated(palette)
+        },
+        onBackClicked = {
+            navController.popBackStack()
+        },
+        onShareClicked = {
+            onShareClicked()
+        }
     ) {
+
         Column(
             modifier = Modifier.padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            AnimatedComponent(10) {
+
+            /*AnimatedComponent(0) {
 
 
                 GenericHeader(
                     name = show.name,
-                    imageUrl = null
+                    imageUrl = show.imageUrl
+                )
+            }*/
+
+            /*AnimatedComponent(0) {
+                PrimaryButton(
+                    label = stringResource(R.string.play_latest),
+                    onClick = {
+                        onPlayButtonClicked()
+                    },
+                    modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
+                )
+            } */
+            AnimatedComponent(0) {
+                LabelText(
+                    text = show.name,
+                    modifier = Modifier
+                        .padding(13.dp)
+                        .clickable {
+                            navigateStadiusUri(
+                                navController,
+                                show.uri,
+                                context
+                            )
+                        },
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold
                 )
             }
-            if (show.name != null) {
-                AnimatedComponent(20) {
-
-
-                    Text(
-                        show.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize=35.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+            if (show.publisher != null) {
+                val publisher = show.publisher
+                if (publisher != null) {
+                    Row {
+                        LabelText(
+                            text = stringResource(R.string.show_from)
+                        )
+                        LabelText(
+                            text = publisher.name,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.padding(13.dp).clickable {
+                                navigateStadiusUri(
+                                    navController,
+                                    publisher.uri,
+                                    context
+                                )
+                            }
+                        )
+                    }
                 }
             }
-            AnimatedComponent(20) {
 
-
-                Text(
-                    stringResource(R.string.description),
-                    modifier = Modifier.padding(13.dp),
-                    color = Color(1f, 1f, 1f, 0.5f)
+            AnimatedComponent(0) {
+                HtmlText(html = show.description,
+                    color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                    modifier = Modifier.padding(13.dp)
                 )
             }
-            AnimatedComponent(30) {
 
+            AnimatedComponent(0) {
 
+                Row(
+                    modifier = Modifier.padding(13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AnimatedComponent(0) {
+                        FollowButton(
+                            isFollowing = isFollowing,
+                            onClick = onFollowButtonClick,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    AnimatedComponent(0) {
+                        ShareButton(
+                            onClick = onShareClicked,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            AnimatedComponent(0) {
+                var episodes : List<Episode> = mutableListOf()
+                if (season != null) {
+                    episodes = season.episodes
+                }
                 SeasonListView(
                     navController,
-                    url = show.url!!,
+                    url = show.url,
+                    isVideo = show.isVideo,
                     seasons = show.seasons,
+                    episodes = episodes,
                     selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = {
-                        selectedSeasonId ->
+                    onSeasonChange = { selectedSeasonId ->
                         onSeasonSelected(selectedSeasonId)
                     }
                 )
-
             }
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

@@ -1,145 +1,231 @@
-package se.stadius.app.ui
+package se.stadius.app.features.episode
 
+
+import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import java.util.Base64
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
-import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.AppState
 import se.stadius.app.R
 import se.stadius.app.models.Episode
+import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
+import kotlin.time.ExperimentalTime
 
-@ExperimentalCoilApi
+@ExperimentalTime
 @SuppressLint("UnrememberedMutableState")
-@ExperimentalAnimationApi
 @Composable
 fun EpisodeDetailsView(
     navController : NavController,
     episode : Episode,
     show: Show,
+    position: Long = 0,
     color: Color,
+    season: Season? = null,
     selectedSeasonId : String,
     onSeasonIdSelected: (String) -> Unit,
-    onPlayButtonClicked: (Episode) -> Unit,
-    onVibrantColorPaletteGenerated : (Palette?) -> Unit
+    isFavorite: Boolean = false,
+    onPlayButtonClicked: (Episode, Long) -> Unit,
+    onVibrantColorPaletteGenerated : (Palette?) -> Unit,
+    onRefreshClicked: () -> Unit,
+    onShareClicked: () -> Unit,
+    onFavoriteEpisodeClick: () -> Unit
 ) {
     val context = LocalContext.current
+    var imageUrl : String? = episode.imageUrl
+    var headerImageUrl : String? = episode.headerImageUrl
+    if (episode.isVideo) {
+        headerImageUrl = imageUrl
+        imageUrl = null
+    }
     GenericView(
         color = color,
-        height = 8f,
-        imageUrl = null,
+        height = 48f,
+        headerImageUrl = headerImageUrl,
+        imageUrl = imageUrl,
         colorScheme = null,
+        onBackClicked = {
+                        navController.popBackStack()
+        },
+        onShareClicked = {
+            onShareClicked()
+        },
         onVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }
     ) {
+        var label = stringResource(R.string.play)
+        if (!episode.isPlayable) {
+            label = stringResource(id = R.string.not_playable)
+        }
         Column(
-            modifier = Modifier.padding(3.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            modifier = Modifier.padding(13.dp)
         ) {
-            AnimatedComponent(10) {
-                GenericHeader(
-                    name = null,
-                    imageUrl = episode.imageUrl
-                )
-            }
-            Column(
-                modifier = Modifier.padding(13.dp)
-            ) {
-                AnimatedComponent(40) {
-                    Button(
+            AnimatedComponent(0) {
+                if (episode.isPlayable) {
+                    FilledButton(
+                        label = label,
                         onClick = {
-                            onPlayButtonClicked(episode)
+                            onPlayButtonClicked(episode, 0)
+                        },
+                        disabled = !episode.isPlayable,
+                        modifier = Modifier.fillMaxWidth(1f)
+                    )
+                } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
+                    FilledButton(
+                        label = "View (In external page)",
+                        onClick = {
+                            onPlayButtonClicked(episode, 0)
                         },
                         modifier = Modifier.fillMaxWidth(1f)
-                    ) {
-                        Text(stringResource(R.string.play))
-                    }
+                    )
                 }
             }
-            if (episode.name != null) {
-                AnimatedComponent(20) {
-                    Text(
-                        episode.name,
+        }
+
+
+            AnimatedComponent(0) {
+                Row {
+                    LabelText(
+                        text = episode.name,
                         modifier = Modifier.padding(13.dp),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        overflow = TextOverflow.Visible
                     )
                 }
             }
 
-            if (show.name != null) {
-                AnimatedComponent(30) {
-                    Text(
-                        show!!.name!!,
-                        modifier = Modifier
-                            .padding(13.dp)
-                            .clickable {
-                                navigateStadiusUri(
-                                    navController,
-                                    show!!.uri!!,
-                                    context
-                                )
-                            },
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
-
-            if (episode.description != null) {
-                AnimatedComponent(50) {
-                    Text(
-                        episode.description,
-                        color = Color(1f, 1f, 1f, 0.5f),
-                        modifier = Modifier.padding(13.dp)
-                    )
-                }
-            }
-            AnimatedComponent(60) {
-                Row(modifier = Modifier.padding(13.dp)) {
-                    Column {
-                        Text(
-                            stringResource(R.string.published),
-                            modifier = Modifier.padding(0.dp),
-                            color = Color(1f, 1f, 1f, 0.4f)
+        AnimatedComponent(0) {
+            LabelText(
+                text = show.name,
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier
+                    .padding(13.dp)
+                    .clickable {
+                        navigateStadiusUri(
+                            navController,
+                            show.uri,
+                            context
                         )
-                        DateDisplay(date = episode.published)
+                    },
+                fontSize = 28.sp,
+                overflow = TextOverflow.Visible,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+
+        AnimatedComponent(0) {
+            HtmlText(
+                html = episode.description,
+                color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                modifier = Modifier.padding(13.dp)
+            )
+        }
+        Row(
+            modifier = Modifier.padding(13.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            AnimatedComponent(0) {
+                FavoriteButton(
+                    isFavorite = isFavorite,
+                    onClick = onFavoriteEpisodeClick,
+                    modifier = Modifier.weight(1f)
+                )
+                ShareButton(
+                    onClick = onShareClicked,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        AnimatedComponent(0) {
+            Row(modifier = Modifier.padding(13.dp)) {
+                Column {
+                    LabelText(
+                        text = stringResource(R.string.published),
+                        modifier = Modifier.padding(0.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
+                    )
+                    DateDisplay(date = episode.published, color = MaterialTheme.colorScheme.onSurface)
+                    if (episode.show != null) {
+                        val episodeShow = episode.show
+                        if (episodeShow!!.publisher != null) {
+                            val publisher = episodeShow.publisher
+                            if (publisher != null) {
+                                LabelText(
+                                    text = publisher.name,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.clickable {
+                                        navigateStadiusUri(
+                                            navController,
+                                            publisher.uri,
+                                            context
+                                        )
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
+        }
+        val segments = episode.segments
+        if (segments.isNotEmpty()) {
+            Divider()
+            LabelText(text = "Segments", modifier =Modifier.padding(13.dp))
+            for(segment in segments) {
+                var foreColor = contentColorFor(MaterialTheme.colorScheme.surface)
+                if (position >= segment.position && position <= segment.position + segment.duration) {
+                    foreColor = Color.Green
 
-            if (show != null) {
-                SeasonListView(
-                    navController,
-                    url = show!!.url!!,
-                    seasons = show!!.seasons,
-                    selectedSeasonId = selectedSeasonId,
-                    onSeasonChange = { sId ->
-                        onSeasonIdSelected(sId)
+
+                }
+                val currentPosition = position - segment.position
+                SegmentRow(
+                    navController = navController,
+                    name = segment.name,
+                    imageUrl = segment.imageUrl,
+                    color = foreColor,
+                    description = segment.description,
+                    position = segment.position,
+                    currentPosition = currentPosition,
+                    duration = segment.duration,
+                    id = segment.slug,
+                    onClick = {
+                            position ->
+
                     }
                 )
             }
         }
+        var episodes : List<Episode> = mutableListOf()
+        if (season != null) {
+            episodes = season.episodes
+        }
+        SeasonListView(
+            navController,
+            url = show.url,
+            seasons = show.seasons,
+            episodes = episodes,
+            selectedSeasonId = selectedSeasonId,
+            onSeasonChange = { sId ->
+                onSeasonIdSelected(sId)
+            }
+        )
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }

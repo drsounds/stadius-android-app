@@ -1,28 +1,17 @@
 package se.stadius.app.service
 
-import android.app.Notification
 import android.app.Service
 import android.os.IBinder
 import android.media.AudioManager.OnAudioFocusChangeListener
-import android.media.MediaPlayer
 import android.os.Binder
-import se.stadius.app.models.Enclosure
 import java.util.*
-import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.R
-import android.app.Notification.MediaStyle
-import android.graphics.BitmapFactory
-import android.graphics.Bitmap
 import android.app.PendingIntent
 import android.content.*
 import android.net.Uri
 import se.stadius.app.MainActivity
-import android.media.session.PlaybackState.ACTION_PLAY
 
-import android.media.session.PlaybackState.ACTION_PAUSE
-
-import android.media.MediaDescription
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -41,9 +30,9 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 
 import android.os.Build
-
-
-
+import android.util.Log
+import android.widget.Toast
+import se.stadius.app.models.PlayableCreativeNode
 
 
 class AudioPlayerService() : Service()  {
@@ -85,7 +74,7 @@ class AudioPlayerService() : Service()  {
     private var playbackState: Int = 0
     private val binder = LocalBinder()
     var timer : Timer? = null
-    var track : Enclosure? = null
+    var track : PlayableCreativeNode? = null
     var exoPlayer : ExoPlayer? = null
     var mediaItem : MediaItem? = null
     val noisyReceiver = object : BroadcastReceiver() {
@@ -113,13 +102,13 @@ class AudioPlayerService() : Service()  {
         MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
         return super.onStartCommand(intent, flags, startId)
     }
-    fun load(track : Enclosure?) {
+    fun load(track : PlayableCreativeNode?) {
         this.track = track
         if (exoPlayer != null) {
             exoPlayer!!.stop()
         }
-        if (track != null) {
-            mediaItem = MediaItem.fromUri(Uri.parse(track.url))
+        if (track?.enclosure != null) {
+            mediaItem = MediaItem.fromUri(Uri.parse(track.enclosure!!.url))
             mediaSessionCompat = MediaSessionCompat(this, packageName)
             mediaSessionCompat!!.setPlaybackState(
                 PlaybackStateCompat.Builder()
@@ -133,7 +122,6 @@ class AudioPlayerService() : Service()  {
             mediaSessionCompat!!.isActive = true
             exoPlayer!!.setMediaItem(mediaItem!!)
             exoPlayer!!.prepare()
-            exoPlayer!!.play()
             onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
             // Create a MediaStyle object and supply your media session token to it.
             val token: MediaSessionCompat.Token = mediaSessionCompat!!.getSessionToken()
@@ -154,14 +142,26 @@ class AudioPlayerService() : Service()  {
             val notificationBuilder = androidx.core.app.NotificationCompat.Builder(this, "285555")
                 .setStyle(mediaStyle)
                 .setSmallIcon(R.drawable.ic_media_play)
-            val pauseIntent : PendingIntent = PendingIntent.getActivity(
-                this,
-                28555,
-                Intent(
-                    applicationContext, MainActivity::class.java
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT
-            )
+            var pauseIntent : PendingIntent? = null
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                pauseIntent = PendingIntent.getActivity(
+                    this,
+                    28555,
+                    Intent(
+                        applicationContext, MainActivity::class.java
+                    ),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                )
+            } else {
+                pauseIntent = PendingIntent.getActivity(
+                    this,
+                    28555,
+                    Intent(
+                        applicationContext, MainActivity::class.java
+                    ),
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            }
 // Specify any act
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channelId = "stadius"
@@ -176,6 +176,8 @@ class AudioPlayerService() : Service()  {
             val notification = notificationBuilder.build()
             notificationManager.notify(28, notification)
 
+        } else {
+            Toast.makeText(this, "Missing enclosure or enclosure URL", Toast.LENGTH_LONG).show()
         }
 
     }

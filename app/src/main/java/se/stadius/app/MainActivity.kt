@@ -1,27 +1,24 @@
 package se.stadius.app
 
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import se.stadius.app.features.splash.SplashScreen
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -29,53 +26,108 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.google.accompanist.pager.ExperimentalPagerApi
+import androidx.preference.PreferenceManager
+import coil.annotation.ExperimentalCoilApi
+import com.facebook.stetho.Stetho
+import se.stadius.app.features.account.AccountScreen
+import se.stadius.app.features.book.BookDetailsScreen
+import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
+import se.stadius.app.features.category.CategoryDetailsScreen
+import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
+import se.stadius.app.features.episode.EpisodeDetailsScreen
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
+import se.stadius.app.features.episode.PlaylistViewModel
+import se.stadius.app.features.library.LibraryScreen
+import se.stadius.app.features.library.LibraryViewModel
+import se.stadius.app.features.login.LoginScreen
+import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
+import se.stadius.app.features.playlist.PlaylistScreen
+import se.stadius.app.features.publisher.PublisherDetailsScreen
+import se.stadius.app.features.publisher.PublisherDetailsViewModel
+import se.stadius.app.features.register.RegisterScreen
+import se.stadius.app.features.release.ReleaseDetailsScreen
+import se.stadius.app.features.release.ReleaseDetailsViewModel
+import se.stadius.app.features.reset_password.ResetPasswordScreen
+import se.stadius.app.features.search.SearchScreen
+import se.stadius.app.features.search.SearchViewModel
+import se.stadius.app.features.segment.SegmentDetailsScreen
+import se.stadius.app.features.segment.SegmentDetailsViewModel
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
-import se.stadius.app.ui.screen.*
+import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
+import se.stadius.app.features.storylet.StoryletScreen
+import se.stadius.app.features.storylet.StoryletViewModel
+import se.stadius.app.features.theme.ThemeViewModel
+import se.stadius.app.features.track.TrackDetailsScreen
+import se.stadius.app.features.track.TrackDetailsViewModel
+import se.stadius.app.service.SkyloftStadiusService
 import se.stadius.app.ui.theme.StadiusTheme
-import se.stadius.app.ui.views.MiniPlayerView
-import se.stadius.app.ui.views.PlayerView
+
+import se.stadius.app.utils.PaletteViewModel
+
+fun createStadiusService(context: Context) : SkyloftStadiusService {
+    return SkyloftStadiusService(context)
+}
 
 var globalNavController : NavController? = null
-
+val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
-    @ExperimentalComposeUiApi
-    @ExperimentalAnimationApi
-    @ExperimentalPagerApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
+        Stetho.initializeWithDefaults(this);
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")
             val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
-            if (encodedUri != null){
-                startUri = "show/${encodedUri}";
+            if (encodedUri != null && encodedUri.isNotEmpty()) {
+                if (strUri.startsWith("stadius:")) {
+                    val path = strUri!!.split(":")
+                    if (strUri.startsWith("stadius:episode")) {
+                        startUri = "episode/${path[2]}"
+                    } else if (strUri.startsWith("stadius:segment")) {
+                        startUri = "segment/${path[2]}"
+                    } else if (strUri.startsWith("stadius:release")) {
+                        startUri = "release/${path[2]}"
+                    } else if (strUri.startsWith("stadius:track")) {
+                        startUri = "track/${path[2]}"
+                    } else if (strUri.startsWith("stadius:show")) {
+                        startUri = "show/${path[2]}"
+                    }
+                }
             }
         }
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
+        val theme = sharedPreferences.getString("theme", "auto")
+        when (theme) {
+            "night" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            "day" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
+
+        playerViewModel.loadState(this)
+        loginViewModel = LoginViewModel(application = application)
         setContent {
-            StadiusTheme {
-                var bColor by remember { mutableStateOf(Color.Transparent) }
-                val animatedBackgroundColor by animateColorAsState(bColor)
-                AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
-                    color -> bColor = color
-                        Log.v("T", bColor.value.toString())
+            StadiusTheme(
+                defaultDarkTheme = isSystemInDarkTheme(),
+                themeViewModel = themeViewModel
+            ) {
+                LaunchedEffect(themeViewModel) {
+                    themeViewModel.loadTheme(this@MainActivity)
                 }
                 // A surface container using the 'background' color from the theme
-                Surface(color = animatedBackgroundColor) {
+                Surface {
                     val navController = rememberNavController()
                     globalNavController = navController
-                    StadiusApp(navController = navController, animatedBackgroundColor)
+                    StadiusApp(navController = navController)
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {
                             var uri = startUri
@@ -97,73 +149,232 @@ val testShowUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeTo
 val testEpisodeUrl = "https://open.stadius.se/show/" + Base64.getEncoder().encodeToString(testFeedUrl.toByteArray()) + "/episode/" + testEpisodeId
 val testStoryletUrl = "https://spacious.neocities.org/stadius/feed.xml"
 
+
+var paletteViewModel : PaletteViewModel = PaletteViewModel()
 var episodeDetailsViewModel = EpisodeDetailsViewModel()
+var bookDetailsViewModel = BookDetailsViewModel()
+var playlistViewModel = PlaylistViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
 var browseViewModel = BrowseViewModel()
 var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
+val categoryDetailsViewModel = CategoryDetailsViewModel()
 val playerViewModel = PlayerViewModel()
+val segmentDetailsViewModel = SegmentDetailsViewModel()
+val trackDetailsViewModel = TrackDetailsViewModel()
+val releaseDetailsViewModel = ReleaseDetailsViewModel()
+val publisherDetailsViewModel = PublisherDetailsViewModel()
+var loginViewModel : LoginViewModel? = null
 
-@ExperimentalComposeUiApi
-@ExperimentalAnimationApi
-@ExperimentalPagerApi
+
+@ExperimentalCoilApi
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
+fun StadiusApp(
+    navController: NavHostController
+) {
+    val context = LocalContext.current
 
+    LaunchedEffect(Unit) {
+        loginViewModel!!.loadActiveSession(context)
+    }
+//    val user by loginViewModel!!.user.observeAsState()
+    val accessToken by loginViewModel!!.accessToken.observeAsState()
+    if (accessToken == null) {
+        NavHost(
+            navController = navController,
+            startDestination = /*"episode/{id}",*/"splash",
+            modifier = Modifier
+//                .background(backgroundColor)
+                .fillMaxSize(1f)
+        ) {
+            composable("splash") {
+                SplashScreen(
+                    navController
+                )
+            }
+           composable("login") {
+               LoginScreen(
+                   navController
+               )
+           }
+            composable("register") {
+                RegisterScreen(
+                    navController
+                )
+            }
+            composable("resetPassword") {
+                ResetPasswordScreen(
+                    navController
+                )
+            }
+        }
+        return
+    }
+    val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
         bottomBar = {
             Column {
-                if (playerViewModel.track != null) {
-                    Box(modifier = Modifier.padding(13.dp)) {
-                        MiniPlayerScreen(navController, playerViewModel)
-                    }
+                Box(modifier = Modifier.padding(13.dp)) {
+                    MiniStoryletPlayerScreen(navController, storyletViewModel)
+                }
+                Box(modifier = Modifier.padding(13.dp)) {
+                    MiniPlayerScreen(navController, playerViewModel)
                 }
                 BottomNavigationBar(navController)
             }
         }
-    ) {
+    ) { it ->
         NavHost(
             navController = navController,
-            startDestination = "browse",
+            startDestination = /*"episode/{id}",*/ "search",
             modifier = Modifier
-                .background(backgroundColor)
+//                .background(backgroundColor)
                 .fillMaxSize(1f)
         ) {
             composable(
-                "browse",
+                "view/?uri={uri}&q={q}",
+                arguments = listOf(
+                    navArgument("uri") { defaultValue = Base64.getEncoder().encodeToString("stadius:view:start".toByteArray()) },
+                    navArgument("q") { defaultValue = "" }
+                )
             ) {
-                browseViewModel.load()
+                navBackStackEntry ->
+                val encodedUri = navBackStackEntry.arguments?.getString("uri")
+                val q = navBackStackEntry.arguments?.getString("q")
+                val decodedUri = Base64.getDecoder().decode(encodedUri).toString(
+                    charset("UTF-8")
+                )
+
+                browseViewModel.load(context, decodedUri, q!!)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 BrowseScreen(navController, browseViewModel)
             }
             composable(
                 "search",
             ) {
-                searchViewModel.load()
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                searchViewModel.loadCategories(context)
                 SearchScreen(navController, searchViewModel)
             }
             composable(
                 "library",
             ) {
-                libraryViewModel.load()
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                libraryViewModel.loadLibrary("", LocalContext.current)
                 LibraryScreen(navController, libraryViewModel)
             }
             composable(
-                "show/{url}",
+                "podcast/{url}",
                 arguments = listOf(
                     navArgument("url") {
                         defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
                     }
                 )
             ) { navBackStackEntry ->
-                var url = Base64.getDecoder().decode(
+                val url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(charset("UTF-8"))
-                showDetailsViewModel.loadURL(url, LocalContext.current)
+                showDetailsViewModel.loadPodcastByFeedUrl(url, LocalContext.current)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 ShowDetailsScreen(
                     navController,
                     showDetailsViewModel
+                )
+            }
+            composable(
+                "publisher/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                publisherDetailsViewModel.loadPublisher(id!!, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                PublisherDetailsScreen(
+                    navController,
+                    publisherDetailsViewModel
+                )
+            }
+            composable(
+                "show/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                showDetailsViewModel.loadShowById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ShowDetailsScreen(
+                    navController,
+                    showDetailsViewModel
+                )
+            }
+            composable(
+                "release/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                releaseDetailsViewModel.loadReleaseById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ReleaseDetailsScreen(
+                    navController,
+                    releaseDetailsViewModel
+                )
+            }
+            composable(
+                "track/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                trackDetailsViewModel.loadTrackById(id!!, false, context)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                TrackDetailsScreen(
+                    navController,
+                    trackDetailsViewModel
+                )
+            }
+            composable(
+                "category/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
+                    }
+                )
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments?.getString("id")
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                LaunchedEffect(id) {
+                    if (id != null) {
+                        categoryDetailsViewModel.loadCategory(id, context)
+                    }
+                }
+                CategoryDetailsScreen(
+                    navController,
+                    categoryDetailsViewModel
                 )
             }
             composable(
@@ -181,13 +392,15 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     charset("UTF-8")
                 )
                 enclosureViewModel.loadUrl(url)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.hideMiniPlayer()
                 EnclosureScreen(
                     navController = navController,
                     model = enclosureViewModel
                 )
             }
             composable(
-                "show/{url}/episode/{id}",
+                "podcast/{url}/episode/{id}",
                 arguments = listOf(
                     navArgument("url") {
                         defaultValue = Base64.getEncoder().encodeToString(testFeedUrl.toByteArray())
@@ -200,6 +413,8 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
             ) {
 
                 navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
                 val url = Base64.getDecoder().decode(
                     navBackStackEntry.arguments?.getString("url")
                 ).toString(
@@ -214,7 +429,32 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 Log.i("T", episodeId)
                 val context = LocalContext.current
                 LaunchedEffect(url) {
-                    episodeDetailsViewModel.loadEpisode(url, episodeId, context)
+                    episodeDetailsViewModel.loadPodcastEpisodeByFeedUrl(url, episodeId, context)
+                }
+                EpisodeDetailsScreen(
+                    navController = navController,
+                    model = episodeDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+
+            composable(
+                "episode/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = "MsiLyzJVE5DnlpUtEPjfyhT"
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    episodeDetailsViewModel.loadEpisodeById(id, context)
                 }
                 EpisodeDetailsScreen(
                     navController = navController,
@@ -223,9 +463,80 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                 )
             }
             composable(
-                "player"
-            ) {
-                PlayerScreen(navController, playerViewModel)
+                "segment/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = ""
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", id)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    segmentDetailsViewModel.loadSegmentById(id, false, context)
+                }
+                SegmentDetailsScreen(
+                    navController = navController,
+                    model = segmentDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "book/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        defaultValue = "MsiLyzJVE5DnlpUtEPjfyhT"
+                    }
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    bookDetailsViewModel.loadBookById(id, false, context)
+                }
+                BookDetailsScreen(
+                    navController = navController,
+                    model = bookDetailsViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "playlist/{id}",
+                arguments = listOf(
+                )
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                Log.i("T", url)
+                Log.i("T", id)
+                LaunchedEffect(url) {
+                    playlistViewModel.loadPlaylistById(id, context)
+                }
+                PlaylistScreen(
+                    navController = navController,
+                    model = playlistViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            composable(
+                "account",
+            ) { navBackStackEntry ->
+                AccountScreen(
+                    navController = navController
+                )
             }
             composable(
                 "storylet/{url}",
@@ -242,16 +553,23 @@ fun StadiusApp(navController: NavHostController, backgroundColor: Color) {
                     charset("UTF-8")
                 )
                 var context = LocalContext.current
-                storyletViewModel.loadStorylet(url)
+                storyletViewModel.loadStorylet(url, 0, context)
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
                 StoryletScreen(
                     navController = navController,
                     model = storyletViewModel
                 )
             }
         }
+
+        if (isShowingPlayer!!) {
+            PlayerScreen(
+                navController = navController,
+                onDismissRequest = { playerViewModel.closePlayer() },
+                model = playerViewModel
+            )
+        }
+
     }
-}
-@Composable
-fun Greeting(name: String) {
-    Text(text = "Hello $name!")
 }
