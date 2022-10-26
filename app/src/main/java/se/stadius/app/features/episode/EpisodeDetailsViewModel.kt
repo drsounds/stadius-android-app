@@ -18,7 +18,7 @@ import se.stadius.app.createStadiusService
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.repository.ShowRepository
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO

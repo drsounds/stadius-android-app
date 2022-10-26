@@ -1,8 +1,5 @@
 package se.stadius.app.features.show
 
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,18 +7,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
 import se.stadius.app.models.Show
 import se.stadius.app.models.Season
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.StadiusRepository
+import javax.inject.Inject
 
 
-class ShowDetailsViewModel : ViewModel() {
+@HiltViewModel
+class ShowDetailsViewModel @Inject constructor(
+    private val repository: StadiusRepository
+) : ViewModel() {
     var show : MutableLiveData<Show?> = MutableLiveData(null)
     var isFollowing : MutableLiveData<Boolean> = MutableLiveData(false)
     var url by mutableStateOf("")
@@ -37,26 +38,17 @@ class ShowDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun toggleFollow(context: Context) {
+    fun toggleFollow() {
         viewModelScope.launch {
-
-            val stadiusService = createStadiusService(context)
-            if (show.value!!.slug != null) {
-                val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.slug}")
-                GlobalScope.launch(Dispatchers.Main) {
-                    isFollowing.value = follower != null
-                    if (follower != null) {
-                       Toast.makeText(context, "Thanks for following", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(context, "Sorry to see you go, but thanks for your time", Toast.LENGTH_LONG).show()
-                    }
-                }
+            val follower = repository.toggleFollowNode("skyloft:show:${show.value!!.slug}")
+            GlobalScope.launch(Dispatchers.Main) {
+                isFollowing.value = follower != null
             }
         }
     }
 
-    fun startShare(context: Context) {
-        val share = Intent(Intent.ACTION_SEND)
+    fun startShare() {
+        /*val share = Intent(Intent.ACTION_SEND)
         share.type = "text/plain"
         share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
 
@@ -70,43 +62,16 @@ class ShowDetailsViewModel : ViewModel() {
             Intent.EXTRA_TEXT,
             "https://open.skyloft.nu/show/" + show.value!!.slug
         )
-        context.startActivity(Intent.createChooser(share, "Share link!"));
+        context.startActivity(Intent.createChooser(share, "Share link!"))
+
+         */
     }
 
-    @DelicateCoroutinesApi
-    fun loadPodcastByFeedUrl(url: String, context: Context) {
-        if (this.url == url) return;
-        this.url = url
-        viewModelScope.launch {
-            GlobalScope.launch(Dispatchers.Main) {
-                status.value = 100
-            }
-            var showService = ShowRepository()
-            val podcast =  showService.loadPodcast(url, context)
-            GlobalScope.launch(Dispatchers.Main) {
-                show.value = podcast
-
-                if (show.value != null) {
-                    isFollowing.value = show.value!!.isSaved
-                    selectedSeasonId.value = ""
-                    if (season.value != null) {
-                        loadSeasonById(season.value!!.id, context)
-                    }
-                    status.value = 200
-                } else {
-                    status.value = 500
-                }
-            }
-        }
-    }
-
-    @OptIn(DelicateCoroutinesApi::class)
-    fun loadSeasonById(id: String, context: Context) {
-        season.value = null
+    fun loadSeasonById(id: String) {
+         season.value = null
         viewModelScope.launch(Dispatchers.Main) {
-            val stadiusService = createStadiusService(context)
-            viewModelScope.launch {
-                val seasonResult = stadiusService.getSeasonById(id)
+           viewModelScope.launch {
+                val seasonResult = repository.getSeasonById(id)
                 GlobalScope.launch(Dispatchers.Main) {
                     if (seasonResult != null) {
                         season.value = seasonResult
@@ -115,24 +80,21 @@ class ShowDetailsViewModel : ViewModel() {
                             throw NullPointerException("Selected season ID is NULL")
                         }
                         status.value = 200
-                    } else {
-                        Toast.makeText(context, "Oops! We have some trouble loading the season", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
         }
     }
     @DelicateCoroutinesApi
-    fun loadShowById(id: String, refresh : Boolean, context: Context) {
-        if (this.id == id) return;
+    fun loadShowById(id: String, refresh : Boolean) {
+        if (this.id == id) return
         this.id = id
         viewModelScope.launch {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val stadiusService = createStadiusService(context)
             viewModelScope.launch {
-                val showResult = stadiusService.getShow(id, refresh)
+                val showResult = repository.getShow(id, refresh)
 
                 GlobalScope.launch(Dispatchers.Main) {
                     if (showResult != null) {
@@ -143,12 +105,10 @@ class ShowDetailsViewModel : ViewModel() {
                         if (show.value != null) {
                             isFollowing.value = show.value!!.isFollowing
                             selectedSeasonId.value = ""
-                            if (show.value!!.seasons.count() > 0) {
+                            if (show.value!!.seasons.isNotEmpty()) {
                                 val seasonSlug = show.value!!.seasons[0].slug
                                 selectedSeasonId.value = seasonSlug
-                                if (seasonSlug != null) {
-                                    loadSeasonById(seasonSlug, context)
-                                }
+                                loadSeasonById(seasonSlug)
                             }
                         } else {
                             status.value = 500

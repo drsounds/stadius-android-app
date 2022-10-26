@@ -2,6 +2,7 @@ plugins {
     id 'com.android.application'
     id 'kotlin-android'
     id 'kotlin-kapt'
+    id 'com.google.dagger.hilt.android'
     id 'com.google.gms.google-services'
     id "com.apollographql.apollo3" version "3.2.1"
 }
@@ -10,6 +11,7 @@ apollo {
     packageName.set("se.stadius.app")
     customTypeMapping['DateTime'] = "java.util.Date"
 }
+apply plugin: 'com.google.dagger.hilt.android'
 
 android {
     compileSdk 33
@@ -76,6 +78,8 @@ dependencies {
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:29.1.0')
 
+    implementation "com.google.dagger:hilt-android:2.44"
+    kapt "com.google.dagger:hilt-compiler:2.44"
 
     // Add the dependency for the Firebase SDK for Google Analytics
     // When using the BoM, don't specify versions in Firebase dependencies
@@ -172,4 +176,8 @@ dependencies {
 }
 apollo {
     packageName.set("se.stadius.app")
+}
+
+kapt {
+    correctErrorTypes true
 }

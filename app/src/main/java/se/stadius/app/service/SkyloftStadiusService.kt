@@ -6,12 +6,16 @@ import android.util.Log
 import android.widget.Toast
 import com.apollographql.apollo3.network.okHttpClient
 import com.google.gson.Gson
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ActivityComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import se.stadius.app.*
 import se.stadius.app.fragment.*
 import se.stadius.app.models.*
 import se.stadius.app.type.DateTime
+import javax.inject.Inject
 
 fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     var publisher : Publisher? = null
@@ -701,7 +705,9 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
 }
 
 
-class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
+@Module
+@InstallIn(ActivityComponent::class)
+class SkyloftStadiusService @Inject constructor(val context: Context) : StadiusRepository() {
     private val apolloClient : ApolloClient
     init {
         val logging = HttpLoggingInterceptor()

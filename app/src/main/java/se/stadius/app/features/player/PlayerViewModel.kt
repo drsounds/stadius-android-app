@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,10 +26,12 @@ import kotlinx.coroutines.launch
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.*
 import se.stadius.app.service.AudioPlayerService
+import javax.inject.Inject
 
 
-class PlayerViewModel : ViewModel() {
-    var context : Context? = null
+class PlayerViewModel @Inject constructor(
+    private val playerRepository : PlayerRepository
+) : ViewModel() {
     var playbackState : MutableLiveData<Int> = MutableLiveData(PlaybackState.STATE_NONE)
     var playerItem : MutableLiveData<PlayerItem?> = MutableLiveData(null)
     var position  : MutableLiveData<Long> = MutableLiveData(0)
@@ -42,57 +46,6 @@ class PlayerViewModel : ViewModel() {
     var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
     var isShowingPlayer : MutableLiveData<Boolean> = MutableLiveData(false)
 
-    @DelicateCoroutinesApi
-    private val connection = object : ServiceConnection {
-
-        override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            // We've bound to LocalService, cast the IBinder and get LocalService instance
-            val binder = service as AudioPlayerService.LocalBinder
-            audioPlayerService = binder.getService()
-            audioPlayerService!!.onPlaybackStateChange = {
-                    state, d->
-                GlobalScope.launch(Dispatchers.Main) {
-                    playbackState.value = state
-                    duration.value = d
-                }
-            }
-            audioPlayerService!!.onPositionChanged = {
-                    pos, d ->
-                GlobalScope.launch(Dispatchers.Main) {
-                    position.value = pos
-                    duration.value = d
-                    saveState(pos, d, context!!)
-                }
-            }
-            if (playerItem.value != null) {
-                audioPlayerService!!.load(playerItem.value!!.playable)
-            }
-            bound = true
-        }
-
-        override fun onServiceDisconnected(arg0: ComponentName) {
-            bound = false
-        }
-    }
-    fun hideMiniPlayer() {
-        this.isMiniPlayerHidden.value = true
-    }
-    fun showMiniPlayer() {
-        this.isMiniPlayerHidden.value = false
-    }
-    fun closePlayer(context: Context) {
-        if (bound && audioPlayerService != null) {
-            stop()
-            playerItem.value = null
-            val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
-            if (sharedPref != null) {
-                with(sharedPref.edit()) {
-                    remove("stadius:player")
-                    apply()
-                }
-            }
-        }
-    }
     fun saveState(pos : Long, duration: Long, context: Context) {
         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -119,12 +72,12 @@ class PlayerViewModel : ViewModel() {
         }
     }
     @DelicateCoroutinesApi
-    fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
+    fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long) {
         this.playerItem.value = PlayerItem()
         this.playerItem.value!!.playable = playable
         this.color.value = this.playerItem.value!!.playable!!.color
         val i = Intent(context, AudioPlayerService::class.java)
-        this.context = context
+
         if (!bound) {
             context.bindService(i, connection, Context.BIND_AUTO_CREATE)
             Log.v("binding service", "")
@@ -187,7 +140,7 @@ class PlayerViewModel : ViewModel() {
         var imageUrl = track.imageUrl
 
         val i = Intent(context, AudioPlayerService::class.java)
-        loadPlayerItem(track, position, context)
+        loadPlayerItem(track, position)
         Log.v("track", track.name)
         if (audioPlayerService != null && playerItem.value?.playable != null) {
             audioPlayerService!!.load(playerItem.value?.playable)
@@ -212,7 +165,7 @@ class PlayerViewModel : ViewModel() {
                 val playerState = gson.fromJson(jsonPlayerState, PlayerState::class.java)
 
                 if (playerState?.playable != null) {
-                    loadPlayerItem(playerState.playable!!, playerState.position, context)
+                    loadPlayerItem(playerState.playable, playerState.position)
 
                     startPosition.value = playerState.position
                     position.value = playerState.position

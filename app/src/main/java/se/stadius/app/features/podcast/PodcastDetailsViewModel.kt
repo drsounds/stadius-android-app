@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.models.Show
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.repository.ShowRepository
 
 
 class PodcastDetailsViewModel : ViewModel() {

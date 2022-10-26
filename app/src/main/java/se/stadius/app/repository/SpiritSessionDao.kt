@@ -1,4 +1,4 @@
-package se.stadius.app.repositories
+package se.stadius.app.repository
 
 import androidx.room.*
 import se.stadius.app.models.SpiritualSession

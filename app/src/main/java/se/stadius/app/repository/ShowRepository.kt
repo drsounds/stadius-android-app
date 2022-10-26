@@ -1,10 +1,8 @@
-package se.stadius.app.repositories
+package se.stadius.app.repository
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.preference.PreferenceManager
-import com.google.gson.Gson
 import com.prof.rssparser.Parser
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure

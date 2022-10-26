@@ -92,7 +92,7 @@ fun ShowDetailsView(
                         .clickable {
                             navigateStadiusUri(
                                 navController,
-                                show.uri!!,
+                                show.uri,
                                 context
                             )
                         },
@@ -110,24 +110,22 @@ fun ShowDetailsView(
             //}
 
             //AnimatedComponent(0) {
-            if (show.slug != null) {
 
-                Row(
-                    modifier = Modifier.padding(13.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    //AnimatedComponent(0) {
-                    FollowButton(
-                        isFollowing = isFollowing,
-                        onClick = onFollowButtonClick,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ShareButton(
-                        onClick = onShareClicked,
-                        modifier = Modifier.weight(1f)
-                    )
-                    //}
-                }
+            Row(
+                modifier = Modifier.padding(13.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                //AnimatedComponent(0) {
+                FollowButton(
+                    isFollowing = isFollowing,
+                    onClick = onFollowButtonClick,
+                    modifier = Modifier.weight(1f)
+                )
+                ShareButton(
+                    onClick = onShareClicked,
+                    modifier = Modifier.weight(1f)
+                )
+                //}
             }
             //}
             //AnimatedComponent(0) {

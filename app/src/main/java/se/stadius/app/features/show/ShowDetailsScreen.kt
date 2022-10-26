@@ -28,17 +28,21 @@ import java.util.*
 @Composable
 fun ShowDetailsScreen(
     navController: NavController,
+    id : String,
     model: ShowDetailsViewModel = viewModel(),
     playerViewModel : PlayerViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val status by model.status.observeAsState()
     val show by model.show.observeAsState()
     val color by model.color.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isFollowing by model.isFollowing.observeAsState(false)
     val season by model.season.observeAsState()
-    val context = LocalContext.current
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
+    LaunchedEffect(id) {
+        model.loadSeasonById(id)
+    }
     if (status == 200) {
         if (show != null) {
             ShowDetailsView(
@@ -52,20 +56,18 @@ fun ShowDetailsScreen(
                         seasonId ->
                     Log.v("seasonId", seasonId)
                     model.selectedSeasonId.value = seasonId
-                    model.loadSeasonById(seasonId, context)
+                    model.loadSeasonById(seasonId)
                 },
                 onRefreshClicked = {
-                    if (show!!.slug != null) {
-                        model.loadShowById(show!!.slug!!, true, context)
-                    }
+                    model.loadShowById(show!!.slug, true)
                },
                 onPlayButtonClicked = {
                     if (model.season.value != null) {
-                        if (model.season.value!!.episodes.count() > 0) {
+                        if (model.season.value!!.episodes.isNotEmpty()) {
                             val latestEpisode = model.season.value!!.episodes.first()
-                            if (latestEpisode.enclosures.count() > 0) {
+                            if (latestEpisode.enclosures.isNotEmpty()) {
                                 val enclosure = latestEpisode.enclosures[0]
-                                val enclosureUrl = enclosure.url!!
+                                val enclosureUrl = enclosure.url
                                 val contentType = enclosure.contentType
 
                                 when {
@@ -76,7 +78,7 @@ fun ShowDetailsScreen(
                                     }
                                     contentType.startsWith("video/") -> {
                                         val i = Intent(context, VideoPlayerActivity::class.java)
-                                        if (enclosure.slug != null) {
+                                        if (enclosure.slug != "") {
                                             i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
                                             context.startActivity(i)
                                         }
@@ -108,10 +110,10 @@ fun ShowDetailsScreen(
                     }
                 },
                 onFollowButtonClick = {
-                    model.toggleFollow(context)
+                    model.toggleFollow()
                 },
                 onShareClicked = {
-                    model.startShare(context)
+                    model.startShare()
                 }
             )
         } else {

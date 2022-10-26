@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.playerViewModel
 
 @ExperimentalCoilApi
 @Composable
@@ -34,19 +33,19 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             duration!!,
             position!!,
             onTogglePlayPause = {
-                playerViewModel.togglePlayPause()
+                model.togglePlayPause()
             },
             onClose = {
-                playerViewModel.closePlayer(context)
+                model.closePlayer(context)
             },
             onSkipBack15 = {
-                playerViewModel.skip(-15L)
+                model.skip(-15L)
             },
             onSkipForward15 = {
-                playerViewModel.skip(+15L)
+                model.skip(+15L)
             },
             onMiniPlayerClicked = {
-                playerViewModel.showPlayer()
+                model.showPlayer()
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {

@@ -10,18 +10,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.Episode
-import se.stadius.app.models.Result
-import se.stadius.app.models.Favorite
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
-import se.stadius.app.repositories.ShowRepository
-import se.stadius.app.service.StadiusClient
+import se.stadius.app.repository.ShowRepository
 
 class PodcastEpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO

@@ -1,5 +1,9 @@
 package se.stadius.app.service
 
+import androidx.core.app.ActivityCompat
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
 import se.stadius.app.models.*
 
 data class User(
@@ -28,7 +32,17 @@ abstract class StadiusService {
     abstract fun toggleCreateFavorite(uri: String) : Favorite?
 }
 
-abstract class SuspendStadiusService {
+@Module
+@InstallIn(ActivityCompat::class)
+abstract class StadiusModule {
+    @Binds
+    abstract fun bindStadiusService(
+        skyloftStadiusService: SkyloftStadiusService
+    ) : StadiusRepository
+}
+
+abstract class StadiusRepository {
+
     abstract suspend fun logout()
     abstract suspend fun getMe(): User?
     abstract suspend fun getSeasonById(id: String) : Season?
