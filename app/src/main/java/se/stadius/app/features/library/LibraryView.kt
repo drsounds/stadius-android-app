@@ -43,7 +43,7 @@ fun LibraryView(
     }
     Column(modifier= Modifier.fillMaxSize(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.size(50.dp))
-        Box(
+        /*Box(
             modifier = Modifier.padding(13.dp)
         ) {
             TextField(
@@ -55,7 +55,7 @@ fun LibraryView(
                 singleLine = true,
             )
         }
-        val itemSize: Dp = LocalConfiguration.current.screenWidthDp.dp / 3
+        val itemSize: Dp = LocalConfiguration.current.screenWidthDp.dp / 3*/
         if (status == 100) {
             Box(modifier= Modifier.fillMaxSize(1f)) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -67,6 +67,7 @@ fun LibraryView(
                 .fillMaxHeight(1f)
         ) {
             Row(
+                horizontalArrangement = Arrangement.spacedBy(13.dp),
                 modifier = Modifier.horizontalScroll(horizontalScrollState).padding(13.dp)
             ) {
                 for (subType in types) {
