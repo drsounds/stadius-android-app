@@ -72,10 +72,10 @@ open class Node : BaseNode() {
     var collection : Node? = null
     var belongsTo: Node? = null
     var belongsToContext: Node? = null
-    open var imageUrl : String
+    open var imageUrl : String?
         get() {
             if (_imageUrl != null && _imageUrl != "") {
-                return _imageUrl!!
+                return _imageUrl
             }
             if (belongsToContext != null) {
                 if (belongsToContext!!.imageUrl != "") {
@@ -87,9 +87,9 @@ open class Node : BaseNode() {
                     return belongsTo!!.imageUrl
                 }
             }
-            return "https://via.placeholder.com/1280/000000/FFFFFF/?text=Image Missing"
+            return null
         }
-        set(value: String) {
+        set(value: String?) {
             _imageUrl = value
             Log.v("imageUrl", "null")
         }
