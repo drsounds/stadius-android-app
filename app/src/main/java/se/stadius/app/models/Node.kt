@@ -87,7 +87,7 @@ open class Node : BaseNode() {
                     return belongsTo!!.imageUrl
                 }
             }
-            return "https://via.placeholder.com/150/000000/FFFFFF/?text=IPaddress.net"
+            return "https://via.placeholder.com/1280/000000/FFFFFF/?text=Image Missing"
         }
         set(value: String) {
             _imageUrl = value

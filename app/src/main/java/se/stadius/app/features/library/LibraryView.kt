@@ -36,10 +36,10 @@ fun LibraryView(
     val horizontalScrollState = rememberScrollState()
     var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
-    var types = listOf("playlist", "episode")
+    val types = listOf("playlist", "episode")
     val context = LocalContext.current
     var selectedNodeType by remember {
-        mutableStateOf("playlists")
+        mutableStateOf("playlist")
     }
     Column(modifier= Modifier.fillMaxSize(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.size(50.dp))

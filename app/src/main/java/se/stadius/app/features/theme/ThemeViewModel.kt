@@ -1,13 +1,18 @@
 package se.stadius.app.features.theme
 
+import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
 import android.util.Log
+import android.view.View
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
+import se.stadius.app.MainActivity
 import se.stadius.app.models.ColorScheme
-import se.stadius.app.utils.colorFromHTML
 
 class ThemeViewModel : ViewModel() {
     var colorScheme : MutableLiveData<ColorScheme?> = MutableLiveData(null)
@@ -26,10 +31,40 @@ class ThemeViewModel : ViewModel() {
         this.colorScheme.value = colorScheme
         this.isDynamicColors.value = sharedPreferences.getBoolean("use_material_you", false)
         this.lightOrDarkMode.value = sharedPreferences.getString("theme", "auto")
-        when (this.lightOrDarkMode.value!!) {
-            "night" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            "day" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        val appCompatActivity = (context as Activity)
+        val nightMode = when (appCompatActivity.resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK)) {
+            Configuration.UI_MODE_NIGHT_YES -> true
+            Configuration.UI_MODE_NIGHT_NO -> false
+            Configuration.UI_MODE_NIGHT_UNDEFINED -> false
+            else -> false
+        }
+        val window = appCompatActivity.window
+        val theme = sharedPreferences.getString("theme", "auto")
+        when (theme) {
+            "night" -> {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                window.navigationBarColor = Color.parseColor("#000000")
+                window.statusBarColor = Color.parseColor("#000000")
+            }
+            "day" -> {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                window.decorView.systemUiVisibility = 0
+                window.navigationBarColor = Color.parseColor("#ffffff")
+                window.statusBarColor = Color.parseColor("#ffffff")
+            }
+            else -> {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                if (nightMode) {
+                    window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    window.navigationBarColor = Color.parseColor("#000000")
+                    window.statusBarColor = Color.parseColor("#000000")
+                } else {
+                    window.decorView.systemUiVisibility = 0
+                    window.navigationBarColor = Color.parseColor("#000000")
+                    window.statusBarColor = Color.parseColor("#ffffff")
+                }
+            }
         }
     }
     init {

@@ -136,11 +136,11 @@ fun EpisodeDetailsView(
                 modifier = Modifier.padding(13.dp)
             )
         }
-        Row(
-            modifier = Modifier.padding(13.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            AnimatedComponent(0) {
+        AnimatedComponent(0) {
+            Row(
+                modifier = Modifier.padding(13.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 FavoriteButton(
                     isFavorite = isFavorite,
                     onClick = onFavoriteEpisodeClick,

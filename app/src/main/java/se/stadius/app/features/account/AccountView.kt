@@ -58,8 +58,7 @@ fun AccountView(
                 modifier = Modifier.fillMaxWidth(1f)
             ) {
                 LabelText(
-                    text = stringResource(R.string.logout).uppercase(),
-                    color = Color.Black
+                    text = stringResource(R.string.logout).uppercase()
                 )
             }
         } else {
