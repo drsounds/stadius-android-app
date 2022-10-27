@@ -148,6 +148,7 @@ fun createConsumableFromFragment(consumableEntityFragment: GenericConsumableEnti
     consumable.id = consumableEntityFragment.genericEntityFragment!!.id
     consumable.slug = consumableEntityFragment.genericEntityFragment.slug
     consumable.name = consumableEntityFragment.genericEntityFragment.name!!
+    consumable.type = "episode"
     if (consumableEntityFragment.genericEntityFragment.imageUrl != null) {
         consumable.imageUrl = consumableEntityFragment.genericEntityFragment.imageUrl
     }

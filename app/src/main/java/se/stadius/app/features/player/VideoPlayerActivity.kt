@@ -4,14 +4,21 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.BlendMode
+import android.graphics.BlendModeColorFilter
+import android.graphics.Color
+import android.graphics.PorterDuff
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.animation.Animation
 import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Observer
+import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -30,6 +37,9 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.You
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.ui.component.HTML5PlayerView
@@ -62,13 +72,17 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var shareButton: ImageButton? = null
     private var videoGlass: RelativeLayout? = null
     private var view: View? = null
+    private var accentColorHtml: String = "#ffffff"
 
     var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_video_player_loading)
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
+        this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
+
         if (supportActionBar != null) {
             supportActionBar!!.hide()
         }
@@ -196,37 +210,38 @@ class VideoPlayerActivity : AppCompatActivity() {
     @OptIn(DelicateCoroutinesApi::class)
     fun togglePlayerOverlay() {
         if (playerControlsLayout!!.visibility == LinearLayout.VISIBLE) {
-            /*playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
+            playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
                     playerControlsLayout!!.visibility = LinearLayout.GONE
                 }
-            }).start()*/
+            }).start()
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()
                 isOverlayTimerActive = false
             }
         } else {
             playerControlsLayout!!.visibility = LinearLayout.VISIBLE
-            /*playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
+            playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
                 }
-            }).start()*/
-            /*
+            }).start()
+
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
                 playerControlsVisibilityTimer!!.cancel()
                 isOverlayTimerActive = false
             }
             playerControlsVisibilityTimer = Timer()
-            playerControlsVisibilityTimer!!.schedule(5000) {
-                GlobalScope.launch(Dispatchers.Main) {
-                    playerControlsLayout!!.visibility = LinearLayout.GONE
-                    isOverlayTimerActive = false
+            playerControlsVisibilityTimer!!.schedule( object : TimerTask() {
+                override fun run() {
+                    GlobalScope.launch(Dispatchers.Main) {
+                        playerControlsLayout!!.visibility = LinearLayout.GONE
+                        isOverlayTimerActive = false
+                    }
                 }
-            }
+            }, 5000)
             isOverlayTimerActive = true
-            */
         }
     }
     @SuppressLint("ClickableViewAccessibility")
@@ -293,12 +308,17 @@ class VideoPlayerActivity : AppCompatActivity() {
             // Add data to the intent, the receiving app will decide
             // what to do with it.
             if (model.enclosure.value != null) {
-                share.putExtra(Intent.EXTRA_SUBJECT, model.enclosure.value!!.name)
-                share.putExtra(
-                    Intent.EXTRA_TEXT,
-                    "https://open.skyloft.nu/video/" + model.enclosure.value!!.id
-                )
-                startActivity(Intent.createChooser(share, "Share link!"));
+                val enclosure = model.enclosure.value!!
+                if (enclosure.consumable != null) {
+                    val consumable = enclosure.consumable!!
+
+                    share.putExtra(Intent.EXTRA_SUBJECT, consumable.name)
+                    share.putExtra(
+                        Intent.EXTRA_TEXT,
+                        "https://open.skyloft.nu/${consumable.type}/${consumable.slug}"
+                    )
+                    startActivity(Intent.createChooser(share, "Share link!"));
+                }
             }
         }
         youTubePlayerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -321,6 +341,9 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
+        youTubePlayerSeekBar!!.progressDrawable.setTint(
+            Color.parseColor(accentColorHtml)
+        )
         youTubePlayerView!!.setOnClickListener { view ->
             togglePlayerOverlay()
             true

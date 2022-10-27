@@ -28,13 +28,13 @@
                 android:id="@+id/video_glass"
                 android:gravity="end|top"
                 android:padding="20dp">
-                <ImageView
+              <!--  <ImageView
                     android:id="@+id/dog"
                     android:src="@drawable/ic_dog"
                     android:alpha="0.5"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:gravity="end|top" />
+                    android:gravity="end|top" /> -->
             </RelativeLayout>
         </FrameLayout>
     </LinearLayout>
@@ -145,7 +145,6 @@
                 app:trackHeight="22dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:progressTint="#22ff22"
                 android:scrollbarSize="5dp"
                 android:thumbTint="@color/white"
                 android:id="@+id/youtube_player_seekbar">
