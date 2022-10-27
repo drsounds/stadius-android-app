@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import getForegroundColor
+import getShimmerColor
 import se.stadius.app.R
 import se.stadius.app.models.ColorScheme
 import se.stadius.app.models.ViewAction
@@ -43,7 +45,8 @@ fun GenericView(
     isDarkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    var endColor by remember {mutableStateOf(Color.Gray)}
+    val shimmerColor = getShimmerColor()
+    var endColor by remember {mutableStateOf(shimmerColor)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
@@ -81,13 +84,13 @@ fun GenericView(
                         )
                         drawContent()
                         //if (isDarkTheme) {
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    gradientColors,
-                                    startY = 0f,
-                                    endY = 2111f
-                                ),
-                            )
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                gradientColors,
+                                startY = 0f,
+                                endY = 2111f
+                            ),
+                        )
                         //}
                     }
             ) {
@@ -108,7 +111,7 @@ fun GenericView(
                             painter = painterResource(
                                 id = R.drawable.arrow_back
                             ),
-                            tint = Color.White,
+                            tint = getForegroundColor(),
                             modifier = Modifier.size(18.dp),
                             contentDescription = "back"
                         )
@@ -214,7 +217,8 @@ fun GenericView(
                             WebImage(
                                 url = imageUrl,
                                 modifier = Modifier
-                                    .fillMaxWidth(1f)
+                                    .fillMaxWidth(0.75f)
+                                    .padding(top = 20.dp)
                                     .shadow(15.dp)
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)

@@ -5,8 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -14,6 +14,8 @@ import androidx.navigation.NavController
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
+import getBackgroundColor
+import getForegroundColor
 import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.GenericRow
@@ -47,13 +49,22 @@ fun AddToPlaylistView(
             if (isLoadingPlaylists) {
                 Column( modifier = Modifier.shimmer(customShimmer = shimmer), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Box(
-                        modifier = Modifier.shimmer().background(contentColorFor(MaterialTheme.colors.surface)).height(50.dp)
+                        modifier = Modifier
+                            .shimmer()
+                            .background(contentColorFor(getBackgroundColor()))
+                            .height(50.dp)
                     )
                     Box(
-                        modifier = Modifier.shimmer().background(contentColorFor(MaterialTheme.colors.surface)).height(50.dp)
+                        modifier = Modifier
+                            .shimmer()
+                            .background(contentColorFor(getBackgroundColor()))
+                            .height(50.dp)
                     )
                     Box(
-                        modifier = Modifier.shimmer().background(contentColorFor(MaterialTheme.colors.surface)).height(50.dp)
+                        modifier = Modifier
+                            .shimmer()
+                            .background(getBackgroundColor())
+                            .height(50.dp)
                     )
                 }
             }

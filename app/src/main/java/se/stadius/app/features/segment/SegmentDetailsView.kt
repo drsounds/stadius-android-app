@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Segment
 import se.stadius.app.models.Season
@@ -70,7 +71,7 @@ fun SegmentDetailsView(
         ) {
             //AnimatedComponent(0) {
 
-            var label = stringResource(id = R.string.play)
+            val label = stringResource(id = R.string.play)
             if (segment.isPlayable) {
                 FilledButton(
                     label = label,
@@ -129,7 +130,7 @@ fun SegmentDetailsView(
         //AnimatedComponent(0) {
         HtmlText(
             html = segment.description,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = getForegroundColor(),
             modifier = Modifier.padding(13.dp)
         )
         //}
@@ -155,11 +156,11 @@ fun SegmentDetailsView(
                 LabelText(
                     modifier = Modifier.padding(0.dp),
                     text = stringResource(R.string.published),
-                    color = contentColorFor(MaterialTheme.colorScheme.onSurface.copy(0.8f))
+                    color = contentColorFor(getForegroundColor().copy(0.8f))
                 )
                 DateDisplay(
                     date = segment.published,
-                    color = contentColorFor(MaterialTheme.colorScheme.onSurface)
+                    color = contentColorFor(getForegroundColor())
                 )
             }
         }

@@ -32,6 +32,7 @@ import androidx.navigation.navArgument
 import androidx.preference.PreferenceManager
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
+import getBackgroundColor
 import se.stadius.app.features.account.AccountScreen
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
@@ -126,7 +127,7 @@ class MainActivity : ComponentActivity() {
                     themeViewModel.loadTheme(this@MainActivity)
                 }
                 // A surface container using the 'background' color from the theme
-                Surface {
+                Surface(color = getBackgroundColor()) {
                     val navController = rememberNavController()
                     globalNavController = navController
                     StadiusApp(navController = navController)
@@ -316,7 +317,8 @@ fun StadiusApp(
                 )
             ) { navBackStackEntry ->
                 val id = navBackStackEntry.arguments?.getString("id")
-                showDetailsViewModel.loadShowById(id!!, false, context)
+                Log.v("showId", id!!)
+                showDetailsViewModel.loadShowById(id, false, context)
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
                 ShowDetailsScreen(

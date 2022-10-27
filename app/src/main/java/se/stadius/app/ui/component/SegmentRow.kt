@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import getForegroundColor
 import se.stadius.app.utils.formatDuration
 import java.util.*
 
@@ -29,7 +30,7 @@ fun SegmentRow(
     currentPosition: Long = 0,
     duration: Long,
     position: Long,
-    color: Color = MaterialTheme.colorScheme.onSurface,
+    color: Color = getForegroundColor(),
     onClick: (Long) -> Unit
 ) {    Column(
         modifier=Modifier.fillMaxWidth(1f).clickable {

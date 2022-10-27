@@ -1,4 +1,6 @@
-package se.stadius.features.player
+@file:Suppress("OPT_IN_IS_NOT_ENABLED")
+
+package se.stadius.app.features.player
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -7,8 +9,8 @@ import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
-import androidx.compose.material.Button
+import androidx.compose.material3.*
+import androidx.compose.material3.Button
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,7 @@ import se.stadius.app.utils.formatDuration
 import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalTime
 @ExperimentalAnimationApi
 @ExperimentalPagerApi
@@ -75,7 +78,7 @@ fun PlayerControls(
                 .clickable {
                     navigateStadiusUri(
                         navController,
-                        playable.uri!!,
+                        playable.uri,
                         context
                     )
                 },
@@ -89,7 +92,7 @@ fun PlayerControls(
         modifier = Modifier.clickable {
             navigateStadiusUri(
                 navController,
-                playableContext.uri!!,
+                playableContext.uri,
                 context
             )
         }
@@ -99,10 +102,10 @@ fun PlayerControls(
             modifier = Modifier
                 .padding(3.dp)
                 .clickable {
-                    Log.v("contextUri", playableContext.uri!!)
+                    Log.v("contextUri", playableContext.uri)
                     navigateStadiusUri(
                         navController,
-                        playableContext.uri!!,
+                        playableContext.uri,
                         context
                     )
                 },
@@ -120,15 +123,15 @@ fun PlayerControls(
         )
         Column {
             for (segment in segments) {
-                var foreColor = Color.White
+                var segmentForeColor = Color.White
                 if (position >= segment.position && position <= segment.position + segment.duration) {
-                    foreColor = Color.Green
+                    segmentForeColor = Color.Green
                 }
                 SegmentRow(
                     navController = navController,
                     name = segment.name,
                     imageUrl = segment.imageUrl,
-                    color = foreColor,
+                    color = segmentForeColor,
                     description = segment.description,
                     position = segment.position,
                     duration = segment.duration,
@@ -141,11 +144,11 @@ fun PlayerControls(
         }
     }
 
-    var pos: Float = 0.0f
+    var pos = 0.0f
     if (duration > 0 && position > 0) {
         pos = position.toFloat()
         if (isSeeking) {
-            pos = seekPosition.toFloat()
+            pos = seekPosition
         }
     }
     if (pos > 0 && duration >= 0) {

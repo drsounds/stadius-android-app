@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import getForegroundColor
 import se.stadius.app.R
 
 import se.stadius.app.ui.component.*
@@ -46,7 +47,7 @@ fun RegisterView(
         Spacer(modifier = Modifier.weight(1f))
         Icon(
             painter = painterResource(id = R.drawable.logo),
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = getForegroundColor(),
             contentDescription = "Logotype",
             modifier = Modifier.size(180.dp)
         )

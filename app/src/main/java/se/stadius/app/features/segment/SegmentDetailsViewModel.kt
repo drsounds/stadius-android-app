@@ -18,6 +18,7 @@ import se.stadius.app.features.node.NodeDetailsViewModel
 import se.stadius.app.models.Node
 import se.stadius.app.models.Segment
 
+@Suppress("UNCHECKED_CAST")
 class SegmentDetailsViewModel : NodeDetailsViewModel<Node>() {
     var dispatcher = Dispatchers.IO
     var position: MutableLiveData<Long> = MutableLiveData(0)
@@ -59,7 +60,7 @@ class SegmentDetailsViewModel : NodeDetailsViewModel<Node>() {
     @DelicateCoroutinesApi
     fun loadSegmentById(id: String, refresh : Boolean = false, context: Context) {
         Log.v("id", id)
-        if (this.segmentUrl == segmentUrl && this.segmentId == id) return;
+        if (this.segmentUrl == segmentUrl && this.segmentId == id) return
         this.segmentUrl = segmentUrl
         this.segmentId = id
         viewModelScope.launch(dispatcher) {

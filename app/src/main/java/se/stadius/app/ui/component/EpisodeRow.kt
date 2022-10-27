@@ -2,7 +2,7 @@ package se.stadius.app.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.utils.substring
 import java.util.*
@@ -44,9 +46,9 @@ fun EpisodeRow(
                 onClick()
             }
     ){
-        var foregroundColor = contentColorFor(MaterialTheme.colors.surface)
+        var foregroundColor = getForegroundColor()
         if (isPlaying) {
-            foregroundColor = Color.Green
+            foregroundColor = getAccentColor()
         }
         Row(
             modifier = Modifier.padding(13.dp),
@@ -91,7 +93,7 @@ fun EpisodeRow(
                 Icon(
                     painter = painterResource(R.drawable.more_vert),
                     "more_vert",
-                    tint = Color.Gray,
+                    tint = getForegroundColor(),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -107,9 +109,11 @@ fun EpisodeRow(
             }
         }
         if (description != null && isExpanded) {
-            HtmlText(html = substring(description, 200), modifier=Modifier.padding(horizontal = 13.dp), color= contentColorFor(
-                backgroundColor = contentColorFor(backgroundColor = MaterialTheme.colors.surface.copy(0.8f))
-            ))
+            HtmlText(
+                html = substring(description, 200),
+                modifier = Modifier.padding(horizontal = 13.dp),
+                color = getForegroundColor().copy(0.8f)
+            )
         }
     }
 }

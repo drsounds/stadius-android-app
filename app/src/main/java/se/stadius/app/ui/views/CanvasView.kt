@@ -19,6 +19,7 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.ui.component.LabelText
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 
 
 @ExperimentalCoilApi

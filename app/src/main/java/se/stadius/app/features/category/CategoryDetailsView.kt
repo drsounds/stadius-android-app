@@ -1,25 +1,19 @@
 package se.stadius.app.features.category
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.accompanist.flowlayout.FlowRow
+import getForegroundColor
 import se.stadius.app.models.Category
 import se.stadius.app.ui.component.GenericBlurb
-import se.stadius.app.ui.component.GenericCard
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.LabelText
-import se.stadius.app.ui.views.CanvasObjectView
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 
 @Composable
 fun CategoryDetailsView(
@@ -46,7 +40,7 @@ fun CategoryDetailsView(
                 text = category.name,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = getForegroundColor(),
                 modifier = Modifier.padding(vertical=20.dp)
             )
         }
@@ -57,7 +51,7 @@ fun CategoryDetailsView(
                 navController = navController,
                 canvasObject = subObj,
                 fillSize = 0.5f,
-                color= MaterialTheme.colorScheme.onSurface,
+                color= getForegroundColor(),
                 delay = 10 * i
             )
             i += 1

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import getForegroundColor
 import se.stadius.app.R
 
 @Composable
@@ -30,7 +31,7 @@ fun DropDownButton(
         )
         Icon(
             painter = painterResource(id = R.drawable.expand_more),
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = getForegroundColor(),
             contentDescription = "expand",
             modifier = Modifier.size(20.dp)
         )

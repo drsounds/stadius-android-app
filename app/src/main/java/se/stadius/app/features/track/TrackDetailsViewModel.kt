@@ -27,7 +27,7 @@ class TrackDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(track.value!!.uri!!)
+            createStadiusService(context).toggleFavoriteNode(track.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -56,7 +56,7 @@ class TrackDetailsViewModel : ViewModel() {
             Intent.EXTRA_TEXT,
             "https://open.skyloft.nu/track/" + track.value!!.slug
         )
-        context.startActivity(Intent.createChooser(share, "Share link!"));
+        context.startActivity(Intent.createChooser(share, "Share link!"))
     }
 
     fun colorize(c: Color) {

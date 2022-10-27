@@ -3,8 +3,9 @@ package se.stadius.app.ui.component
 import se.stadius.app.ui.component.DropDownButton
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,13 +124,16 @@ fun SeasonListView(
                                     }
                                 ) {
                                     seasons.forEachIndexed { index, season ->
-                                        DropdownMenuItem(onClick = {
-                                            selectedIndex = index
-                                            onSeasonChange(season.slug)
-                                            expanded = false
-                                        }) {
-                                            Text(season.name)
-                                        }
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(season.name)
+                                            },
+                                            onClick = {
+                                                selectedIndex = index
+                                                onSeasonChange(season.slug)
+                                                expanded = false
+                                            }
+                                        )
                                     }
                                 }
                             }

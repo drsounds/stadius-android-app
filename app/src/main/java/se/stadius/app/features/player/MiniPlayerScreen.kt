@@ -1,7 +1,6 @@
 package se.stadius.app.features.player
 
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -20,7 +19,7 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
     val duration by model.duration.observeAsState(2)
     val item by model.playerItem.observeAsState(null)
     val color by model.color.observeAsState(Color.Gray)
-    val foreColor by model.foreColor.observeAsState(contentColorFor(MaterialTheme.colors.surface))
+    val foreColor by model.foreColor.observeAsState(MaterialTheme.colorScheme.onSurface)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
     val context = LocalContext.current

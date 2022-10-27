@@ -50,6 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="13dp"
+            android:orientation="horizontal"
             android:layout_marginTop="13dp">
             <ImageButton
                 android:layout_width="wrap_content"
@@ -57,7 +58,8 @@
                 android:padding="10dp"
                 android:src="@drawable/outline_arrow_back_white_24"
                 android:background="@android:color/transparent"
-                android:id="@+id/back_button" />
+                android:id="@+id/back_button"
+                android:contentDescription="@string/go_back" />
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -67,12 +69,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
+                    android:textColor="@color/white"
                     android:id="@+id/title" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="11sp"
                     android:maxLines="1"
+                    android:textColor="@color/white"
+                    android:alpha="0.8"
                     android:id="@+id/sub_title" />
             </LinearLayout>
             <ImageButton

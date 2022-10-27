@@ -62,7 +62,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                         if (!objectTypes.contains("all")) {
                             objectTypes.add("all")
                         }
-                        var segments = result.segments
+                        /*var segments = result.segments
                         if (segments.count() > 10) {
                         //    segments = segments.subList(0, 10)
                         }
@@ -73,7 +73,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                             objects.add(
                                 segment
                             )
-                        }
+                        }*/
                         var episodes = result.episodes
                         if (episodes.count() > 10) {
                      //       episodes = episodes.subList(0, 10)

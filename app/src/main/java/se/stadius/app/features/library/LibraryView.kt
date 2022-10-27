@@ -5,22 +5,18 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.TextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Playlist
+import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.PrimaryButton
-import se.stadius.app.ui.component.BorderedButton
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -34,10 +30,10 @@ fun LibraryView(
     status: Int = 100
 ) {
     val horizontalScrollState = rememberScrollState()
-    var q by remember { mutableStateOf("") }
+    //var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
     val types = listOf("playlist", "episode")
-    val context = LocalContext.current
+    //val context = LocalContext.current
     var selectedNodeType by remember {
         mutableStateOf("playlist")
     }

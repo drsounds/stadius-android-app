@@ -2,14 +2,14 @@ package se.stadius.app.features.create_playlist
 
 import GenericDialog
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.Button
-import androidx.compose.material.TextField
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
-import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import se.stadius.app.models.Node
 import se.stadius.app.ui.component.PrimaryButton
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatePlaylistView(
     navController: NavController,

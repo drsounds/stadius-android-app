@@ -2,7 +2,6 @@ package se.stadius.app.features.episode
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
@@ -17,6 +16,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
+import se.stadius.app.ui.component.LabelText
 import java.util.*
 import kotlin.time.ExperimentalTime
 
@@ -35,12 +35,15 @@ fun EpisodeDetailsScreen(
     val status by model.status.observeAsState()
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isFavorite by model.isFavorite.observeAsState(false)
+    val isLoading by model.isLoading.observeAsState()
     val position by model.position.observeAsState(0)
     val season by model.season.observeAsState()
     val context = LocalContext.current
 
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
-    if (status == 200) {
+    if (isLoading!!) {
+        GenericViewShimmer(customsShimmer = shimmer)
+    } else {
         if (episode != null && show != null) {
             EpisodeDetailsView(
                 navController,
@@ -55,10 +58,9 @@ fun EpisodeDetailsScreen(
                     model.loadSeasonById(seasonId, context)
                     model.selectedSeasonId.value = seasonId
                 },
-                onVibrantColorPaletteGenerated = {
-                        colors : Palette? ->
+                onVibrantColorPaletteGenerated = { colors: Palette? ->
                     if (colors != null) {
-                        val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                        val c = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
                         model.colorize(c)
 
                     }
@@ -123,9 +125,7 @@ fun EpisodeDetailsScreen(
                 }
             )
         } else {
-            Text("An error occurred when loading the episode")
+            LabelText(text = "An error occurred when loading the episode")
         }
-    } else {
-        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

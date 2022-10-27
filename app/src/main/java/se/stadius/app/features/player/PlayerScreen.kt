@@ -1,10 +1,11 @@
+@file:Suppress("OPT_IN_IS_NOT_ENABLED")
+
 package se.stadius.app.features.player
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -19,7 +20,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
-import se.stadius.app.models.Enclosure
 import se.stadius.app.playerViewModel
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.theme.StadiusTheme

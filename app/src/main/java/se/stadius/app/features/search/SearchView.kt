@@ -1,3 +1,5 @@
+@file:Suppress("OPT_IN_IS_NOT_ENABLED")
+
 package se.stadius.app.features.search
 
 import android.content.Context

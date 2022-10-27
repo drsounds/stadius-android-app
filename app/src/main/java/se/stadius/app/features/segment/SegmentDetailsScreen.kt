@@ -4,7 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -70,9 +70,7 @@ fun SegmentDetailsScreen(
                     }
                 },
                 onRefreshClicked = {
-                    if (segment!!.slug != null) {
-                        model.loadSegmentById(segment!!.slug!!, true, context)
-                    }
+                    model.loadSegmentById(segment!!.slug, true, context)
                 },
                 onPlayButtonClicked = { e, pos ->
                     if (e.enclosures.isNotEmpty()) {

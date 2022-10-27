@@ -1,3 +1,5 @@
+@file:Suppress("OPT_IN_IS_NOT_ENABLED")
+
 package se.stadius.app.features.player
 
 import GenericDialog
@@ -5,47 +7,30 @@ import android.annotation.SuppressLint
 import android.media.session.PlaybackState
 import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.material.Button
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import com.google.accompanist.pager.ExperimentalPagerApi
-import com.google.accompanist.pager.HorizontalPager
-import com.google.accompanist.pager.rememberPagerState
-import se.stadius.app.AppState
+import getForegroundColor
 import se.stadius.app.R
-import se.stadius.app.features.storylet.HTML5CanvasObjectView
-import se.stadius.app.features.storylet.SegmentView
 import se.stadius.app.models.*
-import se.stadius.app.playerViewModel
 import se.stadius.app.ui.component.*
-import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.formatDuration
 import se.stadius.app.utils.navigateStadiusUri
-import se.stadius.features.player.PlayerControls
-import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,8 +57,8 @@ fun PlayerView(
     onDismissRequest: () -> Unit,
     onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
-    var segmentListScrollState = rememberScrollState()
-    val pagerState = rememberPagerState()
+    //var segmentListScrollState = rememberScrollState()
+    //val pagerState = rememberPagerState()
     val context = LocalContext.current
     var seekPosition by mutableStateOf(0.0f)
     val segments = item.playable!!.segments
@@ -187,7 +172,7 @@ fun PlayerView(
                                 Log.v("contextUri", item.contextUri)
                                 navigateStadiusUri(
                                     navController,
-                                    item.playable!!.uri!!,
+                                    item.playable!!.uri,
                                     context
                                 )
                             },
@@ -201,15 +186,15 @@ fun PlayerView(
                 Text("Segments", fontWeight=FontWeight.Bold, color=Color(1f, 1f, 1f, 0.3f), modifier=Modifier.padding(13.dp))
                 Column {
                     for (segment in segments) {
-                        var foreColor = contentColorFor(MaterialTheme.colorScheme.onSurface)
+                        var segmentForeColor = contentColorFor(getForegroundColor())
                         if (position >= segment.position && position <= segment.position + segment.duration) {
-                            foreColor = Color.Green
+                            segmentForeColor = Color.Green
                         }
                         SegmentRow(
                             navController = navController,
                             name = segment.name,
                             imageUrl = segment.imageUrl,
-                            color = foreColor,
+                            color = segmentForeColor,
                             description = segment.description,
                             position = segment.position,
                             duration = segment.duration,
@@ -222,11 +207,11 @@ fun PlayerView(
                 }
             }
 
-            var pos : Float = 0.0f
+            var pos = 0.0f
             if (duration > 0 && position > 0) {
                 pos = position.toFloat()
                 if (isSeeking) {
-                    pos = seekPosition.toFloat()
+                    pos = seekPosition
                 }
             }
             if (showCreateSegmentDialog) {
@@ -274,9 +259,11 @@ fun PlayerView(
                     )
                 )
             } else {
-                Box(modifier = Modifier
+                LinearProgressIndicator(
+                    modifier = Modifier
                     .fillMaxWidth(1f)
-                    .height(3.dp))
+                    .height(3.dp)
+                )
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -284,14 +271,14 @@ fun PlayerView(
                 modifier=Modifier.padding(horizontal=50.dp)
 
             ) {
-                var pos : Float = 0.0f
+                var posi = 0.0f
                 if (duration > 0 && position > 0) {
-                    pos = position.toFloat()
+                    posi = position.toFloat()
                     if (isSeeking) {
-                        pos = seekPosition.toFloat()
+                        posi = seekPosition
                     }
                 }
-                if (pos >= 0 && duration >= 0) {
+                if (posi >= 0 && duration >= 0) {
                     LabelText(
                         text = formatDuration(position),
                         modifier=Modifier.padding(13.dp)
@@ -380,7 +367,7 @@ fun PlayerView(
             }
 
         }
-        if (segments != null && segments.count() > 0) {
+        if (segments.isNotEmpty()) {
             Box(
                 modifier = Modifier.padding(10.dp)
             ) {

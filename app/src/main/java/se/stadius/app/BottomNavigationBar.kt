@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.ui.component.LabelText
 
 @Composable
@@ -29,13 +32,20 @@ fun BottomNavigationBar(navController: NavController) {
         //modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
+            var color = getForegroundColor()
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = navBackStackEntry?.destination?.route
+            val selected = item.route == currentRoute
+            if (selected) {
+                color = getAccentColor()
+            }
             BottomNavigationItem(
-                icon = { Icon(painterResource(id = item.icon), contentDescription = item.title) },
-                label = { LabelText(text = item.title) },
-                selectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface),
-                unselectedContentColor = contentColorFor(MaterialTheme.colorScheme.onSurface).copy(0.4f),
+                icon = { Icon(painterResource(id = item.icon), tint = color, contentDescription = item.title) },
+                label = { LabelText(text = item.title, color = color) },
+                selectedContentColor = getAccentColor(),
+                unselectedContentColor = getForegroundColor(),
                 alwaysShowLabel = true,
-                selected = false,
+                selected = selected,
                 onClick = {
                     navController.navigate(item.route) {
                         // Pop up to the start destination of the graph to

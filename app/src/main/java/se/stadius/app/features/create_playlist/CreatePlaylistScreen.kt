@@ -1,13 +1,11 @@
 package se.stadius.app.features.create_playlist
 
-import android.app.Dialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import se.stadius.app.features.create_playlist.CreatePlaylistViewModel
 import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
 import se.stadius.app.models.PlaylistEntry

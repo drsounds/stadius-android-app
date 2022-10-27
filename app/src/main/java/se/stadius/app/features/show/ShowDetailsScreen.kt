@@ -37,89 +37,88 @@ fun ShowDetailsScreen(
     val selectedSeasonId by model.selectedSeasonId.observeAsState()
     val isFollowing by model.isFollowing.observeAsState(false)
     val season by model.season.observeAsState()
+    val isLoading by model.isLoading.observeAsState()
     val context = LocalContext.current
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
-    if (status == 200) {
-        if (show != null) {
-            ShowDetailsView(
-                navController,
-                season = season,
-                show = show!!,
-                color = color!!,
-                selectedSeasonId = selectedSeasonId!!,
-                isFollowing = isFollowing!!,
-                onSeasonSelected = {
-                        seasonId ->
-                    Log.v("seasonId", seasonId)
-                    model.selectedSeasonId.value = seasonId
-                    model.loadSeasonById(seasonId, context)
-                },
-                onRefreshClicked = {
-                    if (show!!.slug != null) {
+    if (isLoading!!) {
+        GenericViewShimmer(customsShimmer = shimmer)
+    } else {
+        if (status == 200) {
+            if (show != null) {
+                ShowDetailsView(
+                    navController,
+                    season = season,
+                    show = show!!,
+                    color = color!!,
+                    selectedSeasonId = selectedSeasonId!!,
+                    isFollowing = isFollowing!!,
+                    onSeasonSelected = {
+                            seasonId ->
+                        Log.v("seasonId", seasonId)
+                        model.selectedSeasonId.value = seasonId
+                        model.loadSeasonById(seasonId, context)
+                    },
+                    onRefreshClicked = {
                         model.loadShowById(show!!.slug!!, true, context)
-                    }
-               },
-                onPlayButtonClicked = {
-                    if (model.season.value != null) {
-                        if (model.season.value!!.episodes.count() > 0) {
-                            val latestEpisode = model.season.value!!.episodes.first()
-                            if (latestEpisode.enclosures.count() > 0) {
-                                val enclosure = latestEpisode.enclosures[0]
-                                val enclosureUrl = enclosure.url!!
-                                val contentType = enclosure.contentType
+                   },
+                    onPlayButtonClicked = {
+                        if (model.season.value != null) {
+                            if (model.season.value!!.episodes.count() > 0) {
+                                val latestEpisode = model.season.value!!.episodes.first()
+                                if (latestEpisode.enclosures.count() > 0) {
+                                    val enclosure = latestEpisode.enclosures[0]
+                                    val enclosureUrl = enclosure.url
+                                    val contentType = enclosure.contentType
 
-                                when {
-                                    contentType.startsWith("audio/") -> {
+                                    when {
+                                        contentType.startsWith("audio/") -> {
 
-                                        playerViewModel.playTrack(latestEpisode, 0, context)
-                                      //  navController.navigate("player")
-                                    }
-                                    contentType.startsWith("video/") -> {
-                                        val i = Intent(context, VideoPlayerActivity::class.java)
-                                        if (enclosure.slug != null) {
+                                            playerViewModel.playTrack(latestEpisode, 0, context)
+                                          //  navController.navigate("player")
+                                        }
+                                        contentType.startsWith("video/") -> {
+                                            val i = Intent(context, VideoPlayerActivity::class.java)
                                             i.data = Uri.parse("stadius:enclosure:" + enclosure.slug)
                                             context.startActivity(i)
                                         }
-                                    }
-                                    enclosureUrl.endsWith(".json") -> {
-                                        navController.navigate(
-                                            "storylet/" + Base64.getEncoder()
-                                                .encodeToString(enclosureUrl.toByteArray())
-                                        )
+                                        enclosureUrl.endsWith(".json") -> {
+                                            navController.navigate(
+                                                "storylet/" + Base64.getEncoder()
+                                                    .encodeToString(enclosureUrl.toByteArray())
+                                            )
 
-                                    }
-                                    else -> {
-                                        navController.navigate(
-                                            "enclosure/" + Base64.getEncoder()
-                                                .encodeToString(enclosureUrl.toByteArray())
-                                        )
+                                        }
+                                        else -> {
+                                            navController.navigate(
+                                                "enclosure/" + Base64.getEncoder()
+                                                    .encodeToString(enclosureUrl.toByteArray())
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                },
-                onVibrantColorPaletteGenerated = {
-                        colors : Palette? ->
-                    if (colors != null) {
-                        val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
-                        model.colorize(c)
+                    },
+                    onVibrantColorPaletteGenerated = {
+                            colors : Palette? ->
+                        if (colors != null) {
+                            val c  = Color(colors.getLightMutedColor(Color.Transparent.value.toInt()))
+                            model.colorize(c)
 
+                        }
+                    },
+                    onFollowButtonClick = {
+                        model.toggleFollow(context)
+                    },
+                    onShareClicked = {
+                        model.startShare(context)
                     }
-                },
-                onFollowButtonClick = {
-                    model.toggleFollow(context)
-                },
-                onShareClicked = {
-                    model.startShare(context)
+                )
+            } else {
+                Box(modifier= Modifier.fillMaxSize(1f)) {
+                    LabelText(text = "An error occurred")
                 }
-            )
-        } else {
-            Box(modifier= Modifier.fillMaxSize(1f)) {
-                LabelText(text = "An error occurred")
             }
         }
-    } else {
-        GenericViewShimmer(customsShimmer = shimmer)
     }
 }

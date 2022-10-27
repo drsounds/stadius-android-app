@@ -10,7 +10,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.material.color.MaterialColors
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.features.theme.ThemeViewModel
 
@@ -21,13 +22,13 @@ fun FollowButton(
     onClick: () -> Unit,
     themeViewModel: ThemeViewModel = viewModel()
 ) {
-    var color = MaterialTheme.colorScheme.onSurface
+    var color = getForegroundColor()
     var label = stringResource(id = R.string.follow)
     var icon = painterResource(id = R.drawable.add_circle)
     if (isFollowing) {
         icon = painterResource(id = R.drawable.check)
         label = stringResource(id = R.string.following)
-        color = MaterialTheme.colorScheme.tertiary
+        color = getAccentColor()
     }
     BorderedButton(
         modifier = modifier,

@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.shimmer
+import getShimmerColor
 
 @Composable
 fun GenericViewShimmer(customsShimmer: Shimmer) {
@@ -19,7 +20,7 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         )
         Box(
             modifier= Modifier
-                .background(Color.Gray)
+                .background(getShimmerColor())
                 .fillMaxWidth(1f)
                 .aspectRatio(16f / 9f)
                 .shimmer()
@@ -31,7 +32,7 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         ) {
             Box(
                 modifier = Modifier
-                    .background(Color.Gray)
+                    .background(getShimmerColor())
                     .fillMaxWidth(1f)
                     .height(30.dp)
                     .shimmer()
@@ -45,7 +46,7 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         ) {
             Box(
                 modifier = Modifier
-                    .background(Color.Gray)
+                    .background(getShimmerColor())
                     .fillMaxWidth(0.3f)
                     .height(40.dp)
                     .shimmer()
@@ -59,7 +60,7 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         ) {
             Box(
                 modifier = Modifier
-                    .background(Color.Gray)
+                    .background(getShimmerColor())
                     .fillMaxWidth(0.8f)
                     .height(150.dp)
                     .shimmer()
@@ -73,7 +74,7 @@ fun GenericViewShimmer(customsShimmer: Shimmer) {
         ) {
             Box(
                 modifier = Modifier
-                    .background(Color.Gray)
+                    .background(getShimmerColor())
                     .fillMaxWidth(0.7f)
                     .height(50.dp)
                     .shimmer()

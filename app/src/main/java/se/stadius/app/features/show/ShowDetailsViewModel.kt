@@ -30,6 +30,7 @@ class ShowDetailsViewModel : ViewModel() {
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
+    var isLoading : MutableLiveData<Boolean> = MutableLiveData(false)
 
     fun colorize(c: Color) {
         color.value = c
@@ -81,7 +82,7 @@ class ShowDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = ShowRepository()
+            val showService = ShowRepository()
             val podcast =  showService.loadPodcast(url, context)
             GlobalScope.launch(Dispatchers.Main) {
                 show.value = podcast
@@ -93,8 +94,10 @@ class ShowDetailsViewModel : ViewModel() {
                         loadSeasonById(season.value!!.id, context)
                     }
                     status.value = 200
+                    isLoading.value = false
                 } else {
                     status.value = 500
+                    isLoading.value = false
                 }
             }
         }
@@ -126,6 +129,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadShowById(id: String, refresh : Boolean, context: Context) {
         if (this.id == id) return;
         this.id = id
+        isLoading.value = true
         viewModelScope.launch {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
@@ -140,10 +144,11 @@ class ShowDetailsViewModel : ViewModel() {
                         isFollowing.value = show.value!!.isSaved
                         status.value = 200
 
+                        isLoading.value = false
                         if (show.value != null) {
                             isFollowing.value = show.value!!.isFollowing
                             selectedSeasonId.value = ""
-                            if (show.value!!.seasons.count() > 0) {
+                            if (show.value!!.seasons.isNotEmpty()) {
                                 val seasonSlug = show.value!!.seasons[0].slug
                                 selectedSeasonId.value = seasonSlug
                                 if (seasonSlug != null) {

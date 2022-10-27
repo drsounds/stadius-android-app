@@ -6,10 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.PlayerItem
+import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.WebImage
 
 
@@ -80,8 +80,8 @@ fun MiniPlayerView(
                     .padding(0.dp)
                     .weight(1f)
             ) {
-                Text(
-                    item.name,
+                LabelText(
+                    text = item.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,
@@ -90,8 +90,8 @@ fun MiniPlayerView(
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
-                Text(
-                    item.contextName,
+                LabelText(
+                    text = item.contextName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = foreColor,

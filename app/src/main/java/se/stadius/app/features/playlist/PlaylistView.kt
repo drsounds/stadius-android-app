@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Playlist
 import se.stadius.app.ui.component.*
@@ -92,6 +93,13 @@ fun PlaylistView(
                     )
                 }
             }
+            AnimatedComponent(0) {
+                HtmlText(
+                    html = playlist.description,
+                    color = getForegroundColor(),
+                    modifier = Modifier.padding(13.dp)
+                )
+            }
             Row(
                 modifier = Modifier.padding(13.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -109,21 +117,14 @@ fun PlaylistView(
                 //}
             }
             AnimatedComponent(0) {
-                HtmlText(
-                    html = playlist.description,
-                    color = Color(1f, 1f, 1f, 0.9f),
-                    modifier = Modifier.padding(13.dp)
-                )
-            }
-            AnimatedComponent(0) {
                 Row(modifier = Modifier.padding(13.dp)) {
                     Column {
                         LabelText(
                             text = stringResource(R.string.published),
                             modifier = Modifier.padding(0.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
+                            color = getForegroundColor().copy(0.8f)
                         )
-                        DateDisplay(date = playlist.published, color = MaterialTheme.colorScheme.onSurface)
+                        DateDisplay(date = playlist.published, color = getForegroundColor())
                     }
                 }
             }

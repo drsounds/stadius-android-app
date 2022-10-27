@@ -1,8 +1,9 @@
 package se.stadius.app.features.add_show
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.TextField
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -11,6 +12,7 @@ import se.stadius.app.ui.component.PrimaryButton
 import se.stadius.app.R
 import se.stadius.app.ui.component.LabelText
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddShowView(
     navController: NavController,

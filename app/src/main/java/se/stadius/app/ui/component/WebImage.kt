@@ -15,6 +15,7 @@ import coil.annotation.ExperimentalCoilApi
 import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import coil.request.ImageRequest
+import getForegroundColor
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
 import se.stadius.app.utils.PaletteViewModel
@@ -46,7 +47,7 @@ fun WebImage(
         contentScale = contentScale,
         modifier = modifier
     )
-    var color = Color.Gray
+    var color = getForegroundColor()
     if (paletteViewModel.palettes.value!!.containsKey(url)) {
         val colors = paletteViewModel.palettes.value!![url]
         onVibrantPaletteReceived(colors)

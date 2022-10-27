@@ -9,6 +9,8 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.themeViewModel
 
 @Composable
@@ -24,15 +26,15 @@ fun BorderedButton(
     if (disabled) {
         opacity = 0.5f
     }
-    var borderStrokeColor = MaterialTheme.colorScheme.onSurface
+    var borderStrokeColor = getForegroundColor()
     if (isActive) {
-        borderStrokeColor = MaterialTheme.colorScheme.tertiary
+        borderStrokeColor = getAccentColor()
     }
     OutlinedButton(
         modifier = modifier,
         border = BorderStroke(2.dp, brush = SolidColor(borderStrokeColor)),
         shape = RoundedCornerShape(53.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = getForegroundColor()),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -42,7 +44,7 @@ fun BorderedButton(
         if (label != null) {
             LabelText(
                 text = label.uppercase(),
-                color = MaterialTheme.colorScheme.onSurface
+                color = getForegroundColor()
             )
         }
         content()

@@ -5,7 +5,7 @@ import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Release
 import se.stadius.app.ui.component.*
@@ -92,7 +93,7 @@ fun ReleaseDetailsView(
                         .clickable {
                             navigateStadiusUri(
                                 navController,
-                                release.uri!!,
+                                release.uri,
                                 context
                             )
                         },
@@ -115,7 +116,7 @@ fun ReleaseDetailsView(
         //AnimatedComponent(0) {
             HtmlText(html = release.description,
                 color = contentColorFor(
-                    backgroundColor = MaterialTheme.colors.surface.copy(0.8f)
+                    backgroundColor = getForegroundColor().copy(0.8f)
                 ),
                 modifier = Modifier.padding(13.dp)
             )

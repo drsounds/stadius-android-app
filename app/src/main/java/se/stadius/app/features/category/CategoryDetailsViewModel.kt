@@ -14,7 +14,7 @@ import se.stadius.app.models.Category
 class CategoryDetailsViewModel : NodeDetailsViewModel<Category>() {
     var category : MutableLiveData<Category>
         get() {
-            return node as MutableLiveData<Category>
+            return node
         }
         set(value) {
             node = value

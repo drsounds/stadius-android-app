@@ -1,9 +1,7 @@
 package se.stadius.app.ui.component
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -13,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
-import coil.compose.rememberImagePainter
 
 @ExperimentalCoilApi
 @Composable
@@ -42,8 +39,8 @@ fun GenericHeader(
             Row(
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text(
-                    name,
+                LabelText(
+                    text = name,
                     modifier = Modifier.padding(13.dp),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black

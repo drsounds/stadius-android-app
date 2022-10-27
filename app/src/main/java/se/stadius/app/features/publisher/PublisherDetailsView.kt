@@ -1,7 +1,9 @@
 package se.stadius.app.features.publisher
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -9,11 +11,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.accompanist.flowlayout.FlowRow
+import getForegroundColor
 import se.stadius.app.models.Publisher
 import se.stadius.app.ui.component.GenericBlurb
 import se.stadius.app.ui.component.GenericView
 import se.stadius.app.ui.component.LabelText
-import se.stadius.app.ui.views.CanvasObjectView
 
 @Composable
 fun PublisherDetailsView(
@@ -40,7 +42,7 @@ fun PublisherDetailsView(
                 text = publisher.name,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = getForegroundColor(),
                 modifier = Modifier.padding(vertical=20.dp)
             )
         }

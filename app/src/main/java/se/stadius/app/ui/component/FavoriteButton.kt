@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.themeViewModel
 
@@ -20,13 +22,13 @@ fun FavoriteButton(
     onClick: () -> Unit
 ) {
     val colorScheme by themeViewModel.colorScheme.observeAsState()
-    var color = MaterialTheme.colorScheme.onSurface
+    var color = getForegroundColor()
     var label = stringResource(id = R.string.favorite)
     var icon = painterResource(id = R.drawable.favorite)
     if (isFavorite) {
         icon = painterResource(id = R.drawable.favorite_fill)
         label =  stringResource(id = R.string.following)
-        color = MaterialTheme.colorScheme.tertiary
+        color = getAccentColor()
     }
     BorderedButton(
         modifier = modifier,

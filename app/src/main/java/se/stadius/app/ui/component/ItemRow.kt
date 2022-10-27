@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Creator
 import se.stadius.app.models.Node
@@ -77,9 +79,9 @@ fun ItemRow(
                 onClick()
             }
     ){
-        var foregroundColor = MaterialTheme.colorScheme.onSurface
+        var foregroundColor = getForegroundColor()
         if (isPlaying) {
-            foregroundColor = MaterialTheme.colorScheme.tertiary
+            foregroundColor = getAccentColor()
         }
         Row(
             modifier = Modifier.padding(13.dp),
@@ -125,7 +127,7 @@ fun ItemRow(
                 Icon(
                     painter = painterResource(R.drawable.more_vert),
                     "more_vert",
-                    tint = Color.Gray,
+                    tint = getForegroundColor(),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -144,7 +146,7 @@ fun ItemRow(
             HtmlText(
                 html = substring(description, 200),
                 modifier = Modifier.padding(horizontal = 13.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(0.9f)
+                color = getForegroundColor().copy(0.9f)
             )
         }
     }

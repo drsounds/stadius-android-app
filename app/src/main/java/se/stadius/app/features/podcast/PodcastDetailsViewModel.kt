@@ -31,13 +31,13 @@ class PodcastDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            var showService = ShowRepository()
+            val showService = ShowRepository()
             val podcast =  showService.loadPodcast(url, context)
             GlobalScope.launch(Dispatchers.Main) {
                 show.value = podcast
 
                 if (show.value != null) {
-                    selectedSeasonId.value = show.value!!.seasons[0].slug!!
+                    selectedSeasonId.value = show.value!!.seasons[0].slug
 
                     status.value = 200
                 } else {

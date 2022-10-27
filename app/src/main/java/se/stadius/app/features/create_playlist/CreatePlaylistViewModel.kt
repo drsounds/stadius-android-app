@@ -13,7 +13,6 @@ import se.stadius.app.models.Playlist
 import se.stadius.app.models.PlaylistEntry
 
 class CreatePlaylistViewModel : ViewModel() {
-    var nodeToAdd: MutableLiveData<Node> = MutableLiveData(null)
     var status: MutableLiveData<Int> = MutableLiveData(0)
     var playlist : MutableLiveData<Playlist> = MutableLiveData(null)
     var playlistEntry: MutableLiveData<PlaylistEntry> = MutableLiveData(null)
@@ -27,8 +26,8 @@ class CreatePlaylistViewModel : ViewModel() {
                 playlist.value = playlistResult
                 if (node != null) {
                     val playlistEntryResult = service.addNodeToPlaylist(
-                        node.uri!!,
-                        playlistResult.slug!!,
+                        node.uri,
+                        playlistResult.slug,
                         0
                     )
                     GlobalScope.launch(Dispatchers.Main) {

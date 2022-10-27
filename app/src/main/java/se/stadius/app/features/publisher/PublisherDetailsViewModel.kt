@@ -14,7 +14,7 @@ import se.stadius.app.models.Publisher
 class PublisherDetailsViewModel : NodeDetailsViewModel<Publisher>() {
     var publisher : MutableLiveData<Publisher>
         get() {
-            return node as MutableLiveData<Publisher>
+            return node
         }
         set(value) {
             node = value

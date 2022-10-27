@@ -1,4 +1,4 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.enclosure
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController

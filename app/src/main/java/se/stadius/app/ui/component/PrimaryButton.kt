@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import getAccentColor
 import se.stadius.app.themeViewModel
 
 @Composable
@@ -41,7 +42,7 @@ fun PrimaryButton(
         shape = RoundedCornerShape(53.dp),
         //border = BorderStroke(0.dp, contentColorFor(MaterialTheme.colors.surface)),
 
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = ButtonDefaults.buttonColors(containerColor = getAccentColor(), contentColor = MaterialTheme.colorScheme.primaryContainer),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -49,7 +50,7 @@ fun PrimaryButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = contentColorFor(backgroundColor = MaterialTheme.colorScheme.tertiary))
+            Text(label.uppercase(), color = contentColorFor(backgroundColor = getAccentColor()))
         }
         content()
     }

@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.shimmer
+import getShimmerColor
 
 @Composable
 fun CardShimmer(modifier : Modifier = Modifier, customShimmer: Shimmer) {
@@ -16,19 +17,34 @@ fun CardShimmer(modifier : Modifier = Modifier, customShimmer: Shimmer) {
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth(1f).aspectRatio(1f/1f).background(
-                Color.Companion.Gray).shimmer()
+            modifier = Modifier
+                .fillMaxWidth(1f)
+                .aspectRatio(1f / 1f)
+                .background(
+                    getShimmerColor()
+                )
+                .shimmer()
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth(0.9f).height(30.dp).background(
-                    Color.Companion.Gray).shimmer()
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .height(30.dp)
+                    .background(
+                        getShimmerColor()
+                    )
+                    .shimmer()
             )
             Box(
-                modifier = Modifier.fillMaxWidth(0.6f).height(10.dp).background(
-                    Color.Companion.Gray).shimmer()
+                modifier = Modifier
+                    .fillMaxWidth(0.6f)
+                    .height(10.dp)
+                    .background(
+                        getShimmerColor()
+                    )
+                    .shimmer()
             )
         }
     }

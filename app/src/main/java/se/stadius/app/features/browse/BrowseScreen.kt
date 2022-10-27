@@ -13,9 +13,9 @@ import androidx.navigation.NavController
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
+import getShimmerColor
 import se.stadius.app.ui.component.CardShimmer
 import se.stadius.app.ui.component.LabelText
-import se.stadius.app.ui.views.BrowseView
 
 @Composable
 fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewModel()) {
@@ -34,10 +34,10 @@ fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewMode
                 modifier = Modifier.height(100.dp)
             )
             Box(
-                modifier = Modifier.width(130.dp).height(30.dp).background(Color.Gray).shimmer()
+                modifier = Modifier.width(130.dp).height(30.dp).background(getShimmerColor()).shimmer()
             )
             Box(
-                modifier = Modifier.width(80.dp).height(20.dp).background(Color.Gray).shimmer()
+                modifier = Modifier.width(80.dp).height(20.dp).background(getShimmerColor()).shimmer()
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(13.dp)

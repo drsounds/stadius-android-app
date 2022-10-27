@@ -1,10 +1,12 @@
-package se.stadius.app.ui.views
+package se.stadius.app.features.browse
 
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -15,6 +17,7 @@ import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Hub
 import se.stadius.app.ui.component.LabelText
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 import se.stadius.app.utils.colorFromHTML
 
 @ExperimentalCoilApi
@@ -45,7 +48,7 @@ fun BrowseView(navController: NavController, hub: Hub) {
                 navController = navController,
                 canvasObject = subObj,
                 fillSize = 0.5f,
-                color= contentColorFor(MaterialTheme.colors.surface),
+                color= MaterialTheme.colorScheme.onSurface,
                 delay = 10 * i
             )
             i += 1

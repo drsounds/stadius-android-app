@@ -16,7 +16,7 @@ import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.ui.component.HtmlText
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.WebImage
-import se.stadius.app.ui.views.CanvasObjectView
+import se.stadius.app.ui.component.canvas.CanvasObjectView
 import se.stadius.app.ui.views.GradientView
 
 

@@ -1,4 +1,4 @@
-package se.stadius.app.features.storylet
+package se.stadius.app.features.player
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -7,7 +7,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.models.ConsumableCreativeSegment
+import se.stadius.app.features.storylet.CanvasStoryletObjectView
+import se.stadius.app.features.storylet.HTML5StoryletObjectView
+import se.stadius.app.features.storylet.YouStoryletObjectView
 import se.stadius.app.models.Segment
 import se.stadius.app.models.SegmentObject
 

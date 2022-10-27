@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -86,10 +86,8 @@ fun BookDetailsScreen(
                             }
                             contentType.startsWith("video/") -> {
                                 val i = Intent(context, VideoPlayerActivity::class.java)
-                                if (enclosure.slug != null) {
-                                    i.data = Uri.parse("stadius:enclosure:" + enclosure.slug!!)
-                                    context.startActivity(i)
-                                }
+                                i.data = Uri.parse("stadius:enclosure:" + enclosure.slug!!)
+                                context.startActivity(i)
                             }
                             enclosureUrl.endsWith(".json") -> {
                                 navController.navigate(

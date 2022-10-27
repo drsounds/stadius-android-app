@@ -1,11 +1,11 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -14,15 +14,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
+import getBackgroundColor
+import getForegroundColor
 import se.stadius.app.models.CanvasObject
 import se.stadius.app.ui.component.LabelText
+import se.stadius.app.ui.views.GradientView
 
 @ExperimentalCoilApi
 @ExperimentalAnimationApi
 @Composable
 fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObject, delay : Long = 0) {
 
-    var colors = arrayOf(contentColorFor(MaterialTheme.colors.surface), Color.Transparent)
+    var colors = arrayOf(getBackgroundColor(), Color.Transparent)
     if (canvasObject.colorScheme != null) {
         val colorScheme = canvasObject.colorScheme!!
         val startColor = colorScheme.primaryColor
@@ -34,12 +37,8 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
     GradientView(colors=colors, start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)) {
         Column(modifier = Modifier.padding(13.dp)) {
             // Code based on https://developer.andr oid.com/jetpack/compose/layouts/custom
-
-                LabelText(text = canvasObject.name, fontSize = 26.sp, modifier = Modifier.padding(13.dp))
-
-            if (canvasObject.description != null) {
-                LabelText(text = canvasObject.description, modifier = Modifier.padding(13.dp))
-            }
+            LabelText(text = canvasObject.name, fontSize = 26.sp, modifier = Modifier.padding(13.dp))
+            LabelText(text = canvasObject.description, modifier = Modifier.padding(13.dp))
             if (canvasObject.type == "carousel") {
                 Row {
                     canvasObject.objects.forEachIndexed { index, co ->
@@ -47,7 +46,7 @@ fun CardCanvasObjectView(navController: NavController, canvasObject: CanvasObjec
                             navController = navController,
                             canvasObject = co,
                             delay = delay + index * 10,
-                            color = contentColorFor(MaterialTheme.colors.surface)
+                            color = getForegroundColor()
                         )
                     }
                 }

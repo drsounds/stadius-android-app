@@ -1,9 +1,9 @@
-package se.stadius.app.ui.views
+package se.stadius.app.ui.component.canvas
 
-import androidx.compose.material.Button
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import se.stadius.app.models.CanvasObject
+import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.LabelText
 
 @Composable
@@ -11,7 +11,7 @@ fun ButtonCanvasObjectView(
     navController: NavController,
     canvasObject: CanvasObject
 ) {
-    Button(onClick = {}) {
+    BorderedButton(onClick = {}) {
         LabelText(text = canvasObject.name)
     }
 }

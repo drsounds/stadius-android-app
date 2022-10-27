@@ -7,9 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.contentColorFor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import getBackgroundColor
+import getForegroundColor
 import se.stadius.app.themeViewModel
 
 @Composable
@@ -31,12 +33,16 @@ fun DefaultButton(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.background(SolidColor(Color.Transparent)).clickable {
-            onClick()
-        }.border(
-            BorderStroke(2.dp, contentColorFor(MaterialTheme.colors.surface))
-        ).clip(RoundedCornerShape(20.dp))
+        modifier = modifier
+            .background(SolidColor(getBackgroundColor()))
+            .clickable {
+                onClick()
+            }
+            .border(
+                BorderStroke(2.dp, getForegroundColor().copy(0.5f))
+            )
+            .clip(RoundedCornerShape(20.dp))
     ) {
-        Text(label, color = contentColorFor(MaterialTheme.colors.surface))
+        Text(label, color = getForegroundColor())
     }
 }

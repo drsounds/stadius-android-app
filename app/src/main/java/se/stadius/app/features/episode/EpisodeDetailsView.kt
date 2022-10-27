@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -113,7 +115,7 @@ fun EpisodeDetailsView(
         AnimatedComponent(0) {
             LabelText(
                 text = show.name,
-                color = MaterialTheme.colorScheme.tertiary,
+                color = getAccentColor(),
                 modifier = Modifier
                     .padding(13.dp)
                     .clickable {
@@ -132,7 +134,7 @@ fun EpisodeDetailsView(
         AnimatedComponent(0) {
             HtmlText(
                 html = episode.description,
-                color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                color = getForegroundColor().copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
         }
@@ -158,9 +160,9 @@ fun EpisodeDetailsView(
                     LabelText(
                         text = stringResource(R.string.published),
                         modifier = Modifier.padding(0.dp),
-                        color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
+                        color = getForegroundColor().copy(0.8f)
                     )
-                    DateDisplay(date = episode.published, color = MaterialTheme.colorScheme.onSurface)
+                    DateDisplay(date = episode.published, color = getForegroundColor())
                     if (episode.show != null) {
                         val episodeShow = episode.show
                         if (episodeShow!!.publisher != null) {
@@ -168,7 +170,7 @@ fun EpisodeDetailsView(
                             if (publisher != null) {
                                 LabelText(
                                     text = publisher.name,
-                                    color = MaterialTheme.colorScheme.tertiary,
+                                    color = getAccentColor(),
                                     modifier = Modifier.clickable {
                                         navigateStadiusUri(
                                             navController,

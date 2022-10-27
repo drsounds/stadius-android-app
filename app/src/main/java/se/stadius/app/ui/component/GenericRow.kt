@@ -7,10 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import se.stadius.app.features.node.NodeContextDialog
-import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Node
@@ -27,8 +25,7 @@ fun GenericRow(
     type: String = "node",
     isEpisode: Boolean = false,
     onClick: () -> Boolean,
-    isVideo: Boolean = false,
-    playerViewModel: PlayerViewModel = viewModel()
+    isVideo: Boolean = false
 ) {
     val playerItem by playerViewModel.playerItem.observeAsState()
     var openDialog by remember {
@@ -39,7 +36,8 @@ fun GenericRow(
 
     if (playerItem != null) {
         if (playerItem!!.playable != null) {
-            if (playerItem!!.playable!!.uri == node.uri) {
+            val playable = playerItem!!.playable!!
+            if (playable.uri == node.uri) {
                 isPlaying = true
             }
         }
@@ -50,7 +48,7 @@ fun GenericRow(
                 val e: Episode = node as Episode
                 if (e.enclosures.isNotEmpty()) {
                     val enclosure = e.enclosures[0]
-                    val enclosureUrl = enclosure.url!!
+                    val enclosureUrl = enclosure.url
                     val contentType = enclosure.contentType
                     Log.v("enclosureUrl", enclosureUrl)
                     when {
@@ -61,7 +59,7 @@ fun GenericRow(
                         }
                         contentType.startsWith("video/") -> {
                             val i = Intent(context, VideoPlayerActivity::class.java)
-                            i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug!!)
+                            i.data = Uri.parse("skyloft:enclosure:" + enclosure.slug)
                             context.startActivity(i)
                         }
                         enclosureUrl.endsWith(".json") -> {
@@ -133,7 +131,7 @@ fun GenericRow(
             published = node.published,
             showUrl = null,
             type = node.type,
-            uri = node.uri!!,
+            uri = node.uri,
             url = node.url,
             onClick = onRowClick,
             isPlaying = isPlaying,

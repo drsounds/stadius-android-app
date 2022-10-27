@@ -5,7 +5,7 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Book
 import se.stadius.app.models.Season
@@ -192,7 +193,7 @@ fun BookDetailsView(
                 Divider()
                 LabelText(text = "Segments", modifier=Modifier.padding(13.dp))
                 for(segment in segments) {
-                    var foreColor = contentColorFor(MaterialTheme.colors.surface)
+                    var foreColor = getForegroundColor()
                     if (position >= segment.position && position <= segment.position + segment.duration) {
                         foreColor = Color.Green
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import getForegroundColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,9 +28,9 @@ fun TextInput(
 ) {
     /*Row(
         modifier = modifier
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant))
+            .border(BorderStroke(1.dp, getForegroundColor()Variant))
             .clip(RoundedCornerShape(28.dp))
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant))
+            .border(BorderStroke(1.dp, getForegroundColor()Variant))
             .background(MaterialTheme.colorScheme.surface)
             .padding(13.dp)
     ) {*/
@@ -37,7 +38,7 @@ fun TextInput(
             value = value,
             colors = TextFieldDefaults.textFieldColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                textColor = MaterialTheme.colorScheme.onSurface
+                textColor = getForegroundColor()
             ),
             onValueChange = onValueChange,
             placeholder = placeholder,

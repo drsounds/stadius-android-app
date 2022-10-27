@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import getAccentColor
+import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
@@ -97,7 +99,7 @@ fun ShowDetailsView(
                                 context
                             )
                         },
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = getForegroundColor(),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -111,7 +113,7 @@ fun ShowDetailsView(
                         )
                         LabelText(
                             text = publisher.name,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            color = getAccentColor(),
                             modifier = Modifier.padding(13.dp).clickable {
                                 navigateStadiusUri(
                                     navController,
@@ -126,7 +128,7 @@ fun ShowDetailsView(
 
             AnimatedComponent(0) {
                 HtmlText(html = show.description,
-                    color = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                    color = getForegroundColor().copy(0.8f),
                     modifier = Modifier.padding(13.dp)
                 )
             }

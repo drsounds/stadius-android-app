@@ -1,7 +1,7 @@
 package se.stadius.app.features.track
 
-import androidx.compose.material.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -16,7 +16,6 @@ import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.PaletteViewModel
-import java.util.*
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
