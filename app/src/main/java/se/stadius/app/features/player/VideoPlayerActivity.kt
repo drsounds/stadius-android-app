@@ -269,12 +269,20 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
         if (titleTextView != null) {
             if (model.enclosure.value != null) {
-                titleTextView!!.text = model.enclosure.value!!.name
+                if (model.enclosure.value!!.consumable != null) {
+                    titleTextView!!.text = model.enclosure.value!!.consumable!!.name
+                }
+           //     titleTextView!!.text = model.enclosure.value!!.name
             }
         }
         if (subTitleTextView != null) {
             if (model.enclosure.value != null) {
-                subTitleTextView!!.text = model.enclosure.value!!.name
+                if (model.enclosure.value!!.consumable != null) {
+                    if (model.enclosure.value!!.consumable!!.belongsTo != null) {
+                        titleTextView!!.text = model.enclosure.value!!.consumable!!.belongsTo!!.name
+                    }
+                }
+          //      subTitleTextView!!.text = model.enclosure.value!!.name
             }
         }
         exoPlayButton!!.setOnClickListener {

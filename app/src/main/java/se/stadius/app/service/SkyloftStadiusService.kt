@@ -1110,7 +1110,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
 
     override suspend fun search(q: String, type: String?): SearchResult? {
         return try {
-            val searchResultEntity = apolloClient.query(SearchQuery(q)).execute().data!!
+            val searchResultEntity = apolloClient.query(SearchQuery(q.replace("\n", ""))).execute().data!!
             return createSearchResultFromFragment(searchResultEntity.search!!.searchEntityFragment)
         } catch (e: Exception) {
             e.printStackTrace()
