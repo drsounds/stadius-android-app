@@ -103,7 +103,19 @@ fun createFullEpisodeFromFragment(fullEpisodeEntityFragment: FullEpisodeEntityFr
 fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) : Show {
     val show = createShowFromFragment(fullShowEntityFragment.showEntityFragment)
     for (seasonEntity in fullShowEntityFragment.seasons!!) {
-        val season = createSeasonFromFragment(seasonEntity!!.seasonEntityFragment)
+        val season = Season()
+        if (seasonEntity?.genericEntityFragment?.name != null) {
+            season.name = seasonEntity.genericEntityFragment.name
+        }
+        if (seasonEntity?.genericEntityFragment?.description != null) {
+            season.description = seasonEntity.genericEntityFragment.description
+        }
+        if (seasonEntity != null) {
+            season.id = seasonEntity.genericEntityFragment.id
+            season.slug = seasonEntity.genericEntityFragment.slug
+            season.type = "season"
+            season.uri = "skyloft:season:${season.slug}"
+        }
         show.seasons.add(season)
     }
     return show

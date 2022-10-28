@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -31,7 +32,7 @@ import se.stadius.app.utils.PaletteViewModel
 @ExperimentalCoilApi
 @Composable
 fun GenericView(
-    color: Color?,
+    color: Color? = null,
     imageUrl: String?,
     headerImageUrl: String?,
     height: Float = 50f,
@@ -43,10 +44,15 @@ fun GenericView(
     onShareClicked: () -> Unit,
     actions: List<ViewAction> = mutableListOf(),
     isDarkTheme: Boolean = isSystemInDarkTheme(),
+    iconPainter : Painter = painterResource(id = R.drawable.tv),
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
-    var endColor by remember {mutableStateOf(shimmerColor)}
+    var primary = color
+    if (color == null) {
+        primary = shimmerColor
+    }
+    var endColor by remember {mutableStateOf(primary!!)}
     if (colorScheme != null && colorScheme.secondaryColor != null){
         endColor = colorScheme.secondaryColor
     }
@@ -98,10 +104,8 @@ fun GenericView(
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
             Column(modifier = Modifier
                 .fillMaxHeight()
-                .background(Color.Transparent)) {
-                Spacer(
-                    Modifier.height(30.dp)
-                )
+                .background(Color.Transparent)
+            ) {
                 Row(
                     modifier=Modifier.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -170,6 +174,7 @@ fun GenericView(
                     if (headerImageUrl != null) {
                         WebImage(
                             url = headerImageUrl,
+                            iconPainter = iconPainter,
                             modifier = Modifier
                                 .background(Color.Transparent)
                                 .aspectRatio(16f / 9f)
@@ -179,7 +184,7 @@ fun GenericView(
                                 }
                                 .graphicsLayer { alpha = 0.99f }
                                 .drawWithContent {
-                                    val colors = listOf(
+                                    val gradientColors = listOf(
                                         Color.Black,
                                         Color.Transparent
                                     )
@@ -188,7 +193,7 @@ fun GenericView(
                                     if (isDarkTheme) {
                                         drawRect(
                                             brush = Brush.verticalGradient(
-                                                colors,
+                                                gradientColors,
                                                 startY = 0f,
                                                 endY = headerImageSize.height * 1.0f
                                             ),
@@ -197,12 +202,12 @@ fun GenericView(
                                     }
                                 },
                             onVibrantPaletteReceived = { colors ->
-                                if (colors != null) {
+                                /*if (colors != null) {
                                     endColor =
                                         Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
                                             alpha = 0.5f
                                         )
-                                }
+                                }*/
                                 onVibrantColorPaletteGenerated(colors)
                             }
                         )
@@ -216,10 +221,10 @@ fun GenericView(
                         ) {
                             WebImage(
                                 url = imageUrl,
+                                iconPainter = iconPainter,
                                 modifier = Modifier
                                     .fillMaxWidth(0.75f)
                                     .padding(top = 20.dp)
-                                    .shadow(15.dp)
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))

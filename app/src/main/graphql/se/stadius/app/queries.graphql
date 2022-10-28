@@ -41,7 +41,7 @@ fragment FullSeasonEntityFragment on SeasonEntity {
     show {
         ...ShowEntityFragment,
         seasons {
-            ...SeasonEntityFragment
+            ...GenericEntityFragment
         }
     },
     episodes {
@@ -91,7 +91,7 @@ fragment FullShowEntityFragment on ShowEntity {
         }
     }
     seasons {
-        ...SeasonEntityFragment
+        ...GenericEntityFragment
     }
 }
 

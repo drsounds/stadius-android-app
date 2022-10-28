@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
+import se.stadius.app.R
 import se.stadius.app.models.Node
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -16,6 +19,7 @@ import se.stadius.app.utils.navigateStadiusUri
 fun GenericBlurb(
     modifier: Modifier = Modifier,
     navController: NavController,
+    iconPainter: Painter = painterResource(id = R.drawable.tv),
     node: Node
 ) {
     val context = LocalContext.current
@@ -31,7 +35,8 @@ fun GenericBlurb(
     ) {
         WebImage(
             url = node.imageUrl,
-            Modifier
+            iconPainter = iconPainter,
+            modifier = Modifier
                 .aspectRatio(1f / 1f)
                 .fillMaxSize(1f)
         )

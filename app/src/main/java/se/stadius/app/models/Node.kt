@@ -91,7 +91,7 @@ open class Node : BaseNode() {
         }
         set(value: String?) {
             _imageUrl = value
-            Log.v("imageUrl", "null")
+            Log.v("imageUrl", value!!)
         }
     fun toNode() : Node {
         var node = Node()

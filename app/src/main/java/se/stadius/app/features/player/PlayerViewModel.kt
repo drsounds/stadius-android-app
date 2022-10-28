@@ -61,7 +61,7 @@ class PlayerViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d
-                    saveState(pos, d, context!!)
+                  //  saveState(pos, d, context!!)
                 }
             }
             if (playerItem.value != null) {
