@@ -73,7 +73,7 @@ fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, mod
                             playerViewModel.skip(+15L)
                         },
                         onVibrantPaletteReceived = { colors ->
-                            if (colors != null) {
+                            /*if (colors != null) {
                                 Log.v("PlayerScreen", "Color palette received")
                                 model.color.value =
                                     Color(colors.getDarkMutedColor(Color.Black.toArgb()))
@@ -81,7 +81,7 @@ fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, mod
                                     Color(colors.getLightVibrantColor(Color.White.toArgb()))
                             } else {
                                 Log.v("PlayerScreen", "Color palette not found")
-                            }
+                            }*/
                         },
                         onCreateSegmentClicked = { pos, duration, name ->
                             model.createSegment(pos, duration, name, context)

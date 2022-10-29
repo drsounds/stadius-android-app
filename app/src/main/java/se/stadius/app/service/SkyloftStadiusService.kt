@@ -45,12 +45,14 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     if (showEntityFragment.genericEntityFragment.imageUrl != null) {
         show.imageUrl = showEntityFragment.genericEntityFragment.imageUrl
     }
-    if (showEntityFragment.genericEntityFragment.colorHex != null) {
-        show.colorHex = showEntityFragment.genericEntityFragment.colorHex
-    }
     show.url = ""
     show.uri = "skyloft:show:${showEntityFragment.genericEntityFragment.slug}"
     show.publisher = publisher
+    if (showEntityFragment.genericEntityFragment.colorHex != null) {
+        Log.v("show.name", show.name)
+        Log.v("show.colorHex", show.colorHex)
+        show.colorHex = showEntityFragment.genericEntityFragment.colorHex
+    }
     return show
 }
 
@@ -66,8 +68,9 @@ fun createSeasonFromFragment(seasonEntityFragment: SeasonEntityFragment) : Seaso
     if (seasonEntityFragment.genericEntityFragment.imageUrl != null) {
         season.imageUrl = seasonEntityFragment.genericEntityFragment.imageUrl
     }
-    if (seasonEntityFragment.genericEntityFragment.colorHex != null)
-    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
+    if (seasonEntityFragment.genericEntityFragment.colorHex != null) {
+        season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
+    }
     season.url = ""
     season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.slug}"
     season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)
@@ -264,6 +267,11 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
                 createSegmentFromFragment(segmentEntity!!.segmentEntityFragment)
             )
         }
+    }
+    if (episodeEntityFragment.genericEntityFragment.colorHex != null) {
+        Log.v("episode.name", episode.name)
+        Log.v("episode.colorHex", episode.colorHex)
+        episode.colorHex = episodeEntityFragment.genericEntityFragment.colorHex
     }
     return episode
 }
