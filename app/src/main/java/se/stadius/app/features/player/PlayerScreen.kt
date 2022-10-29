@@ -2,6 +2,7 @@
 
 package se.stadius.app.features.player
 
+import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -73,10 +74,13 @@ fun PlayerScreen(navController: NavController, onDismissRequest: () -> Unit, mod
                         },
                         onVibrantPaletteReceived = { colors ->
                             if (colors != null) {
+                                Log.v("PlayerScreen", "Color palette received")
                                 model.color.value =
                                     Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                                 model.foreColor.value =
                                     Color(colors.getLightVibrantColor(Color.White.toArgb()))
+                            } else {
+                                Log.v("PlayerScreen", "Color palette not found")
                             }
                         },
                         onCreateSegmentClicked = { pos, duration, name ->

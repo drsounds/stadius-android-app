@@ -55,7 +55,7 @@ fun SegmentDetailsView(
         headerImageUrl = headerImageUrl,
         imageUrl = imageUrl,
         colorScheme = null,
-        onVibrantColorPaletteGenerated = {
+        onImageVibrantColorPaletteGenerated = {
                 colors ->
             onVibrantColorPaletteGenerated(colors)
         },

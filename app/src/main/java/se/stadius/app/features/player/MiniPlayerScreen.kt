@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import android.util.Log
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = vie
             },
             onVibrantPaletteReceived = { colors ->
                 if (colors != null) {
+                    Log.v("MiniPlayer", "Color palette received")
                     model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
                     model.foreColor.value =
                         Color(colors.getLightVibrantColor(Color.Gray.toArgb()))

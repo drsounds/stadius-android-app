@@ -221,6 +221,7 @@ fragment EpisodeEntityFragment on EpisodeEntity {
     published,
     isFavorite,
     duration,
+    isVideo,
     show {
         ...ShowEntityFragment
     }

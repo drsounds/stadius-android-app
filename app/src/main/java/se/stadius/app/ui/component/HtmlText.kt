@@ -27,7 +27,7 @@ fun HtmlText(
     color: Color? = null,
     fontSize: Dp = 10.dp
 ) {
-    Log.v("html", html)
+    //Log.v("html", html)
     var foregroundColor = getForegroundColor()
     var textColor = foregroundColor
     if (color != null) {

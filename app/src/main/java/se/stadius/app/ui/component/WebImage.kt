@@ -73,8 +73,8 @@ fun WebImage(
                 val colors = Palette.Builder(bitmap).generate()
                 color = Color(colors.getDarkMutedColor(color.toArgb()))
                 //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
-                onVibrantPaletteReceived(colors)
                 paletteViewModel.put(url, colors)
+                onVibrantPaletteReceived(colors)
             }
         }
     } else {

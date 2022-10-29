@@ -1,4 +1,5 @@
 package se.stadius.app.ui.component
+import android.util.Log
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.painter.Painter
@@ -37,7 +37,8 @@ fun GenericView(
     headerImageUrl: String?,
     height: Float = 50f,
     colorScheme: ColorScheme?,
-    onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
+    onImageVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
+    onHeaderImageVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel(),
     backgroundImageBlur: Dp = 0.dp,
     onBackClicked: () -> Unit,
@@ -53,9 +54,9 @@ fun GenericView(
         primary = shimmerColor
     }
     var endColor by remember {mutableStateOf(primary!!)}
-    if (colorScheme != null && colorScheme.secondaryColor != null){
-        endColor = colorScheme.secondaryColor
-    }
+    //if (colorScheme != null && colorScheme.secondaryColor != null){
+    //    endColor = colorScheme.secondaryColor
+    //}
     var size by remember { mutableStateOf(Size.Zero)}
     var headerImageSize by remember { mutableStateOf(Size.Zero)}
     var imageSize by remember { mutableStateOf(Size.Zero)}
@@ -200,7 +201,8 @@ fun GenericView(
                                             blendMode = BlendMode.DstIn
                                         )
                                     }
-                                },
+                                }
+                            ,
                             onVibrantPaletteReceived = { colors ->
                                 /*if (colors != null) {
                                     endColor =
@@ -208,7 +210,7 @@ fun GenericView(
                                             alpha = 0.5f
                                         )
                                 }*/
-                                onVibrantColorPaletteGenerated(colors)
+                                onHeaderImageVibrantColorPaletteGenerated(colors)
                             }
                         )
                     }
@@ -233,12 +235,13 @@ fun GenericView(
                                     },
                                 onVibrantPaletteReceived = { colors ->
                                     if (colors != null) {
+                                        Log.v("GenericView", "ImageUrl Vibrant color palette received")
                                         endColor =
                                             Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
                                                 alpha = 0.8f
                                             )
                                     }
-                                    onVibrantColorPaletteGenerated(colors)
+                                    onImageVibrantColorPaletteGenerated(colors)
                                 }
                             )
                         }

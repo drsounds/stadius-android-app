@@ -49,7 +49,7 @@ fun TrackDetailsView(
         onShareClicked = {
             onShareClicked()
         },
-        onVibrantColorPaletteGenerated = {
+        onImageVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }

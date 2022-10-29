@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
             Configuration.UI_MODE_NIGHT_UNDEFINED -> false
             else -> false
         }
-        playerViewModel.loadState(this)
+        // playerViewModel.loadState(this)
         loginViewModel = LoginViewModel(application = application)
         setContent {
             StadiusTheme(

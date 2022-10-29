@@ -65,7 +65,7 @@ fun EpisodeDetailsView(
         onShareClicked = {
             onShareClicked()
         },
-        onVibrantColorPaletteGenerated = {
+        onImageVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }
