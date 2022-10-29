@@ -235,11 +235,11 @@ fun GenericView(
                                     },
                                 onVibrantPaletteReceived = { colors ->
                                     if (colors != null) {
-                                        Log.v("GenericView", "ImageUrl Vibrant color palette received")
+                                    /*    Log.v("GenericView", "ImageUrl Vibrant color palette received")
                                         endColor =
                                             Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
                                                 alpha = 0.8f
-                                            )
+                                            )*/
                                     }
                                     onImageVibrantColorPaletteGenerated(colors)
                                 }

@@ -63,7 +63,7 @@ fun WebImage(
             )
         }*/
         var color = getForegroundColor()
-        if (paletteViewModel.palettes.value!!.containsKey(url)) {
+        /*if (paletteViewModel.palettes.value!!.containsKey(url)) {
             val colors = paletteViewModel.palettes.value!![url]
             onVibrantPaletteReceived(colors)
         } else {
@@ -76,7 +76,7 @@ fun WebImage(
                 paletteViewModel.put(url, colors)
                 onVibrantPaletteReceived(colors)
             }
-        }
+        }*/
     } else {
         Icon(
             painter = iconPainter,
