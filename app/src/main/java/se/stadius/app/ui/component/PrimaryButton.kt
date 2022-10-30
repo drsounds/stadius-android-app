@@ -50,7 +50,7 @@ fun PrimaryButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = contentColorFor(backgroundColor = getAccentColor()))
+            Text(label/*.uppercase()*/, color = contentColorFor(backgroundColor = getAccentColor()))
         }
         content()
     }

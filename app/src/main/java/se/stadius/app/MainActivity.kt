@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -88,6 +89,7 @@ class MainActivity : ComponentActivity() {
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         Stetho.initializeWithDefaults(this);
         if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")
@@ -227,6 +229,9 @@ fun StadiusApp(
                     MiniPlayerScreen(navController, playerViewModel)
                 }
                 BottomNavigationBar(navController)
+                Box(
+                    modifier = Modifier.height(50.dp)
+                )
             }
         }
     ) { it ->

@@ -49,18 +49,22 @@ fun GenericView(
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
+    var endColorAlpha = 0.5f
+    if (isDarkTheme) {
+        endColorAlpha = 0.5f
+    }
     var primary = color
     if (color == null) {
         primary = shimmerColor
     }
-    var endColor by remember {mutableStateOf(primary!!)}
+    var endColor by remember {mutableStateOf(primary!!.copy(endColorAlpha))}
     //if (colorScheme != null && colorScheme.secondaryColor != null){
     //    endColor = colorScheme.secondaryColor
     //}
     var size by remember { mutableStateOf(Size.Zero)}
     var headerImageSize by remember { mutableStateOf(Size.Zero)}
     var imageSize by remember { mutableStateOf(Size.Zero)}
-    var scrollState = rememberScrollState()
+    val scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
     val colors by paletteViewModel.colors.observeAsState()
     if (colors!!.containsKey(imageUrl)) {
@@ -107,6 +111,9 @@ fun GenericView(
                 .fillMaxHeight()
                 .background(Color.Transparent)
             ) {
+                Box(
+                    modifier=Modifier.height(30.dp)
+                )
                 Row(
                     modifier=Modifier.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
