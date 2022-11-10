@@ -63,7 +63,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var exoPlayButton: ImageButton? = null
     private var exoPauseButton: ImageButton? = null
     private var youTubePlayer: YouTubePlayer? = null
-    private var youTubePlayerSeekBar: SeekBar? = null
+    private var playerSeekBar: SeekBar? = null
     private var isOverlayTimerActive: Boolean = false
     private var isSeeking: Boolean = false
     private var positionTextView: TextView? = null
@@ -114,9 +114,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         })
         model.position.observe(this, Observer<Float?> { pos ->
             if (pos != null) {
-               if (youTubePlayerSeekBar != null) {
+               if (playerSeekBar != null) {
                    if (!isSeeking) {
-                       youTubePlayerSeekBar!!.progress = pos.toInt()
+                       playerSeekBar!!.progress = pos.toInt()
                    }
                }
                 if (positionTextView != null) {
@@ -134,9 +134,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         })
         model.duration.observe(this, Observer<Float?> { dur ->
             if (dur != null) {
-                if (youTubePlayerSeekBar != null) {
+                if (playerSeekBar != null) {
                     if (!isSeeking) {
-                        youTubePlayerSeekBar!!.max = dur.toInt()
+                        playerSeekBar!!.max = dur.toInt()
                     }
                 }
             }
@@ -254,7 +254,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
-        youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        playerSeekBar = findViewById(R.id.player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
@@ -329,7 +329,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         }
-        youTubePlayerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        playerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
 
             }
@@ -349,7 +349,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
-        youTubePlayerSeekBar!!.progressDrawable.setTint(
+        playerSeekBar!!.progressDrawable.setTint(
             Color.parseColor(accentColorHtml)
         )
         youTubePlayerView!!.setOnClickListener { view ->
@@ -471,11 +471,12 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
-        youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        playerSeekBar = findViewById(R.id.player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
+        shareButton = findViewById(R.id.share_button)
         if (backButton != null) {
             backButton!!.setOnClickListener {
                 finish()
@@ -486,6 +487,9 @@ class VideoPlayerActivity : AppCompatActivity() {
                 titleTextView!!.text = model.enclosure.value!!.name
             }
         }
+        playerSeekBar!!.progressDrawable.setTint(
+            Color.parseColor(accentColorHtml)
+        )
         if (subTitleTextView != null) {
             if (model.enclosure.value != null) {
                 subTitleTextView!!.text = model.enclosure.value!!.name
@@ -494,6 +498,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton!!.setOnClickListener {
             if (playerView?.player != null) {
                 playerView!!.player!!.play()
+            }
+        }
+        exoPauseButton!!.setOnClickListener {
+            if (playerView?.player != null) {
+                playerView!!.player!!.pause()
             }
         }
         exoPauseButton!!.setOnClickListener {
@@ -515,6 +524,36 @@ class VideoPlayerActivity : AppCompatActivity() {
             playerView!!.setOnClickListener { view ->
                 togglePlayerOverlay()
                 true
+            }
+        }
+
+        exoPlayButton!!.setOnClickListener {
+            if (youTubePlayer != null) {
+                youTubePlayer!!.play()
+            }
+        }
+        shareButton!!.setOnClickListener {
+            val share = Intent(Intent.ACTION_SEND)
+            share.type = "text/plain"
+            share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+
+            // Add data to the intent, the receiving app will decide
+            // what to do with it.
+
+            // Add data to the intent, the receiving app will decide
+            // what to do with it.
+            if (model.enclosure.value != null) {
+                val enclosure = model.enclosure.value!!
+                if (enclosure.consumable != null) {
+                    val consumable = enclosure.consumable!!
+
+                    share.putExtra(Intent.EXTRA_SUBJECT, consumable.name)
+                    share.putExtra(
+                        Intent.EXTRA_TEXT,
+                        "https://open.skyloft.nu/${consumable.type}/${consumable.slug}"
+                    )
+                    startActivity(Intent.createChooser(share, "Share link!"));
+                }
             }
         }
         view = findViewById(android.R.id.content)
@@ -572,7 +611,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
-        youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        playerSeekBar = findViewById(R.id.player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)

@@ -156,7 +156,7 @@
                 android:layout_height="wrap_content"
                 android:scrollbarSize="5dp"
                 android:thumbTint="@color/white"
-                android:id="@+id/youtube_player_seekbar">
+                android:id="@+id/player_seekbar">
             </SeekBar>
         </LinearLayout>
         <LinearLayout
