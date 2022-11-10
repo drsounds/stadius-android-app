@@ -8,11 +8,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.debugInspectorInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -26,6 +34,56 @@ import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
+
+@Suppress("UnnecessaryComposedModifier")
+fun Modifier.topRectBorder(width: Dp = Dp.Hairline, brush: Brush = SolidColor(Color.Black)): Modifier = composed(
+    factory = {
+        this.then(
+            Modifier.drawWithCache {
+                onDrawWithContent {
+                    drawContent()
+                    drawLine(brush, Offset(width.value, 0f), Offset(size.width - width.value, 0f))
+                }
+            }
+        )
+    },
+    inspectorInfo = debugInspectorInfo {
+        name = "border"
+        properties["width"] = width
+        if (brush is SolidColor) {
+            properties["color"] = brush.value
+            value = brush.value
+        } else {
+            properties["brush"] = brush
+        }
+        properties["shape"] = RectangleShape
+    }
+)
+
+@Suppress("UnnecessaryComposedModifier")
+fun Modifier.bottomRectBorder(width: Dp = Dp.Hairline, brush: Brush = SolidColor(Color.Black)): Modifier = composed(
+    factory = {
+        this.then(
+            Modifier.drawWithCache {
+                onDrawWithContent {
+                    drawContent()
+                    drawLine(brush, Offset(width.value, size.height), Offset(size.width - width.value, size.height))
+                }
+            }
+        )
+    },
+    inspectorInfo = debugInspectorInfo {
+        name = "border"
+        properties["width"] = width
+        if (brush is SolidColor) {
+            properties["color"] = brush.value
+            value = brush.value
+        } else {
+            properties["brush"] = brush
+        }
+        properties["shape"] = RectangleShape
+    }
+)
 
 @ExperimentalTime
 @SuppressLint("UnrememberedMutableState")
@@ -75,7 +133,7 @@ fun EpisodeDetailsView(
             label = stringResource(id = R.string.not_playable)
         }
         Column(
-            modifier = Modifier.padding(13.dp)
+            modifier = Modifier.bottomRectBorder(1.dp, SolidColor(Color(0.5f, 0.5f, 0.5f, 0.5f))).padding(13.dp)
         ) {
             AnimatedComponent(0) {
                 if (episode.isPlayable) {
@@ -100,17 +158,17 @@ fun EpisodeDetailsView(
         }
 
 
-            AnimatedComponent(0) {
-                Row {
-                    LabelText(
-                        text = episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        overflow = TextOverflow.Visible
-                    )
-                }
+        AnimatedComponent(0) {
+            Row {
+                LabelText(
+                    text = episode.name,
+                    modifier = Modifier.padding(13.dp),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    overflow = TextOverflow.Visible
+                )
             }
+        }
 
         AnimatedComponent(0) {
             LabelText(

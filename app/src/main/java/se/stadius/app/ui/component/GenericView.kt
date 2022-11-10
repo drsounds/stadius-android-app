@@ -254,9 +254,6 @@ fun GenericView(
                         }
                     }
                 }
-                Spacer(
-                    modifier=Modifier.height(90.dp)
-                )
                 content()
                 Box(modifier=Modifier.height(20.dp))
             }

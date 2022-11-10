@@ -467,8 +467,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
                 //youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
-        exoRewindButton = findViewById(R.id.exo_rew)
-        exoForwardButton = findViewById(R.id.exo_ffwd)
+        exoRewindButton = findViewById(com.google.android.exoplayer2.R.id.exo_rew)
+        exoForwardButton = findViewById(com.google.android.exoplayer2.R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         playerSeekBar = findViewById(R.id.player_seekbar)
@@ -477,6 +477,19 @@ class VideoPlayerActivity : AppCompatActivity() {
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
         shareButton = findViewById(R.id.share_button)
+        playerView = findViewById<View>(R.id.player_view) as PlayerView
+        view = findViewById(android.R.id.content)
+        if (view != null) {
+            view!!.setOnClickListener { view ->
+                togglePlayerOverlay()
+                true
+            }
+        }
+        // Instantiate the player.
+        player = SimpleExoPlayer.Builder(this).build()
+        // Attach player to the view.
+        playerView!!.player = player
+
         if (backButton != null) {
             backButton!!.setOnClickListener {
                 finish()
@@ -498,11 +511,6 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton!!.setOnClickListener {
             if (playerView?.player != null) {
                 playerView!!.player!!.play()
-            }
-        }
-        exoPauseButton!!.setOnClickListener {
-            if (playerView?.player != null) {
-                playerView!!.player!!.pause()
             }
         }
         exoPauseButton!!.setOnClickListener {
@@ -556,19 +564,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         }
-        view = findViewById(android.R.id.content)
-        if (view != null) {
-            view!!.setOnClickListener { view ->
-                togglePlayerOverlay()
-                true
-            }
-        }
-        playerView = findViewById<View>(R.id.player_view) as PlayerView
-        // Instantiate the player.
-        player = SimpleExoPlayer.Builder(this).build()
-        // Attach player to the view.
-        playerView!!.player = player
-        // Prepare the player with the dash media source.
+         // Prepare the player with the dash media source.
         val mediaItem = MediaItem.fromUri(
             uri
         )

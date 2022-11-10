@@ -21,6 +21,8 @@ open class Episode : PlayableCreativeNode() {
         get() {
             return if (show != null && show!!.isVideo) {
                 show!!.isVideo
+            } else if (season != null && season!!.show != null && season!!.show != null) {
+                season!!.show!!.isVideo
             } else {
                 super.isVideo
             }

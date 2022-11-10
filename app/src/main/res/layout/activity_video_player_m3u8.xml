@@ -109,10 +109,9 @@
             android:layout_weight="1"
             android:gravity="center">
             <ImageButton
-                android:id="@+id/exo_rew"
+                android:id="@id/exo_rew"
                 android:layout_width="0dp"
                 android:layout_height="30dp"
-                android:layout_weight="1"
                 android:src="@drawable/ic_jump_back_15"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
@@ -141,15 +140,25 @@
             </FrameLayout>
 
             <ImageButton
-                android:id="@+id/exo_ffwd"
+                android:id="@id/exo_ffwd"
                 android:layout_width="0dp"
-                android:layout_weight="1"
                 android:layout_height="30dp"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 android:src="@drawable/ic_jump_forward_15"
-                />
+            />
 
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="8dp">
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/more_episodes"
+            />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
