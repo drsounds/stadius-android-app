@@ -462,11 +462,14 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private var timer : Timer? = null
+
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
                 //youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
+        timer = Timer()
         exoRewindButton = findViewById(com.google.android.exoplayer2.R.id.exo_rew)
         exoForwardButton = findViewById(com.google.android.exoplayer2.R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -573,10 +576,22 @@ class VideoPlayerActivity : AppCompatActivity() {
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
+        timer = Timer()
+        timer!!.scheduleAtFixedRate(
+            object : TimerTask () {
+                override fun run() {
+                    this@VideoPlayerActivity.runOnUiThread {
+                        model.position.value = player!!.currentPosition.toFloat()
+                        model.duration.value = player!!.duration.toFloat()
+                    }
+                }
+
+            },
+            100, 100
+        )
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
             }
-
             override fun onPositionDiscontinuity(
                 oldPosition: Player.PositionInfo,
                 newPosition: Player.PositionInfo,
