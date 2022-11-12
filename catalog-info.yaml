@@ -3,7 +3,7 @@ kind: Component
 metadata:
   name: stadius-android-app
   annotations:
-    backstage.io/techdocs-ref: true
+    backstage.io/techdocs-ref: dir:.
     github.com/project-slug: drsounds/stadius-android-app
 spec:
   type: app
