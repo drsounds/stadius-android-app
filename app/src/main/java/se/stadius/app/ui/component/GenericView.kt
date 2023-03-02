@@ -87,8 +87,8 @@ fun GenericView(
                         drawRect(
                             brush = Brush.verticalGradient(
                                 gradientColors,
-                                startY = 0f,
-                                endY = 2111f
+                                startY = 0f + scrollState.value.toFloat(),
+                                endY = 2111f + scrollState.value.toFloat()
                             ),
                         )
                         //}
