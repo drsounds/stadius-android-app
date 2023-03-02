@@ -766,6 +766,14 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
         }
     }
 
+    override suspend fun getDiscover(id: String, context : Context) : Discover? {
+        val parts = uriString.split(':')
+        if (id == "start") {
+
+            return discover
+        }
+        return null
+    }
     override suspend fun getRelease(id: String): Release? {
         return try {
             val releaseEntity = apolloClient.query(GetReleaseByIdQuery(id)).execute().data!!

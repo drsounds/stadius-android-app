@@ -1,5 +1,6 @@
 package se.stadius.app.service
 
+import android.content.Context
 import se.stadius.app.models.*
 
 data class User(
@@ -62,4 +63,5 @@ abstract class SuspendStadiusService {
     abstract suspend fun resetPassword(email: String)
     abstract suspend fun register(invitationCode : String, email: String, username: String, password: String)
     abstract suspend fun getPublisher(id: String): Publisher?
+    abstract suspend fun getDiscover(uriString: String, context : Context) : Discover?
 }
