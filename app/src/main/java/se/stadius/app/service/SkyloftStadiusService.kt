@@ -45,12 +45,14 @@ fun createShowFromFragment(showEntityFragment: ShowEntityFragment) : Show {
     if (showEntityFragment.genericEntityFragment.imageUrl != null) {
         show.imageUrl = showEntityFragment.genericEntityFragment.imageUrl
     }
-    if (showEntityFragment.genericEntityFragment.colorHex != null) {
-        show.colorHex = showEntityFragment.genericEntityFragment.colorHex
-    }
     show.url = ""
     show.uri = "skyloft:show:${showEntityFragment.genericEntityFragment.slug}"
     show.publisher = publisher
+    if (showEntityFragment.genericEntityFragment.colorHex != null) {
+        Log.v("show.name", show.name)
+        Log.v("show.colorHex", show.colorHex)
+        show.colorHex = showEntityFragment.genericEntityFragment.colorHex
+    }
     return show
 }
 
@@ -104,7 +106,19 @@ fun createFullEpisodeFromFragment(fullEpisodeEntityFragment: FullEpisodeEntityFr
 fun createFullShowFromFragment(fullShowEntityFragment: FullShowEntityFragment) : Show {
     val show = createShowFromFragment(fullShowEntityFragment.showEntityFragment)
     for (seasonEntity in fullShowEntityFragment.seasons!!) {
-        val season = createSeasonFromFragment(seasonEntity!!.seasonEntityFragment)
+        val season = Season()
+        if (seasonEntity?.genericEntityFragment?.name != null) {
+            season.name = seasonEntity.genericEntityFragment.name
+        }
+        if (seasonEntity?.genericEntityFragment?.description != null) {
+            season.description = seasonEntity.genericEntityFragment.description
+        }
+        if (seasonEntity != null) {
+            season.id = seasonEntity.genericEntityFragment.id
+            season.slug = seasonEntity.genericEntityFragment.slug
+            season.type = "season"
+            season.uri = "skyloft:season:${season.slug}"
+        }
         show.seasons.add(season)
     }
     return show
@@ -253,6 +267,11 @@ fun createEpisodeFromFragment(episodeEntityFragment: EpisodeEntityFragment) : Ep
                 createSegmentFromFragment(segmentEntity!!.segmentEntityFragment)
             )
         }
+    }
+    if (episodeEntityFragment.genericEntityFragment.colorHex != null) {
+        Log.v("episode.name", episode.name)
+        Log.v("episode.colorHex", episode.colorHex)
+        episode.colorHex = episodeEntityFragment.genericEntityFragment.colorHex
     }
     return episode
 }

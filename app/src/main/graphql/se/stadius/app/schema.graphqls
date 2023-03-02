@@ -616,6 +616,7 @@ type EnclosureEntity implements GenericEntity {
 
 type EpisodeEntity implements GenericEntity, GenericCreatableEntity, GenericConsumableEntity, CreatableNode {
   id: ID!
+  isVideo: Boolean!
   published: DateTime
   name: String
   description: String
@@ -641,7 +642,7 @@ type EpisodeEntity implements GenericEntity, GenericCreatableEntity, GenericCons
   season: SeasonEntity
   stories: [StoryEntity]
   isSaved(spiritId: String): Boolean
-  isFavorite: Boolean
+  isFavorite: Boolean!
 }
 
 type EventEntity implements CreatableNode, GenericCreatableEntity {

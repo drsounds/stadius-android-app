@@ -49,7 +49,7 @@ fun ShowDetailsScreen(
                     navController,
                     season = season,
                     show = show!!,
-                    color = color!!,
+                    color = show!!.color,
                     selectedSeasonId = selectedSeasonId!!,
                     isFollowing = isFollowing!!,
                     onSeasonSelected = {

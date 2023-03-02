@@ -32,6 +32,9 @@ fun AccountView(
             .fillMaxSize(1f)
             .padding(0.dp)
     ) {
+        Box(
+            modifier = Modifier.height(30.dp)
+        )
         Row {
             Spacer(
                 modifier = Modifier.weight(1f)

@@ -29,7 +29,6 @@ fun EpisodeDetailsScreen(
     model : EpisodeDetailsViewModel = viewModel(),
     playerViewModel: PlayerViewModel = viewModel()
 ) {
-    val color by model.color.observeAsState()
     val episode by model.episode.observeAsState()
     val show by model.show.observeAsState()
     val status by model.status.observeAsState()
@@ -50,7 +49,7 @@ fun EpisodeDetailsScreen(
                 season = season,
                 show = show!!,
                 episode = episode!!,
-                color = color!!,
+                color = episode!!.color,
                 position = position!!,
                 selectedSeasonId = selectedSeasonId!!,
                 isFavorite = isFavorite!!,

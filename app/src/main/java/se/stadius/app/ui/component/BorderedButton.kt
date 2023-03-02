@@ -26,7 +26,7 @@ fun BorderedButton(
     if (disabled) {
         opacity = 0.5f
     }
-    var borderStrokeColor = getForegroundColor()
+    var borderStrokeColor = getForegroundColor().copy(0.5f)
     if (isActive) {
         borderStrokeColor = getAccentColor()
     }
@@ -43,7 +43,7 @@ fun BorderedButton(
     ) {
         if (label != null) {
             LabelText(
-                text = label.uppercase(),
+                text = label,//.uppercase(),
                 color = getForegroundColor()
             )
         }

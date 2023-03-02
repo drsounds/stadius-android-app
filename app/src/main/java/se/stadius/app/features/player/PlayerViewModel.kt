@@ -61,7 +61,7 @@ class PlayerViewModel : ViewModel() {
                 GlobalScope.launch(Dispatchers.Main) {
                     position.value = pos
                     duration.value = d
-                    saveState(pos, d, context!!)
+                  //  saveState(pos, d, context!!)
                 }
             }
             if (playerItem.value != null) {
@@ -122,7 +122,7 @@ class PlayerViewModel : ViewModel() {
     fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
         this.playerItem.value = PlayerItem()
         this.playerItem.value!!.playable = playable
-        this.color.value = this.playerItem.value!!.playable!!.color
+        //this.color.value = this.playerItem.value!!.playable!!.color
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
         if (!bound) {

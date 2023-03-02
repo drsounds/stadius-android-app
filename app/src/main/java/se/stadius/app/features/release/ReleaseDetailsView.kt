@@ -51,7 +51,7 @@ fun ReleaseDetailsView(
         onShareClicked = {
             onShareClicked()
         },
-        onVibrantColorPaletteGenerated = {
+        onImageVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         }

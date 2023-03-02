@@ -1,4 +1,5 @@
 package se.stadius.app.ui.component
+import android.util.Log
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,9 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -31,29 +32,39 @@ import se.stadius.app.utils.PaletteViewModel
 @ExperimentalCoilApi
 @Composable
 fun GenericView(
-    color: Color?,
+    color: Color? = null,
     imageUrl: String?,
     headerImageUrl: String?,
     height: Float = 50f,
     colorScheme: ColorScheme?,
-    onVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
+    onImageVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
+    onHeaderImageVibrantColorPaletteGenerated: (Palette?) -> Unit = {},
     paletteViewModel: PaletteViewModel = viewModel(),
     backgroundImageBlur: Dp = 0.dp,
     onBackClicked: () -> Unit,
     onShareClicked: () -> Unit,
     actions: List<ViewAction> = mutableListOf(),
     isDarkTheme: Boolean = isSystemInDarkTheme(),
+    iconPainter : Painter = painterResource(id = R.drawable.tv),
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
-    var endColor by remember {mutableStateOf(shimmerColor)}
-    if (colorScheme != null && colorScheme.secondaryColor != null){
-        endColor = colorScheme.secondaryColor
+    var endColorAlpha = 0.5f
+    if (isDarkTheme) {
+        endColorAlpha = 0.5f
     }
+    var primary = color
+    if (color == null) {
+        primary = shimmerColor
+    }
+    var endColor by remember {mutableStateOf(primary!!.copy(endColorAlpha))}
+    //if (colorScheme != null && colorScheme.secondaryColor != null){
+    //    endColor = colorScheme.secondaryColor
+    //}
     var size by remember { mutableStateOf(Size.Zero)}
     var headerImageSize by remember { mutableStateOf(Size.Zero)}
     var imageSize by remember { mutableStateOf(Size.Zero)}
-    var scrollState = rememberScrollState()
+    val scrollState = rememberScrollState()
     var offset by remember { mutableStateOf(0f) }
     val colors by paletteViewModel.colors.observeAsState()
     if (colors!!.containsKey(imageUrl)) {
@@ -98,9 +109,10 @@ fun GenericView(
             // Code based on https://developer.android.com/jetpack/compose/layouts/custom
             Column(modifier = Modifier
                 .fillMaxHeight()
-                .background(Color.Transparent)) {
-                Spacer(
-                    Modifier.height(30.dp)
+                .background(Color.Transparent)
+            ) {
+                Box(
+                    modifier=Modifier.height(30.dp)
                 )
                 Row(
                     modifier=Modifier.padding(13.dp),
@@ -170,6 +182,7 @@ fun GenericView(
                     if (headerImageUrl != null) {
                         WebImage(
                             url = headerImageUrl,
+                            iconPainter = iconPainter,
                             modifier = Modifier
                                 .background(Color.Transparent)
                                 .aspectRatio(16f / 9f)
@@ -179,7 +192,7 @@ fun GenericView(
                                 }
                                 .graphicsLayer { alpha = 0.99f }
                                 .drawWithContent {
-                                    val colors = listOf(
+                                    val gradientColors = listOf(
                                         Color.Black,
                                         Color.Transparent
                                     )
@@ -188,22 +201,23 @@ fun GenericView(
                                     if (isDarkTheme) {
                                         drawRect(
                                             brush = Brush.verticalGradient(
-                                                colors,
+                                                gradientColors,
                                                 startY = 0f,
                                                 endY = headerImageSize.height * 1.0f
                                             ),
                                             blendMode = BlendMode.DstIn
                                         )
                                     }
-                                },
+                                }
+                            ,
                             onVibrantPaletteReceived = { colors ->
-                                if (colors != null) {
+                                /*if (colors != null) {
                                     endColor =
                                         Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
                                             alpha = 0.5f
                                         )
-                                }
-                                onVibrantColorPaletteGenerated(colors)
+                                }*/
+                                onHeaderImageVibrantColorPaletteGenerated(colors)
                             }
                         )
                     }
@@ -216,10 +230,10 @@ fun GenericView(
                         ) {
                             WebImage(
                                 url = imageUrl,
+                                iconPainter = iconPainter,
                                 modifier = Modifier
                                     .fillMaxWidth(0.9f)
                                     .padding(top = 20.dp)
-                                    .shadow(15.dp)
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -228,20 +242,18 @@ fun GenericView(
                                     },
                                 onVibrantPaletteReceived = { colors ->
                                     if (colors != null) {
+                                    /*    Log.v("GenericView", "ImageUrl Vibrant color palette received")
                                         endColor =
                                             Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
                                                 alpha = 0.8f
-                                            )
+                                            )*/
                                     }
-                                    onVibrantColorPaletteGenerated(colors)
+                                    onImageVibrantColorPaletteGenerated(colors)
                                 }
                             )
                         }
                     }
                 }
-                Spacer(
-                    modifier=Modifier.height(90.dp)
-                )
                 content()
                 Box(modifier=Modifier.height(20.dp))
             }

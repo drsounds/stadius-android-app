@@ -8,7 +8,7 @@ open class Segment : PlayableCreativeNode() {
         set(value) {
             belongsTo = value
         }
-    override var imageUrl: String
+    override var imageUrl: String?
         get() {
             return if (_imageUrl != null) {
                 _imageUrl!!

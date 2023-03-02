@@ -78,9 +78,8 @@ fun PlayerView(
         onShareClicked = {
             onShareClicked()
         },
-        onBackClicked = {
-            navController.popBackStack()
-        }
+        onBackClicked = onDismissRequest,
+        onImageVibrantColorPaletteGenerated = onVibrantPaletteReceived
     ) {
         var isShowingSegment = false
 

@@ -56,7 +56,7 @@ fun BookDetailsView(
         onShareClicked = {
             onShareClicked()
         },
-        onVibrantColorPaletteGenerated = {
+        onImageVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
         },

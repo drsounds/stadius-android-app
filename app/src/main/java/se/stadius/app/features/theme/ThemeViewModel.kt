@@ -44,25 +44,25 @@ class ThemeViewModel : ViewModel() {
             "night" -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                 window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                window.navigationBarColor = Color.parseColor("#000000")
-                window.statusBarColor = Color.parseColor("#000000")
+                window.navigationBarColor = Color.parseColor("#55000000")
+                window.statusBarColor = Color.parseColor("#55000000")
             }
             "day" -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
                 window.decorView.systemUiVisibility = 0
-                window.navigationBarColor = Color.parseColor("#ffffff")
-                window.statusBarColor = Color.parseColor("#ffffff")
+                window.navigationBarColor = Color.parseColor("#55ffffff")
+                window.statusBarColor = Color.parseColor("#55ffffff")
             }
             else -> {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
                 if (nightMode) {
                     window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                    window.navigationBarColor = Color.parseColor("#000000")
-                    window.statusBarColor = Color.parseColor("#000000")
+                    window.navigationBarColor = Color.parseColor("#55000000")
+                    window.statusBarColor = Color.parseColor("#55000000")
                 } else {
                     window.decorView.systemUiVisibility = 0
-                    window.navigationBarColor = Color.parseColor("#000000")
-                    window.statusBarColor = Color.parseColor("#ffffff")
+                    window.navigationBarColor = Color.parseColor("#55000000")
+                    window.statusBarColor = Color.parseColor("#55000000")
                 }
             }
         }
