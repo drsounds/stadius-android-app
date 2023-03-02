@@ -66,8 +66,9 @@ fun createSeasonFromFragment(seasonEntityFragment: SeasonEntityFragment) : Seaso
     if (seasonEntityFragment.genericEntityFragment.imageUrl != null) {
         season.imageUrl = seasonEntityFragment.genericEntityFragment.imageUrl
     }
-    if (seasonEntityFragment.genericEntityFragment.colorHex != null)
-    season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
+    if (seasonEntityFragment.genericEntityFragment.colorHex != null) {
+        season.colorHex = seasonEntityFragment.genericEntityFragment.colorHex
+    }
     season.url = ""
     season.uri = "skyloft:season:${seasonEntityFragment.genericEntityFragment.slug}"
     season.show = createShowFromFragment(seasonEntityFragment.show!!.showEntityFragment)

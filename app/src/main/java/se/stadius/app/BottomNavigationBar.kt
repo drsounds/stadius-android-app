@@ -18,8 +18,8 @@ import se.stadius.app.ui.component.LabelText
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         //NavigationItem.Browse,
-        NavigationItem.Search,
         NavigationItem.Library,
+        NavigationItem.Search,
         NavigationItem.Account
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }

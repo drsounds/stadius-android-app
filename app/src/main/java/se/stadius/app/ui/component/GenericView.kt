@@ -217,7 +217,7 @@ fun GenericView(
                             WebImage(
                                 url = imageUrl,
                                 modifier = Modifier
-                                    .fillMaxWidth(0.75f)
+                                    .fillMaxWidth(0.9f)
                                     .padding(top = 20.dp)
                                     .shadow(15.dp)
                                     .background(Color.Transparent)

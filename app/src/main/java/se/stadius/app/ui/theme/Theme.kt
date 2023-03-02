@@ -25,7 +25,7 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
     val context = LocalContext.current
     val darkColorPalette = darkColorScheme(
         tertiary = tertiary,
-        background = Color(0.09f, 0.09f, 0.1f)
+        background = Color(0.02f, 0.02f, 0.02f)
     )
 
    val lightColorPalette = lightColorScheme(
