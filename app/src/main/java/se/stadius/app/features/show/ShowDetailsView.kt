@@ -40,7 +40,7 @@ fun ShowDetailsView(
     var imageUrl : String? = show.imageUrl
     var headerImageUrl: String? = show.headerImageUrl
 
-    if (show.isVideo) {
+    if (show.isVideo || true) {
         headerImageUrl = imageUrl
         imageUrl = null
     }
@@ -132,7 +132,7 @@ fun ShowDetailsView(
                 )
             }
 
-            AnimatedComponent(0) {
+            /*AnimatedComponent(0) {
 
                 Row(
                     modifier = Modifier.padding(13.dp),
@@ -152,7 +152,7 @@ fun ShowDetailsView(
                         )
                     }
                 }
-            }
+            }*/
 
             AnimatedComponent(0) {
                 var episodes : List<Episode> = mutableListOf()

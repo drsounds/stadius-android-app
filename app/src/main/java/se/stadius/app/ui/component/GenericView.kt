@@ -225,7 +225,7 @@ fun GenericView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(1f)
-                                .padding(13.dp),
+                                .padding(0.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             WebImage(

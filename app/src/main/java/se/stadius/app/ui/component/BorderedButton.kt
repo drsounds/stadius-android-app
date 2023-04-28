@@ -28,7 +28,7 @@ fun BorderedButton(
     }
     var borderStrokeColor = getForegroundColor().copy(0.5f)
     if (isActive) {
-        borderStrokeColor = getAccentColor()
+        borderStrokeColor = getForegroundColor()
     }
     OutlinedButton(
         modifier = modifier,

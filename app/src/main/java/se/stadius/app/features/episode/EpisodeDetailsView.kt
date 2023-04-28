@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -107,7 +108,7 @@ fun EpisodeDetailsView(
     val context = LocalContext.current
     var imageUrl : String? = episode.imageUrl
     var headerImageUrl : String? = episode.headerImageUrl
-    if (episode.isVideo) {
+    if (episode.isVideo || true) {
         headerImageUrl = imageUrl
         imageUrl = null
     }
@@ -133,9 +134,13 @@ fun EpisodeDetailsView(
             label = stringResource(id = R.string.not_playable)
         }
         Column(
-            modifier = Modifier.bottomRectBorder(1.dp, SolidColor(Color(0.5f, 0.5f, 0.5f, 0.5f))).padding(13.dp)
+            modifier = Modifier
+                //.bottomRectBorder(1.dp, SolidColor(Color(0.5f, 0.5f, 0.5f, 0.5f)))
+                .padding(13.dp)
         ) {
-            AnimatedComponent(0) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
                 if (episode.isPlayable) {
                     FilledButton(
                         label = label,
@@ -143,7 +148,7 @@ fun EpisodeDetailsView(
                             onPlayButtonClicked(episode, 0)
                         },
                         disabled = !episode.isPlayable,
-                        modifier = Modifier.fillMaxWidth(1f)
+                        modifier = Modifier.weight(1f)
                     )
                 } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
                     FilledButton(
@@ -151,9 +156,13 @@ fun EpisodeDetailsView(
                         onClick = {
                             onPlayButtonClicked(episode, 0)
                         },
-                        modifier = Modifier.fillMaxWidth(1f)
+                        modifier = Modifier.weight(1f)
                     )
                 }
+                FavoriteButton(
+                    isFavorite = episode.isFavorite,
+                    onClick = onFavoriteEpisodeClick
+                )
             }
         }
 
@@ -173,9 +182,10 @@ fun EpisodeDetailsView(
         AnimatedComponent(0) {
             LabelText(
                 text = show.name,
-                color = getAccentColor(),
+                //color = getAccentColor(),
                 modifier = Modifier
                     .padding(13.dp)
+                    .alpha(1.0f)
                     .clickable {
                         navigateStadiusUri(
                             navController,
@@ -183,9 +193,9 @@ fun EpisodeDetailsView(
                             context
                         )
                     },
-                fontSize = 28.sp,
+                fontSize = 15.sp,
                 overflow = TextOverflow.Visible,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Normal
             )
         }
 
@@ -196,7 +206,7 @@ fun EpisodeDetailsView(
                 modifier = Modifier.padding(13.dp)
             )
         }
-        AnimatedComponent(0) {
+        /*AnimatedComponent(0) {
             Row(
                 modifier = Modifier.padding(13.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -211,16 +221,16 @@ fun EpisodeDetailsView(
                     modifier = Modifier.weight(1f)
                 )
             }
-        }
+        }*/
         AnimatedComponent(0) {
             Row(modifier = Modifier.padding(13.dp)) {
                 Column {
                     LabelText(
-                        text = stringResource(R.string.published),
+                        text = stringResource(R.string.published).uppercase(),
                         modifier = Modifier.padding(0.dp),
-                        color = getForegroundColor().copy(0.8f)
+                        color = getForegroundColor().copy(1f)
                     )
-                    DateDisplay(date = episode.published, color = getForegroundColor())
+                    DateDisplay(date = episode.published, color = getForegroundColor().copy(0.8f))
                     if (episode.show != null) {
                         val episodeShow = episode.show
                         if (episodeShow!!.publisher != null) {
