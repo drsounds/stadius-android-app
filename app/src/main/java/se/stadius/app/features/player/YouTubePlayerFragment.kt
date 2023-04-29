@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,6 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.NonNull
 import androidx.core.os.bundleOf
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.preference.PreferenceManager
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -14,23 +18,47 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.You
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import se.stadius.app.R
+import java.lang.reflect.Array.getFloat
+import java.util.prefs.Preferences
 
 class YouTubePlayerFragment : VideoPlayerFragment() {
     private var youTubePlayerView: YouTubePlayerView? = null
     private var youTubePlayer: YouTubePlayer? = null
+    private var position: Float = 0.00f
+    override fun onPause() {
+        super.onPause()
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(
+            requireContext()
+        )
+        val editor = sharedPref.edit()
+        val uri = Uri.parse(requireArguments().getString(ARG_URI))
+
+        editor.putFloat("youtube:$uri#position", position)
+        editor.apply()
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(
+            requireContext()
+        )
+        val uri = Uri.parse(requireArguments().getString(ARG_URI))
+
+        position = sharedPref.getFloat("youtube:$uri#position", 0f)
+    }
 
     companion object {
         // the name for the argument
         private const val ARG_URI = "uri"
         // Use this function to create instances of the fragment
         // and set the passed data as arguments
-        fun newInstance(uri: Uri) = YouTubePlayerFragment().apply {
+        fun newInstance(uri: String) = YouTubePlayerFragment().apply {
             arguments = bundleOf(
                 ARG_URI to uri
             )
         }
     }
-
     override fun play() {
         if (youTubePlayer != null) {
             youTubePlayer!!.play()
@@ -40,6 +68,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
     override fun seekTo(pos: Long) {
         if (youTubePlayer != null) {
             youTubePlayer!!.seekTo(pos.toFloat())
+            position = pos.toFloat()
         }
     }
 
@@ -65,6 +94,12 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
         }
 
         if (youTubePlayerView != null) {
+            val sharedPref = PreferenceManager.getDefaultSharedPreferences(
+                requireContext()
+            )
+            val uri = Uri.parse(requireArguments().getString(ARG_URI))
+
+            position = sharedPref.getFloat("youtube:$uri#position", 0f)
             val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder()
                 .controls(0)
                 .build()
@@ -72,6 +107,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                 object : AbstractYouTubePlayerListener() {
                     override fun onReady(@NonNull youTubePlayer: YouTubePlayer) {
                         this@YouTubePlayerFragment.youTubePlayer = youTubePlayer
+                        youTubePlayer.seekTo(position)
                         youTubePlayer.addListener(object: YouTubePlayerListener {
                             override fun onApiChange(youTubePlayer: YouTubePlayer) {
                             }
@@ -80,6 +116,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                                 youTubePlayer: YouTubePlayer,
                                 second: Float
                             ) {
+                                position = second
                                 listener!!.onCurrentSecond(second)
                             }
 
@@ -87,7 +124,6 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                                 youTubePlayer: YouTubePlayer,
                                 error: PlayerConstants.PlayerError
                             ) {
-                                TODO("Not yet implemented")
                             }
 
                             override fun onPlaybackQualityChange(
@@ -135,7 +171,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                             }
 
                         })
-                        val uri = Uri.parse(uri)
+                        val uri = Uri.parse(requireArguments().getString(ARG_URI))
                         var videoId: String? = uri.getQueryParameter("v")
                         if (videoId == null) {
                             videoId = uri.pathSegments[uri.pathSegments.lastIndex]
@@ -143,7 +179,6 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                         if (videoId != null) {
                             youTubePlayer.loadVideo(videoId, 0f)
                         }
-
                     }
                 },
                 iFramePlayerOptions

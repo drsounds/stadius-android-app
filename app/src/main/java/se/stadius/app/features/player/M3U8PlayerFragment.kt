@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -29,13 +30,12 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
         private const val ARG_URI = "uri"
         // Use this function to create instances of the fragment
         // and set the passed data as arguments
-        fun newInstance(uri: String) = YouTubePlayerFragment().apply {
+        fun newInstance(uri: String) = M3U8PlayerFragment().apply {
             arguments = bundleOf(
                 ARG_URI to uri
             )
         }
     }
-
     override fun play() {
         if (player != null) {
             player!!.play()
@@ -65,7 +65,7 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
         playerView = inflater.inflate(R.layout.fragment_player_m3u8, container, false) as PlayerView?
         playerView!!.player = SimpleExoPlayer.Builder(this.requireActivity()).build()
         val mediaItem = MediaItem.fromUri(
-            uri
+            Uri.parse(requireArguments().getString(ARG_URI))
         )
         var band_width_meter = DefaultBandwidthMeter()
         val dataSourceFactory: DataSource.Factory =

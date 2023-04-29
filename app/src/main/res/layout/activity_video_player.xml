@@ -15,8 +15,8 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <fragment
-                android:id="@+id/fragment_player"
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/player_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:enableAutomaticInitialization="false"
@@ -171,6 +171,23 @@
                 android:visibility="gone"
                 android:id="@+id/positionTextView">
             </TextView>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+            />
+            <ImageButton
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:padding="10dp"
+                android:scaleX="0.6"
+                android:scaleY="0.6"
+                android:alpha="1"
+                android:src="@drawable/arrow_back"
+                android:background="@android:color/transparent"
+                app:tint="@color/white"
+                android:id="@+id/rotate_button"
+                android:contentDescription="@string/go_back" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

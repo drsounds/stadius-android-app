@@ -1,5 +1,6 @@
 package se.stadius.app.features.player
 
+import android.net.Uri
 import androidx.core.os.bundleOf
 
 class HTML5PlayerFragment : VideoPlayerFragment() {

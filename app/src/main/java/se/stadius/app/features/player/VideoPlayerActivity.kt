@@ -3,6 +3,7 @@ package se.stadius.app.features.player
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -33,6 +34,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var backButton: ImageButton? = null
     private var videoPlayerFragment: VideoPlayerFragment? = null
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
+    private var rotateButton: ImageButton? = null
     private var playerControlsLayout: LinearLayout? = null
     private var playerControlsVisibilityTimer: Timer? = null
     private var exoRewindButton: ImageButton? = null
@@ -54,6 +56,14 @@ class VideoPlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_video_player_loading)
+        val sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val orientation = sharedPrefs.getString("player.orientation", "portrait")
+        if (orientation == "landscape") {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+        if (orientation == "portrait") {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
@@ -117,11 +127,25 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         })
     }
+    private fun setPortrait() {
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(this)
+        val editor = sharedPref.edit()
+
+        editor.putString("player.orientation", "portrait")
+        editor.apply()
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+    private fun setLandscape() {
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(this)
+        val editor = sharedPref.edit()
+
+        editor.putString("player.orientation", "landscape")
+        editor.apply()
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+    }
     private fun initializePlayer(uri: Uri) {
         setContentView(R.layout.activity_video_player)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
-        //youTubePlayerView = findViewById(R.id.youtube_player_view)
-        //html5PlayerView = findViewById(R.id.html5_player_view)
         timer = Timer()
         exoRewindButton = findViewById(com.google.android.exoplayer2.R.id.exo_rew)
         exoForwardButton = findViewById(com.google.android.exoplayer2.R.id.exo_ffwd)
@@ -132,6 +156,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
+        rotateButton = findViewById(R.id.rotate_button)
         shareButton = findViewById(R.id.share_button)
         view = findViewById(android.R.id.content)
         if (view != null) {
@@ -145,6 +170,15 @@ class VideoPlayerActivity : AppCompatActivity() {
         if (backButton != null) {
             backButton!!.setOnClickListener {
                 finish()
+            }
+        }
+        if (rotateButton != null) {
+            rotateButton!!.setOnClickListener {
+                if (requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE) {
+                    setPortrait()
+                } else {
+                    setLandscape()
+                }
             }
         }
         if (titleTextView != null) {
@@ -224,6 +258,26 @@ class VideoPlayerActivity : AppCompatActivity() {
             },
             100, 100
         )
+        if (
+            uri.toString().startsWith("https://youtu.be/") ||
+            uri.toString().startsWith("https://www.youtube.com/watch")
+        ) {
+            val youTubeVideoPlayerFragment = YouTubePlayerFragment.newInstance(uri.toString())
+            val ft = getSupportFragmentManager().beginTransaction()
+            ft.replace(R.id.player_view, youTubeVideoPlayerFragment).commit()
+            videoPlayerFragment = youTubeVideoPlayerFragment
+        } else if (uri.toString().endsWith(".html")) {
+            val html5PlayerFragment = HTML5PlayerFragment.newInstance(uri.toString())
+            val ft = getSupportFragmentManager().beginTransaction()
+            ft.replace(R.id.player_view, html5PlayerFragment).commit()
+            videoPlayerFragment = html5PlayerFragment
+        } else {
+            val m3u8PlayerFragment = M3U8PlayerFragment.newInstance(uri.toString())
+            val ft = getSupportFragmentManager().beginTransaction()
+            ft.replace(R.id.player_view, m3u8PlayerFragment).commit()
+            videoPlayerFragment = m3u8PlayerFragment
+        }
+
         videoPlayerFragment!!.addListener(object: PlayerFragmentEventListener {
             override fun onPositionDiscontinuity(
                 oldPosition: Player.PositionInfo,
@@ -265,24 +319,6 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
-        if (
-            uri.toString().startsWith("https://youtu.be/") ||
-            uri.toString().startsWith("https://www.youtube.com/watch")
-        ) {
-            val youTubeVideoPlayerFragment = YouTubePlayerFragment.newInstance(uri)
-            val ft = getSupportFragmentManager().beginTransaction()
-            ft.replace(R.id.player_view, youTubeVideoPlayerFragment).commit()
-
-        } else if (uri.toString().endsWith(".html")) {
-            val html5PlayerFragment = HTML5PlayerFragment.newInstance(uri.toString())
-            val ft = getSupportFragmentManager().beginTransaction()
-            ft.replace(R.id.player_view, html5PlayerFragment).commit()
-        } else {
-            val m3u8PlayerFragment = M3U8PlayerFragment.newInstance(uri.toString())
-            val ft = getSupportFragmentManager().beginTransaction()
-            ft.replace(R.id.player_view, m3u8PlayerFragment).commit()
-
-        }
         if (videoGlass != null) {
             videoGlass!!.setOnClickListener { view ->
                 togglePlayerOverlay()
