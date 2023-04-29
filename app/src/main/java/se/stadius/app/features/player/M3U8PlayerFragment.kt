@@ -6,9 +6,12 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.View.OnTouchListener
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
+import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -16,6 +19,7 @@ import com.google.android.exoplayer2.metadata.Metadata
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.ui.StyledPlayerView
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
@@ -25,9 +29,9 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 
 class M3U8PlayerFragment : VideoPlayerFragment() {
-    private var player: SimpleExoPlayer? = null
+    var player: ExoPlayer? = null
     private var mediaSource: HlsMediaSource? = null
-    private var playerView: PlayerView? = null
+    var playerView: StyledPlayerView? = null
     private var timer: Timer? = null
     companion object {
         // the name for the argument
@@ -66,9 +70,19 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        playerView = inflater.inflate(R.layout.fragment_player_m3u8, container, false) as PlayerView?
-        playerView!!.player = SimpleExoPlayer.Builder(this.requireActivity()).build()
-        player = playerView!!.player as SimpleExoPlayer
+        playerView = inflater.inflate(R.layout.fragment_player_m3u8, container, false) as StyledPlayerView?
+        playerView!!.player = ExoPlayer.Builder(this.requireActivity()).build()
+
+        playerView!!.setOnTouchListener(object : OnTouchListener {
+            override fun onTouch(p0: View?, p1: MotionEvent?): Boolean {
+                p0!!.performClick()
+                if (listener != null) {
+                    listener!!.onClick(p0)
+                }
+                return false
+            }
+        })
+        player = playerView!!.player as ExoPlayer
         timer = Timer()
         timer!!.scheduleAtFixedRate(
             object : TimerTask() {
@@ -92,7 +106,10 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
-        playerView!!.setOnClickListener {
+        playerView!!.useController = false
+        playerView!!.controllerAutoShow = false
+
+        playerView!!.videoSurfaceView!!.setOnClickListener {
             if (listener != null) {
                 listener!!.onClick(playerView!!)
             }
@@ -135,6 +152,7 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
                 }
             }
         })
+        listener!!.onPlayerLoaded()
         return playerView
     }
 }

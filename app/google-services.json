@@ -1,10 +1,47 @@
 {
   "project_info": {
     "project_number": "819988814379",
+    "firebase_url": "https://stadius-553eb-default-rtdb.europe-west1.firebasedatabase.app",
     "project_id": "stadius-553eb",
     "storage_bucket": "stadius-553eb.appspot.com"
   },
   "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:819988814379:android:973b435bc2dd4b63bee86e",
+        "android_client_info": {
+          "package_name": "se.getspring.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "819988814379-sr9oif3r6hc3sd282nc94pu7dumvbtgn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDU74hcJD1HtdvUROGRSkgIZRu_lfA20Yo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "819988814379-hc5oh29pagjct1q8449oji0ta5o6cu3a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "819988814379-kjnb39ipftuq3qpfoo0oh8p1buk8sf8s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.getstadius.Stadius"
+              }
+            }
+          ]
+        }
+      }
+    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:819988814379:android:5514268dc5f4e55fbee86e",
@@ -27,7 +64,79 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "819988814379-sr9oif3r6hc3sd282nc94pu7dumvbtgn.apps.googleusercontent.com",
+              "client_id": "819988814379-hc5oh29pagjct1q8449oji0ta5o6cu3a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "819988814379-kjnb39ipftuq3qpfoo0oh8p1buk8sf8s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.getstadius.Stadius"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:819988814379:android:b43115e7a61b3a4dbee86e",
+        "android_client_info": {
+          "package_name": "se.stadius.app.nplay"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "819988814379-sr9oif3r6hc3sd282nc94pu7dumvbtgn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDU74hcJD1HtdvUROGRSkgIZRu_lfA20Yo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "819988814379-hc5oh29pagjct1q8449oji0ta5o6cu3a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "819988814379-kjnb39ipftuq3qpfoo0oh8p1buk8sf8s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.getstadius.Stadius"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:819988814379:android:464f280e586ce697bee86e",
+        "android_client_info": {
+          "package_name": "se.stadius.app.skyloft"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "819988814379-sr9oif3r6hc3sd282nc94pu7dumvbtgn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDU74hcJD1HtdvUROGRSkgIZRu_lfA20Yo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "819988814379-hc5oh29pagjct1q8449oji0ta5o6cu3a.apps.googleusercontent.com",
               "client_type": 3
             },
             {

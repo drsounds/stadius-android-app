@@ -4,6 +4,7 @@ import android.view.View
 import com.google.android.exoplayer2.Player
 
 interface PlayerFragmentEventListener {
+    fun onPlayerLoaded()
     fun onPositionChanged(position: Float)
     fun onLoadingChanged(isLoading: Boolean)
     fun onIsPlayingChanged(isPlaying: Boolean)

@@ -14,12 +14,16 @@
         android:gravity="center">
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <androidx.fragment.app.FragmentContainerView
-                android:id="@+id/player_view"
+            android:layout_height="wrap_content"
+            android:id="@+id/player_layout">
+            <com.google.android.exoplayer2.ui.PlayerView
+                android:id="@+id/video_view"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:enableAutomaticInitialization="false"
+                app:use_controller="false"
+                app:show_buffering="when_playing"
+                app:show_shuffle_button="true"
                 />
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -157,8 +161,29 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:thumbTint="@color/white"
+                android:visibility="gone"
                 android:id="@+id/player_seekbar">
             </SeekBar>
+           <!-- <FrameLayout
+                android:id="@+id/previewFrameLayout"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:background="#222222">
+
+                <ImageView
+                    android:id="@+id/imageView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"/>
+
+            </FrameLayout>-->
+            <com.google.android.exoplayer2.ui.DefaultTimeBar
+                android:id="@+id/exo_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                app:bar_height="5dp" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
