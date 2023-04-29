@@ -151,14 +151,11 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp">
+        >
 
             <SeekBar
-                app:trackHeight="12dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbarSize="1dp"
-                android:progressDrawable="@drawable/seek_bar"
                 android:thumbTint="@color/white"
                 android:id="@+id/player_seekbar">
             </SeekBar>
@@ -172,14 +169,8 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
                 android:id="@+id/positionTextView">
             </TextView>
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-            />
             <ImageButton
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -187,7 +178,7 @@
                 android:scaleX="0.6"
                 android:scaleY="0.6"
                 android:alpha="1"
-                android:src="@drawable/arrow_back"
+                android:src="@drawable/screen_rotation"
                 android:background="@android:color/transparent"
                 app:tint="@color/white"
                 android:id="@+id/rotate_button"

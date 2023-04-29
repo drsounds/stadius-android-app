@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -209,10 +210,13 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         }
 
-        playerSeekBar!!.progressDrawable.setTint(
+        playerSeekBar!!.progressTintList = ColorStateList.valueOf(
             Color.parseColor(accentColorHtml)
         )
 
+        playerSeekBar!!.secondaryProgressTintList = ColorStateList.valueOf(
+            Color.parseColor("#888888")
+        )
         playerSeekBar!!.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
             override fun onProgressChanged(p0: SeekBar?, p1: Int, p2: Boolean) {
                 intermediateProgress = p1

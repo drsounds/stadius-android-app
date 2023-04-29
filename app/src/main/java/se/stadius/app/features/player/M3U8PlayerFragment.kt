@@ -92,7 +92,11 @@ class M3U8PlayerFragment : VideoPlayerFragment() {
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
-
+        playerView!!.setOnClickListener {
+            if (listener != null) {
+                listener!!.onClick(playerView!!)
+            }
+        }
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
             }
