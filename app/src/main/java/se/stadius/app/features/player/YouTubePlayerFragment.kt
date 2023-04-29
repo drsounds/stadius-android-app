@@ -112,6 +112,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                             override fun onApiChange(youTubePlayer: YouTubePlayer) {
                             }
 
+
                             override fun onCurrentSecond(
                                 youTubePlayer: YouTubePlayer,
                                 second: Float
@@ -139,6 +140,7 @@ class YouTubePlayerFragment : VideoPlayerFragment() {
                             }
 
                             override fun onReady(youTubePlayer: YouTubePlayer) {
+                                listener!!.onLoadingChanged(false)
                             }
 
                             override fun onStateChange(

@@ -758,7 +758,7 @@ class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
             .build()
         apolloClient = ApolloClient
             .Builder()
-            .serverUrl("https://graph.skyloft.nu/graphql/")
+            .serverUrl(BuildConfig.SERVER_URL)
             .okHttpClient(okHttpClient)
             .addCustomScalarAdapter(DateTime.type, DateAdapter())
             .build()

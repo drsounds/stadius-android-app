@@ -7,8 +7,10 @@ import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.View
 import android.widget.*
+import android.widget.SeekBar.OnSeekBarChangeListener
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Observer
@@ -40,6 +42,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var exoRewindButton: ImageButton? = null
     private var exoForwardButton: ImageButton? = null
     private var exoPlayButton: ImageButton? = null
+    private var controls: LinearLayout? = null
     private var exoPauseButton: ImageButton? = null
     private var playerSeekBar: SeekBar? = null
     private var isOverlayTimerActive: Boolean = false
@@ -64,6 +67,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         if (orientation == "portrait") {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        controls = findViewById(R.id.controls)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
@@ -77,9 +81,27 @@ class VideoPlayerActivity : AppCompatActivity() {
                 initializePlayer(Uri.parse(content.url))
             }
         })
+        if (exoRewindButton != null) {
+            exoRewindButton!!.visibility = ImageButton.GONE
+        }
+        if (exoForwardButton != null) {
+            exoForwardButton!!.visibility = ImageButton.GONE
+        }
+        if (exoPauseButton != null) {
+            exoPauseButton!!.visibility = ImageButton.GONE
+        }
+        if (exoPlayButton != null) {
+            exoPlayButton!!.visibility = ImageButton.GONE
+        }
         model.playbackState.observe(this, Observer<PlaybackState?> { playbackState ->
             if (playbackState != null) {
 
+                if (exoRewindButton != null) {
+                    exoRewindButton!!.visibility = ImageButton.VISIBLE
+                }
+                if (exoForwardButton != null) {
+                    exoForwardButton!!.visibility = ImageButton.VISIBLE
+                }
                 if (playbackState == PlaybackState.PLAYING) {
                     if (exoPauseButton != null) {
                         exoPauseButton!!.visibility = ImageButton.VISIBLE
@@ -143,10 +165,10 @@ class VideoPlayerActivity : AppCompatActivity() {
         editor.apply()
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
+    var intermediateProgress : Int = 0
     private fun initializePlayer(uri: Uri) {
         setContentView(R.layout.activity_video_player)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
-        timer = Timer()
         exoRewindButton = findViewById(com.google.android.exoplayer2.R.id.exo_rew)
         exoForwardButton = findViewById(com.google.android.exoplayer2.R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
@@ -186,9 +208,26 @@ class VideoPlayerActivity : AppCompatActivity() {
                 titleTextView!!.text = model.enclosure.value!!.name
             }
         }
+
         playerSeekBar!!.progressDrawable.setTint(
             Color.parseColor(accentColorHtml)
         )
+
+        playerSeekBar!!.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
+            override fun onProgressChanged(p0: SeekBar?, p1: Int, p2: Boolean) {
+                intermediateProgress = p1
+            }
+
+            override fun onStartTrackingTouch(p0: SeekBar?) {
+                isSeeking = true
+            }
+
+            override fun onStopTrackingTouch(p0: SeekBar?) {
+                isSeeking = false
+                videoPlayerFragment!!.seekTo(intermediateProgress.toLong())
+            }
+
+        })
         if (subTitleTextView != null) {
             if (model.enclosure.value != null) {
                 subTitleTextView!!.text = model.enclosure.value!!.name
@@ -245,19 +284,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         }
         // Prepare the player with the dash media source.
-        timer = Timer()
-        timer!!.scheduleAtFixedRate(
-            object : TimerTask () {
-                override fun run() {
-                    this@VideoPlayerActivity.runOnUiThread {
-                        model.position.value = videoPlayerFragment!!.currentPosition.toFloat()
-                        model.duration.value = videoPlayerFragment!!.duration.toFloat()
-                    }
-                }
 
-            },
-            100, 100
-        )
         if (
             uri.toString().startsWith("https://youtu.be/") ||
             uri.toString().startsWith("https://www.youtube.com/watch")
@@ -273,12 +300,27 @@ class VideoPlayerActivity : AppCompatActivity() {
             videoPlayerFragment = html5PlayerFragment
         } else {
             val m3u8PlayerFragment = M3U8PlayerFragment.newInstance(uri.toString())
+
             val ft = getSupportFragmentManager().beginTransaction()
             ft.replace(R.id.player_view, m3u8PlayerFragment).commit()
             videoPlayerFragment = m3u8PlayerFragment
         }
-
+        model.isLoading.observe(this, {
+            isLoading ->
+            if (controls != null) {
+                if (isLoading) {
+                    controls!!.visibility = LinearLayout.INVISIBLE
+                } else {
+                    controls!!.visibility = LinearLayout.VISIBLE
+                }
+            }
+        })
         videoPlayerFragment!!.addListener(object: PlayerFragmentEventListener {
+            override fun onLoadingChanged(isLoading: Boolean) {
+                this@VideoPlayerActivity.runOnUiThread {
+                    model.isLoading.value = isLoading
+                }
+            }
             override fun onPositionDiscontinuity(
                 oldPosition: Player.PositionInfo,
                 newPosition: Player.PositionInfo,
@@ -303,13 +345,20 @@ class VideoPlayerActivity : AppCompatActivity() {
 
             override fun onCurrentSecond(pos: Float) {
                 this@VideoPlayerActivity.runOnUiThread {
-                    model.duration.value = pos
+                    model.position.value = pos
                 }
             }
 
             override fun onStateChange(state: PlaybackState) {
                 this@VideoPlayerActivity.runOnUiThread {
                     model.playbackState.value = state
+                }
+            }
+
+
+            override fun onPositionChanged(position: Float) {
+                this@VideoPlayerActivity.runOnUiThread {
+                    model.position.value = position
                 }
             }
 
@@ -326,6 +375,11 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         }
     }
+
+    override fun onCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
+        super.onCreate(savedInstanceState, persistentState)
+    }
+
     public override fun onStart() {
         super.onStart()
         if (Util.SDK_INT > 23) {
@@ -414,8 +468,5 @@ class VideoPlayerActivity : AppCompatActivity() {
             isOverlayTimerActive = true
         }
     }
-
-    private var timer : Timer? = null
-
 
 }

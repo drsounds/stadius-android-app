@@ -28,6 +28,8 @@ class VideoPlayerViewModel : ViewModel() {
     var duration: MutableLiveData<Float> = MutableLiveData(0.0f)
     var playbackState: MutableLiveData<PlaybackState> = MutableLiveData(PlaybackState.BUFFERING)
     var status: MutableLiveData<Int> = MutableLiveData(100)
+    var isLoading: MutableLiveData<Boolean> = MutableLiveData(true)
+
     @OptIn(DelicateCoroutinesApi::class)
     fun loadEnclosureById(id: String, context: Context) {
         status.value = 100

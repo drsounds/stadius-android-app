@@ -34,7 +34,31 @@ android {
             }
         }
     }
+    flavorDimensions += "version"
+    productFlavors {
+        create("skyloft") {
+            dimension "version"
+            applicationIdSuffix = ".skyloft"
+            versionNameSuffix = "-skyloft"
+            ext {
+                server = [debug: "https://graph.skyloft.nu/graphql/", release:  "https://graph.skyloft.nu/graphql/"]
+            }
+        }
+        create("nplay") {
+            dimension "version"
+            applicationIdSuffix = ".nplay"
+            versionNameSuffix = "-nplay"
+            ext {
+                server = [debug: "https://graph.buddhaflow.se/graphql/", release:  "https://graph.buddhaflow.se/graphql/"]
+            }
+        }
+    }
 
+    applicationVariants.all { variant ->
+        def flavor = variant.productFlavors[0]
+        println "Setting up server URL ${flavor.ext.server[variant.buildType.name]} for variant [${variant.name}]"
+        variant.buildConfigField "String", "SERVER_URL", "\"${flavor.ext.server[variant.buildType.name]}\""
+    }
     buildTypes {
         release {
             minifyEnabled false
@@ -50,7 +74,7 @@ android {
         viewBinding true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.2.0-alpha01"
+        kotlinCompilerExtensionVersion = "1.2.0-rc02"
     }
     kotlinOptions {
         jvmTarget = '1.8'

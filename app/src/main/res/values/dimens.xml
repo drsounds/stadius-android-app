@@ -1,4 +1,4 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
-    <dimen name="seek_bar_thickness">28dp</dimen>
+    <dimen name="seek_bar_thickness">2dp</dimen>
 </resources>

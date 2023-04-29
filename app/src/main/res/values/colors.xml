@@ -13,7 +13,7 @@
     <color name="info">#2196f3</color>
     <color name="fade">#00000055</color>
     <color name="primary">#ff0088aa</color>
-    <color name="seek_bar_background">#ff888888</color>
+    <color name="seek_bar_background">#ff444444</color>
     <color name="seek_bar_secondary_progress">#ff888888</color>
     <color name="seek_bar_progress">#ffffff</color>
 </resources>
