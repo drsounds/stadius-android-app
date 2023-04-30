@@ -10,7 +10,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
+import android.view.View.OnTouchListener
 import android.widget.*
 import android.widget.SeekBar.OnSeekBarChangeListener
 import androidx.appcompat.app.AppCompatActivity
@@ -45,6 +47,8 @@ import java.util.*
 import kotlin.time.ExperimentalTime
 
 class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScrubListener  {
+    private var playerLayout: LinearLayout? = null
+    private var playerFooter: LinearLayout? = null
     private var player: ExoPlayer? = null
     private var backButton: ImageButton? = null
     private var videoPlayerFragment: VideoPlayerFragment? = null
@@ -212,6 +216,7 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
         rotateButton = findViewById(R.id.rotate_button)
         shareButton = findViewById(R.id.share_button)
         view = findViewById(android.R.id.content)
+        playerFooter = findViewById(R.id.player_footer)
         if (view != null) {
             view!!.setOnClickListener { view ->
                 togglePlayerOverlay()
@@ -421,11 +426,8 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerView = findViewById(R.id.player_view)
+        playerLayout = playerView!!.findViewById(R.id.playerControlsLayout)
         playerControlsLayout = playerView!!.findViewById(R.id.playerControlsLayout)
-        exoRewindButton = playerView!!.findViewById(com.google.android.exoplayer2.R.id.exo_rew)
-        exoForwardButton = playerView!!.findViewById(com.google.android.exoplayer2.R.id.exo_ffwd)
-        exoPauseButton = playerView!!.findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = playerView!!.findViewById(com.google.android.exoplayer2.R.id.exo_play)
         defaultTimeBar = playerView!!.findViewById(com.google.android.exoplayer2.R.id.exo_progress)
         positionTextView = playerView!!.findViewById(R.id.positionTextView)
         titleTextView = playerView!!.findViewById(R.id.title)
@@ -434,6 +436,39 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
         rotateButton = playerView!!.findViewById(R.id.rotate_button)
         shareButton = playerView!!.findViewById(R.id.share_button)
         view = playerView
+        playerLayout!!.setOnClickListener {
+            if (playerView!!.player!!.isPlaying) {
+                playerView!!.hideController()
+            }
+        }
+        playerView!!.setControllerVisibilityListener {
+            visibility ->
+
+            if (playerLayout!!.tag != "IN_ANIMATION") {
+                if (playerLayout != null && playerFooter != null) {
+                    if (visibility == View.GONE) {
+                        playerLayout!!.tag = "IN_ANIMATION"
+                        playerLayout!!.animate().alpha(0f).setDuration(450L).withEndAction {
+                            playerView!!.hideController(); playerLayout!!.tag = ""
+                        }.start()
+                        playerFooter!!.animate().translationY(0f).setDuration(450L).start()
+                    } else if (visibility == View.VISIBLE){
+                        playerLayout!!.animate().alpha(0f).setDuration(450L).start()
+                        playerFooter!!.animate().translationY(20f).setDuration(450L).start()
+                    }
+                }
+            }
+        }
+        playerLayout!!.setOnTouchListener(object: OnTouchListener {
+            override fun onTouch(p0: View?, p1: MotionEvent?): Boolean {
+
+                if (playerView!!.player!!.isPlaying) {
+                    playerView!!.hideController()
+                }
+                return true
+            }
+
+        })
 
         val mediaItem = MediaItem.fromUri(
             Uri.parse(uri.toString())
@@ -496,32 +531,6 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
                 subTitleTextView!!.text = model.enclosure.value!!.name
             }
         }
-        exoPlayButton!!.setOnClickListener {
-            if (playerView!!.player != null) {
-                playerView!!.player!!.play()
-            }
-        }
-        exoPauseButton!!.setOnClickListener {
-            if (playerView!!.player != null) {
-                playerView!!.player!!.pause()
-            }
-        }
-        exoRewindButton!!.setOnClickListener {
-            if (playerView!!.player != null) {
-                playerView!!.player!!.seekTo(model.position.value!!.minus(15f).toLong())
-            }
-        }
-        exoForwardButton!!.setOnClickListener {
-            if (playerView!!.player != null) {
-                playerView!!.player!!.seekTo(model.position.value!!.plus(15f).toLong())
-            }
-        }
-
-        exoPlayButton!!.setOnClickListener {
-            if (playerView!!.player != null) {
-                playerView!!.player!!.play()
-            }
-        }
         shareButton!!.setOnClickListener {
             val share = Intent(Intent.ACTION_SEND)
             share.type = "text/plain"
@@ -558,6 +567,12 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
                 }
             }
         })
+        model.enclosure.observe(this) { value ->
+            if (value != null) {
+                titleTextView!!.text = value.name
+                subTitleTextView!!.text = value.type
+            }
+        }
         playerView!!.player!!.addListener(object: Player.Listener {
 
             override fun onIsLoadingChanged(isLoading: Boolean) {
