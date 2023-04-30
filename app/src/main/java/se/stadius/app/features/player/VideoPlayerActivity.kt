@@ -422,6 +422,7 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
 
     private var timer: Timer? = null
     private var mediaSource: MediaSource? = null
+    private var firstLoaded: Boolean = false
 
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
@@ -514,11 +515,25 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
         )
 
         timer = Timer()
+        timer!!.schedule(
+            object : TimerTask() {
+                override fun run() {
+                    this@VideoPlayerActivity.runOnUiThread {
+                        if (!firstLoaded) {
+                            loadPosition()
+                            firstLoaded = true
+                        }
+                    }
+                }
+            },
+            100
+        )
         timer!!.scheduleAtFixedRate(
             object : TimerTask() {
                 override fun run() {
                     this@VideoPlayerActivity.runOnUiThread {
                         model.position.value = playerView!!.player!!.currentPosition.toFloat()
+                        savePosition()
                     }
                 }
             },
@@ -563,6 +578,7 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
                 if (isLoading) {
                     controls!!.visibility = LinearLayout.INVISIBLE
                 } else {
+
                     controls!!.visibility = LinearLayout.VISIBLE
                 }
             }
@@ -579,6 +595,7 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
                 super.onIsLoadingChanged(isLoading)
                 model.isLoading.value = isLoading
                 model.duration.value = playerView!!.player!!.duration.toFloat()
+
             }
 
         })
@@ -606,9 +623,45 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
             }
         }
     }
+    private fun loadFloat(attrName: String, defaultValue: Float) : Float {
+        val sharedPref = PreferenceManager.getDefaultSharedPreferences(
+            this
+        )
+        return sharedPref.getFloat(attrName, defaultValue)
+    }
+    private  fun saveFloat(attrName: String, value: Float) {
+        if (player != null) {
+            val sharedPref = PreferenceManager.getDefaultSharedPreferences(
 
+                this
+            )
+            val editor = sharedPref.edit()
+            val uri = Uri.parse(model.enclosure.value!!.url)
+
+            editor.putFloat("$uri#p$attrName", value)
+            editor.apply()
+        }
+    }
+    private fun loadPosition() {
+        val position = loadFloat("position", 0f)
+        if (player != null) {
+            player!!.seekTo(position.toLong())
+        }
+    }
+    private fun savePosition() {
+        if (player != null) {
+            saveFloat("position", player!!.currentPosition.toFloat())
+        }
+    }
     public override fun onPause() {
         super.onPause()
+        savePosition()
+
+        if (playerView != null) {
+            if (playerView!!.player != null) {
+                playerView!!.player!!.pause()
+            }
+        }
         if (Util.SDK_INT <= 23) {
             if (videoPlayerFragment != null) {
                 videoPlayerFragment!!.onPause()
@@ -625,6 +678,12 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
 
     public override fun onStop() {
         super.onStop()
+        savePosition()
+        if (playerView != null) {
+            if (playerView!!.player != null) {
+                playerView!!.player!!.stop()
+            }
+        }
         if (Util.SDK_INT > 23) {
             if (videoPlayerFragment != null) {
                 videoPlayerFragment!!.onPause()
@@ -634,6 +693,7 @@ class VideoPlayerActivity : AppCompatActivity(), PreviewLoader, PreviewBar.OnScr
     }
 
     public override fun onDestroy() {
+        savePosition()
         super.onDestroy()
     }
     @OptIn(DelicateCoroutinesApi::class)
