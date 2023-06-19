@@ -1,0 +1,1682 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type AddNodeToFavorites {
+  favorite: FavoriteEntity
+}
+
+type AddNodeToPlaylist {
+  playlistEntry: PlaylistEntryEntity
+}
+
+type ApplicationEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  canvasUrl: String
+  type: String
+  frameworks: [FrameworkEntity]
+  programmingLanguages: [ProgrammingLanguageEntity]
+}
+
+type BlockEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  hub: [HubEntity]
+  blockType: String
+  items: [BlockItemEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type BlockItemEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  itemType: String
+  uri: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  block: BlockEntity
+}
+
+type BookEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  identifier: String
+  identifierType: String
+  oldId: String
+  guid: String
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String
+  backgroundColorHex: String!
+  tintColorHex: String!
+  primaryColorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  creators: [CreatorEntity]
+  categories: [CategoryEntity!]!
+  parent: ChapterEntity
+  released: Date
+  publisher: PublisherEntity
+  script: EnclosureEntity
+  enclosure: EnclosureEntity
+  isbn: String
+  narrator: CreatorEntity
+  created: DateTime
+  user: UserNode
+  status: BookStatus
+  content: String
+  bookType: String
+  audiobook: ChapterEntity
+  textbook: ChapterEntity
+  lastProducedAudiobook: ChapterEntity
+  show: ShowEntity
+  books: [ChapterEntity!]!
+  textbooks: [ChapterEntity!]!
+  audiobooks: [ChapterEntity!]!
+  bookSet: [ChapterEntity!]!
+  chapters: [ChapterEntity]
+  stories: [StoryEntity!]!
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+}
+
+enum BookStatus {
+  A_100
+  A_101
+  A_101_2
+  A_201
+  A_204
+  A_209
+  A_301
+  A_404
+  A_500
+  A_505
+}
+
+type BroadcastEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  broadcasted: DateTime!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  episode: EpisodeEntity
+}
+
+type CategoryEntity implements GenericEntity {
+  id: ID!
+  name: String
+  uri: String
+  nodeType: String
+  nodeSlug: String
+  nodeUri: String
+  node: GenericCreatableEntity
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  isBlock: Boolean!
+  categoryType: String
+  number: Int!
+  itemType: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  contents: [ContentEntity]
+  shows: [ShowEntity]
+  episodes: [EpisodeEntity]
+  publishers: [PublisherEntity]
+  categories: [CategoryEntity]
+  events: [EventEntity]
+  items: [BlockItemEntity]
+  isFollowing: Boolean
+  isFavorite: Boolean
+}
+
+type ChannelEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  number: Int!
+  type: String
+  broadcasts: [BroadcastEntity]
+}
+
+type ChapterEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  identifier: String
+  identifierType: String
+  oldId: String
+  guid: String
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String
+  backgroundColorHex: String!
+  tintColorHex: String!
+  primaryColorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  creators: [CreatorEntity]
+  categories: [CategoryEntity!]!
+  parent: ChapterEntity
+  released: Date
+  publisher: PublisherEntity
+  script: EnclosureEntity
+  enclosure: EnclosureEntity
+  isbn: String
+  narrator: CreatorEntity
+  created: DateTime
+  user: UserNode
+  status: BookStatus
+  content: String
+  bookType: String
+  audiobook: ChapterEntity
+  textbook: ChapterEntity
+  lastProducedAudiobook: ChapterEntity
+  show: ShowEntity
+  books: [ChapterEntity!]!
+  textbooks: [ChapterEntity!]!
+  audiobooks: [ChapterEntity!]!
+  bookSet: [ChapterEntity!]!
+  stories: [StoryEntity!]!
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  book: BookEntity
+}
+
+type CityEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  county: CountyEntity
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type CommitmentEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  started: DateTime
+  ended: DateTime
+  type: String
+  organization: OrganizationEntity
+  frameworks: [FrameworkEntity]
+  libraries: [ProgrammingLibraryEntity]
+  programmingLanguages: [ProgrammingLanguageEntity]
+  commitmentType: CommitmentTypeEntity
+}
+
+type CommitmentTypeEntity {
+  id: UUID!
+  identifier: String
+  identifierType: String
+  oldId: String
+  guid: String
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  backgroundColorHex: String!
+  tintColorHex: String!
+  primaryColorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  commitments: [CommitmentEntity!]!
+  type: String
+}
+
+interface ContainerCreatableNode {
+  id: ID!
+  node: GenericCreatableEntity
+  type: String
+  slug: String!
+}
+
+interface ContainerNode {
+  id: ID!
+  node: GenericEntity
+  slug: String!
+  type: String
+}
+
+type ContentEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  enclosures: [EnclosureEntity]
+}
+
+type CountryEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  region: RegionEntity
+  publishers: [PublisherEntity]
+  counties: [CountyEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type CountyEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  country: CountryEntity
+  cities: CityEntity
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type CoverageEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  subType: CoverageSubType!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  contents: [ContentEntity]
+  outlet: OutletEntity
+}
+
+enum CoverageSubType {
+  SEGMENT
+  ARTICLE
+}
+
+interface CreatableNode {
+  creators: [CreatorEntity]
+}
+
+type CreateMelody {
+  status: Int
+  melody: MelodyEntity
+}
+
+type CreatePlaylist {
+  playlist: PlaylistEntity
+}
+
+type CreateSearch {
+  search: LoggedSearchNode
+}
+
+type CreateSegment {
+  segment: SegmentEntity
+}
+
+type CreatorEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  contents: [ContentEntity]
+  coverages: [CoverageEntity]
+  commitments: [CommitmentEntity]
+  educations: [EducationEntity]
+  apps: [ApplicationEntity]
+  books: [BookEntity]
+  motions: [MotionEntity]
+  melodies: [MelodyEntity]
+  shows: [ShowEntity]
+}
+
+type CustomerEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  projects: [ProjectEntity]
+}
+
+scalar Date
+
+scalar DateTime
+
+type DeletePlaylist {
+  playlist: PlaylistEntity
+}
+
+type EducationEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+  organization: OrganizationEntity
+  frameworks: [FrameworkEntity]
+  libraries: [ProgrammingLibraryEntity]
+  programmingLanguages: [ProgrammingLanguageEntity]
+  educationType: EducationTypeEntity
+}
+
+type EducationTypeEntity {
+  id: UUID!
+  identifier: String
+  identifierType: String
+  oldId: String
+  guid: String
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  backgroundColorHex: String!
+  tintColorHex: String!
+  primaryColorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  educationLevel: Int!
+  educations: [EducationEntity!]!
+  type: String
+}
+
+type EnclosureEntity implements GenericEntity {
+  id: ID!
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  url: String!
+  name: String
+  duration: Int!
+  contentType: String!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  consumable: GenericConsumableEntity
+}
+
+type EpisodeEntity implements GenericEntity, GenericCreatableEntity, GenericConsumableEntity, CreatableNode {
+  id: ID!
+  isVideo: Boolean!
+  published: DateTime
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  number: Int!
+  show: ShowEntity
+  enclosure: EnclosureEntity
+  visual: EnclosureEntity
+  segments: [SegmentEntity]
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  belongsToContext: GenericEntity
+  duration: Int
+  season: SeasonEntity
+  stories: [StoryEntity]
+  isSaved(spiritId: String): Boolean
+  isFavorite: Boolean!
+}
+
+type EventEntity implements CreatableNode, GenericCreatableEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  start: DateTime!
+  end: DateTime!
+  bookingUrl: String!
+  creators: [CreatorEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  enclosure: EnclosureEntity
+  ticketTypes: [TicketTypeEntity]
+  organizers: [OrganizationEntity]
+  publishers: [PublisherEntity]
+  isFavorite: Boolean
+}
+
+type FavoriteEntity implements ContainerCreatableNode {
+  id: ID!
+  deleted: DateTime
+  nodeType: String
+  nodeSlug: String
+  spirit: SpiritEntity
+  node: GenericCreatableEntity
+  type: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+}
+
+type FollowNode {
+  follower: FollowerEntity
+}
+
+type FollowerEntity implements ContainerNode {
+  id: ID!
+  deleted: DateTime
+  nodeType: String
+  nodeSlug: String
+  spirit: SpiritEntity
+  node: GenericEntity
+  slug: String!
+  type: String
+  imageUrl: String
+  headerImageUrl: String
+}
+
+type FrameworkEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type GenerateSpirit {
+  spirit: SpiritEntity
+}
+
+interface GenericConsumableEntity {
+  belongsTo: GenericEntity
+  belongsToContext: GenericEntity
+  duration: Int
+}
+
+interface GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+interface GenericEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+scalar GenericScalar
+
+type HubEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  hubType: String
+  hubs: [HubEntity]
+  blocks: [BlockEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  items: [BlockItemEntity]
+}
+
+type LoggedSearchNode {
+  id: UUID!
+  q: String
+  searched: DateTime!
+  imageUrl: String
+  headerImageUrl: String
+  shows: [ShowEntity]
+  episodes: [EpisodeEntity]
+  publishers: [PublisherEntity]
+  creators: [CreatorEntity]
+  countries: [CountryEntity]
+  counties: [CountyEntity]
+  regions: [RegionEntity]
+}
+
+type MelodyEntity implements GenericEntity, GenericCreatableEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  creators: [CreatorEntity]
+  status: MelodyStatus!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  enclosure: EnclosureEntity
+  isProcessing: Boolean
+}
+
+enum MelodyStatus {
+  A_100
+  A_101
+  A_101_2
+  A_201
+  A_204
+  A_209
+  A_301
+  A_404
+  A_500
+  A_505
+}
+
+type MotionEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  sport: SportEntity
+}
+
+type Mutation {
+  tokenAuth(username: String!, password: String!): ObtainJSONWebToken
+  verifyToken(token: String): Verify
+  refreshToken(refreshToken: String): Refresh
+  updateNode(data: NodeInput!, id: String!, type: String!): UpdateNode
+  createPlaylist(description: String, name: String): CreatePlaylist
+  deletePlaylist(playlistId: String): DeletePlaylist
+  generateSpirit(nonce: String!): GenerateSpirit
+  registerShowFeed(name: String, url: String!): RegisterShowFeed
+  followNode(spiritId: String, uri: String!): FollowNode
+  unfollowNode(spiritId: String, uri: String!): UnfollowNode
+  addNodeToFavorites(spiritId: String, uri: String!): AddNodeToFavorites
+  addNodeToPlaylist(playlistId: String!, position: Int!, uri: String!): AddNodeToPlaylist
+  removeNodeFromFavorites(spiritId: String, uri: String!): RemoveNodeFromFavorites
+  removeNodeFromPlaylist(id: String!, spiritId: String): RemoveNodeFromPlaylist
+  reorderNodeInPlaylist(id: String!, position: Int!): ReorderNodeInPlaylist
+  toggleFollowNode(uri: String): ToggleFollowNode
+  toggleFavoriteNode(uri: String): ToggleFavoriteNode
+  registerStream(uri: String): RegisterStream
+  updateStream(duration: Int!, id: String!): UpdateStream
+  createSearch(q: String): CreateSearch
+  registerVisit(uri: String): RegisterVisit
+  createSegment(duration: Int!, episodeId: String!, name: String!, position: Int!): CreateSegment
+  createMelody(file: Upload!): CreateMelody
+}
+
+input NodeInput {
+  name: String!
+  description: String!
+}
+
+type ObtainJSONWebToken {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+type OrganizationEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+  publishers: [PublisherEntity]
+}
+
+type OutletEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type PageEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  body: String!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type PlaylistEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  parent: [PlaylistEntity]
+  entries: [PlaylistEntryEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  playlists: [PlaylistEntity]
+  isFollowing: Boolean
+  isFavorite: Boolean
+}
+
+type PlaylistEntryEntity implements GenericEntity, ContainerNode {
+  id: ID!
+  deleted: DateTime
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  nodeSlug: String
+  nodeType: String
+  number: Int!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  node: GenericEntity
+  playlist: PlaylistEntity
+}
+
+type PostEntity implements ContainerNode {
+  id: ID!
+  name: String!
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  body: String!
+  posted: DateTime!
+  node: GenericEntity
+  type: String
+}
+
+type ProgrammingLanguageEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type ProgrammingLibraryEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+}
+
+type ProjectEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+  customer: CustomerEntity
+}
+
+type PublisherEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  country: CountryEntity
+  organization: OrganizationEntity
+  shows: [ShowEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  episodes: [EpisodeEntity]
+  events: [EventEntity]
+  fundingType: String
+  publisherType: String
+  categories: [CategoryEntity]
+}
+
+type Query {
+  contents: [ContentEntity]
+  coverages: [CoverageEntity]
+  commitments: [CommitmentEntity]
+  apps: [ApplicationEntity]
+  educations: [EducationEntity]
+  customers: [CustomerEntity]
+  projects: [ProjectEntity]
+  events: [EventEntity]
+  programmingLanguages: [ProgrammingLanguageEntity]
+  pages: [PageEntity]
+  books: [BookEntity]
+  shows: [ShowEntity]
+  seasons: [SeasonEntity]
+  episodes: [EpisodeEntity]
+  channels: [BroadcastEntity]
+  playlists: [PlaylistEntity]
+  categories: [CategoryEntity]
+  melodies: [MelodyEntity]
+  node(uri: String!): GenericEntity
+  melody(id: String!): MelodyEntity
+  me: UserNode
+  days: [StateEntity]
+  app(id: String!): ApplicationEntity
+  vod(id: String!): VODServiceEntity
+  vods: [VODServiceEntity]
+  release(id: String): ReleaseEntity
+  track(id: String): TrackEntity
+  song(id: String): SongEntity
+  sport(id: String!): SportEntity
+  hub(id: String!): HubEntity
+  story(id: String!): StoryEntity
+  category(id: String!): CategoryEntity
+  content(id: String!): ContentEntity
+  page(id: String!): PageEntity
+  creator(id: String!): CreatorEntity
+  show(id: String!): ShowEntity
+  season(id: String!): SeasonEntity
+  episode(id: String!): EpisodeEntity
+  enclosure(id: String!): EnclosureEntity
+  segment(id: String!): SegmentEntity
+  book(id: String!): BookEntity
+  channel(id: String!): [ChannelEntity]
+  playlist(id: String!): PlaylistEntity
+  posts: [PostEntity]
+  post(id: String!): PostEntity
+  search(q: String!): SearchNode
+  country(q: String!): CountryEntity
+  spirit(id: String!): SpiritEntity
+  city(id: String!): CityEntity
+  county(id: String!): CityEntity
+  counties: [CountyEntity]
+  station(id: String!): StationEntity
+  stations: [StationEntity]
+  event(id: String): EventEntity
+  regions: [RegionEntity]
+  cities: [CityEntity]
+  publishers: [PublisherEntity]
+  publisher(id: String!): PublisherEntity
+  recording(id: String!): RecordingEntity
+}
+
+type RecordingEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  tracks: [TrackEntity]
+}
+
+type Refresh {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+type RegionEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  countries: [CountryEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type RegisterShowFeed {
+  show: ShowEntity
+}
+
+type RegisterStream {
+  stream: StreamNode
+}
+
+type RegisterVisit {
+  visit: VisitNode
+}
+
+type ReleaseEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  tracks: [TrackEntity]
+}
+
+type RemoveNodeFromFavorites {
+  favorite: FavoriteEntity
+}
+
+type RemoveNodeFromPlaylist {
+  playlistEntry: PlaylistEntryEntity
+}
+
+type ReorderNodeInPlaylist {
+  playlistEntry: PlaylistEntryEntity
+}
+
+type SearchNode {
+  q: String
+  shows: [ShowEntity]
+  episodes: [EpisodeEntity]
+  publishers: [PublisherEntity]
+  creators: [CreatorEntity]
+  countries: [CountryEntity]
+  counties: [CountyEntity]
+  regions: [RegionEntity]
+  melodies: [MelodyEntity]
+  books: [BookEntity]
+  segments: [SegmentEntity]
+  playlists: [PlaylistEntity]
+  categories: [CategoryEntity]
+  tracks: [TrackEntity]
+  releases: [ReleaseEntity]
+  songs: [SongEntity]
+  recordings: [RecordingEntity]
+}
+
+type SeasonEntity implements GenericEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  number: Int!
+  show: ShowEntity
+  episodes: [EpisodeEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type SegmentEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  position: Int!
+  duration: Int!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  episode: SegmentEntity
+  show: ShowEntity
+}
+
+type ShowEntity implements GenericEntity, GenericCreatableEntity, CreatableNode {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  rssFeedUrl: String
+  isVideo: Boolean!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  seasons: [SeasonEntity]
+  episodes: [EpisodeEntity]
+  publisher: PublisherEntity
+  segments: [SegmentEntity]
+  season(id: String): SeasonEntity
+  isFollowing(spiritId: String): Boolean
+}
+
+type SongEntity implements GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  tracks: [TrackEntity]
+}
+
+type SpiritEntity {
+  id: UUID!
+  following: [FollowerEntity]
+  favorites: [FavoriteEntity]
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+  playlists: [PlaylistEntity]
+}
+
+type SportEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type StateEntity {
+  id: UUID!
+  name: String!
+  productivity: Float!
+  yang: Float!
+  yin: Float!
+  motioness: Float!
+  veganess: Float!
+  recorded: DateTime!
+  imageUrl: String
+  headerImageUrl: String
+  type: String
+}
+
+type StationEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  channels: [ChannelEntity]
+}
+
+type StoryEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  creators: [CreatorEntity]
+  segments: [StorySegmentEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  enclosure: EnclosureEntity
+  episode: EpisodeEntity
+}
+
+type StorySegmentEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  story: StoryEntity
+  storySegmentType: String!
+  objects: StorySegmentObjectEntity
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type StorySegmentObjectEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  segment: StorySegmentEntity
+  segmentType: String!
+  items: [StorySegmentObjectItemEntity]
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type StorySegmentObjectItemEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  storySegmentObject: StorySegmentObjectEntity
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+type StreamNode implements ContainerNode {
+  id: ID!
+  slug: String!
+  streamed: DateTime!
+  node: GenericEntity
+  type: String
+  imageUrl: String
+  headerImageUrl: String
+}
+
+type TeamNode {
+  id: UUID!
+  identifier: String
+  identifierType: String
+  oldId: String
+  guid: String
+  created: DateTime!
+  updated: DateTime!
+  deleted: DateTime
+  published: DateTime
+  unpublished: DateTime
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  image: String
+  headerImageUrl: String
+  headerImage: String
+  colorHex: String!
+  backgroundColorHex: String!
+  tintColorHex: String!
+  primaryColorHex: String!
+  popularity: Float!
+  streams: Float!
+  followers: Float!
+  consumers: Float!
+  consumes: Float!
+  externalUrl: String
+  users: [UserNode!]!
+  creators: [CreatorEntity]
+}
+
+type TicketTypeEntity implements GenericEntity {
+  id: ID!
+  name: String
+  description: String
+  slug: String!
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  price: Float!
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+  event: EventEntity
+}
+
+type ToggleFavoriteNode {
+  favorite: FavoriteEntity
+}
+
+type ToggleFollowNode {
+  follower: FollowerEntity
+}
+
+type TrackEntity implements GenericEntity, GenericCreatableEntity {
+  id: ID!
+  slug: String!
+  release: ReleaseEntity
+  recording: RecordingEntity
+  name: String
+  description: String
+  colorHex: String
+  imageUrl: String
+  headerImageUrl: String
+  published: DateTime
+  type: String
+  isUnavailable: Boolean
+  isPlayable: Boolean
+  belongsTo: GenericEntity
+  creators: [CreatorEntity]
+  enclosure: EnclosureEntity
+}
+
+scalar UUID
+
+type UnfollowNode {
+  follower: FollowerEntity
+}
+
+type UpdateNode {
+  node: GenericEntity
+}
+
+type UpdateStream {
+  stream: StreamNode
+}
+
+scalar Upload
+
+type UserNode {
+  id: ID!
+  password: String!
+  lastLogin: DateTime
+  isSuperuser: Boolean!
+  username: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  isStaff: Boolean!
+  isActive: Boolean!
+  dateJoined: DateTime!
+  creatorSet: [CreatorEntity!]!
+  publishers: [PublisherEntity!]!
+  visits: [VisitNode!]!
+  searches: [LoggedSearchNode!]!
+  bookSet: [ChapterEntity!]!
+  segments: [SegmentEntity!]!
+  teams: [TeamNode]
+  playlistSet: [PlaylistEntity!]!
+  playlistentrySet: [PlaylistEntryEntity!]!
+  motionSet: [MotionEntity!]!
+  states: [StateEntity!]!
+  streams: [StreamNode]
+  posts: [PostEntity!]!
+  followerSet: [FollowerEntity!]!
+  favoriteSet: [FavoriteEntity!]!
+  melodySet: [MelodyEntity!]!
+  playlists: [PlaylistEntity]
+  shows: [FollowerEntity]
+  episodes: [FavoriteEntity]
+  type: String
+  newsFeed: [PostEntity]
+}
+
+type VODServiceEntity {
+  id: UUID!
+  name: String!
+  description: String
+  slug: String
+  imageUrl: String
+  headerImageUrl: String
+  colorHex: String!
+  backgroundColorHex: String!
+  primaryColorHex: String!
+  externalUrl: String
+  type: String
+  shows: [ShowEntity]
+}
+
+type Verify {
+  payload: GenericScalar!
+}
+
+type VisitNode implements ContainerNode {
+  id: ID!
+  slug: String!
+  visited: DateTime!
+  node: GenericEntity
+  type: String
+  imageUrl: String
+  headerImageUrl: String
+}
