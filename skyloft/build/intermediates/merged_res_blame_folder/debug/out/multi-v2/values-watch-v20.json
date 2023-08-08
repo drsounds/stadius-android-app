@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "se.stadius.tv.app.skyloft-mergeDebugResources-42:/values-watch-v20/values-watch-v20.xml",
+            "map": [
+                {
+                    "source": "/Users/buddhalow/.gradle/caches/transforms-3/814e24332728c1e672fdcec5cea1c5e2/transformed/appcompat-1.4.1/res/values-watch-v20/values-watch-v20.xml",
+                    "from": {
+                        "startLines": "2,5,8",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,214,385",
+                        "endLines": "4,7,10",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "209,380,553"
+                    }
+                }
+            ]
+        }
+    ]
+}

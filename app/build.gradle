@@ -20,7 +20,7 @@ android {
     defaultConfig {
         applicationId "se.stadius.app"
         minSdk 29
-        targetSdk 31
+        targetSdk 33
         versionCode 9
         versionName "2.0"
 
@@ -89,6 +89,7 @@ android {
         ]
     }
     namespace 'se.stadius.app'
+    buildToolsVersion '30.0.3'
     packagingOptions {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
