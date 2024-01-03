@@ -4,32 +4,45 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.BlendMode
-import android.graphics.BlendModeColorFilter
 import android.graphics.Color
-import android.graphics.PorterDuff
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.animation.Animation
 import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Observer
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.SessionAvailabilityListener
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DefaultDataSourceFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SimpleExoPlayer
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.Builder
+import androidx.media3.ui.PlayerView
+import androidx.mediarouter.app.MediaRouteButton
 import androidx.preference.PreferenceManager
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.metadata.Metadata
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.hls.HlsMediaSource
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.exoplayer2.util.Util
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaLoadRequestData
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaQueueItem
+import com.google.android.gms.cast.framework.CastButtonFactory
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.CastState
+import com.google.android.gms.cast.framework.CastStateListener
+import com.google.android.gms.cast.framework.SessionManager
+import com.google.android.gms.cast.framework.SessionManagerListener
+import com.google.android.gms.common.images.WebImage
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -49,8 +62,12 @@ import kotlin.time.ExperimentalTime
 
 
 class VideoPlayerActivity : AppCompatActivity() {
+    private var mCastPlayer: CastPlayer? = null
+    private var mCastSession: CastSession? = null
+    private lateinit var mMediaRouteButton: MediaRouteButton
+    private lateinit var mCastContext: CastContext
     private var backButton: ImageButton? = null
-    private var player: SimpleExoPlayer? = null
+    private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
     private var mediaSource: MediaSource? = null
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
@@ -74,15 +91,60 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var view: View? = null
     private var accentColorHtml: String = "#ffffff"
 
-    var band_width_meter = DefaultBandwidthMeter()
+    private lateinit var mSessionManager: SessionManager
+    private val mSessionManagerListener: SessionManagerListener<CastSession> =
+        SessionManagerListenerImpl()
+
+    private inner class SessionManagerListenerImpl : SessionManagerListener<CastSession> {
+        override fun onSessionStarting(session: CastSession) {}
+
+        override fun onSessionStarted(session: CastSession, sessionId: String) {
+            invalidateOptionsMenu()
+        }
+
+        override fun onSessionStartFailed(session: CastSession, error: Int) {
+            val castReasonCode = mCastContext.getCastReasonCodeForCastStatusCode(error)
+            // Handle error
+        }
+
+        override fun onSessionSuspended(session: CastSession, reason: Int) {}
+
+        override fun onSessionResuming(session: CastSession, sessionId: String) {}
+
+        override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
+            invalidateOptionsMenu()
+        }
+
+        override fun onSessionResumeFailed(session: CastSession, error: Int) {}
+
+        override fun onSessionEnding(session: CastSession) {}
+
+        override fun onSessionEnded(session: CastSession, error: Int) {
+            finish()
+        }
+    }
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_video_player_loading)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+
+        mCastContext = CastContext.getSharedInstance(this)
+        mSessionManager = mCastContext.sessionManager
+
+        mMediaRouteButton = findViewById<View>(R.id.media_route_button) as MediaRouteButton
+        CastButtonFactory.setUpMediaRouteButton(applicationContext, mMediaRouteButton)
+
+        mCastContext = CastContext.getSharedInstance(this)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
+        if (mCastContext.castState != CastState.NO_DEVICES_AVAILABLE) mMediaRouteButton.visibility =  View.VISIBLE
 
+        mCastContext.addCastStateListener(CastStateListener { state ->
+            if (state == CastState.NO_DEVICES_AVAILABLE) mMediaRouteButton.visibility = View.GONE else {
+                if (mMediaRouteButton.visibility == View.GONE) mMediaRouteButton.visibility = View.VISIBLE
+            }
+        })
         if (supportActionBar != null) {
             supportActionBar!!.hide()
         }
@@ -154,7 +216,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             initializeM3u8Player(uri)
         }
     }
-    public override fun onStart() {
+    @androidx.annotation.OptIn(UnstableApi::class) public override fun onStart() {
         super.onStart()
         if (Util.SDK_INT > 23) {
             val uri = intent?.data
@@ -167,8 +229,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
-    public override fun onResume() {
+    @androidx.annotation.OptIn(UnstableApi::class) public override fun onResume() {
         super.onResume()
+        mCastSession = mSessionManager.currentCastSession
+        mSessionManager.addSessionManagerListener(mSessionManagerListener, CastSession::class.java)
+
         if (Util.SDK_INT <= 23 || player == null) {
             if (playerView != null) {
                 playerView!!.onResume()
@@ -176,7 +241,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
-    public override fun onPause() {
+    @androidx.annotation.OptIn(UnstableApi::class) public override fun onPause() {
         super.onPause()
         if (Util.SDK_INT <= 23) {
             if (playerView != null) {
@@ -184,6 +249,8 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
             releasePlayer()
         }
+        mSessionManager.removeSessionManagerListener(mSessionManagerListener, CastSession::class.java)
+        mCastSession = null
     }
 
     private fun releasePlayer() {
@@ -194,7 +261,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
-    public override fun onStop() {
+    @androidx.annotation.OptIn(UnstableApi::class) public override fun onStop() {
         super.onStop()
         if (Util.SDK_INT > 23) {
             if (playerView != null) {
@@ -252,8 +319,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
@@ -462,15 +529,15 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun initializeM3u8Player(uri: Uri) {
+    @androidx.annotation.OptIn(UnstableApi::class) private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
-                //youTubePlayerView = findViewById(R.id.youtube_player_view)
+        //youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
@@ -526,7 +593,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
         playerView = findViewById<View>(R.id.player_view) as PlayerView
         // Instantiate the player.
-        player = SimpleExoPlayer.Builder(this).build()
+        player = ExoPlayer.Builder(this).build()
         // Attach player to the view.
         playerView!!.player = player
         // Prepare the player with the dash media source.
@@ -534,12 +601,12 @@ class VideoPlayerActivity : AppCompatActivity() {
             uri
         )
         val dataSourceFactory: DataSource.Factory =
-            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
+            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), null)
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
-        player!!.addListener(object: Player.Listener {
-            override fun onMetadata(metadata: Metadata) {
+        player!!.addListener(object : Player.Listener {
+            fun onMetadata(metadata: Metadata) {
             }
 
             override fun onPositionDiscontinuity(
@@ -552,6 +619,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                     model.position.value = player!!.currentPosition.toFloat()
                 }
             }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) {
                     model.playbackState.value = PlaybackState.PLAYING
@@ -559,6 +627,25 @@ class VideoPlayerActivity : AppCompatActivity() {
                 } else {
                     model.playbackState.value = PlaybackState.PAUSED
                 }
+            }
+        })
+
+        val movieMetadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE)
+        movieMetadata.putString(MediaMetadata.KEY_TITLE, "Test Stream")
+        movieMetadata.putString(MediaMetadata.KEY_ALBUM_ARTIST, "Test Artist")
+        movieMetadata.addImage(WebImage(Uri.parse("https://github.com/mkaflowski/HybridMediaPlayer/blob/master/images/cover.jpg?raw=true")))
+        val mediaInfo = MediaInfo.Builder(uri.toString())
+            .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+            .setContentType(MimeTypes.VIDEO_UNKNOWN)
+            .setMetadata(movieMetadata).build()
+
+        mCastPlayer = CastPlayer(CastContext.getSharedInstance(this))
+        mCastPlayer!!.setSessionAvailabilityListener(object : SessionAvailabilityListener {
+            override fun onCastSessionAvailable() {
+                mCastPlayer!!.setMediaItem(mediaItem,0)
+            }
+            override fun onCastSessionUnavailable(){
+                // Todo
             }
         })
     }
@@ -570,8 +657,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
