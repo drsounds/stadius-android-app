@@ -59,13 +59,13 @@
                     android:maxLines="1"
                     android:id="@+id/sub_title" />
             </LinearLayout>
-            <ImageButton
+            <android.support.v7.app.MediaRouteButton
+                android:id="@+id/media_route_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/outline_cast_24"
-                android:padding="10dp"
-                android:background="@android:color/transparent"
-                android:id="@+id/cast_button" />
+                android:layout_weight="1"
+                android:mediaRouteTypes="user"
+                android:visibility="gone" />
             <ImageButton
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

@@ -4,24 +4,22 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.BlendMode
-import android.graphics.BlendModeColorFilter
 import android.graphics.Color
-import android.graphics.PorterDuff
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.animation.Animation
 import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Observer
+import androidx.mediarouter.app.MediaRouteButton
 import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ext.cast.CastPlayer
+import com.google.android.exoplayer2.ext.cast.CastPlayer.SessionAvailabilityListener
 import com.google.android.exoplayer2.metadata.Metadata
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
@@ -29,7 +27,16 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.android.exoplayer2.util.MimeTypes
 import com.google.android.exoplayer2.util.Util
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaQueueItem
+import com.google.android.gms.cast.framework.CastButtonFactory
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastState
+import com.google.android.gms.cast.framework.CastStateListener
+import com.google.android.gms.common.images.WebImage
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -49,6 +56,8 @@ import kotlin.time.ExperimentalTime
 
 
 class VideoPlayerActivity : AppCompatActivity() {
+    private var mCastContext: CastContext? = null
+    private var mMediaRouteButton: MediaRouteButton? = null
     private var backButton: ImageButton? = null
     private var player: SimpleExoPlayer? = null
     private var playerView: PlayerView? = null
@@ -476,6 +485,25 @@ class VideoPlayerActivity : AppCompatActivity() {
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
+        if (mMediaRouteButton != null && mCastContext != null) {
+            val movieMetadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_TV_SHOW)
+            movieMetadata.putString(MediaMetadata.KEY_TITLE, "Test Stream")
+            movieMetadata.putString(MediaMetadata.KEY_SERIES_TITLE, "Test Artist")
+            movieMetadata.addImage(WebImage(Uri.parse("https://github.com/mkaflowski/HybridMediaPlayer/blob/master/images/cover.jpg?raw=true")))
+            val mediaInfo = MediaInfo.Builder(uri.toString())
+                .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+                .setContentType(MimeTypes.VIDEO_UNKNOWN)
+                .setMetadata(movieMetadata).build()
+            val castPlayer = CastPlayer(mCastContext)
+            val mediaItems = arrayOf(MediaQueueItem.Builder(mediaInfo).build())
+            castPlayer.setSessionAvailabilityListener(object : SessionAvailabilityListener {
+                override fun onCastSessionAvailable() {
+                    castPlayer.loadItems(mediaItems, 0, 0, Player.REPEAT_MODE_OFF)
+                }
+
+                override fun onCastSessionUnavailable() {}
+            })
+        }
         if (backButton != null) {
             backButton!!.setOnClickListener {
                 finish()
@@ -538,6 +566,22 @@ class VideoPlayerActivity : AppCompatActivity() {
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
+
+
+        mCastContext = CastContext.getSharedInstance(this);
+        if (mMediaRouteButton != null) {
+            if (mCastContext!!.castState != CastState.NO_DEVICES_AVAILABLE) mMediaRouteButton!!.visibility = View.VISIBLE
+            mMediaRouteButton = findViewById(R.id.media_route_button)
+            if (mMediaRouteButton != null) {
+                CastButtonFactory.setUpMediaRouteButton(applicationContext, mMediaRouteButton!!)
+                mCastContext!!.addCastStateListener(CastStateListener { state ->
+                    if (state == CastState.NO_DEVICES_AVAILABLE) mMediaRouteButton!!.visibility = View.GONE else {
+                        if (mMediaRouteButton!!.visibility == View.GONE) mMediaRouteButton!!.visibility = View.VISIBLE
+                    }
+                })
+            }
+        }
+
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
             }
