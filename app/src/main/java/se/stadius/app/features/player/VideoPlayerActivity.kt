@@ -644,7 +644,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             override fun onCastSessionAvailable() {
                 mCastPlayer!!.setMediaItem(mediaItem,0)
             }
-            override fun onCastSessionUnavailable(){
+            override fun onCastSessionUnavailable() {
                 // Todo
             }
         })
