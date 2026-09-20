@@ -71,13 +71,18 @@ import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.features.track.TrackDetailsScreen
 import se.stadius.app.features.track.TrackDetailsViewModel
-import se.stadius.app.service.SkyloftStadiusService
+import se.stadius.app.service.SuspendStadiusService
+import se.stadius.app.service.YouTubeStadiusService
 import se.stadius.app.ui.theme.StadiusTheme
 
 import se.stadius.app.utils.PaletteViewModel
 
-fun createStadiusService(context: Context) : SkyloftStadiusService {
-    return SkyloftStadiusService(context)
+// Stadius' original backend ("Skyloft") went offline in 2026 along with the
+// company that hosted it. YouTubeStadiusService replaces it with the YouTube
+// Data API v3: channels are shows, playlists are seasons, videos are
+// episodes. See YouTubeStadiusService for setup (YOUTUBE_API_KEY).
+fun createStadiusService(context: Context) : SuspendStadiusService {
+    return YouTubeStadiusService(context)
 }
 
 var globalNavController : NavController? = null

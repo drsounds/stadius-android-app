@@ -11,6 +11,20 @@ apollo {
     customTypeMapping['DateTime'] = "java.util.Date"
 }
 
+// Local, machine-specific config (SDK path, API keys for local runs) lives in
+// local.properties. CI supplies the same values as environment variables/secrets
+// instead, which take priority so secrets never need to be committed.
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def youtubeApiKey = (System.getenv("YOUTUBE_API_KEY") ?: localProperties.getProperty("youtube.api_key") ?: "").toString()
+// Optional comma-separated list of YouTube channel IDs to feature on the home
+// screen, e.g. "UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy". Shows can
+// always be found via search regardless of this list.
+def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties.getProperty("youtube.channel_ids") ?: "").toString()
+
 android {
     compileSdk 33
     packagingOptions {
@@ -33,12 +47,39 @@ android {
                 arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
             }
         }
+        // Key for the YouTube Data API v3, used by YouTubeStadiusService to pull
+        // shows (channels), seasons (playlists) and episodes (videos). Set
+        // YOUTUBE_API_KEY as an env var/CI secret, or youtube.api_key in
+        // local.properties, for a build that can actually load content.
+        buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
+        buildConfigField "String", "YOUTUBE_CHANNEL_IDS", "\"${youtubeChannelIds}\""
+    }
+
+    // Release signing is only configured when the required secrets are present
+    // (set by CI - see .github/workflows/android-release.yml) so that local and
+    // CI debug/test builds keep working without them. The signing keystore
+    // itself is checked into the repo root ("keystore").
+    def hasReleaseSigningEnv = System.getenv("ANDROID_KEYSTORE_PASSWORD") &&
+            System.getenv("ANDROID_KEY_ALIAS") &&
+            System.getenv("ANDROID_KEY_PASSWORD")
+    if (hasReleaseSigningEnv) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH") ?: "${rootProject.projectDir}/keystore")
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigningEnv) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
@@ -48,6 +89,7 @@ android {
     buildFeatures {
         compose true
         viewBinding true
+        buildConfig true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.2.0-alpha01"
