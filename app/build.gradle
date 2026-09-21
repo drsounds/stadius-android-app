@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
     id 'kotlin-android'
     id 'kotlin-kapt'
+    // Compose Compiler as of Kotlin 2.0+ is a separate plugin, versioned in
+    // lockstep with the Kotlin Gradle Plugin (see root build.gradle) instead
+    // of the old composeOptions.kotlinCompilerExtensionVersion setting.
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'com.google.gms.google-services'
     id "com.apollographql.apollo3" version "3.2.1"
 }
@@ -55,7 +59,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 37
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 38
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -101,9 +105,6 @@ android {
         compose true
         viewBinding true
         buildConfig true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.2.0-alpha01"
     }
     kotlinOptions {
         jvmTarget = '17'
@@ -190,16 +191,14 @@ dependencies {
     implementation 'com.google.android.exoplayer:exoplayer:2.16.0'
     implementation "androidx.room:room-runtime:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
-    // Stuck at 11.0.1 on purpose: 13.0.0 (tried and reverted - see git history)
-    // fixes a real "Video unavailable" embed bug, but its own compiled
-    // classes carry Kotlin 2.1 metadata that this project's Kotlin Gradle
-    // Plugin (1.6.10, root build.gradle) cannot read - `force`-pinning
-    // transitive stdlib/Compose versions doesn't help, since the incompatible
-    // metadata is baked into the library's own bytecode, not a transitive
-    // dependency's. Upgrading requires modernizing this project's Kotlin/
-    // Compose Compiler toolchain first, which is a much bigger, separate
-    // change - out of scope for a playback bug fix.
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:11.0.1'
+    // 13.0.0: fixes videos silently failing to embed - older versions didn't
+    // send a valid origin/referer, which YouTube's backend now rejects
+    // (see ERROR_REQUEST_MISSING_HTTP_REFERER in the library's changelog).
+    // Needs the Kotlin 2.1 toolchain bump in root build.gradle - this
+    // library's own compiled classes carry Kotlin 2.1 metadata, which no
+    // amount of dependency-version forcing can work around on an older
+    // compiler.
+    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0'
     kapt "androidx.room:room-compiler:$room_version"
 
     // optional - RxJava2 support for Room
