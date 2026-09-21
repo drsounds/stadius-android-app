@@ -24,6 +24,11 @@ def youtubeApiKey = (System.getenv("YOUTUBE_API_KEY") ?: localProperties.getProp
 // screen, e.g. "UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy". Shows can
 // always be found via search regardless of this list.
 def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties.getProperty("youtube.channel_ids") ?: "").toString()
+// Play rejects an AAB whose versionCode isn't strictly higher than the last one
+// uploaded for this package. The release workflow computes a fresh one (date-based,
+// so it's always higher than anything published before) and passes it here; local
+// debug builds fall back to the versionCode below.
+def versionCodeOverride = System.getenv("ANDROID_VERSION_CODE")
 
 android {
     compileSdk 33
@@ -35,7 +40,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 31
-        versionCode 6
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 6
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

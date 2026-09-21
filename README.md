@@ -39,11 +39,13 @@ still builds and runs; it just can't load any content.
 
 ## CI/CD
 
-- **`.github/workflows/android-ci.yml`** - runs on every push/PR: unit tests, lint,
-  and an unsigned debug build. No secrets required.
+- **`.github/workflows/android-ci.yml`** - unit tests, lint, and an unsigned debug
+  build. Manual only (Actions tab -> Android CI -> Run workflow); it does not run
+  automatically on push or PR. No secrets required.
 - **`.github/workflows/android-release.yml`** - builds a signed release App Bundle
-  and publishes it to Google Play. Triggered by pushing a tag like `v2.1.0`, or
-  manually via workflow_dispatch to pick the Play track.
+  and publishes it to Google Play, defaulting to the **Internal testing** track.
+  Triggered by pushing a tag like `v2.1.0`, or manually via workflow_dispatch to
+  pick a different track/release status.
 
 Required repository secrets for the release workflow:
 
@@ -55,5 +57,7 @@ Required repository secrets for the release workflow:
 | `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Play Console service account with release access to this app |
 | `YOUTUBE_API_KEY` | (optional) so the published build can load real content |
 
-Bump `versionCode`/`versionName` in `app/build.gradle` before tagging a release -
-Play rejects a re-upload of a version code it has already seen.
+`versionCode` doesn't need to be bumped by hand: the release workflow computes one
+from the date (plus the run number, to stay unique within a day) and passes it to
+Gradle via `ANDROID_VERSION_CODE`, so Play never sees a repeat. Local/debug builds
+keep using the `versionCode` hardcoded in `app/build.gradle`.

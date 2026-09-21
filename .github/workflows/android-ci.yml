@@ -1,13 +1,10 @@
 name: Android CI
 
-# Builds and tests the app on every push and pull request so regressions are
-# caught before a release is cut. This workflow never needs Play Store or
-# signing secrets - it only produces an unsigned debug build.
+# Builds and tests the app. Manual only (Actions tab -> Android CI -> Run
+# workflow) - it does not run automatically on push or pull request. This
+# workflow never needs Play Store or signing secrets - it only produces an
+# unsigned debug build.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

@@ -12,8 +12,9 @@ name: Android Release
 #   YOUTUBE_API_KEY            - (optional) YouTube Data API v3 key so the published
 #                                 build can actually load shows/seasons/episodes
 #
-# Trigger this either by pushing a tag like "v2.1.0", or manually via
-# workflow_dispatch when you want to pick the Play track explicitly.
+# Defaults to the Internal testing track. Trigger this either by pushing a tag
+# like "v2.1.0", or manually via workflow_dispatch (Actions tab -> Android
+# Release -> Run workflow) when you want to pick a different track.
 on:
   push:
     tags:
@@ -30,7 +31,7 @@ on:
           - alpha
           - beta
           - production
-      release-status:
+      release_status:
         description: 'Play release status'
         required: true
         default: completed
@@ -60,6 +61,17 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Compute version code
+        # Play rejects a re-upload of a versionCode it has already seen. Derive one
+        # from the date (+ this run's number, to stay unique within a day) instead
+        # of relying on the hardcoded versionCode in app/build.gradle, so a release
+        # never has to be blocked on manually bumping it first.
+        id: version
+        run: |
+          VERSION_CODE=$(( $(date -u +%Y%m%d) * 100 + (${{ github.run_number }} % 100) ))
+          echo "Using versionCode=$VERSION_CODE"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+
       - name: Build signed release App Bundle
         run: ./gradlew bundleRelease --no-daemon
         env:
@@ -67,6 +79,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ steps.version.outputs.code }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Upload App Bundle artifact
@@ -83,4 +96,4 @@ jobs:
           packageName: se.stadius.app
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
-          status: ${{ inputs.release-status || 'completed' }}
+          status: ${{ inputs.release_status || 'completed' }}
