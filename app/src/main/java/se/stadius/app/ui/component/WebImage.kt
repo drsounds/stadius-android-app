@@ -53,13 +53,25 @@ fun WebImage(
         onVibrantPaletteReceived(colors)
     } else {
         (painter.state as? ImagePainter.State.Success)?.let { successState ->
+            // A degenerate/failed-to-decode image can report a zero or
+            // negative intrinsic size, which crashes toBitmap()
+            // (IllegalArgumentException) - this runs once per thumbnail as
+            // search/list results scroll into view, so a single bad image
+            // used to be able to take down the whole screen.
             val image = successState.result.drawable
-            val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
-            val colors = Palette.Builder(bitmap).generate()
-            color = Color(colors.getDarkMutedColor(color.toArgb()))
-            //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
-            onVibrantPaletteReceived(colors)
-            paletteViewModel.put(imageUrl!!, colors)
+            if (image.intrinsicWidth > 0 && image.intrinsicHeight > 0) {
+                try {
+                    val bitmap = image.toBitmap(image.intrinsicWidth, image.intrinsicHeight)
+                    val colors = Palette.Builder(bitmap).generate()
+                    color = Color(colors.getDarkMutedColor(color.toArgb()))
+                    //ppState.backgroundColor.value = color.copy(alpha = 0.2f)
+                    onVibrantPaletteReceived(colors)
+                    paletteViewModel.put(imageUrl!!, colors)
+                } catch (e: Exception) {
+                    // Palette generation is a visual nicety, not worth
+                    // crashing the screen over.
+                }
+            }
         }
     }
 }
