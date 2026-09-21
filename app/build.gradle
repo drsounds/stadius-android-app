@@ -55,7 +55,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 35
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 36
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -226,15 +226,22 @@ dependencies {
 }
 
 // com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0 (bumped to fix
-// YouTube embed playback - see the dependency comment above) transitively
-// pulls in a newer androidx.compose.ui than the versions pinned above, and
-// that newer artifact is compiled with Kotlin metadata this project's
-// Kotlin Gradle Plugin (1.6.10, see root build.gradle) can't read - every
-// Compose file fails with "compiled with an incompatible version of
-// Kotlin". Force Gradle back to the explicitly pinned, known-working
-// versions instead of whatever the highest transitively-requested one is.
+// YouTube embed playback - see the dependency comment above) was built with
+// a much newer Kotlin and its POM pulls org.jetbrains.kotlin:kotlin-stdlib
+// up to a 2.x version transitively. Gradle's "highest version wins" then
+// puts that 2.x stdlib on every module's classpath, so the whole app fails
+// to compile: virtually every Composable implicitly returns kotlin.Unit,
+// and the project's Kotlin Gradle Plugin (1.6.10, see root build.gradle)
+// can't read Kotlin-2.x-compiled metadata for it (or for androidx.compose.ui
+// itself, separately pulled up the same way). Force both back down to the
+// versions this project's compiler can actually read, instead of chasing
+// individual androidx.compose.* artifacts one at a time as new ones surface.
 configurations.all {
     resolutionStrategy {
+        force "org.jetbrains.kotlin:kotlin-stdlib:1.6.10"
+        force "org.jetbrains.kotlin:kotlin-stdlib-common:1.6.10"
+        force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
+        force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.10"
         force "androidx.compose.ui:ui:1.2.1"
         force "androidx.compose.ui:ui-tooling-preview:1.2.1"
         force "androidx.compose.ui:ui-tooling:1.2.1"
