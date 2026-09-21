@@ -41,12 +41,13 @@ on:
           - draft
           - inProgress
 
-# Split into two jobs so a publish failure (e.g. a Play Console/API problem)
-# can be retried via Actions' "Re-run failed jobs" without rebuilding and
-# re-signing the AAB - the build job's artifact is reused as-is.
+# Split into three jobs so a failure partway through (e.g. a Play Console/API
+# problem during publish) can be fixed and retried via Actions' "Re-run failed
+# jobs" without redoing the earlier ones - each job hands the next its output
+# as an artifact.
 jobs:
   build:
-    name: Build and sign release App Bundle
+    name: Build release App Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,33 +65,70 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build signed release App Bundle
+      - name: Build release App Bundle (unsigned)
         # versionCode comes from app/build.gradle (bump it there before each
         # release - Play rejects a re-upload of a versionCode it has already
         # seen). ANDROID_VERSION_CODE can override it here if ever needed.
-        # AGP signs the bundle as part of this task - there's no separate
-        # "sign" step to split out.
+        # No signingConfig is attached to the release build type, so this
+        # produces an unsigned AAB - the sign job below signs it.
         run: ./gradlew bundleRelease --no-daemon
         env:
-          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/keystore
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      - name: Upload unsigned App Bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unsigned-bundle
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 1
+
+  sign:
+    name: Sign release App Bundle
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # Only needed for the keystore file checked into the repo root.
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download unsigned App Bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-unsigned-bundle
+          path: unsigned
+
+      - name: Sign App Bundle
+        run: |
+          jarsigner \
+            -keystore keystore \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" \
+            unsigned/app-release.aab \
+            "$ANDROID_KEY_ALIAS"
+        env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
-      - name: Upload App Bundle artifact
+      - name: Upload signed App Bundle artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release-bundle
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: unsigned/app-release.aab
           retention-days: 90
 
   publish:
     name: Publish to Google Play
-    needs: build
+    needs: sign
     runs-on: ubuntu-latest
     steps:
-      - name: Download App Bundle artifact
+      - name: Download signed App Bundle artifact
         uses: actions/download-artifact@v4
         with:
           name: app-release-bundle
