@@ -375,7 +375,15 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     override suspend fun getPublisher(id: String): Publisher? = null
     override suspend fun getPublisherById(id: String): Publisher? = null
 
-    override suspend fun getEnclosure(id: String): Enclosure? = null
+    override suspend fun getEnclosure(id: String): Enclosure? = safely {
+        // VideoPlayerActivity resolves its "skyloft:enclosure:<slug>" intent
+        // data through this, using the enclosure's slug - which is always the
+        // video ID (see mapVideoToEpisode) - as the id. Stubbing this to null
+        // meant VideoPlayerViewModel.enclosure never got a value, so playback
+        // silently never started.
+        val episode = getEpisode(id, false) ?: return@safely null
+        episode.enclosure?.also { it.consumable = episode }
+    }
     override suspend fun getSegment(id: String): Segment? = null
     override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long): Segment? = null
 
