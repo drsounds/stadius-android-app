@@ -55,7 +55,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 36
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 37
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -190,10 +190,16 @@ dependencies {
     implementation 'com.google.android.exoplayer:exoplayer:2.16.0'
     implementation "androidx.room:room-runtime:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
-    // 13.0.0: fixes videos silently failing to embed - older versions didn't
-    // send a valid origin/referer, which YouTube's backend now rejects
-    // (see ERROR_REQUEST_MISSING_HTTP_REFERER in the library's changelog).
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0'
+    // Stuck at 11.0.1 on purpose: 13.0.0 (tried and reverted - see git history)
+    // fixes a real "Video unavailable" embed bug, but its own compiled
+    // classes carry Kotlin 2.1 metadata that this project's Kotlin Gradle
+    // Plugin (1.6.10, root build.gradle) cannot read - `force`-pinning
+    // transitive stdlib/Compose versions doesn't help, since the incompatible
+    // metadata is baked into the library's own bytecode, not a transitive
+    // dependency's. Upgrading requires modernizing this project's Kotlin/
+    // Compose Compiler toolchain first, which is a much bigger, separate
+    // change - out of scope for a playback bug fix.
+    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:11.0.1'
     kapt "androidx.room:room-compiler:$room_version"
 
     // optional - RxJava2 support for Room
@@ -223,32 +229,6 @@ dependencies {
 
     implementation "androidx.compose.material3:material3:1.1.0-alpha01"
     implementation "androidx.compose.material3:material3-window-size-class:1.1.0-alpha01"
-}
-
-// com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0 (bumped to fix
-// YouTube embed playback - see the dependency comment above) was built with
-// a much newer Kotlin and its POM pulls org.jetbrains.kotlin:kotlin-stdlib
-// up to a 2.x version transitively. Gradle's "highest version wins" then
-// puts that 2.x stdlib on every module's classpath, so the whole app fails
-// to compile: virtually every Composable implicitly returns kotlin.Unit,
-// and the project's Kotlin Gradle Plugin (1.6.10, see root build.gradle)
-// can't read Kotlin-2.x-compiled metadata for it (or for androidx.compose.ui
-// itself, separately pulled up the same way). Force both back down to the
-// versions this project's compiler can actually read, instead of chasing
-// individual androidx.compose.* artifacts one at a time as new ones surface.
-configurations.all {
-    resolutionStrategy {
-        force "org.jetbrains.kotlin:kotlin-stdlib:1.6.10"
-        force "org.jetbrains.kotlin:kotlin-stdlib-common:1.6.10"
-        force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
-        force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.10"
-        force "androidx.compose.ui:ui:1.2.1"
-        force "androidx.compose.ui:ui-tooling-preview:1.2.1"
-        force "androidx.compose.ui:ui-tooling:1.2.1"
-        force "androidx.compose.ui:ui-test-junit4:1.2.1"
-        force "androidx.compose.material:material:1.2.1"
-        force "androidx.compose.runtime:runtime-livedata:1.2.1"
-    }
 }
 
 apollo {
