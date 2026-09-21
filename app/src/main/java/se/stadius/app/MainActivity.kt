@@ -98,6 +98,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Diagnostic: an ANR ("Input dispatching timed out ... Waited 5000ms")
+        // has been reported when search results load, and a first fix
+        // (WebImage's Palette generation moved off the main thread) didn't
+        // resolve it. StrictMode logs the exact call site (with a stack
+        // trace, under logcat tag "StrictMode") of whatever is still
+        // blocking the main thread, instead of guessing further. Remove
+        // once the actual cause is found and fixed.
+        android.os.StrictMode.setThreadPolicy(
+            android.os.StrictMode.ThreadPolicy.Builder()
+                .detectAll()
+                .penaltyLog()
+                .build()
+        )
         var intent = getIntent()
         val uri: Uri? = intent.data
         var startUri : String? = null
