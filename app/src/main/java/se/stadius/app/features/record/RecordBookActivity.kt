@@ -21,7 +21,11 @@ class RecordBookActivity : AppCompatActivity(), PurchasesUpdatedListener {
 
     private var billingClient = BillingClient.newBuilder(this)
         .setListener(purchasesUpdatedListener)
-        .enablePendingPurchases()
+        .enablePendingPurchases(
+            PendingPurchasesParams.newBuilder()
+                .enableOneTimeProducts()
+                .build()
+        )
         .build()
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
