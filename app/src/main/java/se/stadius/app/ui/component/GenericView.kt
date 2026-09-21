@@ -99,9 +99,6 @@ fun GenericView(
             Column(modifier = Modifier
                 .fillMaxHeight()
                 .background(Color.Transparent)) {
-                Spacer(
-                    Modifier.height(30.dp)
-                )
                 Row(
                     modifier=Modifier.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -239,9 +236,6 @@ fun GenericView(
                         }
                     }
                 }
-                Spacer(
-                    modifier=Modifier.height(90.dp)
-                )
                 content()
                 Box(modifier=Modifier.height(20.dp))
             }

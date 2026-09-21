@@ -40,7 +40,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 32
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 33
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -175,7 +175,10 @@ dependencies {
     implementation 'com.google.android.exoplayer:exoplayer:2.16.0'
     implementation "androidx.room:room-runtime:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:11.0.1'
+    // 13.0.0: fixes videos silently failing to embed - older versions didn't
+    // send a valid origin/referer, which YouTube's backend now rejects
+    // (see ERROR_REQUEST_MISSING_HTTP_REFERER in the library's changelog).
+    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0'
     kapt "androidx.room:room-compiler:$room_version"
 
     // optional - RxJava2 support for Room
@@ -183,7 +186,6 @@ dependencies {
 
     // optional - RxJava3 support for Room
     implementation "androidx.room:room-rxjava3:$room_version"
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:10.0.5'
     // optional - Guava support for Room, including Optional and ListenableFuture
     //  implementation "androidx.room:room-guava:$room_version"
 
