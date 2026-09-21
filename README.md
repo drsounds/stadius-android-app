@@ -58,5 +58,5 @@ Required repository secrets for the release workflow:
 | `YOUTUBE_API_KEY` | (optional) so the published build can load real content |
 
 Bump `versionCode` in `app/build.gradle` before each release - Play rejects a
-re-upload of a version code it has already seen (last known live version code: 9,
-so the repo currently has it set to 10).
+re-upload of a version code it has already seen (last known live version code:
+10, so the repo currently has it set to 11).
