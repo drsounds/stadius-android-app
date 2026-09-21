@@ -17,6 +17,8 @@ import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Observer
 import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
@@ -186,6 +188,19 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    // The app targets API 36, where edge-to-edge is enforced and content draws
+    // under the status/navigation bars by default. playerControlsLayout is a
+    // full-bleed overlay (back/title/share row at the top, seek bar and
+    // position row at the bottom), so without this its top and bottom rows
+    // render underneath the system bars instead of above them.
+    private fun applySystemBarInsetsPadding(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, bars.top, v.paddingRight, bars.bottom)
+            insets
+        }
+    }
+
     private fun releasePlayer() {
         if (player != null) {
             player!!.release()
@@ -248,6 +263,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeYouTubePlayer(uri: Uri) {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
@@ -392,7 +408,15 @@ class VideoPlayerActivity : AppCompatActivity() {
                                 youTubePlayer: YouTubePlayer,
                                 error: PlayerConstants.PlayerError
                             ) {
-                                TODO("Not yet implemented")
+                                // Common for real YouTube content: age-restricted,
+                                // region-blocked, or embedding disabled by the
+                                // uploader. Surface it instead of crashing.
+                                Toast.makeText(
+                                    this@VideoPlayerActivity,
+                                    "Couldn't play this video ($error)",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                finish()
                             }
 
                             override fun onPlaybackQualityChange(
@@ -465,6 +489,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
                 //youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
@@ -566,6 +591,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeHTML5Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
