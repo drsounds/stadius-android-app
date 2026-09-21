@@ -30,7 +30,8 @@ def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties
 def versionCodeOverride = System.getenv("ANDROID_VERSION_CODE")
 
 android {
-    compileSdk 33
+    // Play requires app updates to target API 36+ since Aug 31, 2026.
+    compileSdk 36
     packagingOptions {
         resources.excludes.add("META-INF/*")
     }
@@ -38,7 +39,7 @@ android {
     defaultConfig {
         applicationId "se.stadius.app"
         minSdk 29
-        targetSdk 31
+        targetSdk 36
         versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 10
         versionName "2.0"
 
@@ -77,8 +78,9 @@ android {
         abortOnError false
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        // AGP 8.x requires Java 11+; CI already provisions JDK 17.
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     buildFeatures {
         compose true
@@ -89,7 +91,7 @@ android {
         kotlinCompilerExtensionVersion = "1.2.0-alpha01"
     }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
         allWarningsAsErrors = false
         freeCompilerArgs += [
                 '-opt-in=androidx.compose.foundation.ExperimentalFoundationApi',
