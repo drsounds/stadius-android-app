@@ -8,6 +8,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import se.stadius.app.BuildConfig
 import se.stadius.app.models.*
+import se.stadius.app.service.google.getGoogleAccessToken
 import se.stadius.app.service.youtube.*
 import java.time.Duration
 import java.time.Instant
@@ -134,7 +135,14 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? = safely {
         if (apiKey.isBlank()) return@safely null
         val video = api.getVideos(id = id, key = apiKey).items?.firstOrNull() ?: return@safely null
-        mapVideoToEpisode(id, null, video, null, 0)
+        val episode = mapVideoToEpisode(id, null, video, null, 0)
+        // Looking an episode up directly (e.g. from search results) has no
+        // playlist/season context, but the video's channel is always known,
+        // so the show can still be resolved - EpisodeDetailsViewModel needs it.
+        video.snippet?.channelId?.let { channelId ->
+            fetchChannel(channelId)?.let { episode.show = mapChannelToShow(it) }
+        }
+        episode
     }
 
     private suspend fun fetchEpisodesForPlaylist(playlistId: String, season: Season?): MutableList<Episode> {
@@ -191,39 +199,77 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     }
 
     // ---------------------------------------------------------------------
-    // Home hub: a carousel of configured shows (see YOUTUBE_CHANNEL_IDS),
-    // falling back to a prompt to search when none are configured.
+    // Home hub: the signed-in user's YouTube subscriptions (if authenticated
+    // via Google Sign-In, see GoogleAuthViewModel) followed by a carousel of
+    // configured shows (see YOUTUBE_CHANNEL_IDS), falling back to a prompt to
+    // search when neither is available.
     // ---------------------------------------------------------------------
 
     override suspend fun getHub(id: String): Hub {
         val hub = Hub()
         hub.name = "Shows"
         hub.canvasObjectType = "carousel"
+
+        val accessToken = getGoogleAccessToken(context)
+        val subscribedShows = if (accessToken != null) {
+            safely { fetchMySubscriptions(accessToken) } ?: emptyList()
+        } else {
+            emptyList()
+        }
+
         val seedChannelIds = BuildConfig.YOUTUBE_CHANNEL_IDS
             .split(",")
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-        if (apiKey.isBlank() || seedChannelIds.isEmpty()) {
-            hub.description = "Search to discover shows, seasons and episodes pulled live from YouTube."
-            hub.objects = mutableListOf()
-            return hub
+        val seededShows = if (apiKey.isBlank() || seedChannelIds.isEmpty()) {
+            emptyList()
+        } else {
+            safely {
+                seedChannelIds.mapNotNull { fetchChannel(it) }.map { mapChannelToShow(it) }
+            } ?: emptyList()
         }
-        hub.description = "Shows pulled live from YouTube"
-        hub.objects = (safely {
-            seedChannelIds
-                .mapNotNull { fetchChannel(it) }
-                .map { mapChannelToShow(it) }
-                .map { show ->
-                    CanvasObject().apply {
-                        canvasObjectType = "blurb"
-                        name = show.name
-                        description = show.description
-                        imageUrl = show.imageUrl
-                        uri = show.uri
-                    }
-                }
-        } ?: emptyList()).toMutableList()
+
+        hub.description = when {
+            subscribedShows.isNotEmpty() -> "Your YouTube subscriptions, plus shows pulled live from YouTube"
+            seededShows.isNotEmpty() -> "Shows pulled live from YouTube"
+            else -> "Search to discover shows, seasons and episodes pulled live from YouTube."
+        }
+        hub.objects = (subscribedShows + seededShows).map { mapShowToBlurb(it) }.toMutableList()
         return hub
+    }
+
+    private fun mapShowToBlurb(show: Show): CanvasObject = CanvasObject().apply {
+        canvasObjectType = "blurb"
+        name = show.name
+        description = show.description
+        imageUrl = show.imageUrl
+        uri = show.uri
+    }
+
+    /** The signed-in user's subscribed channels, as Stadius shows. Requires a YouTube-scoped OAuth token. */
+    private suspend fun fetchMySubscriptions(accessToken: String): List<Show> {
+        val subscriptions = mutableListOf<YouTubeSubscriptionResource>()
+        var pageToken: String? = null
+        do {
+            val page = api.getMySubscriptions(pageToken = pageToken, authorization = "Bearer $accessToken")
+            subscriptions.addAll(page.items.orEmpty())
+            pageToken = page.nextPageToken
+        } while (pageToken != null && subscriptions.size < 50)
+
+        return subscriptions.mapNotNull { subscription ->
+            val channelId = subscription.snippet?.resourceId?.channelId ?: return@mapNotNull null
+            val show = Show()
+            show.id = channelId
+            show.slug = channelId
+            show.name = subscription.snippet.title ?: ""
+            show.description = subscription.snippet.description ?: ""
+            show.type = "show"
+            show.isVideo = true
+            subscription.snippet.thumbnails?.bestUrl()?.let { show.imageUrl = it }
+            show.uri = "stadius:show:$channelId"
+            show.url = "https://www.youtube.com/channel/$channelId"
+            show
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -368,7 +414,15 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     override suspend fun getPublisher(id: String): Publisher? = null
     override suspend fun getPublisherById(id: String): Publisher? = null
 
-    override suspend fun getEnclosure(id: String): Enclosure? = null
+    override suspend fun getEnclosure(id: String): Enclosure? = safely {
+        // VideoPlayerActivity resolves its "skyloft:enclosure:<slug>" intent
+        // data through this, using the enclosure's slug - which is always the
+        // video ID (see mapVideoToEpisode) - as the id. Stubbing this to null
+        // meant VideoPlayerViewModel.enclosure never got a value, so playback
+        // silently never started.
+        val episode = getEpisode(id, false) ?: return@safely null
+        episode.enclosure?.also { it.consumable = episode }
+    }
     override suspend fun getSegment(id: String): Segment? = null
     override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long): Segment? = null
 
