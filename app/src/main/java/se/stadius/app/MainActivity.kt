@@ -10,6 +10,7 @@ import se.stadius.app.features.splash.SplashScreen
 import java.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -34,6 +35,7 @@ import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
 import getBackgroundColor
 import se.stadius.app.features.account.AccountScreen
+import se.stadius.app.features.account.GoogleAuthViewModel
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
@@ -88,6 +90,12 @@ fun createStadiusService(context: Context) : SuspendStadiusService {
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
+    private val googleSignInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        googleAuthViewModel?.handleSignInResult(this, result.data)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         var intent = getIntent()
@@ -123,6 +131,13 @@ class MainActivity : ComponentActivity() {
         }
         playerViewModel.loadState(this)
         loginViewModel = LoginViewModel(application = application)
+        googleAuthViewModel = GoogleAuthViewModel(application = application)
+        googleAuthViewModel!!.restoreSession(this)
+        launchGoogleSignIn = {
+            googleAuthViewModel?.let { vm ->
+                googleSignInLauncher.launch(vm.signInIntent(this))
+            }
+        }
         setContent {
             StadiusTheme(
                 defaultDarkTheme = isSystemInDarkTheme(),
@@ -175,6 +190,10 @@ val trackDetailsViewModel = TrackDetailsViewModel()
 val releaseDetailsViewModel = ReleaseDetailsViewModel()
 val publisherDetailsViewModel = PublisherDetailsViewModel()
 var loginViewModel : LoginViewModel? = null
+var googleAuthViewModel : GoogleAuthViewModel? = null
+// Set in MainActivity.onCreate; lets Composables (which aren't Activities)
+// trigger the Google Sign-In flow through MainActivity's ActivityResultLauncher.
+var launchGoogleSignIn : (() -> Unit)? = null
 
 
 @ExperimentalCoilApi

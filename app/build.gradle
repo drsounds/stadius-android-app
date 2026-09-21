@@ -40,7 +40,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 17
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 32
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -127,6 +127,10 @@ dependencies {
 
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-analytics'
+    // Google Sign-In, used to authenticate with a Google/YouTube account so
+    // the app can call the YouTube Data API on the user's behalf (see
+    // GoogleAuthViewModel and YouTubeStadiusService.fetchMySubscriptions).
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
     implementation "com.google.accompanist:accompanist-pager:0.19.0"
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
