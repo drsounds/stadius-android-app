@@ -57,7 +57,6 @@ Required repository secrets for the release workflow:
 | `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Play Console service account with release access to this app |
 | `YOUTUBE_API_KEY` | (optional) so the published build can load real content |
 
-`versionCode` doesn't need to be bumped by hand: the release workflow computes one
-from the date (plus the run number, to stay unique within a day) and passes it to
-Gradle via `ANDROID_VERSION_CODE`, so Play never sees a repeat. Local/debug builds
-keep using the `versionCode` hardcoded in `app/build.gradle`.
+Bump `versionCode` in `app/build.gradle` before each release - Play rejects a
+re-upload of a version code it has already seen (last known live version code: 9,
+so the repo currently has it set to 10).

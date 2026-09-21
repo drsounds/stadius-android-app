@@ -61,25 +61,16 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Compute version code
-        # Play rejects a re-upload of a versionCode it has already seen. Derive one
-        # from the date (+ this run's number, to stay unique within a day) instead
-        # of relying on the hardcoded versionCode in app/build.gradle, so a release
-        # never has to be blocked on manually bumping it first.
-        id: version
-        run: |
-          VERSION_CODE=$(( $(date -u +%Y%m%d) * 100 + (${{ github.run_number }} % 100) ))
-          echo "Using versionCode=$VERSION_CODE"
-          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-
       - name: Build signed release App Bundle
+        # versionCode comes from app/build.gradle (bump it there before each
+        # release - Play rejects a re-upload of a versionCode it has already
+        # seen). ANDROID_VERSION_CODE can override it here if ever needed.
         run: ./gradlew bundleRelease --no-daemon
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_CODE: ${{ steps.version.outputs.code }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Upload App Bundle artifact
