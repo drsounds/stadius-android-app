@@ -36,9 +36,11 @@ fun TextInput(
     ) {*/
         TextField(
             value = value,
-            colors = TextFieldDefaults.textFieldColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                textColor = getForegroundColor()
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedTextColor = getForegroundColor(),
+                unfocusedTextColor = getForegroundColor()
             ),
             onValueChange = onValueChange,
             placeholder = placeholder,
