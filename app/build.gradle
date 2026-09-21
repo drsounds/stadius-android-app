@@ -59,7 +59,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 45
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 47
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -127,6 +127,17 @@ android {
 }
 
 dependencies {
+    // Compose Compiler is now Kotlin-version-locked (2.1.0, see root
+    // build.gradle) but the Compose UI/runtime/material3 artifacts below
+    // were still pinned at ~2022-era versions (1.2.1 / material3
+    // 1.1.0-alpha01) built for Kotlin 1.6/1.7 - a compiler/runtime pairing
+    // this far apart is unsupported and a documented source of Compose
+    // recomposition bugs, up to and including runaway recomposition loops
+    // that peg the main thread (looks exactly like the persistent search
+    // ANR: "Input dispatching timed out"). The BOM pins every Compose
+    // artifact below to versions actually tested against this compiler.
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:29.1.0')
 
@@ -166,9 +177,9 @@ dependencies {
     implementation "androidx.core:core-ktx:$compose_version"
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.google.android.material:material:1.3.0'
-    implementation "androidx.compose.ui:ui:1.2.1"
-    implementation "androidx.compose.material:material:1.2.1"
-    implementation "androidx.compose.ui:ui-tooling-preview:1.2.1"
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.material:material"
+    implementation "androidx.compose.ui:ui-tooling-preview"
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.3.1'
     implementation 'androidx.activity:activity-compose:1.3.0-alpha06'
     implementation 'com.google.firebase:firebase-crashlytics-buildtools:2.5.2'
@@ -182,7 +193,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
     androidTestImplementation "androidx.compose.ui:ui-test-junit4:1.2.1"
-    debugImplementation "androidx.compose.ui:ui-tooling:1.2.1"
+    debugImplementation "androidx.compose.ui:ui-tooling"
     implementation "com.squareup.okhttp3:okhttp:4.9.3"
     implementation "ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0"
     implementation 'com.google.code.gson:gson:2.9.0'
@@ -217,7 +228,7 @@ dependencies {
     implementation "com.apollographql.apollo3:apollo-api:3.2.1"
     implementation "com.google.accompanist:accompanist-systemuicontroller:0.17.0"
     implementation 'androidx.palette:palette-ktx:1.0.0'
-    implementation "androidx.compose.runtime:runtime-livedata:1.2.1"
+    implementation "androidx.compose.runtime:runtime-livedata"
     implementation "com.squareup.okhttp3:logging-interceptor:4.9.0"
     implementation "com.apollographql.apollo3:apollo-adapters:3.2.1"
     implementation "org.jetbrains.kotlinx:kotlinx-datetime:0.3.2"
@@ -226,8 +237,8 @@ dependencies {
     implementation "androidx.preference:preference-ktx:$preference_version"
 
 
-    implementation "androidx.compose.material3:material3:1.1.0-alpha01"
-    implementation "androidx.compose.material3:material3-window-size-class:1.1.0-alpha01"
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.compose.material3:material3-window-size-class"
 }
 
 apollo {
