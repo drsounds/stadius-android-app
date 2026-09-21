@@ -134,7 +134,14 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     override suspend fun getEpisode(id: String, refresh: Boolean): Episode? = safely {
         if (apiKey.isBlank()) return@safely null
         val video = api.getVideos(id = id, key = apiKey).items?.firstOrNull() ?: return@safely null
-        mapVideoToEpisode(id, null, video, null, 0)
+        val episode = mapVideoToEpisode(id, null, video, null, 0)
+        // Looking an episode up directly (e.g. from search results) has no
+        // playlist/season context, but the video's channel is always known,
+        // so the show can still be resolved - EpisodeDetailsViewModel needs it.
+        video.snippet?.channelId?.let { channelId ->
+            fetchChannel(channelId)?.let { episode.show = mapChannelToShow(it) }
+        }
+        episode
     }
 
     private suspend fun fetchEpisodesForPlaylist(playlistId: String, season: Season?): MutableList<Episode> {
