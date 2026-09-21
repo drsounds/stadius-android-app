@@ -1,6 +1,7 @@
 package se.stadius.app.service.youtube
 
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Query
 
 /**
@@ -53,4 +54,19 @@ interface YouTubeApi {
         @Query("maxResults") maxResults: Int = 25,
         @Query("key") key: String
     ): YouTubeSearchListResponse
+
+    /**
+     * The signed-in user's own subscriptions. Unlike the calls above, this is
+     * authenticated with an OAuth access token (see GoogleAuthViewModel)
+     * rather than the app's API key, since "my subscriptions" is per-user
+     * data the API key alone can't read.
+     */
+    @GET("subscriptions")
+    suspend fun getMySubscriptions(
+        @Query("part") part: String = "snippet",
+        @Query("mine") mine: Boolean = true,
+        @Query("maxResults") maxResults: Int = 50,
+        @Query("pageToken") pageToken: String? = null,
+        @Header("Authorization") authorization: String
+    ): YouTubeSubscriptionListResponse
 }

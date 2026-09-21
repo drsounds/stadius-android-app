@@ -133,3 +133,23 @@ data class YouTubeSearchListResponse(
     val items: List<YouTubeSearchResource>? = null,
     val nextPageToken: String? = null
 )
+
+data class YouTubeSubscriptionResourceId(
+    val channelId: String? = null
+)
+
+data class YouTubeSubscriptionSnippet(
+    val title: String? = null,
+    val description: String? = null,
+    val thumbnails: YouTubeThumbnails? = null,
+    val resourceId: YouTubeSubscriptionResourceId? = null
+)
+
+data class YouTubeSubscriptionResource(
+    val snippet: YouTubeSubscriptionSnippet? = null
+)
+
+data class YouTubeSubscriptionListResponse(
+    val items: List<YouTubeSubscriptionResource>? = null,
+    val nextPageToken: String? = null
+)
