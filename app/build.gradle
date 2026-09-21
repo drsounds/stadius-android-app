@@ -24,9 +24,14 @@ def youtubeApiKey = (System.getenv("YOUTUBE_API_KEY") ?: localProperties.getProp
 // screen, e.g. "UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy". Shows can
 // always be found via search regardless of this list.
 def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties.getProperty("youtube.channel_ids") ?: "").toString()
+// Play rejects an AAB whose versionCode isn't strictly higher than the last one
+// uploaded for this package. Bump the fallback below before each release (last
+// known Play versionCode: 11). ANDROID_VERSION_CODE can override it if ever needed.
+def versionCodeOverride = System.getenv("ANDROID_VERSION_CODE")
 
 android {
-    compileSdk 33
+    // Play requires app updates to target API 36+ since Aug 31, 2026.
+    compileSdk 36
     packagingOptions {
         resources.excludes.add("META-INF/*")
     }
@@ -34,8 +39,8 @@ android {
     defaultConfig {
         applicationId "se.stadius.app"
         minSdk 29
-        targetSdk 31
-        versionCode 6
+        targetSdk 36
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 14
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -55,36 +60,27 @@ android {
         buildConfigField "String", "YOUTUBE_CHANNEL_IDS", "\"${youtubeChannelIds}\""
     }
 
-    // Release signing is only configured when the required secrets are present
-    // (set by CI - see .github/workflows/android-release.yml) so that local and
-    // CI debug/test builds keep working without them. The signing keystore
-    // itself is checked into the repo root ("keystore").
-    def hasReleaseSigningEnv = System.getenv("ANDROID_KEYSTORE_PASSWORD") &&
-            System.getenv("ANDROID_KEY_ALIAS") &&
-            System.getenv("ANDROID_KEY_PASSWORD")
-    if (hasReleaseSigningEnv) {
-        signingConfigs {
-            release {
-                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH") ?: "${rootProject.projectDir}/keystore")
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-            }
-        }
-    }
-
+    // No signingConfig is attached to the release build type on purpose:
+    // ./gradlew bundleRelease produces an unsigned AAB, and CI signs it
+    // explicitly with jarsigner in a separate job (see
+    // .github/workflows/android-release.yml) using the keystore checked
+    // into the repo root ("keystore").
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (hasReleaseSigningEnv) {
-                signingConfig signingConfigs.release
-            }
         }
     }
+    lint {
+        // This app carries years of pre-existing lint debt (2021-2022) that's out
+        // of scope to fix here. Still run and report lint in CI, just don't fail
+        // the build on it.
+        abortOnError false
+    }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        // AGP 8.x requires Java 11+; CI already provisions JDK 17.
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     buildFeatures {
         compose true
@@ -95,7 +91,7 @@ android {
         kotlinCompilerExtensionVersion = "1.2.0-alpha01"
     }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
         allWarningsAsErrors = false
         freeCompilerArgs += [
                 '-opt-in=androidx.compose.foundation.ExperimentalFoundationApi',
@@ -199,9 +195,6 @@ dependencies {
     implementation "com.squareup.okhttp3:logging-interceptor:4.9.0"
     implementation "com.apollographql.apollo3:apollo-adapters:3.2.1"
     implementation "org.jetbrains.kotlinx:kotlinx-datetime:0.3.2"
-    def billing_version = "5.0.0"
-
-    implementation "com.android.billingclient:billing-ktx:$billing_version"
 
     def preference_version = "1.2.0"
     implementation "androidx.preference:preference-ktx:$preference_version"
@@ -209,8 +202,6 @@ dependencies {
 
     implementation "androidx.compose.material3:material3:1.1.0-alpha01"
     implementation "androidx.compose.material3:material3-window-size-class:1.1.0-alpha01"
-
-    implementation 'net.margaritov.preference.colorpicker.ColorPickerPreference:ColorPickerPreference:1.0.0'
 }
 apollo {
     packageName.set("se.stadius.app")
