@@ -386,7 +386,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
 
         if (youTubePlayerView != null) {
-            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder()
+            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder(this)
                 .controls(0)
                 .build()
             youTubePlayerView!!.initialize(
