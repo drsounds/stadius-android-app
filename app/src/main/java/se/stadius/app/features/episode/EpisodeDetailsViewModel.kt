@@ -147,7 +147,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                     GlobalScope.launch(Dispatchers.Main) {
                         episode.value = episodeResult
                         isFavorite.value = episode.value!!.isSaved
-                        show.value = episode.value!!.season!!.show
+                        show.value = episode.value!!.show
                         isFavorite.value = episode.value!!.isFavorite
                         if (show.value == null) {
                             throw Exception("Show is invalid")
@@ -155,7 +155,9 @@ class EpisodeDetailsViewModel : ViewModel() {
                         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
                         position.value = sharedPref.getLong(episode.value!!.uri + ":position", 0)
                         season.value = episode.value!!.season
-                        loadSeasonById(season.value!!.slug, context)
+                        if (season.value != null) {
+                            loadSeasonById(season.value!!.slug, context)
+                        }
                         status.value = 200
                     }
                 } else {
