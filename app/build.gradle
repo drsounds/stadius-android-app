@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
     id 'kotlin-android'
     id 'kotlin-kapt'
+    // Compose Compiler as of Kotlin 2.0+ is a separate plugin, versioned in
+    // lockstep with the Kotlin Gradle Plugin (see root build.gradle) instead
+    // of the old composeOptions.kotlinCompilerExtensionVersion setting.
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'com.google.gms.google-services'
     id "com.apollographql.apollo3" version "3.2.1"
 }
@@ -36,11 +40,26 @@ android {
         resources.excludes.add("META-INF/*")
     }
 
+    // Committed to the repo (unlike the default auto-generated
+    // ~/.android/debug.keystore) so every debug build - a local run or a CI
+    // build - is signed with the same fixed certificate. Google Sign-In is
+    // registered per SHA-1 fingerprint; without a fixed debug keystore, each
+    // CI runner would generate a new random one, breaking sign-in on debug
+    // builds on every run. See README for the fingerprint to register.
+    signingConfigs {
+        debug {
+            storeFile file("${rootProject.projectDir}/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+
     defaultConfig {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 31
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 41
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -86,9 +105,6 @@ android {
         compose true
         viewBinding true
         buildConfig true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.2.0-alpha01"
     }
     kotlinOptions {
         jvmTarget = '17'
@@ -175,7 +191,14 @@ dependencies {
     implementation 'com.google.android.exoplayer:exoplayer:2.16.0'
     implementation "androidx.room:room-runtime:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:11.0.1'
+    // 13.0.0: fixes videos silently failing to embed - older versions didn't
+    // send a valid origin/referer, which YouTube's backend now rejects
+    // (see ERROR_REQUEST_MISSING_HTTP_REFERER in the library's changelog).
+    // Needs the Kotlin 2.1 toolchain bump in root build.gradle - this
+    // library's own compiled classes carry Kotlin 2.1 metadata, which no
+    // amount of dependency-version forcing can work around on an older
+    // compiler.
+    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0'
     kapt "androidx.room:room-compiler:$room_version"
 
     // optional - RxJava2 support for Room
@@ -183,7 +206,6 @@ dependencies {
 
     // optional - RxJava3 support for Room
     implementation "androidx.room:room-rxjava3:$room_version"
-    implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:10.0.5'
     // optional - Guava support for Room, including Optional and ListenableFuture
     //  implementation "androidx.room:room-guava:$room_version"
 
@@ -207,6 +229,7 @@ dependencies {
     implementation "androidx.compose.material3:material3:1.1.0-alpha01"
     implementation "androidx.compose.material3:material3-window-size-class:1.1.0-alpha01"
 }
+
 apollo {
     packageName.set("se.stadius.app")
 }

@@ -61,8 +61,6 @@ fun SearchView(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.size(50.dp))
-
         TextField(
             value = q,
             onValueChange = { value ->

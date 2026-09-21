@@ -12,7 +12,16 @@ buildscript {
         // Bumped from 7.3.1 so compileSdk/targetSdk can reach 36 (Play's
         // minimum for app updates since Aug 31, 2026 - see app/build.gradle).
         classpath 'com.android.tools.build:gradle:8.13.0'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.10'
+        // Bumped from 1.6.10 so the compiler can read Kotlin 2.1-compiled
+        // metadata - com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0
+        // (needed to fix YouTube embed playback) ships classes compiled with
+        // Kotlin 2.1, which 1.6.10 cannot read at all (a newer compiler can
+        // always read older metadata, never the reverse, so this direction is
+        // required). The Compose Compiler moved out of the Kotlin Gradle
+        // Plugin as of Kotlin 2.0 into its own plugin - see below and
+        // app/build.gradle's plugins block.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.1.0'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
