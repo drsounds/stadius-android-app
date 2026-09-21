@@ -18,7 +18,6 @@ import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Observer
 import androidx.preference.PreferenceManager
@@ -81,10 +80,6 @@ class VideoPlayerActivity : AppCompatActivity() {
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Draw edge-to-edge consistently on every API level instead of relying
-        // on API 35+'s mandatory enforcement, so applySystemBarInsetsPadding
-        // below gets real, non-zero inset dispatch on older devices too.
-        WindowCompat.setDecorFitsSystemWindow(window, false)
         setContentView(R.layout.activity_video_player_loading)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
