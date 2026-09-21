@@ -57,6 +57,7 @@ Required repository secrets for the release workflow:
 | `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Play Console service account with release access to this app |
 | `YOUTUBE_API_KEY` | (optional) so the published build can load real content |
 
-Bump `versionCode` in `app/build.gradle` before each release - Play rejects a
-re-upload of a version code it has already seen (last known live version code:
-10, so the repo currently has it set to 11).
+`versionCode` in `app/build.gradle` auto-bumps by 1 on every commit (see
+`.claude/hooks/bump-version-code.sh`, wired via a `PreToolUse` hook in
+`.claude/settings.json`), so it should always be ahead of the last version
+Play has seen without any manual editing.
