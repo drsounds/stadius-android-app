@@ -185,42 +185,10 @@ fun StadiusApp(
 ) {
     val context = LocalContext.current
 
-    LaunchedEffect(Unit) {
-        loginViewModel!!.loadActiveSession(context)
-    }
-//    val user by loginViewModel!!.user.observeAsState()
-    val accessToken by loginViewModel!!.accessToken.observeAsState()
-    if (accessToken == null) {
-        NavHost(
-            navController = navController,
-            startDestination = /*"episode/{id}",*/"splash",
-            modifier = Modifier
-//                .background(backgroundColor)
-                .fillMaxSize(1f)
-        ) {
-            composable("splash") {
-                SplashScreen(
-                    navController
-                )
-            }
-           composable("login") {
-               LoginScreen(
-                   navController
-               )
-           }
-            composable("register") {
-                RegisterScreen(
-                    navController
-                )
-            }
-            composable("resetPassword") {
-                ResetPasswordScreen(
-                    navController
-                )
-            }
-        }
-        return
-    }
+    // YouTubeStadiusService has no account system (login()/register() are
+    // stubbed no-ops), so the old splash/login gate would strand every
+    // fresh install on a form that can never succeed. Go straight to the
+    // main content instead; AccountView already handles a null user.
     val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
         bottomBar = {
