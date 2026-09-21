@@ -192,7 +192,10 @@ fun StadiusApp(
     val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
     Scaffold(
         bottomBar = {
-            Column {
+            // targetSdk 36 enforces edge-to-edge, so the system navigation
+            // bar area is no longer reserved automatically - pad for it
+            // explicitly or this bar renders underneath/behind it.
+            Column(modifier = Modifier.navigationBarsPadding()) {
                 Box(modifier = Modifier.padding(13.dp)) {
                     MiniStoryletPlayerScreen(navController, storyletViewModel)
                 }
@@ -202,13 +205,14 @@ fun StadiusApp(
                 BottomNavigationBar(navController)
             }
         }
-    ) { it ->
+    ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = /*"episode/{id}",*/ "search",
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
+                .padding(innerPadding)
         ) {
             composable(
                 "view/?uri={uri}&q={q}",
