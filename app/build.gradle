@@ -55,7 +55,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 34
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 35
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -224,6 +224,26 @@ dependencies {
     implementation "androidx.compose.material3:material3:1.1.0-alpha01"
     implementation "androidx.compose.material3:material3-window-size-class:1.1.0-alpha01"
 }
+
+// com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0 (bumped to fix
+// YouTube embed playback - see the dependency comment above) transitively
+// pulls in a newer androidx.compose.ui than the versions pinned above, and
+// that newer artifact is compiled with Kotlin metadata this project's
+// Kotlin Gradle Plugin (1.6.10, see root build.gradle) can't read - every
+// Compose file fails with "compiled with an incompatible version of
+// Kotlin". Force Gradle back to the explicitly pinned, known-working
+// versions instead of whatever the highest transitively-requested one is.
+configurations.all {
+    resolutionStrategy {
+        force "androidx.compose.ui:ui:1.2.1"
+        force "androidx.compose.ui:ui-tooling-preview:1.2.1"
+        force "androidx.compose.ui:ui-tooling:1.2.1"
+        force "androidx.compose.ui:ui-test-junit4:1.2.1"
+        force "androidx.compose.material:material:1.2.1"
+        force "androidx.compose.runtime:runtime-livedata:1.2.1"
+    }
+}
+
 apollo {
     packageName.set("se.stadius.app")
 }
