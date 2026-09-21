@@ -191,14 +191,19 @@ class VideoPlayerActivity : AppCompatActivity() {
     // The app targets API 36, where edge-to-edge is enforced and content draws
     // under the status/navigation bars by default. playerControlsLayout is a
     // full-bleed overlay (back/title/share row at the top, seek bar and
-    // position row at the bottom), so without this its top and bottom rows
-    // render underneath the system bars instead of above them.
+    // position row at the bottom), so without this its rows render underneath
+    // the system bars instead of clear of them. Video playback is usually
+    // watched in landscape, and with 3-button navigation a landscape nav bar
+    // commonly sits on the *side* of the screen rather than the bottom - pad
+    // all four sides, not just top/bottom, or the side-edge buttons (back,
+    // share, rewind/forward) end up under it and become untappable.
     private fun applySystemBarInsetsPadding(view: View) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, bars.top, v.paddingRight, bars.bottom)
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+        ViewCompat.requestApplyInsets(view)
     }
 
     private fun releasePlayer() {
