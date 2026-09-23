@@ -20,6 +20,7 @@ fun FilledButton(
     onClick : () -> Unit = {},
     disabled: Boolean = false,
     containerColor: Color = getForegroundColor(),
+    contentColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit = {}
 ) {
     var opacity : Float = 1f
@@ -30,7 +31,7 @@ fun FilledButton(
         modifier = modifier,
         shape = RoundedCornerShape(53.dp),
         border = BorderStroke(0.dp, containerColor),
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = MaterialTheme.colorScheme.surface),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         onClick = {
             if (!disabled) {
                 onClick()
@@ -38,7 +39,7 @@ fun FilledButton(
         }
     ) {
         if (label != null) {
-            Text(label.uppercase(), color = MaterialTheme.colorScheme.surface)
+            Text(label.uppercase(), color = contentColor)
         }
         content()
     }
