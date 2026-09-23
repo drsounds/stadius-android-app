@@ -31,10 +31,9 @@ fun FollowButton(
         label = stringResource(id = R.string.following)
         color = getAccentColor()
     }
-    FilledButton(
+    TertiaryFilledButton(
         modifier = modifier,
-        onClick = onClick,
-        containerColor = colorResource(R.color.dark_gray)
+        onClick = onClick
     ) {
         Icon(
             painter = icon,

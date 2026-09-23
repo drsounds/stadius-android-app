@@ -25,6 +25,7 @@ import se.stadius.app.models.Season
 import se.stadius.app.models.Show
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
+import se.stadius.app.utils.formatDuration
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
@@ -122,19 +123,6 @@ fun EpisodeDetailsView(
             }
         }
 
-
-            AnimatedComponent(0) {
-                Row {
-                    LabelText(
-                        text = episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        overflow = TextOverflow.Visible
-                    )
-                }
-            }
-
         AnimatedComponent(0) {
             LabelText(
                 text = show.name,
@@ -152,6 +140,19 @@ fun EpisodeDetailsView(
                 overflow = TextOverflow.Visible,
                 fontWeight = FontWeight.ExtraBold
             )
+        }
+
+
+        AnimatedComponent(0) {
+            Row {
+                LabelText(
+                    text = episode.name + " • " + formatDuration(episode.duration),
+                    modifier = Modifier.padding(13.dp),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    overflow = TextOverflow.Visible
+                )
+            }
         }
 
         AnimatedComponent(0) {
