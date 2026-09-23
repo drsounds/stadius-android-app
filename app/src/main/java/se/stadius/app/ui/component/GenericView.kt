@@ -199,35 +199,10 @@ fun GenericView(
                                 .onGloballyPositioned { coordinates ->
                                     headerImageSize = coordinates.size.toSize()
                                 }
-                                .graphicsLayer { alpha = 0.99f }
-                                .drawWithContent {
-                                    val colors = listOf(
-                                        Color.Black,
-                                        Color.Transparent
-                                    )
-                                    drawContent()
-
-                                    if (fadeHeaderImageBottom) {
-                                        drawRect(
-                                            brush = Brush.verticalGradient(
-                                                0.5f to Color.Black,
-                                                1f to Color.Transparent,
-                                                startY = 0f,
-                                                endY = size.height
-                                            ),
-                                            blendMode = BlendMode.DstIn
-                                        )
-                                    } else if (isDarkTheme) {
-                                        drawRect(
-                                            brush = Brush.verticalGradient(
-                                                colors,
-                                                startY = 0f,
-                                                endY = headerImageSize.height * 1.0f
-                                            ),
-                                            blendMode = BlendMode.DstIn
-                                        )
-                                    }
-                                },
+                                .headerImageMask(
+                                    fadeBottom = fadeHeaderImageBottom,
+                                    isDarkTheme = isDarkTheme
+                                ),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     endColor =
@@ -241,6 +216,9 @@ fun GenericView(
                         imageOverlay()
                     }
                     if (imageUrl != null) {
+                        // Without a separate header image the cover image is
+                        // the page's header, so it gets the bottom fade.
+                        val fadeCover = fadeHeaderImageBottom && headerImageUrl == null
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(1f)
@@ -251,7 +229,7 @@ fun GenericView(
                                 modifier = Modifier
                                     .fillMaxWidth(0.75f)
                                     .padding(top = 20.dp)
-                                    .shadow(15.dp)
+                                    .shadow(if (fadeCover) 0.dp else 15.dp)
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -262,7 +240,8 @@ fun GenericView(
                                         .fillMaxSize()
                                         .onGloballyPositioned { coordinates ->
                                             imageSize = coordinates.size.toSize()
-                                        },
+                                        }
+                                        .headerImageMask(fadeBottom = fadeCover),
                                     onVibrantPaletteReceived = { colors ->
                                         if (colors != null) {
                                             endColor =
@@ -285,4 +264,36 @@ fun GenericView(
             }
         }
     }
+}
+
+// Masks an image with a vertical alpha gradient (DstIn). With fadeBottom the
+// image is fully opaque down to 50 % of its height and fades to transparent
+// at the bottom; otherwise, in dark theme, it fades over its full height.
+// The mask needs an offscreen layer - without one DstIn blends against
+// whatever was drawn below the image and the fade doesn't show.
+private fun Modifier.headerImageMask(
+    fadeBottom: Boolean,
+    isDarkTheme: Boolean = false
+): Modifier {
+    if (!fadeBottom && !isDarkTheme) return this
+    return this
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val brush = if (fadeBottom) {
+                Brush.verticalGradient(
+                    0.5f to Color.Black,
+                    1f to Color.Transparent,
+                    startY = 0f,
+                    endY = size.height
+                )
+            } else {
+                Brush.verticalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startY = 0f,
+                    endY = size.height
+                )
+            }
+            drawRect(brush = brush, blendMode = BlendMode.DstIn)
+        }
 }
