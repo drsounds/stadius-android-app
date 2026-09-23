@@ -8,6 +8,7 @@ import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Color
 import android.graphics.PorterDuff
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -86,6 +87,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var isOverlayTimerActive: Boolean = false
     private var isSeeking: Boolean = false
     private var positionTextView: TextView? = null
+    private var durationTextView: TextView? = null
     private var titleTextView: TextView? = null
     private var subTitleTextView: TextView? = null
     private var shareButton: ImageButton? = null
@@ -139,17 +141,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                        youTubePlayerSeekBar!!.progress = pos.toInt()
                    }
                }
-                if (positionTextView != null) {
-                    var positionText = "-:--"
-                    positionText = formatDuration(model.position.value!!.toLong())
-
-
-                    var durationText = "-:--"
-                    if (model.duration.value != null) {
-                        durationText = formatDuration(model.duration.value!!.toLong())
-                    }
-                    positionTextView!!.text = getString(R.string.player_position_text, positionText, durationText)
-                }
+                positionTextView?.text = formatDuration(pos.toLong())
             }
         })
         model.duration.observe(this, Observer<Float?> { dur ->
@@ -159,6 +151,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                         youTubePlayerSeekBar!!.max = dur.toInt()
                     }
                 }
+                durationTextView?.text = formatDuration(dur.toLong())
             }
         })
     }
@@ -203,6 +196,16 @@ class VideoPlayerActivity : AppCompatActivity() {
 
     public override fun onResume() {
         super.onResume()
+        // The top/bottom control rows are positioned from a system bar inset
+        // callback that fires once the window first delivers insets - if
+        // that happens to land before the window/view is fully ready (e.g.
+        // still mid-transition from the loading screen's setContentView()
+        // swap), the rows can end up unpadded and out of bounds until
+        // something else forces a fresh layout. Re-requesting insets on
+        // every resume (including the very first one) self-heals that
+        // instead of relying on the user backgrounding and returning to
+        // trigger a relayout by accident.
+        playerControlsLayout?.let { ViewCompat.requestApplyInsets(it) }
         if (Util.SDK_INT <= 23 || player == null) {
             if (playerView != null) {
                 playerView!!.onResume()
@@ -236,6 +239,18 @@ class VideoPlayerActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(view)
+    }
+
+    // seekbar_progress.xml is a two-layer drawable (grey background/remaining
+    // track, white progress track) - tint only the progress layer with the
+    // accent color instead of progressDrawable.setTint(), which would tint
+    // both layers uniformly and defeat the point of having a separate
+    // (deliberately plain dark grey) remaining-track color.
+    private fun tintSeekBarProgress(seekBar: SeekBar, colorHex: String) {
+        val drawable = seekBar.progressDrawable
+        if (drawable is LayerDrawable) {
+            drawable.findDrawableByLayerId(android.R.id.progress)?.setTint(Color.parseColor(colorHex))
+        }
     }
 
     private fun releasePlayer() {
@@ -375,6 +390,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
@@ -469,9 +485,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
-        youTubePlayerSeekBar!!.progressDrawable.setTint(
-            Color.parseColor(accentColorHtml)
-        )
+        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
         youTubePlayerView!!.setOnClickListener { view ->
             togglePlayerOverlay()
             true
@@ -605,7 +619,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
@@ -713,6 +729,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)

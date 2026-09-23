@@ -30,10 +30,9 @@ fun FavoriteButton(
         label =  stringResource(id = R.string.following)
         color = getAccentColor()
     }
-    BorderedButton(
+    FilledButton(
         modifier = modifier,
-        onClick = onClick,
-        isActive = isFavorite
+        onClick = onClick
     ) {
         Icon(
             painter = icon,
