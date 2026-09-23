@@ -53,13 +53,26 @@ different one:
 
 Debug builds use the application ID `se.stadius.app.debug` (and show up as
 "Skyloft (Debug)") so they can be installed alongside the Play Store build.
-Register the debug SHA-1 above against **`se.stadius.app.debug`**, not
-`se.stadius.app`, e.g. by adding it as its own Android app in Firebase Console.
+They also use a separate Firebase project; the google-services plugin picks
+the config for the build being assembled:
 
-After adding both, download the updated `google-services.json` from Firebase
-Console and replace `app/google-services.json`. It must contain a client entry
-for both `se.stadius.app` and `se.stadius.app.debug`, or the debug build fails
-with "No matching client found for package name".
+| Build | Config file | Firebase project | Package |
+|---|---|---|---|
+| Debug | `app/src/debug/google-services.json` | `tvplay-b1669` | `se.stadius.app.debug` |
+| Release (Play Store) | `app/google-services.json` | `stadius-553eb` | `se.stadius.app` |
+
+Add each SHA-1 as a fingerprint on the matching app in Firebase Console
+(Project settings -> General -> Your apps -> Add fingerprint) - the "Add app"
+wizard marks SHA-1 as optional, so it's easy to skip. For the Play Store
+build, also add the **App signing key** SHA-1 from Play Console (Test and
+release -> App integrity): Play re-signs uploads with its own key, so that's
+the certificate installed builds actually carry.
+
+Then download each app's `google-services.json` again and replace the file
+above. A config with a fingerprint registered contains an `oauth_client`
+entry with `"client_type": 1`. Each file must contain a client for its
+build's package name, or that build fails with "No matching client found for
+package name". Note that `app/src/main/` is not searched by the plugin.
 
 ## CI/CD
 
