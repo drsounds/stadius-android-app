@@ -25,7 +25,7 @@ fun FavoriteButton(
         label =  stringResource(id = R.string.following)
         color = getAccentColor()
     }
-    SecondaryFilledButton(
+    TertiaryFilledButton(
         modifier = modifier,
         onClick = onClick
     ) {
