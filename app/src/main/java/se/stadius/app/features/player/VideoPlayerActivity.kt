@@ -51,6 +51,20 @@ import java.util.*
 import kotlin.time.ExperimentalTime
 
 
+fun View.applyEdgeToEdgeInsetsAtTop() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+        val typeMask = WindowInsetsCompat.Type.statusBars() or
+                    WindowInsetsCompat.Type.navigationBars() or
+                    WindowInsetsCompat.Type.ime()
+        val insets = windowInsets.getInsets(typeMask)
+        view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = insets.top
+        }
+        WindowInsetsCompat.CONSUMED
+    }
+}
+
+
 class VideoPlayerActivity : AppCompatActivity() {
     companion object {
         // "Slow zoom" per the ask: noticeably longer than a typical UI
@@ -101,10 +115,15 @@ class VideoPlayerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         restoredPositionSeconds = savedInstanceState?.getFloat(STATE_PLAYBACK_POSITION_SECONDS) ?: 0f
         setContentView(R.layout.activity_video_player_loading)
+
+        // Add this block:
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
-
+        this.toolbar.applyEdgeToEdgeInsetsAtTop
         if (supportActionBar != null) {
             supportActionBar!!.hide()
         }
