@@ -39,5 +39,11 @@
             android:defaultValue="true"
             android:key="image_background_tint"
         />
+        <SwitchPreference
+            android:title="@string/header_image_parallax"
+            android:summary="@string/header_image_parallax_summary"
+            android:defaultValue="false"
+            android:key="header_image_parallax"
+        />
     </PreferenceCategory>
 </androidx.preference.PreferenceScreen>

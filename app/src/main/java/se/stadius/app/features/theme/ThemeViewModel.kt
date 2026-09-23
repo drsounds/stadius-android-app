@@ -26,6 +26,8 @@ class ThemeViewModel : ViewModel() {
     // and tint the page background with a gradient from the image colors.
     var fadeHeaderImage : MutableLiveData<Boolean> = MutableLiveData(false)
     var imageBackgroundTint : MutableLiveData<Boolean> = MutableLiveData(true)
+    // Parallax scroll on the header image, fading and shrinking it on scroll.
+    var headerImageParallax : MutableLiveData<Boolean> = MutableLiveData(false)
     fun setColorScheme(colorScheme: ColorScheme) {
         this.colorScheme.value = colorScheme
     }
@@ -42,6 +44,7 @@ class ThemeViewModel : ViewModel() {
         this.lightOrDarkMode.value = sharedPreferences.getString("theme", "auto")
         this.fadeHeaderImage.value = sharedPreferences.getBoolean("fade_header_image", false)
         this.imageBackgroundTint.value = sharedPreferences.getBoolean("image_background_tint", true)
+        this.headerImageParallax.value = sharedPreferences.getBoolean("header_image_parallax", false)
         val appCompatActivity = (context as Activity)
         val nightMode = when (appCompatActivity.resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK)) {
             Configuration.UI_MODE_NIGHT_YES -> true

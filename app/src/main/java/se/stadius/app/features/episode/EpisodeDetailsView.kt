@@ -53,6 +53,7 @@ fun EpisodeDetailsView(
     val context = LocalContext.current
     val fadeHeaderImage by themeViewModel.fadeHeaderImage.observeAsState(false)
     val imageBackgroundTint by themeViewModel.imageBackgroundTint.observeAsState(true)
+    val headerImageParallax by themeViewModel.headerImageParallax.observeAsState(false)
     var imageUrl : String? = episode.imageUrl
     var headerImageUrl : String? = episode.headerImageUrl
     if (episode.isVideo) {
@@ -67,6 +68,7 @@ fun EpisodeDetailsView(
         colorScheme = null,
         fadeHeaderImageBottom = fadeHeaderImage,
         imageBackgroundTint = imageBackgroundTint,
+        headerImageParallax = headerImageParallax,
         onBackClicked = {
                         navController.popBackStack()
         },

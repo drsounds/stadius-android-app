@@ -52,6 +52,9 @@ fun GenericView(
     // When false, the page background is not tinted with the gradient
     // derived from the image colors.
     imageBackgroundTint: Boolean = true,
+    // When true, the header area scrolls at half speed (parallax) and fades
+    // out and shrinks as the page is scrolled down.
+    headerImageParallax: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
@@ -172,6 +175,19 @@ fun GenericView(
                     modifier = Modifier
                         .aspectRatio(16f / 9f)
                         .fillMaxWidth(1f)
+                        .graphicsLayer {
+                            if (headerImageParallax && size.height > 0f) {
+                                // Read the scroll offset here, in the draw
+                                // phase, so scrolling doesn't recompose.
+                                val scroll = scrollState.value.toFloat()
+                                val progress = (scroll / size.height).coerceIn(0f, 1f)
+                                translationY = scroll * 0.5f
+                                alpha = 1f - progress
+                                val scale = 1f - 0.3f * progress
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                        }
                 ) {
                     if (headerImageUrl != null) {
                         WebImage(

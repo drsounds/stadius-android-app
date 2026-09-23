@@ -42,6 +42,7 @@ fun ShowDetailsView(
     val context = LocalContext.current
     val fadeHeaderImage by themeViewModel.fadeHeaderImage.observeAsState(false)
     val imageBackgroundTint by themeViewModel.imageBackgroundTint.observeAsState(true)
+    val headerImageParallax by themeViewModel.headerImageParallax.observeAsState(false)
     var imageUrl : String? = show.imageUrl
     var headerImageUrl: String? = show.headerImageUrl
 
@@ -58,6 +59,7 @@ fun ShowDetailsView(
         backgroundImageBlur = 30.dp,
         fadeHeaderImageBottom = fadeHeaderImage,
         imageBackgroundTint = imageBackgroundTint,
+        headerImageParallax = headerImageParallax,
         onVibrantColorPaletteGenerated = {
             palette ->
             onVibrantColorPaletteGenerated(palette)

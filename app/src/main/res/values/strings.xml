@@ -113,6 +113,8 @@
     <string name="fade_header_image">Fade header image</string>
     <string name="fade_header_image_summary">Fade the header image out towards the bottom, starting halfway down</string>
     <string name="image_background_tint">Tint background from image</string>
+    <string name="header_image_parallax">Parallax header image</string>
+    <string name="header_image_parallax_summary">Move the header image slower than the page when scrolling, fading and shrinking it as you scroll down</string>
     <string name="image_background_tint_summary">Tint the page background with a gradient based on the image colors</string>
     <string name="login_successful">Login successful!</string>
     <string name="back_to_splash">Back to splash</string>
