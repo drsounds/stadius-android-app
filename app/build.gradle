@@ -59,7 +59,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 106
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 107
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -88,9 +88,11 @@ android {
         // Debug builds (local and CI's Android CI artifact) get their own
         // applicationId so they install side by side with the Play Store
         // build instead of replacing it. The "(Debug)" launcher label comes
-        // from app/src/debug/res. google-services.json needs a client entry
-        // for se.stadius.app.debug too, or the google-services plugin fails
-        // the build.
+        // from app/src/debug/res. Each build type has its own Firebase config
+        // (app/src/debug/google-services.json and
+        // app/src/release/google-services.json), and each must contain a
+        // client for that build type's applicationId, or the google-services
+        // plugin fails the build.
         debug {
             applicationIdSuffix ".debug"
             versionNameSuffix "-debug"

@@ -56,10 +56,18 @@ Debug builds use the application ID `se.stadius.app.debug` (and show up as
 Register the debug SHA-1 above against **`se.stadius.app.debug`**, not
 `se.stadius.app`, e.g. by adding it as its own Android app in Firebase Console.
 
-After adding both, download the updated `google-services.json` from Firebase
-Console and replace `app/google-services.json`. It must contain a client entry
-for both `se.stadius.app` and `se.stadius.app.debug`, or the debug build fails
-with "No matching client found for package name".
+Each build type has its own Firebase config file, which the google-services
+plugin picks up based on the build being assembled:
+
+| Build | Config file | Firebase Android app |
+|---|---|---|
+| Debug | `app/src/debug/google-services.json` | `se.stadius.app.debug` |
+| Release (Play Store) | `app/src/release/google-services.json` | `se.stadius.app` |
+
+After registering the fingerprints, download each app's `google-services.json`
+from Firebase Console (Project settings -> Your apps) and replace the matching
+file above. Each file must contain a client for its build's package name, or
+that build fails with "No matching client found for package name".
 
 ## CI/CD
 
