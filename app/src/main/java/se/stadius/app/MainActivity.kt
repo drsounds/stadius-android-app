@@ -73,27 +73,10 @@ import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.features.track.TrackDetailsScreen
 import se.stadius.app.features.track.TrackDetailsViewModel
-import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.deeplink.DeepLinks
-import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.ui.theme.StadiusTheme
 
 import se.stadius.app.utils.PaletteViewModel
-
-// Stadius' original backend ("Skyloft") went offline in 2026 along with the
-// company that hosted it. YouTubeStadiusService replaces it with the YouTube
-// Data API v3: channels are shows, playlists are seasons, videos are
-// episodes. See YouTubeStadiusService for setup (YOUTUBE_API_KEY).
-//
-// More providers can be registered in ServiceProviders; deep links name the
-// provider explicitly (/service/<provider>/...), everything else uses the
-// default one.
-fun createStadiusService(
-    context: Context,
-    provider: String = ServiceProviders.default.id
-) : SuspendStadiusService {
-    return (ServiceProviders.get(provider) ?: ServiceProviders.default).createService(context)
-}
 
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()

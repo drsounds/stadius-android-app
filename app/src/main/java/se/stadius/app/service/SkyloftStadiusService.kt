@@ -716,7 +716,15 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
 }
 
 
-class SkyloftStadiusService(val context: Context) : SuspendStadiusService() {
+/**
+ * The original Stadius backend (GraphQL at graph.skyloft.nu), offline since
+ * 2026. Not registered in StadiusServices; kept for reference.
+ */
+class SkyloftStadiusService(val context: Context) :
+    ShowStadiusService, BrowseStadiusService, LibraryStadiusService, MusicStadiusService {
+    override val id = "skyloft"
+    override val name = "Skyloft"
+
     private val apolloClient : ApolloClient
     init {
         val logging = HttpLoggingInterceptor()

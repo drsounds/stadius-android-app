@@ -25,7 +25,7 @@ interface StadiusClient {
     @GET("/api/view/{id}")
     fun getHub(@Path("id") id: String) : Call<Result<CanvasObject>>
 }
-class WebStadiusService(context: Context) : StadiusService() {
+class WebStadiusService(context: Context) : LegacyStadiusService() {
     private var service: StadiusClient
     var retrofit : Retrofit
     init {

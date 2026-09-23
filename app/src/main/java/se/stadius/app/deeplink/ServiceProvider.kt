@@ -1,13 +1,15 @@
 package se.stadius.app.deeplink
 
-import android.content.Context
-import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.service.YouTubeStadiusService
 import java.net.URI
 
 /**
  * A content provider ("stadius service") the app can browse and deep link
  * into, addressed as /service/<id>/... in deep links (see [DeepLink]).
+ *
+ * [id] is also the id of the StadiusService that loads the provider's
+ * content, so a deep link's provider resolves straight to it through
+ * StadiusServices (e.g. StadiusServices.show(context, link.provider)).
  */
 interface ServiceProvider {
     /** Lower-case id used in deep links, e.g. "youtube". */
@@ -15,9 +17,6 @@ interface ServiceProvider {
 
     /** Human readable name, e.g. "YouTube". */
     val name: String
-
-    /** The StadiusService that loads this provider's content. */
-    fun createService(context: Context): SuspendStadiusService
 
     /**
      * Maps a link on the provider's own site (e.g. a YouTube watch URL) to a
@@ -42,7 +41,7 @@ object ServiceProviders {
  * episode (see YouTubeStadiusService).
  */
 object YouTubeServiceProvider : ServiceProvider {
-    override val id = "youtube"
+    override val id = YouTubeStadiusService.ID
     override val name = "YouTube"
 
     private val hosts = setOf(
@@ -58,8 +57,6 @@ object YouTubeServiceProvider : ServiceProvider {
 
     /** Path prefixes whose next segment is a video id, e.g. /shorts/<id>. */
     private val videoPathPrefixes = setOf("shorts", "live", "embed", "v", "e")
-
-    override fun createService(context: Context): SuspendStadiusService = YouTubeStadiusService(context)
 
     override fun parseOriginalUrl(url: URI): DeepLink? {
         val host = url.host?.lowercase() ?: return null

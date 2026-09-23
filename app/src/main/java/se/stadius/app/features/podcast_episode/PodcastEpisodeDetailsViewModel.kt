@@ -14,7 +14,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Result
 import se.stadius.app.models.Favorite
@@ -37,7 +37,7 @@ class PodcastEpisodeDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun saveEpisode(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri!!)
+            StadiusServices.library(context).toggleFavoriteNode(episode.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 episode.value!!.isSaved = !episode.value!!.isSaved
                 Toast.makeText(context, "Liked", Toast.LENGTH_LONG).show()

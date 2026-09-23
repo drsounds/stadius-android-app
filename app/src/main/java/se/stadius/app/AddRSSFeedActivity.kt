@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.*
+import se.stadius.app.service.StadiusServices
 
 class AddRSSFeedActivity : AppCompatActivity() {
 
@@ -23,7 +24,7 @@ class AddRSSFeedActivity : AppCompatActivity() {
         rssFeedEditText = findViewById(R.id.edittext_rss_feed)
         addRSSFeedButton!!.setOnClickListener {
             val url = rssFeedEditText!!.text.toString()
-            val service = createStadiusService(this)
+            val service = StadiusServices.show(this)
             scope.launch {
                 val show = service.registerShowFeed(url)
                 GlobalScope.launch(Dispatchers.Main) {

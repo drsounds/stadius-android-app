@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import getAccentColor
-import se.stadius.app.repositories.WatchHistoryRepository
+import se.stadius.app.service.StadiusServices
 
 /**
  * A thin, full-width bar showing how much of something has been played:
@@ -58,7 +58,7 @@ fun WatchProgressBar(
 ) {
     if (uri.isNullOrEmpty()) return
     val context = LocalContext.current
-    val flow = remember(uri) { WatchHistoryRepository.observe(context, uri) }
+    val flow = remember(uri) { StadiusServices.library(context).observeWatchHistory(uri) }
     val entry by flow.collectAsState(initial = null)
     val progress = entry?.progress ?: 0f
     if (progress > 0f) {

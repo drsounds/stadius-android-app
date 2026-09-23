@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Show
 
 class AddShowViewModel : ViewModel() {
@@ -17,7 +17,7 @@ class AddShowViewModel : ViewModel() {
     fun addShow(url: String, context: Context) {
         status.value = 100
         viewModelScope.launch {
-            val service = createStadiusService(context)
+            val service = StadiusServices.show(context)
             val showResult = service.registerShowFeed(url)
             GlobalScope.launch(Dispatchers.Main) {
                 if (showResult != null) {

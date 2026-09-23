@@ -13,7 +13,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Book
 
 class BookDetailsViewModel : ViewModel() {
@@ -31,7 +31,7 @@ class BookDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun saveBook(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(book.value!!.uri!!)
+            StadiusServices.library(context).toggleFavoriteNode(book.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -61,7 +61,7 @@ class BookDetailsViewModel : ViewModel() {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.show(context)
             viewModelScope.launch {
                 val bookResult = stadiusService.getBook(id)
                 if (bookResult != null) {

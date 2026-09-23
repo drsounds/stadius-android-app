@@ -7,7 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.*
 
 class PlaylistViewModel : ViewModel() {
@@ -20,7 +20,7 @@ class PlaylistViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(playlist.value!!.uri)
+            StadiusServices.library(context).toggleFavoriteNode(playlist.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -38,7 +38,7 @@ class PlaylistViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFollowing(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFollowNode(playlist.value!!.uri)
+            StadiusServices.library(context).toggleFollowNode(playlist.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFollowing.value = !isFavorite.value!!
                 if (isFollowing.value!!) {
@@ -74,7 +74,7 @@ class PlaylistViewModel : ViewModel() {
     fun loadPlaylistById(id: String, context: Context) {
         status.value = 100
         viewModelScope.launch(dispatcher) {
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.library(context)
             viewModelScope.launch {
                 val playlistResult = stadiusService.getPlaylist(id)
                 if (playlistResult != null) {

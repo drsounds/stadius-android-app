@@ -9,7 +9,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.features.node.NodeDetailsViewModel
 import se.stadius.app.models.Category
@@ -27,7 +27,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
     var timerTask : TimerTask? = null
     fun loadCategories(context: Context) {
         viewModelScope.launch {
-            val categoriesResult = createStadiusService(context).getCategories()
+            val categoriesResult = StadiusServices.browse(context).getCategories()
             GlobalScope.launch(Dispatchers.Main) {
                 if (categoriesResult != null) {
                     categories.value = categoriesResult
@@ -56,7 +56,7 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
         timerTask = Timer("search", false).schedule(1000) {
 
             viewModelScope.launch {
-                val result = createStadiusService(context).search(q, typ)
+                val result = StadiusServices.browse(context).search(q, typ)
                 GlobalScope.launch(Dispatchers.Main) {
                     if (result != null) {
                         val objects = mutableListOf<Node>()

@@ -13,13 +13,35 @@ content straight from the YouTube Data API v3:
 
 Playback reuses the app's existing YouTube player, so no player changes were needed.
 See `app/src/main/java/se/stadius/app/service/YouTubeStadiusService.kt` for the
-mapping and for which features (favorites, follows, editable playlists, releases,
-tracks, books, recordings, spiritual sessions...) are stubbed out because they have
-no equivalent on a read-only third-party video API.
+mapping.
 
-Other video providers (Vimeo, Dailymotion, ...) could be added the same way by
-implementing another `SuspendStadiusService` and swapping `createStadiusService()`
-in `MainActivity.kt`.
+## Service architecture
+
+Content and user data come from *Stadius services*. Each one implements one or
+more capability interfaces, all derived from `StadiusService`, which holds what they
+share: an `id`, a `name` and account functions (login, registration...). Every
+capability interface is in `app/src/main/java/se/stadius/app/service/`:
+
+| Service type | Handles | Implemented by |
+|---|---|---|
+| `ShowStadiusService`    | Shows, seasons, episodes, enclosures (plus optional segments, publishers, books) | `YouTubeStadiusService` |
+| `BrowseStadiusService`  | Content curation: the home hub, categories, search | `YouTubeStadiusService` |
+| `LibraryStadiusService` | The user's library and saved state: favorites, follows, playlists, watch history | `LocalLibraryStadiusService` (Room) |
+| `MusicStadiusService`   | Releases, tracks, streams (for future music services) | - |
+| `SocialStadiusService`  | People and sharing (for future social media integrations) | - |
+
+A single backend can implement several types. For example, `YouTubeStadiusService` is
+both a show service and a browse service. Services are resolved by id through
+`StadiusServices`, e.g. `StadiusServices.show(context, "youtube")` or
+`StadiusServices.library(context)`. It creates each service once and falls back to
+the defaults (YouTube for content, the local library for user data). Deep links name
+a service by the same id (`/service/<id>/...`).
+
+To add a provider (Vimeo, Dailymotion, a music service...), implement the service
+types it supports and register it in `StadiusServices`. Also add a `ServiceProvider`
+in `deeplink/ServiceProvider.kt` if its links should open in the app. Optional
+functions have default implementations that return nothing, so a provider only
+implements what it supports, and screens that depend on the rest degrade gracefully.
 
 ## Local setup
 

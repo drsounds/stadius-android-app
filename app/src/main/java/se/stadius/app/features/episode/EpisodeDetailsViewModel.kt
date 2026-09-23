@@ -14,7 +14,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.deeplink.DeepLink
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
@@ -43,7 +43,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(episode.value!!.uri)
+            StadiusServices.library(context).toggleFavoriteNode(episode.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -123,7 +123,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     fun loadSeasonById(id: String, context: Context) {
         season.value = null
         viewModelScope.launch(dispatcher) {
-            val stadiusService = createStadiusService(context, provider ?: ServiceProviders.default.id)
+            val stadiusService = StadiusServices.show(context, provider)
             viewModelScope.launch {
                 val seasonResult = stadiusService.getSeasonById(id)
                 GlobalScope.launch(Dispatchers.Main) {
@@ -149,7 +149,7 @@ class EpisodeDetailsViewModel : ViewModel() {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context, provider)
+            val stadiusService = StadiusServices.show(context, provider)
             viewModelScope.launch {
                 val episodeResult = stadiusService.getEpisode(id, false)
                 if (episodeResult != null) {

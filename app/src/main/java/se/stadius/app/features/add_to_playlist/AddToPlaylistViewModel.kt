@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Node
 import se.stadius.app.models.Playlist
 
@@ -19,7 +19,7 @@ class AddToPlaylistViewModel : ViewModel() {
     fun loadPlaylists(context: Context) {
         status.value = 100
         viewModelScope.launch {
-            val playlistsResult = createStadiusService(context).getOwnPlaylists()
+            val playlistsResult = StadiusServices.library(context).getOwnPlaylists()
             GlobalScope.launch(Dispatchers.Main) {
                 if (playlistsResult != null) {
                     playlists.value = playlistsResult
@@ -36,7 +36,7 @@ class AddToPlaylistViewModel : ViewModel() {
 
     fun addNodeToPlaylist(uri: String, playlistId: String, context: Context) {
         viewModelScope.launch {
-            val playlistEntryResult = createStadiusService(context).addNodeToPlaylist(uri, playlistId, 0)
+            val playlistEntryResult = StadiusServices.library(context).addNodeToPlaylist(uri, playlistId, 0)
 
             GlobalScope.launch(Dispatchers.Main) {
 

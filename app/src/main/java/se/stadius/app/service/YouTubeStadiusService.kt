@@ -25,13 +25,21 @@ import java.util.Date
  * existing YouTube player (see VideoPlayerActivity), which already opens any
  * enclosure whose URL looks like https://www.youtube.com/watch?v=...
  *
- * Account- and CMS-style features that have no equivalent on YouTube's public
- * API (favorites, editable playlists, follows, spiritual sessions, releases,
- * tracks, books, recordings...) are stubbed out below rather than removed, so
- * the rest of the UI keeps compiling and degrades gracefully instead of
- * crashing when a user reaches one of those screens.
+ * It provides shows ([ShowStadiusService]) and browsing - the home hub and
+ * search ([BrowseStadiusService]). Features with no equivalent on YouTube's
+ * public API are left to other services (the user's library lives in
+ * LocalLibraryStadiusService) or to the optional capabilities' defaults
+ * (segments, books, publishers, categories, accounts), which return nothing
+ * so screens depending on them degrade gracefully instead of crashing.
  */
-class YouTubeStadiusService(private val context: Context) : SuspendStadiusService() {
+class YouTubeStadiusService(private val context: Context) : ShowStadiusService, BrowseStadiusService {
+
+    companion object {
+        const val ID = "youtube"
+    }
+
+    override val id = ID
+    override val name = "YouTube"
 
     private val apiKey: String = BuildConfig.YOUTUBE_API_KEY
 
@@ -150,8 +158,6 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
         season.episodes = fetchEpisodesForPlaylist(id, season)
         season
     }
-
-    override suspend fun getPlaylist(id: String): Playlist? = null
 
     // ---------------------------------------------------------------------
     // Episodes == videos
@@ -427,20 +433,8 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     }
 
     // ---------------------------------------------------------------------
-    // Everything below has no equivalent in a read-only third-party video
-    // API. Stubbed so the rest of the app keeps working: screens that depend
-    // on these simply see an empty/null result instead of a crash.
+    // Enclosures == videos
     // ---------------------------------------------------------------------
-
-    override suspend fun logout() { /* No account system in this provider. */ }
-    override suspend fun getMe(): User? = null
-    override suspend fun login(username: String, password: String): String? = null
-    override suspend fun getCurrentUser(): User? = null
-    override suspend fun resetPassword(email: String) { /* No account system in this provider. */ }
-    override suspend fun register(invitationCode: String, email: String, username: String, password: String) { /* No account system in this provider. */ }
-
-    override suspend fun getPublisher(id: String): Publisher? = null
-    override suspend fun getPublisherById(id: String): Publisher? = null
 
     override suspend fun getEnclosure(id: String): Enclosure? = safely {
         // VideoPlayerActivity resolves its "skyloft:enclosure:<slug>" intent
@@ -451,27 +445,4 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
         val episode = getEpisode(id, false) ?: return@safely null
         episode.enclosure?.also { it.consumable = episode }
     }
-    override suspend fun getSegment(id: String): Segment? = null
-    override suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long): Segment? = null
-
-    override suspend fun toggleFollowNode(uri: String): Follower? = null
-    override suspend fun getFollowingShows(q: String): MutableList<Follower>? = mutableListOf()
-
-    override suspend fun toggleFavoriteNode(uri: String): Favorite? = null
-    override suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>? = mutableListOf()
-
-    override suspend fun getBook(id: String): Book? = null
-    override suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book? = null
-
-    override suspend fun getCategory(id: String): Category? = null
-    override suspend fun getCategories(): List<Category>? = emptyList()
-
-    override suspend fun getOwnPlaylists(): List<Playlist>? = emptyList()
-    override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? = null
-    override suspend fun deletePlaylist(playlistId: String): Playlist? = null
-    override suspend fun createPlaylist(name: String, description: String): Playlist? = null
-
-    override suspend fun registerStream(uri: String): Stream? = null
-    override suspend fun getRelease(id: String): Release? = null
-    override suspend fun getTrack(id: String): Track? = null
 }

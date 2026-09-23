@@ -21,9 +21,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.*
-import se.stadius.app.repositories.WatchHistoryRepository
 import se.stadius.app.service.AudioPlayerService
 
 
@@ -104,7 +103,7 @@ class PlayerViewModel : ViewModel() {
     private fun recordHistory(pos: Long, duration: Long, force: Boolean = false) {
         val playable = playerItem.value?.playable ?: return
         val ctx = context ?: return
-        WatchHistoryRepository.recordProgress(ctx, playable, pos, duration, force)
+        StadiusServices.library(ctx).recordProgress(playable, pos, duration, force)
     }
 
     // Flushes the exact current position to the history, bypassing the
@@ -184,7 +183,7 @@ class PlayerViewModel : ViewModel() {
             if (segments[1] == "episode") {
                 val episodeId = segments[2]
                 viewModelScope.launch {
-                    val stadiusService = createStadiusService(context)
+                    val stadiusService = StadiusServices.show(context)
                     val segment = stadiusService.createSegmentFromPosition(
                         episodeId,
                         name,
@@ -218,8 +217,8 @@ class PlayerViewModel : ViewModel() {
             audioPlayerService!!.play()
             seekTo(position)
             viewModelScope.launch {
-                val stadiusService = createStadiusService(context)
-                val stream = stadiusService.registerStream(track.uri)
+                val stadiusService = StadiusServices.music(context)
+                val stream = stadiusService?.registerStream(track.uri)
             }
         } else {
             // Not bound to the service yet - play()/resume() seek here once it is.

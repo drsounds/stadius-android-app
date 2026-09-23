@@ -15,7 +15,7 @@ import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import se.stadius.app.models.WatchHistoryEntry
-import se.stadius.app.repositories.WatchHistoryRepository
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
@@ -43,7 +43,7 @@ fun EpisodeDetailsScreen(
     val season by model.season.observeAsState()
     val context = LocalContext.current
     val historyFlow = remember(episode?.uri) {
-        episode?.uri?.let { WatchHistoryRepository.observe(context, it) } ?: flowOf<WatchHistoryEntry?>(null)
+        episode?.uri?.let { StadiusServices.library(context).observeWatchHistory(it) } ?: flowOf<WatchHistoryEntry?>(null)
     }
     val historyEntry by historyFlow.collectAsState(initial = null)
 

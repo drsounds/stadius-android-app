@@ -8,7 +8,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Playlist
 
@@ -20,8 +20,8 @@ class LibraryViewModel : ViewModel() {
     fun loadLibrary(q: String, context : Context) {
         status.value = 100
         viewModelScope.launch {
-            val favoritesResult = createStadiusService(context).getFavoriteEpisodes(q)
-            val playlistsResult = createStadiusService(context).getOwnPlaylists()
+            val favoritesResult = StadiusServices.library(context).getFavoriteEpisodes(q)
+            val playlistsResult = StadiusServices.library(context).getOwnPlaylists()
             GlobalScope.launch(Dispatchers.Main) {
                 objects.value = favoritesResult
                 playlists.value = playlistsResult
