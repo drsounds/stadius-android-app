@@ -3,13 +3,16 @@ package se.stadius.app.features.library
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
+import se.stadius.app.repositories.WatchHistoryRepository
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -22,12 +25,15 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
     val status by libraryViewModel.status.observeAsState(100)
     val playlists by libraryViewModel.playlists.observeAsState()
     val context = LocalContext.current
+    val historyFlow = remember { WatchHistoryRepository.observeAll(context) }
+    val history by historyFlow.collectAsState(initial = listOf())
     if (objects != null && playlists != null) {
         LibraryView(
             navController = navController,
             favorites = objects!!,
             status = status,
             playlists = playlists!!,
+            history = history,
             onFavoriteClicked = { favorite ->
                 Log.v("NAVURI", favorite.node!!.uri)
                 navigateStadiusUri(

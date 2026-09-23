@@ -102,6 +102,7 @@ fun GenericRow(
             description = node.description,
             url = node.url,
             showUrl = "",
+            uri = node.uri,
             published = node.published,
             position = position,
             navController = navController,

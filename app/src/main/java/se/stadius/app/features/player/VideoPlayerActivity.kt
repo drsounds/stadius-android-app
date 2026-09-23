@@ -23,6 +23,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
@@ -47,6 +48,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
+import se.stadius.app.repositories.WatchHistoryRepository
 import se.stadius.app.ui.component.HTML5PlayerView
 import se.stadius.app.utils.formatDuration
 import java.util.*
@@ -283,6 +285,7 @@ class VideoPlayerActivity : AppCompatActivity() {
 
     public override fun onStop() {
         super.onStop()
+        flushWatchHistory()
         if (Util.SDK_INT > 23) {
             if (playerView != null) {
                 playerView!!.onPause()
@@ -294,6 +297,37 @@ class VideoPlayerActivity : AppCompatActivity() {
     public override fun onDestroy() {
         super.onDestroy()
     }
+    // Saves how far the user got into the episode behind the current
+    // enclosure to the watch history. Positions/durations are milliseconds.
+    private fun recordWatchHistory(positionMs: Long, durationMs: Long, force: Boolean = false) {
+        val consumable = model.enclosure.value?.consumable ?: return
+        WatchHistoryRepository.recordProgress(this, consumable, positionMs, durationMs, force, isVideo = true)
+    }
+
+    // Writes the exact latest position (bypassing the history's write
+    // throttling) - called when leaving the player, so nothing is lost.
+    private fun flushWatchHistory() {
+        val exoPlayer = player
+        if (exoPlayer != null) {
+            if (exoPlayer.currentPosition > 0) {
+                recordWatchHistory(exoPlayer.currentPosition, exoPlayer.duration, force = true)
+            }
+        } else if (youTubePlayer != null) {
+            val positionSeconds = model.position.value ?: 0f
+            val durationSeconds = model.duration.value ?: 0f
+            if (positionSeconds > 0f) {
+                recordWatchHistory((positionSeconds * 1000).toLong(), (durationSeconds * 1000).toLong(), force = true)
+            }
+        }
+    }
+
+    // Where to resume the current enclosure's episode from, in milliseconds,
+    // according to the watch history (0 if never watched or finished).
+    private suspend fun historyResumePositionMs(): Long {
+        val consumable = model.enclosure.value?.consumable ?: return 0
+        return WatchHistoryRepository.get(this, consumable.uri)?.resumePosition ?: 0
+    }
+
     fun togglePlayerOverlay() {
         if (playerControlsLayout!!.visibility == View.VISIBLE) {
             hidePlayerOverlay()
@@ -543,6 +577,10 @@ class VideoPlayerActivity : AppCompatActivity() {
                                 second: Float
                             ) {
                                 model.position.value = second
+                                val durationSeconds = model.duration.value ?: 0f
+                                if (model.playbackState.value == PlaybackState.PLAYING && durationSeconds > 0f) {
+                                    recordWatchHistory((second * 1000).toLong(), (durationSeconds * 1000).toLong())
+                                }
                             }
 
                             override fun onError(
@@ -595,6 +633,11 @@ class VideoPlayerActivity : AppCompatActivity() {
                                         model.playbackState.value = PlaybackState.UNSTARTED
                                     }
                                 }
+                                if (state == PlayerConstants.PlayerState.PAUSED || state == PlayerConstants.PlayerState.ENDED) {
+                                    val durationSeconds = model.duration.value ?: 0f
+                                    val positionSeconds = if (state == PlayerConstants.PlayerState.ENDED) durationSeconds else model.position.value ?: 0f
+                                    recordWatchHistory((positionSeconds * 1000).toLong(), (durationSeconds * 1000).toLong(), force = true)
+                                }
                             }
 
                             override fun onVideoDuration(
@@ -620,7 +663,16 @@ class VideoPlayerActivity : AppCompatActivity() {
                             videoId = uri.pathSegments[uri.pathSegments.lastIndex]
                         }
                         if (videoId != null) {
-                            youTubePlayer.loadVideo(videoId, restoredPositionSeconds)
+                            // A recreated activity resumes from its own saved
+                            // state; a fresh one from the watch history.
+                            if (restoredPositionSeconds > 0f) {
+                                youTubePlayer.loadVideo(videoId, restoredPositionSeconds)
+                            } else {
+                                lifecycleScope.launch {
+                                    val startSeconds = historyResumePositionMs() / 1000f
+                                    youTubePlayer.loadVideo(videoId, startSeconds)
+                                }
+                            }
                         }
 
                     }
@@ -716,6 +768,12 @@ class VideoPlayerActivity : AppCompatActivity() {
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
+        lifecycleScope.launch {
+            val startMs = historyResumePositionMs()
+            if (startMs > 0) {
+                player?.seekTo(startMs)
+            }
+        }
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
             }
@@ -736,6 +794,11 @@ class VideoPlayerActivity : AppCompatActivity() {
                     model.duration.value = player!!.duration.toFloat()
                 } else {
                     model.playbackState.value = PlaybackState.PAUSED
+                    player?.let {
+                        if (it.currentPosition > 0) {
+                            recordWatchHistory(it.currentPosition, it.duration, force = true)
+                        }
+                    }
                 }
             }
         })
