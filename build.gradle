@@ -22,6 +22,9 @@ buildscript {
         // app/build.gradle's plugins block.
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'
         classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.1.0'
+        // KSP runs Room's annotation processor (see app/build.gradle). Its
+        // version is locked to the Kotlin version above: <kotlin>-<ksp>.
+        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.1.0-1.0.29'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

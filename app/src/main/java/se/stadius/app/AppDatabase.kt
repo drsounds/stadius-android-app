@@ -1,12 +1,28 @@
 package se.stadius.app
 
+import android.content.Context
 import androidx.room.Database
+import androidx.room.Room
 import androidx.room.RoomDatabase
-import se.stadius.app.models.Favorite
-import se.stadius.app.models.Node
-import se.stadius.app.models.Spirit
-import se.stadius.app.models.SpiritualSession
-import se.stadius.app.repositories.FavoriteDao
-import se.stadius.app.repositories.NodeDao
-import se.stadius.app.repositories.SpiritDao
-import se.stadius.app.repositories.SpiritualSessionDao
+import se.stadius.app.models.WatchHistoryEntry
+import se.stadius.app.repositories.WatchHistoryDao
+
+@Database(entities = [WatchHistoryEntry::class], version = 1)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun watchHistoryDao(): WatchHistoryDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun getInstance(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "stadius.db"
+                ).build().also { INSTANCE = it }
+            }
+        }
+    }
+}

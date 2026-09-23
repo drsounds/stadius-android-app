@@ -23,6 +23,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.createStadiusService
 import se.stadius.app.models.*
+import se.stadius.app.repositories.WatchHistoryRepository
 import se.stadius.app.service.AudioPlayerService
 
 
@@ -62,6 +63,13 @@ class PlayerViewModel : ViewModel() {
                     position.value = pos
                     duration.value = d
                     saveState(pos, d, context!!)
+                    // Only while actually playing: the service reports its
+                    // position on a timer even when idle, and a freshly
+                    // restored (not yet seeked) player sits at 0 - recording
+                    // that would wipe out the saved history position.
+                    if (audioPlayerService?.isPlaying() == true) {
+                        recordHistory(pos, d)
+                    }
                 }
             }
             if (playerItem.value != null) {
@@ -93,6 +101,21 @@ class PlayerViewModel : ViewModel() {
             }
         }
     }
+    private fun recordHistory(pos: Long, duration: Long, force: Boolean = false) {
+        val playable = playerItem.value?.playable ?: return
+        val ctx = context ?: return
+        WatchHistoryRepository.recordProgress(ctx, playable, pos, duration, force)
+    }
+
+    // Flushes the exact current position to the history, bypassing the
+    // write throttling - used right before playback pauses or stops. Same
+    // "only while playing" rule as the position callback above.
+    private fun flushHistory() {
+        val service = audioPlayerService ?: return
+        if (!service.isPlaying()) return
+        recordHistory(service.getPosition(), service.getDuration(), force = true)
+    }
+
     fun saveState(pos : Long, duration: Long, context: Context) {
         val sharedPref = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -198,6 +221,9 @@ class PlayerViewModel : ViewModel() {
                 val stadiusService = createStadiusService(context)
                 val stream = stadiusService.registerStream(track.uri)
             }
+        } else {
+            // Not bound to the service yet - play()/resume() seek here once it is.
+            startPosition.value = position
         }
 
     }
@@ -238,6 +264,7 @@ class PlayerViewModel : ViewModel() {
     }
     fun stop() {
         if (bound && audioPlayerService != null) {
+            flushHistory()
             audioPlayerService!!.stop()
         }
 
@@ -266,6 +293,7 @@ class PlayerViewModel : ViewModel() {
     }
     fun pause() {
         if (bound && audioPlayerService != null) {
+            flushHistory()
             audioPlayerService!!.pause()
             playbackState.value = PlaybackState.STATE_PAUSED
         }

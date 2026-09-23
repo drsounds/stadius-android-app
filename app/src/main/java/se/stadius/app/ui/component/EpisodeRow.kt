@@ -34,6 +34,7 @@ fun EpisodeRow(
     position: Long,
     url: String?,
     showUrl: String?,
+    uri: String? = null,
     isExpanded: Boolean = false,
     onClick: () -> Unit,
     onContextMenuClick: () -> Unit,
@@ -60,9 +61,19 @@ fun EpisodeRow(
                 modifier=Modifier.fillMaxWidth(0.5f),
             ) {
                 if (imageUrl != null) {
-                    WebImage(imageUrl, modifier = Modifier
-                        .fillMaxWidth(1f)
-                        .aspectRatio(16f / 9f))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(1f)
+                            .aspectRatio(16f / 9f)
+                    ) {
+                        WebImage(imageUrl, modifier = Modifier
+                            .fillMaxWidth(1f)
+                            .aspectRatio(16f / 9f))
+                        WatchProgressBar(
+                            uri = uri,
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                        )
+                    }
                 } else {
                     Box(modifier = Modifier
                         .width(50.dp)
@@ -98,15 +109,6 @@ fun EpisodeRow(
                 )
             }
 
-        }
-        if (position > 0 && duration > 0) {
-            Box(
-                modifier=Modifier.padding(13.dp)
-            ) {
-                LinearProgressIndicator(
-                    progress = position.toFloat() / duration.toFloat()
-                )
-            }
         }
         if (description != null && isExpanded) {
             HtmlText(

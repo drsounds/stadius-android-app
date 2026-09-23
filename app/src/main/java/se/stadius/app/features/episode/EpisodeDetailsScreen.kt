@@ -13,6 +13,9 @@ import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import se.stadius.app.models.WatchHistoryEntry
+import se.stadius.app.repositories.WatchHistoryRepository
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
@@ -39,6 +42,10 @@ fun EpisodeDetailsScreen(
     val position by model.position.observeAsState(0)
     val season by model.season.observeAsState()
     val context = LocalContext.current
+    val historyFlow = remember(episode?.uri) {
+        episode?.uri?.let { WatchHistoryRepository.observe(context, it) } ?: flowOf<WatchHistoryEntry?>(null)
+    }
+    val historyEntry by historyFlow.collectAsState(initial = null)
 
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (isLoading!!) {
@@ -52,6 +59,7 @@ fun EpisodeDetailsScreen(
                 episode = episode!!,
                 color = color!!,
                 position = position!!,
+                resumePosition = historyEntry?.resumePosition ?: 0,
                 selectedSeasonId = selectedSeasonId!!,
                 isFavorite = isFavorite!!,
                 onSeasonIdSelected = { seasonId: String ->

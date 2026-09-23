@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">Skyloft</string>
     <string name="play">Spela</string>
+    <string name="resume">Fortsätt</string>
+    <string name="history">Historik</string>
     <string name="published">Publicerades</string>
     <string name="season">Säsong</string>
     <string name="description">Beskrivning</string>
