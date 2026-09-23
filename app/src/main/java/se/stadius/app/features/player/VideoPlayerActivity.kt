@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.Animation
 import android.widget.*
 import androidx.annotation.NonNull
@@ -20,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
@@ -123,7 +125,6 @@ class VideoPlayerActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         this.accentColorHtml = sharedPreferences.getString("accent_color", "#ffffff")!!
-        this.toolbar.applyEdgeToEdgeInsetsAtTop
         if (supportActionBar != null) {
             supportActionBar!!.hide()
         }
@@ -402,6 +403,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         transportControlsLayout = findViewById(R.id.transportControlsLayout)
         descriptionTextView = findViewById(R.id.descriptionTextView)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
+        youTubePlayerView?.applyEdgeToEdgeInsetsAtTop()
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
@@ -741,6 +743,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         transportControlsLayout = findViewById(R.id.transportControlsLayout)
         descriptionTextView = findViewById(R.id.descriptionTextView)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
+        youTubePlayerView?.applyEdgeToEdgeInsetsAtTop()
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
