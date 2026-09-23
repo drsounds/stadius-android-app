@@ -58,7 +58,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
     private var youTubePlayerView: YouTubePlayerView? = null
     private var html5PlayerView: HTML5PlayerView? = null
-    private var playerControlsLayout: LinearLayout? = null
+    private var playerControlsLayout: RelativeLayout? = null
     private var playerControlsVisibilityTimer: Timer? = null
     private var exoRewindButton: ImageButton? = null
     private var exoForwardButton: ImageButton? = null
@@ -229,11 +229,11 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
     @OptIn(DelicateCoroutinesApi::class)
     fun togglePlayerOverlay() {
-        if (playerControlsLayout!!.visibility == LinearLayout.VISIBLE) {
+        if (playerControlsLayout!!.visibility == View.VISIBLE) {
             playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
-                    playerControlsLayout!!.visibility = LinearLayout.GONE
+                    playerControlsLayout!!.visibility = View.GONE
                 }
             }).start()
             if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
@@ -241,7 +241,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 isOverlayTimerActive = false
             }
         } else {
-            playerControlsLayout!!.visibility = LinearLayout.VISIBLE
+            playerControlsLayout!!.visibility = View.VISIBLE
             playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
@@ -256,7 +256,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             playerControlsVisibilityTimer!!.schedule( object : TimerTask() {
                 override fun run() {
                     GlobalScope.launch(Dispatchers.Main) {
-                        playerControlsLayout!!.visibility = LinearLayout.GONE
+                        playerControlsLayout!!.visibility = View.GONE
                         isOverlayTimerActive = false
                     }
                 }

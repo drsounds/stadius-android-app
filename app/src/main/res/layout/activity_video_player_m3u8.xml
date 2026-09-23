@@ -21,19 +21,18 @@
             app:show_shuffle_button="true"
             />
     </LinearLayout>
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:visibility="gone"
         android:id="@+id/playerControlsLayout"
         android:background="#00000088"
-        android:alpha="0"
-        android:gravity="center">
+        android:alpha="0">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="13dp"
+            android:layout_alignParentTop="true"
             android:layout_marginTop="13dp">
             <ImageButton
                 android:layout_width="wrap_content"
@@ -76,9 +75,9 @@
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_weight="1"
+            android:layout_centerInParent="true"
             android:gravity="center">
             <ImageButton
                 android:id="@+id/exo_rew"
@@ -121,25 +120,31 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp">
-            <SeekBar
+            android:orientation="vertical"
+            android:layout_alignParentBottom="true">
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/youtube_player_seekbar">
-            </SeekBar>
+                android:padding="8dp">
+                <SeekBar
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/youtube_player_seekbar">
+                </SeekBar>
 
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="15dp">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/positionTextView">
-            </TextView>
+                android:orientation="horizontal"
+                android:padding="15dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/positionTextView">
+                </TextView>
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </RelativeLayout>
 </FrameLayout>
