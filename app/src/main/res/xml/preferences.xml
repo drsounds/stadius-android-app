@@ -25,4 +25,25 @@
             android:key="use_material_you"
         />
     </PreferenceCategory>
+    <PreferenceCategory
+        android:title="@string/episode_and_show_pages">
+        <SwitchPreference
+            android:title="@string/fade_header_image"
+            android:summary="@string/fade_header_image_summary"
+            android:defaultValue="false"
+            android:key="fade_header_image"
+        />
+        <SwitchPreference
+            android:title="@string/image_background_tint"
+            android:summary="@string/image_background_tint_summary"
+            android:defaultValue="true"
+            android:key="image_background_tint"
+        />
+        <SwitchPreference
+            android:title="@string/header_image_parallax"
+            android:summary="@string/header_image_parallax_summary"
+            android:defaultValue="false"
+            android:key="header_image_parallax"
+        />
+    </PreferenceCategory>
 </androidx.preference.PreferenceScreen>
