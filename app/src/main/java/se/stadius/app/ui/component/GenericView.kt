@@ -266,34 +266,18 @@ fun GenericView(
     }
 }
 
-// Masks an image with a vertical alpha gradient (DstIn). With fadeBottom the
-// image is fully opaque down to 50 % of its height and fades to transparent
-// at the bottom; otherwise, in dark theme, it fades over its full height.
-// The mask needs an offscreen layer - without one DstIn blends against
-// whatever was drawn below the image and the fade doesn't show.
+// Masks an image with a vertical alpha gradient. With fadeBottom the image
+// is fully opaque down to 50 % of its height and fades to transparent at the
+// bottom; otherwise, in dark theme, it fades over its full height.
 private fun Modifier.headerImageMask(
     fadeBottom: Boolean,
     isDarkTheme: Boolean = false
-): Modifier {
-    if (!fadeBottom && !isDarkTheme) return this
-    return this
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val brush = if (fadeBottom) {
-                Brush.verticalGradient(
-                    0.5f to Color.Black,
-                    1f to Color.Transparent,
-                    startY = 0f,
-                    endY = size.height
-                )
-            } else {
-                Brush.verticalGradient(
-                    listOf(Color.Black, Color.Transparent),
-                    startY = 0f,
-                    endY = size.height
-                )
-            }
-            drawRect(brush = brush, blendMode = BlendMode.DstIn)
-        }
+): Modifier = when {
+    fadeBottom -> fadingEdge(
+        Brush.verticalGradient(0.5f to Color.Black, 1f to Color.Transparent)
+    )
+    isDarkTheme -> fadingEdge(
+        Brush.verticalGradient(listOf(Color.Black, Color.Transparent))
+    )
+    else -> this
 }
