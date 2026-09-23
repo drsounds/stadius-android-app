@@ -46,7 +46,9 @@ fun EpisodeDetailsView(
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
     onShareClicked: () -> Unit,
-    onFavoriteEpisodeClick: () -> Unit
+    onFavoriteEpisodeClick: () -> Unit,
+    // Fade the header image out towards the bottom, starting at 50 % of its height.
+    fadeHeaderImage: Boolean = true
 ) {
     val context = LocalContext.current
     var imageUrl : String? = episode.imageUrl
@@ -61,6 +63,7 @@ fun EpisodeDetailsView(
         headerImageUrl = headerImageUrl,
         imageUrl = imageUrl,
         colorScheme = null,
+        fadeHeaderImageBottom = fadeHeaderImage,
         onBackClicked = {
                         navController.popBackStack()
         },

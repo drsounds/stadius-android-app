@@ -46,6 +46,9 @@ fun GenericView(
     // Drawn over the bottom edge of the view's main image (the header image
     // if there is one, else the cover image) - e.g. a playback progress bar.
     imageOverlay: @Composable BoxScope.() -> Unit = {},
+    // When true, the header image fades out to transparent towards the
+    // bottom, with the fade starting halfway down the image.
+    fadeHeaderImageBottom: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
@@ -185,7 +188,17 @@ fun GenericView(
                                     )
                                     drawContent()
 
-                                    if (isDarkTheme) {
+                                    if (fadeHeaderImageBottom) {
+                                        drawRect(
+                                            brush = Brush.verticalGradient(
+                                                0.5f to Color.Black,
+                                                1f to Color.Transparent,
+                                                startY = 0f,
+                                                endY = size.height
+                                            ),
+                                            blendMode = BlendMode.DstIn
+                                        )
+                                    } else if (isDarkTheme) {
                                         drawRect(
                                             brush = Brush.verticalGradient(
                                                 colors,
