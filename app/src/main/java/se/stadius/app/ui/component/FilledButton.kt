@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import getForegroundColor
 import se.stadius.app.themeViewModel
@@ -18,6 +19,7 @@ fun FilledButton(
     label : String? = null,
     onClick : () -> Unit = {},
     disabled: Boolean = false,
+    containerColor: Color = getForegroundColor(),
     content: @Composable () -> Unit = {}
 ) {
     var opacity : Float = 1f
@@ -27,8 +29,8 @@ fun FilledButton(
     Button(
         modifier = modifier,
         shape = RoundedCornerShape(53.dp),
-        border = BorderStroke(0.dp, getForegroundColor()),
-        colors = ButtonDefaults.buttonColors(containerColor = getForegroundColor(), contentColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.dp, containerColor),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = MaterialTheme.colorScheme.surface),
         onClick = {
             if (!disabled) {
                 onClick()
