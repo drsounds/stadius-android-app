@@ -41,17 +41,29 @@ on:
           - draft
           - inProgress
 
-# A preflight job first checks that the versionCode about to be built is
-# higher than anything already on Google Play, so a forgotten bump fails in
-# seconds instead of after a full build and sign.
+# A preflight job first resolves the versionCode to build against what Google
+# Play already has: version.properties' VERSION_CODE, or the highest code on
+# Play + 1 if that's higher. The build job gets it as ANDROID_VERSION_CODE, so
+# a stale committed value can never cause "Version code N has already been
+# used". Nobody bumps versionCode by hand - see .github/workflows/version-bump.yml.
+#
+# Only one release runs at a time (the concurrency group below): two releases
+# overlapping is how versionCode 110 got built twice - both preflights read
+# Play before either had uploaded, and the second upload was rejected.
 #
 # The rest is split into three jobs so a failure partway through (e.g. a Play Console/API
 # problem during publish) can be fixed and retried via Actions' "Re-run failed
 # jobs" without redoing the earlier ones - each job hands the next its output
 # as an artifact.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
 jobs:
   preflight:
-    name: Check versionCode against Google Play
+    name: Resolve versionCode against Google Play
+    outputs:
+      version_code: ${{ steps.version.outputs.version_code }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -65,8 +77,9 @@ jobs:
       - name: Install Google auth client
         run: pip install google-auth requests
 
-      - name: Compare versionCode with latest on Google Play
-        run: python .github/scripts/check_play_version_code.py
+      - name: Resolve versionCode from version.properties and Google Play
+        id: version
+        run: python .github/scripts/play_version_code.py
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PACKAGE_NAME: se.stadius.app
@@ -92,14 +105,13 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build release App Bundle (unsigned)
-        # versionCode comes from app/build.gradle (bump it there before each
-        # release - Play rejects a re-upload of a versionCode it has already
-        # seen). ANDROID_VERSION_CODE can override it here if ever needed.
+        # versionCode is the one preflight resolved against Google Play.
         # No signingConfig is attached to the release build type, so this
         # produces an unsigned AAB - the sign job below signs it.
         run: ./gradlew bundleRelease --no-daemon
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ANDROID_VERSION_CODE: ${{ needs.preflight.outputs.version_code }}
 
       - name: Upload unsigned App Bundle artifact
         uses: actions/upload-artifact@v4

@@ -1,0 +1,67 @@
+name: Bump versionCode
+
+# On every merge to main, moves version.properties' VERSION_CODE past the
+# highest versionCode Google Play has already seen (max(committed, Play + 1))
+# and commits it back to main. This is the only thing that should ever change
+# VERSION_CODE - don't bump it by hand or in feature branches, which is what
+# let it drift and collide before.
+#
+# The release workflow resolves the code against Play again at build time, so
+# a release is safe even if this hasn't run yet; this keeps the committed value
+# honest so local/debug builds and the repo reflect the next release.
+#
+# The commit is pushed with GITHUB_TOKEN, which doesn't trigger workflows, so
+# it can't loop. Needs PLAY_SERVICE_ACCOUNT_JSON (same secret as releases).
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: version-bump
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    name: Bump versionCode past Google Play
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Google auth client
+        run: pip install google-auth requests
+
+      - name: Resolve next versionCode
+        run: python .github/scripts/play_version_code.py --write
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: se.stadius.app
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- version.properties; then
+            echo "version.properties already ahead of Google Play; nothing to commit."
+            exit 0
+          fi
+          code=$(sed -n 's/^VERSION_CODE=//p' version.properties)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Bump versionCode to ${code} [skip ci]" -- version.properties
+          # Retry on a race with another merge landing meanwhile.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
