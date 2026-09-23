@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -91,9 +92,22 @@ fun ItemRow(
             Column(
                 modifier=Modifier.width(56.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(1f)
+                        .aspectRatio(1f / 1f)
+                ) {
                     WebImage(imageUrl, modifier = Modifier
                         .fillMaxWidth(1f)
                         .aspectRatio(1f / 1f))
+                    if (type == "episode") {
+                        WatchProgressBar(
+                            uri = uri,
+                            height = 3.dp,
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                        )
+                    }
+                }
 
             }
 
@@ -129,15 +143,6 @@ fun ItemRow(
                     "more_vert",
                     tint = getForegroundColor(),
                     modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        if (position > 0 && duration > 0) {
-            Box(
-                modifier=Modifier.padding(13.dp)
-            ) {
-                LinearProgressIndicator(
-                    progress = position.toFloat() / duration.toFloat()
                 )
             }
         }

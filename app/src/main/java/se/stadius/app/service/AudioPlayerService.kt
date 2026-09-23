@@ -209,6 +209,10 @@ class AudioPlayerService() : Service()  {
         } else -1
     }
 
+    fun isPlaying(): Boolean {
+        return exoPlayer?.isPlaying == true
+    }
+
     fun getDuration(): Long {
         return if (exoPlayer != null) {
             exoPlayer!!.duration

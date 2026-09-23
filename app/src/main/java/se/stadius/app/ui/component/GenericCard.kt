@@ -40,6 +40,12 @@ fun GenericCard(
                 .fillMaxSize(1f)
                 .alpha(1f)
         )
+        if (node.type == "episode") {
+            WatchProgressBar(
+                uri = node.uri,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
         Column(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,

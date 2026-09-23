@@ -13,7 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
+import se.stadius.app.models.Episode
 import se.stadius.app.models.Playlist
+import se.stadius.app.models.WatchHistoryEntry
 import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.PrimaryButton
@@ -25,6 +27,7 @@ fun LibraryView(
     navController : NavController,
     favorites : List<Favorite>,
     playlists: List<Playlist>,
+    history: List<WatchHistoryEntry> = listOf(),
     onFavoriteClicked: (Favorite) -> Unit,
     onSearch: (String) -> Unit,
     status: Int = 100
@@ -32,7 +35,7 @@ fun LibraryView(
     val horizontalScrollState = rememberScrollState()
     //var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
-    val types = listOf("playlist", "episode")
+    val types = listOf("playlist", "episode", "history")
     //val context = LocalContext.current
     var selectedNodeType by remember {
         mutableStateOf("playlist")
@@ -112,7 +115,35 @@ fun LibraryView(
                     }
                 }
             }
+            if (selectedNodeType == "history") {
+                for (entry in history) {
+                    GenericRow(
+                        navController = navController,
+                        node = entry.toEpisode(),
+                        onClick = {
+                            false
+                        },
+                        type = "episode",
+                        isVideo = entry.isVideo,
+                        isExpanded = false
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(100.dp))
         }
     }
+}
+
+// Just enough of an Episode for GenericRow to render and navigate to it.
+private fun WatchHistoryEntry.toEpisode(): Episode {
+    val episode = Episode()
+    episode.uri = uri
+    episode.name = name
+    episode.type = type.ifEmpty { "episode" }
+    episode.slug = slug.ifEmpty { uri.substringAfterLast(":") }
+    if (!imageUrl.isNullOrEmpty()) {
+        episode.imageUrl = imageUrl
+    }
+    episode.isVideo = isVideo
+    return episode
 }

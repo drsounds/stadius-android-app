@@ -43,6 +43,9 @@ fun GenericView(
     onShareClicked: () -> Unit,
     actions: List<ViewAction> = mutableListOf(),
     isDarkTheme: Boolean = isSystemInDarkTheme(),
+    // Drawn over the bottom edge of the view's main image (the header image
+    // if there is one, else the cover image) - e.g. a playback progress bar.
+    imageOverlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
@@ -203,6 +206,7 @@ fun GenericView(
                                 onVibrantColorPaletteGenerated(colors)
                             }
                         )
+                        imageOverlay()
                     }
                     if (imageUrl != null) {
                         Column(
@@ -211,8 +215,7 @@ fun GenericView(
                                 .padding(13.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            WebImage(
-                                url = imageUrl,
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.75f)
                                     .padding(top = 20.dp)
@@ -220,19 +223,28 @@ fun GenericView(
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .onGloballyPositioned { coordinates ->
-                                        imageSize = coordinates.size.toSize()
-                                    },
-                                onVibrantPaletteReceived = { colors ->
-                                    if (colors != null) {
-                                        endColor =
-                                            Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
-                                                alpha = 0.8f
-                                            )
+                            ) {
+                                WebImage(
+                                    url = imageUrl,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .onGloballyPositioned { coordinates ->
+                                            imageSize = coordinates.size.toSize()
+                                        },
+                                    onVibrantPaletteReceived = { colors ->
+                                        if (colors != null) {
+                                            endColor =
+                                                Color(colors.getDarkVibrantColor(endColor.value.toInt())).copy(
+                                                    alpha = 0.8f
+                                                )
+                                        }
+                                        onVibrantColorPaletteGenerated(colors)
                                     }
-                                    onVibrantColorPaletteGenerated(colors)
+                                )
+                                if (headerImageUrl == null) {
+                                    imageOverlay()
                                 }
-                            )
+                            }
                         }
                     }
                 }
