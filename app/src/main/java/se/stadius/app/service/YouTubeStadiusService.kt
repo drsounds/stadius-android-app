@@ -63,10 +63,35 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
     override suspend fun getShow(id: String, refresh: Boolean): Show? = safely {
         val channel = fetchChannel(id) ?: return@safely null
         val show = mapChannelToShow(channel)
-        show.seasons = fetchPlaylistsForChannel(show.id)
+        val playlistSeasons = fetchPlaylistsForChannel(show.id)
             .mapIndexed { index, playlist -> mapPlaylistToSeason(playlist, show, index) }
-            .toMutableList()
+        val clipsSeason = fetchClipsSeasonForChannel(show.id, show, playlistSeasons.size)
+        show.seasons = (playlistSeasons + listOfNotNull(clipsSeason)).toMutableList()
         show
+    }
+
+    // Not every video a channel uploads gets organized into a curated
+    // playlist. YouTube still tracks every upload in a standard "uploads"
+    // playlist whose ID is derivable from the channel ID (UCxxxx channel ->
+    // UUxxxx playlist) without an extra API call, so surface that as a
+    // synthetic "Clips" section - otherwise those videos are never
+    // reachable from the show or episode page at all.
+    private suspend fun fetchClipsSeasonForChannel(channelId: String, show: Show, index: Int): Season? {
+        if (apiKey.isBlank() || !channelId.startsWith("UC")) return null
+        val uploadsPlaylistId = "UU" + channelId.removePrefix("UC")
+        val season = Season()
+        season.id = uploadsPlaylistId
+        season.slug = uploadsPlaylistId
+        season.name = "Clips"
+        season.type = "season"
+        season.number = index + 1
+        season.uri = "stadius:season:$uploadsPlaylistId"
+        season.url = "https://www.youtube.com/playlist?list=$uploadsPlaylistId"
+        season.show = show
+        val episodes = fetchEpisodesForPlaylist(uploadsPlaylistId, season)
+        if (episodes.isEmpty()) return null
+        season.episodes = episodes
+        return season
     }
 
     override suspend fun registerShowFeed(url: String): Show? {
@@ -138,9 +163,12 @@ class YouTubeStadiusService(private val context: Context) : SuspendStadiusServic
         val episode = mapVideoToEpisode(id, null, video, null, 0)
         // Looking an episode up directly (e.g. from search results) has no
         // playlist/season context, but the video's channel is always known,
-        // so the show can still be resolved - EpisodeDetailsViewModel needs it.
+        // so the show can still be resolved - EpisodeDetailsViewModel needs
+        // it. Use the full getShow() (not just mapChannelToShow()) so the
+        // episode page's season list - Clips section included - has
+        // something to show, same as the show/channel page.
         video.snippet?.channelId?.let { channelId ->
-            fetchChannel(channelId)?.let { episode.show = mapChannelToShow(it) }
+            episode.show = getShow(channelId, refresh = false)
         }
         episode
     }

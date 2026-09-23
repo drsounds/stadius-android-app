@@ -146,25 +146,41 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="8dp">
-                <SeekBar
-                    android:layout_width="match_parent"
+                android:orientation="horizontal"
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp">
+                <TextView
+                    android:id="@+id/positionTextView"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="wrap_content"
-                    android:id="@+id/youtube_player_seekbar">
-                </SeekBar>
-
+                    android:gravity="start"
+                    android:textSize="12sp"
+                    android:textColor="@color/white" />
+                <TextView
+                    android:id="@+id/durationTextView"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="12sp"
+                    android:textColor="@color/white" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="15dp">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
+                android:paddingBottom="8dp">
+                <SeekBar
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:id="@+id/positionTextView">
-                </TextView>
+                    android:minHeight="10dp"
+                    android:maxHeight="10dp"
+                    android:progressDrawable="@drawable/seekbar_progress"
+                    android:thumbTint="@color/white"
+                    android:id="@+id/youtube_player_seekbar">
+                </SeekBar>
             </LinearLayout>
         </LinearLayout>
     </RelativeLayout>

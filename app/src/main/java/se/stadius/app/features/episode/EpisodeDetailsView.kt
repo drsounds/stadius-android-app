@@ -1,7 +1,6 @@
 package se.stadius.app.features.episode
 
 
-import se.stadius.app.ui.component.ShareButton
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -78,22 +77,34 @@ fun EpisodeDetailsView(
             modifier = Modifier.padding(13.dp)
         ) {
             AnimatedComponent(0) {
-                if (episode.isPlayable) {
-                    FilledButton(
-                        label = label,
-                        onClick = {
-                            onPlayButtonClicked(episode, 0)
-                        },
-                        disabled = !episode.isPlayable,
-                        modifier = Modifier.fillMaxWidth(1f)
-                    )
-                } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
-                    FilledButton(
-                        label = "View (In external page)",
-                        onClick = {
-                            onPlayButtonClicked(episode, 0)
-                        },
-                        modifier = Modifier.fillMaxWidth(1f)
+                // The share action already has an icon-only entry point at the
+                // top right (GenericView's header), so this row only needs
+                // play + save - no need to duplicate share here too.
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (episode.isPlayable) {
+                        FilledButton(
+                            label = label,
+                            onClick = {
+                                onPlayButtonClicked(episode, 0)
+                            },
+                            disabled = !episode.isPlayable,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
+                        FilledButton(
+                            label = "View (In external page)",
+                            onClick = {
+                                onPlayButtonClicked(episode, 0)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    FavoriteButton(
+                        isFavorite = isFavorite,
+                        onClick = onFavoriteEpisodeClick,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -115,7 +126,6 @@ fun EpisodeDetailsView(
         AnimatedComponent(0) {
             LabelText(
                 text = show.name,
-                color = getAccentColor(),
                 modifier = Modifier
                     .padding(13.dp)
                     .clickable {
@@ -126,6 +136,7 @@ fun EpisodeDetailsView(
                         )
                     },
                 fontSize = 28.sp,
+                maxLines = Int.MAX_VALUE,
                 overflow = TextOverflow.Visible,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -137,22 +148,6 @@ fun EpisodeDetailsView(
                 color = getForegroundColor().copy(0.8f),
                 modifier = Modifier.padding(13.dp)
             )
-        }
-        AnimatedComponent(0) {
-            Row(
-                modifier = Modifier.padding(13.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                FavoriteButton(
-                    isFavorite = isFavorite,
-                    onClick = onFavoriteEpisodeClick,
-                    modifier = Modifier.weight(1f)
-                )
-                ShareButton(
-                    onClick = onShareClicked,
-                    modifier = Modifier.weight(1f)
-                )
-            }
         }
         AnimatedComponent(0) {
             Row(modifier = Modifier.padding(13.dp)) {
