@@ -56,6 +56,11 @@
     <string name="background_tint_color">Bakgrundstoning</string>
     <string name="appearance">Utseende</string>
     <string name="light_or_dark_mode">Ljust eller mörkt tema</string>
+    <string name="episode_and_show_pages">Avsnitts- och programsidor</string>
+    <string name="fade_header_image">Tona ut sidhuvudbilden</string>
+    <string name="fade_header_image_summary">Tona ut sidhuvudbilden nedåt, med start halvvägs ner</string>
+    <string name="image_background_tint">Färgtona bakgrunden efter bilden</string>
+    <string name="image_background_tint_summary">Färgtona sidans bakgrund med en gradient baserad på bildens färger</string>
     <string-array name="light_or_dark_mode_labels">
         <item>Automatiskt</item>
         <item>Ljust</item>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
+import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import kotlin.time.ExperimentalTime
@@ -46,11 +48,11 @@ fun EpisodeDetailsView(
     onVibrantColorPaletteGenerated : (Palette?) -> Unit,
     onRefreshClicked: () -> Unit,
     onShareClicked: () -> Unit,
-    onFavoriteEpisodeClick: () -> Unit,
-    // Fade the header image out towards the bottom, starting at 50 % of its height.
-    fadeHeaderImage: Boolean = true
+    onFavoriteEpisodeClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val fadeHeaderImage by themeViewModel.fadeHeaderImage.observeAsState(false)
+    val imageBackgroundTint by themeViewModel.imageBackgroundTint.observeAsState(true)
     var imageUrl : String? = episode.imageUrl
     var headerImageUrl : String? = episode.headerImageUrl
     if (episode.isVideo) {
@@ -64,6 +66,7 @@ fun EpisodeDetailsView(
         imageUrl = imageUrl,
         colorScheme = null,
         fadeHeaderImageBottom = fadeHeaderImage,
+        imageBackgroundTint = imageBackgroundTint,
         onBackClicked = {
                         navController.popBackStack()
         },

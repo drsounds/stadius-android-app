@@ -49,6 +49,9 @@ fun GenericView(
     // When true, the header image fades out to transparent towards the
     // bottom, with the fade starting halfway down the image.
     fadeHeaderImageBottom: Boolean = false,
+    // When false, the page background is not tinted with the gradient
+    // derived from the image colors.
+    imageBackgroundTint: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
@@ -90,7 +93,7 @@ fun GenericView(
                         )
                         drawContent()
                         //if (isDarkTheme) {
-                        drawRect(
+                        if (imageBackgroundTint) drawRect(
                             brush = Brush.verticalGradient(
                                 gradientColors,
                                 startY = 0f + scrollState.value.toFloat(),

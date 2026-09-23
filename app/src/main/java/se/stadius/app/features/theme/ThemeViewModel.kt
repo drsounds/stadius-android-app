@@ -22,6 +22,10 @@ class ThemeViewModel : ViewModel() {
     // so an empty/unset preference should leave the background untouched
     // rather than fall back to some baked-in color.
     var backgroundTintColor : MutableLiveData<String?> = MutableLiveData(null)
+    // Episode and show pages: fade the header image out towards the bottom,
+    // and tint the page background with a gradient from the image colors.
+    var fadeHeaderImage : MutableLiveData<Boolean> = MutableLiveData(false)
+    var imageBackgroundTint : MutableLiveData<Boolean> = MutableLiveData(true)
     fun setColorScheme(colorScheme: ColorScheme) {
         this.colorScheme.value = colorScheme
     }
@@ -36,6 +40,8 @@ class ThemeViewModel : ViewModel() {
         this.backgroundTintColor.value = sharedPreferences.getString("background_tint_color", null)
         this.isDynamicColors.value = sharedPreferences.getBoolean("use_material_you", false)
         this.lightOrDarkMode.value = sharedPreferences.getString("theme", "auto")
+        this.fadeHeaderImage.value = sharedPreferences.getBoolean("fade_header_image", false)
+        this.imageBackgroundTint.value = sharedPreferences.getBoolean("image_background_tint", true)
         val appCompatActivity = (context as Activity)
         val nightMode = when (appCompatActivity.resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK)) {
             Configuration.UI_MODE_NIGHT_YES -> true

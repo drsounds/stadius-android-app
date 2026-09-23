@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +20,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
+import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -38,6 +40,8 @@ fun ShowDetailsView(
     onShareClicked: () -> Unit
 ) {
     val context = LocalContext.current
+    val fadeHeaderImage by themeViewModel.fadeHeaderImage.observeAsState(false)
+    val imageBackgroundTint by themeViewModel.imageBackgroundTint.observeAsState(true)
     var imageUrl : String? = show.imageUrl
     var headerImageUrl: String? = show.headerImageUrl
 
@@ -52,6 +56,8 @@ fun ShowDetailsView(
         headerImageUrl = headerImageUrl,
         colorScheme = null,
         backgroundImageBlur = 30.dp,
+        fadeHeaderImageBottom = fadeHeaderImage,
+        imageBackgroundTint = imageBackgroundTint,
         onVibrantColorPaletteGenerated = {
             palette ->
             onVibrantColorPaletteGenerated(palette)
