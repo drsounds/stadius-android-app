@@ -51,8 +51,15 @@ different one:
 | Debug (local `./gradlew assembleDebug`, and CI's `Android CI` workflow artifact) | `debug.keystore` (committed to the repo root, so this fingerprint is fixed and won't change between machines or CI runs) | `F2:50:C9:F1:56:3B:C8:6F:4A:A3:71:2E:A8:31:78:D9:AC:39:FC:72` |
 | Release (Play Store, via the `Android Release` workflow) | `keystore` (repo root) | Run `keytool -list -v -keystore keystore -alias stadius` (needs the keystore password) and use the printed `SHA1` value |
 
+Debug builds use the application ID `se.stadius.app.debug` (and show up as
+"Skyloft (Debug)") so they can be installed alongside the Play Store build.
+Register the debug SHA-1 above against **`se.stadius.app.debug`**, not
+`se.stadius.app`, e.g. by adding it as its own Android app in Firebase Console.
+
 After adding both, download the updated `google-services.json` from Firebase
-Console and replace `app/google-services.json`.
+Console and replace `app/google-services.json`. It must contain a client entry
+for both `se.stadius.app` and `se.stadius.app.debug`, or the debug build fails
+with "No matching client found for package name".
 
 ## CI/CD
 
