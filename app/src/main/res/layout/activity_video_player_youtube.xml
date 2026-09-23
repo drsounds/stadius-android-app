@@ -210,7 +210,7 @@
                     android:minHeight="10dp"
                     android:maxHeight="10dp"
                     android:progressDrawable="@drawable/seekbar_progress"
-                    android:scrollbarSize="5dp"
+                    android:scrollbarSize="3dp"
                     android:thumbTint="@color/white"
                     android:id="@+id/youtube_player_seekbar">
                 </SeekBar>
