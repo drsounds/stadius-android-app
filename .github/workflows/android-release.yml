@@ -41,13 +41,39 @@ on:
           - draft
           - inProgress
 
-# Split into three jobs so a failure partway through (e.g. a Play Console/API
+# A preflight job first checks that the versionCode about to be built is
+# higher than anything already on Google Play, so a forgotten bump fails in
+# seconds instead of after a full build and sign.
+#
+# The rest is split into three jobs so a failure partway through (e.g. a Play Console/API
 # problem during publish) can be fixed and retried via Actions' "Re-run failed
 # jobs" without redoing the earlier ones - each job hands the next its output
 # as an artifact.
 jobs:
+  preflight:
+    name: Check versionCode against Google Play
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Google auth client
+        run: pip install google-auth requests
+
+      - name: Compare versionCode with latest on Google Play
+        run: python .github/scripts/check_play_version_code.py
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: se.stadius.app
+
   build:
     name: Build release App Bundle
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
