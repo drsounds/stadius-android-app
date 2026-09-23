@@ -83,7 +83,9 @@ fun EpisodeDetailsView(
         imageOverlay = {
             WatchProgressBar(
                 uri = episode.uri,
-                modifier = Modifier.align(Alignment.BottomCenter)
+                modifier = Modifier.align(Alignment.BottomCenter),
+                // Only the played part is drawn over the header image.
+                trackColor = Color.Transparent
             )
         }
     ) {
