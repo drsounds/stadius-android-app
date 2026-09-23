@@ -15,6 +15,9 @@ import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
+import se.stadius.app.deeplink.DeepLink
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -33,6 +36,9 @@ class EpisodeDetailsViewModel : ViewModel() {
     var episodeId by mutableStateOf<String>("")
     var color: MutableLiveData<Color> = MutableLiveData<Color>(Color.Gray)
     var selectedSeasonId: MutableLiveData<String?> = MutableLiveData("")
+    // The ServiceProvider (see se.stadius.app.deeplink) the episode was loaded
+    // from, or null for one loaded from an RSS feed.
+    var provider : String? = null
 
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
@@ -64,7 +70,8 @@ class EpisodeDetailsViewModel : ViewModel() {
         share.putExtra(Intent.EXTRA_SUBJECT, episode.value!!.name)
         share.putExtra(
             Intent.EXTRA_TEXT,
-            "https://open.skyloft.nu/episode/" + episode.value!!.slug
+            provider?.let { DeepLink(it, DeepLinks.TYPE_EPISODE, episode.value!!.slug).url }
+                ?: "https://open.skyloft.nu/episode/" + episode.value!!.slug
         )
         context.startActivity(Intent.createChooser(share, "Share link!"))
     }
@@ -78,6 +85,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     fun loadPodcastEpisodeByFeedUrl(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return
         this.showUrl = showUrl
+        this.provider = null
         this.episodeId = id
         viewModelScope.launch(dispatcher) {
             GlobalScope.launch(Dispatchers.Main) {
@@ -115,7 +123,7 @@ class EpisodeDetailsViewModel : ViewModel() {
     fun loadSeasonById(id: String, context: Context) {
         season.value = null
         viewModelScope.launch(dispatcher) {
-            val stadiusService = createStadiusService(context)
+            val stadiusService = createStadiusService(context, provider ?: ServiceProviders.default.id)
             viewModelScope.launch {
                 val seasonResult = stadiusService.getSeasonById(id)
                 GlobalScope.launch(Dispatchers.Main) {
@@ -130,17 +138,18 @@ class EpisodeDetailsViewModel : ViewModel() {
     }
 
     @DelicateCoroutinesApi
-    fun loadEpisodeById(id: String, context: Context) {
+    fun loadEpisodeById(id: String, context: Context, provider: String = ServiceProviders.default.id) {
         Log.v("id", id)
-        if (this.showUrl == showUrl && this.episodeId == id) return
+        if (this.showUrl == showUrl && this.episodeId == id && this.provider == provider) return
         this.showUrl = showUrl
         this.episodeId = id
+        this.provider = provider
         viewModelScope.launch(dispatcher) {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = createStadiusService(context, provider)
             viewModelScope.launch {
                 val episodeResult = stadiusService.getEpisode(id, false)
                 if (episodeResult != null) {

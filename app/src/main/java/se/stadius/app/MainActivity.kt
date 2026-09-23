@@ -74,7 +74,8 @@ import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.features.track.TrackDetailsScreen
 import se.stadius.app.features.track.TrackDetailsViewModel
 import se.stadius.app.service.SuspendStadiusService
-import se.stadius.app.service.YouTubeStadiusService
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.ui.theme.StadiusTheme
 
 import se.stadius.app.utils.PaletteViewModel
@@ -83,8 +84,15 @@ import se.stadius.app.utils.PaletteViewModel
 // company that hosted it. YouTubeStadiusService replaces it with the YouTube
 // Data API v3: channels are shows, playlists are seasons, videos are
 // episodes. See YouTubeStadiusService for setup (YOUTUBE_API_KEY).
-fun createStadiusService(context: Context) : SuspendStadiusService {
-    return YouTubeStadiusService(context)
+//
+// More providers can be registered in ServiceProviders; deep links name the
+// provider explicitly (/service/<provider>/...), everything else uses the
+// default one.
+fun createStadiusService(
+    context: Context,
+    provider: String = ServiceProviders.default.id
+) : SuspendStadiusService {
+    return (ServiceProviders.get(provider) ?: ServiceProviders.default).createService(context)
 }
 
 var globalNavController : NavController? = null
@@ -115,7 +123,12 @@ class MainActivity : ComponentActivity() {
         val uri: Uri? = intent.data
         var startUri : String? = null
         Stetho.initializeWithDefaults(this);
-        if (uri != null) {
+        // spacify:..., https://open.spacify.se/... and provider links (e.g.
+        // a YouTube video) opened via ACTION_VIEW.
+        val deepLink = DeepLinks.parse(uri?.toString())
+        if (deepLink != null) {
+            startUri = deepLink.route
+        } else if (uri != null) {
             val strUri = uri.toString().replaceFirst("rss:", "https:")
             val encodedUri = Base64.getEncoder().encodeToString(strUri.toByteArray())
             if (encodedUri != null && encodedUri.isNotEmpty()) {
@@ -541,6 +554,51 @@ fun StadiusApp(
                 PlaylistScreen(
                     navController = navController,
                     model = playlistViewModel,
+                    playerViewModel = playerViewModel
+                )
+            }
+            // Deep links: /service/<provider>/<type>/<id>, see DeepLink.
+            composable(
+                "service/{provider}/show/{id}",
+            ) { navBackStackEntry ->
+                val provider = navBackStackEntry.arguments?.getString("provider")!!
+                val id = navBackStackEntry.arguments?.getString("id")!!
+                showDetailsViewModel.loadShowById(id, false, context, provider)
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ShowDetailsScreen(
+                    navController,
+                    showDetailsViewModel
+                )
+            }
+            composable(
+                "service/{provider}/season/{id}",
+            ) { navBackStackEntry ->
+                val provider = navBackStackEntry.arguments?.getString("provider")!!
+                val id = navBackStackEntry.arguments?.getString("id")!!
+                LaunchedEffect(provider, id) {
+                    showDetailsViewModel.loadShowBySeasonId(id, context, provider)
+                }
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ShowDetailsScreen(
+                    navController,
+                    showDetailsViewModel
+                )
+            }
+            composable(
+                "service/{provider}/episode/{id}",
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                val provider = navBackStackEntry.arguments?.getString("provider")!!
+                val id = navBackStackEntry.arguments?.getString("id")!!
+                LaunchedEffect(provider, id) {
+                    episodeDetailsViewModel.loadEpisodeById(id, context, provider)
+                }
+                EpisodeDetailsScreen(
+                    navController = navController,
+                    model = episodeDetailsViewModel,
                     playerViewModel = playerViewModel
                 )
             }

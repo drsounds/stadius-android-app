@@ -16,6 +16,9 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
 import se.stadius.app.createStadiusService
+import se.stadius.app.deeplink.DeepLink
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Show
 import se.stadius.app.models.Season
 import se.stadius.app.repositories.ShowRepository
@@ -30,6 +33,12 @@ class ShowDetailsViewModel : ViewModel() {
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
+    // The ServiceProvider (see se.stadius.app.deeplink) the show was loaded
+    // from, or null for one loaded from an RSS feed.
+    var provider : String? = null
+    // Season to select once the show has loaded, instead of its first one
+    // (set when opening a season deep link).
+    private var initialSeasonId : String? = null
     var isLoading : MutableLiveData<Boolean> = MutableLiveData(false)
 
     fun colorize(c: Color) {
@@ -69,7 +78,8 @@ class ShowDetailsViewModel : ViewModel() {
         share.putExtra(Intent.EXTRA_SUBJECT, show.value!!.name)
         share.putExtra(
             Intent.EXTRA_TEXT,
-            "https://open.skyloft.nu/show/" + show.value!!.slug
+            provider?.let { DeepLink(it, DeepLinks.TYPE_SHOW, show.value!!.slug).url }
+                ?: "https://open.skyloft.nu/show/" + show.value!!.slug
         )
         context.startActivity(Intent.createChooser(share, "Share link!"));
     }
@@ -78,6 +88,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadPodcastByFeedUrl(url: String, context: Context) {
         if (this.url == url) return;
         this.url = url
+        this.provider = null
         viewModelScope.launch {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
@@ -107,7 +118,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadSeasonById(id: String, context: Context) {
         season.value = null
         viewModelScope.launch(Dispatchers.Main) {
-            val stadiusService = createStadiusService(context)
+            val stadiusService = createStadiusService(context, provider ?: ServiceProviders.default.id)
             viewModelScope.launch {
                 val seasonResult = stadiusService.getSeasonById(id)
                 GlobalScope.launch(Dispatchers.Main) {
@@ -125,16 +136,48 @@ class ShowDetailsViewModel : ViewModel() {
             }
         }
     }
+    /** Opens the show a season belongs to, with that season selected (season deep links). */
     @DelicateCoroutinesApi
-    fun loadShowById(id: String, refresh : Boolean, context: Context) {
-        if (this.id == id) return;
+    fun loadShowBySeasonId(seasonId: String, context: Context, provider: String = ServiceProviders.default.id) {
+        status.value = 100
+        viewModelScope.launch {
+            val seasonResult = createStadiusService(context, provider).getSeasonById(seasonId)
+            GlobalScope.launch(Dispatchers.Main) {
+                val showId = seasonResult?.show?.slug
+                if (showId != null) {
+                    loadShowById(showId, false, context, provider, seasonId)
+                } else {
+                    status.value = 500
+                    Toast.makeText(context, "Oops! We have some trouble loading the season", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    @DelicateCoroutinesApi
+    fun loadShowById(
+        id: String,
+        refresh : Boolean,
+        context: Context,
+        provider: String = ServiceProviders.default.id,
+        seasonId: String? = null
+    ) {
+        if (this.id == id && this.provider == provider) {
+            if (show.value != null) status.value = 200
+            if (seasonId != null && seasonId != selectedSeasonId.value) {
+                loadSeasonById(seasonId, context)
+            }
+            return
+        }
         this.id = id
+        this.provider = provider
+        this.initialSeasonId = seasonId
         isLoading.value = true
         viewModelScope.launch {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = createStadiusService(context, provider)
             viewModelScope.launch {
                 val showResult = stadiusService.getShow(id, refresh)
 
@@ -149,7 +192,8 @@ class ShowDetailsViewModel : ViewModel() {
                             isFollowing.value = show.value!!.isFollowing
                             selectedSeasonId.value = ""
                             if (show.value!!.seasons.isNotEmpty()) {
-                                val seasonSlug = show.value!!.seasons[0].slug
+                                val seasonSlug = initialSeasonId ?: show.value!!.seasons[0].slug
+                                initialSeasonId = null
                                 selectedSeasonId.value = seasonSlug
                                 if (seasonSlug != null) {
                                     loadSeasonById(seasonSlug, context)
