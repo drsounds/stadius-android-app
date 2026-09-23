@@ -59,7 +59,7 @@ the config for the build being assembled:
 | Build | Config file | Firebase project | Package |
 |---|---|---|---|
 | Debug | `app/src/debug/google-services.json` | `tvplay-b1669` | `se.stadius.app.debug` |
-| Release (Play Store) | `app/google-services.json` | `stadius-553eb` | `se.stadius.app` |
+| Release (Play Store) | `app/src/release/google-services.json` | `tvplay-b1669` | `se.stadius.app` |
 
 Add each SHA-1 as a fingerprint on the matching app in Firebase Console
 (Project settings -> General -> Your apps -> Add fingerprint) - the "Add app"
@@ -72,7 +72,8 @@ Then download each app's `google-services.json` again and replace the file
 above. A config with a fingerprint registered contains an `oauth_client`
 entry with `"client_type": 1`. Each file must contain a client for its
 build's package name, or that build fails with "No matching client found for
-package name". Note that `app/src/main/` is not searched by the plugin.
+package name". The plugin only looks in `app/src/<buildType>/` and then
+`app/` - not `app/src/main/` or `app/<buildType>/`.
 
 ## CI/CD
 
