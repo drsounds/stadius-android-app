@@ -59,7 +59,7 @@ android {
         applicationId "se.stadius.app"
         minSdk 29
         targetSdk 36
-        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 103
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 106
         versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -85,6 +85,16 @@ android {
     // .github/workflows/android-release.yml) using the keystore checked
     // into the repo root ("keystore").
     buildTypes {
+        // Debug builds (local and CI's Android CI artifact) get their own
+        // applicationId so they install side by side with the Play Store
+        // build instead of replacing it. The "(Debug)" launcher label comes
+        // from app/src/debug/res. google-services.json needs a client entry
+        // for se.stadius.app.debug too, or the google-services plugin fails
+        // the build.
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

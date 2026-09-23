@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides app_name in src/main so debug builds are distinguishable
+         from the Play Store build on the launcher. -->
+    <string name="app_name">Skyloft (Debug)</string>
+</resources>
