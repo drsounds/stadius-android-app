@@ -33,8 +33,7 @@ fun FollowButton(
     }
     TertiaryFilledButton(
         modifier = modifier,
-        onClick = onClick,
-        containerColor = colorResource(R.color.dark_gray)
+        onClick = onClick
     ) {
         Icon(
             painter = icon,
