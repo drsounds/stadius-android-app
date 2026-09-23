@@ -6,6 +6,9 @@ import android.net.Uri
 import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
+import se.stadius.app.deeplink.DeepLink
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import java.util.*
 
 fun navigateStadiusUri(
@@ -14,6 +17,13 @@ fun navigateStadiusUri(
     context : Context,
     q : String = ""
 ) {
+    // spacify:service:..., https://open.spacify.se/service/... or a link on a
+    // provider's own site (e.g. a YouTube video) - open it in the app.
+    val deepLink = DeepLinks.parse(uri)
+    if (deepLink != null) {
+        navController.navigate(deepLink.route)
+        return
+    }
     if (uri.startsWith("rss:")) {
         val rssHttp = uri.replaceFirst("rss:", "https:")
         val navUri = Base64.getEncoder().encodeToString(rssHttp.toByteArray())
@@ -26,6 +36,13 @@ fun navigateStadiusUri(
         } else if (parts[1] == "view") {
             val encodedUri = Base64.getEncoder().encodeToString(uri.replaceFirst("stadius:", "").toByteArray())
             navController.navigate("view/?uri=$encodedUri&q=$q")
+        } else if (parts[1] == "season") {
+            if (parts.count() > 2) {
+                val seasonId = parts[2]
+                navController.navigate(
+                    DeepLink(ServiceProviders.default.id, DeepLinks.TYPE_SEASON, seasonId).route
+                )
+            }
         } else if (parts[1] == "show") {
             val showId = parts[2]
             navController.navigate("show/${showId}")
