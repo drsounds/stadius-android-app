@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "background" layer is the remaining/unplayed portion of the track,
+     the "progress" layer is what's been played so far. Kept as two solid
+     layers (rather than relying on progressDrawable.setTint(), which tints
+     every layer uniformly) so the two can carry different colors - dark
+     grey for remaining, the accent color for played (tinted in code). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="5dp" />
+            <solid android:color="@color/seekbar_track" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="5dp" />
+                <solid android:color="@color/white" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

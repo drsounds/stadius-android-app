@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.createStadiusService
+import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.features.node.NodeDetailsViewModel
 import se.stadius.app.models.Category
 import se.stadius.app.models.Node
@@ -42,7 +43,9 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
 
         this.nodeType.value = typ
         this.q.value = q
-        if (q.length < 2) {
+        if (q.length < 2 || DeepLinks.isDeepLink(q)) {
+            // A deep link is opened rather than searched for (see SearchView).
+            timerTask?.cancel()
             this.status.value = 0
             return
         }

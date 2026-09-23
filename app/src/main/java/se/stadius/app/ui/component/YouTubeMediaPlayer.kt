@@ -35,7 +35,7 @@ class YouTubeMediaPlayer(context: Context) : AbstractMediaPlayer(context) {
 
     override fun initialize(uri: Uri) {
         if (youTubePlayerView != null) {
-            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder()
+            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder(context)
                 .controls(0)
                 .build()
             youTubePlayerView!!.initialize(

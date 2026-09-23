@@ -37,6 +37,23 @@ with the YouTube Data API v3 enabled. The free tier is 10,000 quota units/day, w
 comfortably covers browsing and search for a personal app. Without a key the app
 still builds and runs; it just can't load any content.
 
+## Google Sign-In setup
+
+"Sign in with Google" (account screen) needs an **Android**-type OAuth client
+registered for `se.stadius.app` in [Google Cloud Console -> Credentials](https://console.cloud.google.com/apis/credentials)
+for *each* signing certificate that produces a build people actually run -
+Google matches sign-in requests by package name **and** SHA-1 fingerprint, so
+a client registered for one certificate doesn't cover a build signed with a
+different one:
+
+| Build | Signed with | SHA-1 |
+|---|---|---|
+| Debug (local `./gradlew assembleDebug`, and CI's `Android CI` workflow artifact) | `debug.keystore` (committed to the repo root, so this fingerprint is fixed and won't change between machines or CI runs) | `F2:50:C9:F1:56:3B:C8:6F:4A:A3:71:2E:A8:31:78:D9:AC:39:FC:72` |
+| Release (Play Store, via the `Android Release` workflow) | `keystore` (repo root) | Run `keytool -list -v -keystore keystore -alias stadius` (needs the keystore password) and use the printed `SHA1` value |
+
+After adding both, download the updated `google-services.json` from Firebase
+Console and replace `app/google-services.json`.
+
 ## CI/CD
 
 - **`.github/workflows/android-ci.yml`** - unit tests, lint, and an unsigned debug

@@ -8,6 +8,10 @@
             android:defaultValue="@color/primary"
             android:key="accent_color"
         />
+        <EditTextPreference
+            android:title="@string/background_tint_color"
+            android:key="background_tint_color"
+        />
         <DropDownPreference
             android:key="theme"
             android:title="@string/light_or_dark_mode"

@@ -8,6 +8,7 @@ import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Color
 import android.graphics.PorterDuff
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,8 @@ import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Observer
 import androidx.preference.PreferenceManager
 import com.google.android.exoplayer2.MediaItem
@@ -49,6 +52,13 @@ import kotlin.time.ExperimentalTime
 
 
 class VideoPlayerActivity : AppCompatActivity() {
+    companion object {
+        // "Slow zoom" per the ask: noticeably longer than a typical UI
+        // transition (~150-200ms) so the scale change reads as deliberate.
+        private const val CONTROLS_TRANSITION_DURATION_MS = 320L
+        private const val CONTROLS_HIDDEN_SCALE = 0.85f
+        private const val STATE_PLAYBACK_POSITION_SECONDS = "playback_position_seconds"
+    }
     private var backButton: ImageButton? = null
     private var player: SimpleExoPlayer? = null
     private var playerView: PlayerView? = null
@@ -56,7 +66,17 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
     private var youTubePlayerView: YouTubePlayerView? = null
     private var html5PlayerView: HTML5PlayerView? = null
-    private var playerControlsLayout: LinearLayout? = null
+    private var playerControlsLayout: RelativeLayout? = null
+    private var topControlsLayout: View? = null
+    private var bottomControlsLayout: View? = null
+    private var transportControlsLayout: View? = null
+    private var descriptionTextView: TextView? = null
+    // Restored from onSaveInstanceState so a process death/recreate (or the
+    // very first load) resumes the YouTube video where the user left off
+    // instead of always starting over at 0. Only meaningful for the very
+    // first initializeYouTubePlayer() call on this activity instance - see
+    // the onStart() guard below for why that's the only time it runs.
+    private var restoredPositionSeconds: Float = 0f
     private var playerControlsVisibilityTimer: Timer? = null
     private var exoRewindButton: ImageButton? = null
     private var exoForwardButton: ImageButton? = null
@@ -67,6 +87,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var isOverlayTimerActive: Boolean = false
     private var isSeeking: Boolean = false
     private var positionTextView: TextView? = null
+    private var durationTextView: TextView? = null
     private var titleTextView: TextView? = null
     private var subTitleTextView: TextView? = null
     private var shareButton: ImageButton? = null
@@ -78,6 +99,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoredPositionSeconds = savedInstanceState?.getFloat(STATE_PLAYBACK_POSITION_SECONDS) ?: 0f
         setContentView(R.layout.activity_video_player_loading)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
@@ -119,17 +141,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                        youTubePlayerSeekBar!!.progress = pos.toInt()
                    }
                }
-                if (positionTextView != null) {
-                    var positionText = "-:--"
-                    positionText = formatDuration(model.position.value!!.toLong())
-
-
-                    var durationText = "-:--"
-                    if (model.duration.value != null) {
-                        durationText = formatDuration(model.duration.value!!.toLong())
-                    }
-                    positionTextView!!.text = getString(R.string.player_position_text, positionText, durationText)
-                }
+                positionTextView?.text = formatDuration(pos.toLong())
             }
         })
         model.duration.observe(this, Observer<Float?> { dur ->
@@ -139,6 +151,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                         youTubePlayerSeekBar!!.max = dur.toInt()
                     }
                 }
+                durationTextView?.text = formatDuration(dur.toLong())
             }
         })
     }
@@ -157,9 +170,18 @@ class VideoPlayerActivity : AppCompatActivity() {
     public override fun onStart() {
         super.onStart()
         if (Util.SDK_INT > 23) {
-            val uri = intent?.data
-            if (uri != null) {
-                model.loadEnclosureByUri(uri, this)
+            // Only load (and therefore only initialize the player) once per
+            // activity instance. onStart() also fires every time the user
+            // returns to this activity after backgrounding it - reloading
+            // and reinitializing unconditionally reset the YouTube player
+            // (and its playback position) back to the start on every such
+            // "fast app switch", even though the still-alive player didn't
+            // need to be touched at all.
+            if (model.enclosure.value == null) {
+                val uri = intent?.data
+                if (uri != null) {
+                    model.loadEnclosureByUri(uri, this)
+                }
             }
             if (playerView != null) {
                 playerView!!.onResume()
@@ -167,8 +189,23 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    public override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putFloat(STATE_PLAYBACK_POSITION_SECONDS, model.position.value ?: 0f)
+    }
+
     public override fun onResume() {
         super.onResume()
+        // The top/bottom control rows are positioned from a system bar inset
+        // callback that fires once the window first delivers insets - if
+        // that happens to land before the window/view is fully ready (e.g.
+        // still mid-transition from the loading screen's setContentView()
+        // swap), the rows can end up unpadded and out of bounds until
+        // something else forces a fresh layout. Re-requesting insets on
+        // every resume (including the very first one) self-heals that
+        // instead of relying on the user backgrounding and returning to
+        // trigger a relayout by accident.
+        playerControlsLayout?.let { ViewCompat.requestApplyInsets(it) }
         if (Util.SDK_INT <= 23 || player == null) {
             if (playerView != null) {
                 playerView!!.onResume()
@@ -183,6 +220,36 @@ class VideoPlayerActivity : AppCompatActivity() {
                 playerView!!.onPause()
             }
             releasePlayer()
+        }
+    }
+
+    // The app targets API 36, where edge-to-edge is enforced and content draws
+    // under the status/navigation bars by default. playerControlsLayout is a
+    // full-bleed overlay (back/title/share row at the top, seek bar and
+    // position row at the bottom), so without this its rows render underneath
+    // the system bars instead of clear of them. Video playback is usually
+    // watched in landscape, and with 3-button navigation a landscape nav bar
+    // commonly sits on the *side* of the screen rather than the bottom - pad
+    // all four sides, not just top/bottom, or the side-edge buttons (back,
+    // share, rewind/forward) end up under it and become untappable.
+    private fun applySystemBarInsetsPadding(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(view)
+    }
+
+    // seekbar_progress.xml is a two-layer drawable (grey background/remaining
+    // track, white progress track) - tint only the progress layer with the
+    // accent color instead of progressDrawable.setTint(), which would tint
+    // both layers uniformly and defeat the point of having a separate
+    // (deliberately plain dark grey) remaining-track color.
+    private fun tintSeekBarProgress(seekBar: SeekBar, colorHex: String) {
+        val drawable = seekBar.progressDrawable
+        if (drawable is LayerDrawable) {
+            drawable.findDrawableByLayerId(android.R.id.progress)?.setTint(Color.parseColor(colorHex))
         }
     }
 
@@ -207,47 +274,114 @@ class VideoPlayerActivity : AppCompatActivity() {
     public override fun onDestroy() {
         super.onDestroy()
     }
-    @OptIn(DelicateCoroutinesApi::class)
     fun togglePlayerOverlay() {
-        if (playerControlsLayout!!.visibility == LinearLayout.VISIBLE) {
-            playerControlsLayout!!.animate().alpha(0.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    super.onAnimationEnd(animation)
-                    playerControlsLayout!!.visibility = LinearLayout.GONE
-                }
-            }).start()
-            if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
-                playerControlsVisibilityTimer!!.cancel()
-                isOverlayTimerActive = false
-            }
+        if (playerControlsLayout!!.visibility == View.VISIBLE) {
+            hidePlayerOverlay()
         } else {
-            playerControlsLayout!!.visibility = LinearLayout.VISIBLE
-            playerControlsLayout!!.animate().alpha(1.0f).setDuration(100).setListener(object: AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    super.onAnimationEnd(animation)
-                }
-            }).start()
-
-            if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
-                playerControlsVisibilityTimer!!.cancel()
-                isOverlayTimerActive = false
-            }
-            playerControlsVisibilityTimer = Timer()
-            playerControlsVisibilityTimer!!.schedule( object : TimerTask() {
-                override fun run() {
-                    GlobalScope.launch(Dispatchers.Main) {
-                        playerControlsLayout!!.visibility = LinearLayout.GONE
-                        isOverlayTimerActive = false
-                    }
-                }
-            }, 5000)
-            isOverlayTimerActive = true
+            showPlayerOverlay()
         }
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun showPlayerOverlay() {
+        val controls = playerControlsLayout ?: return
+        controls.animate().cancel()
+        topControlsLayout?.animate()?.cancel()
+        bottomControlsLayout?.animate()?.cancel()
+        transportControlsLayout?.animate()?.cancel()
+
+        controls.visibility = View.VISIBLE
+        topControlsLayout?.let {
+            it.translationY = -it.height.toFloat()
+            it.scaleX = CONTROLS_HIDDEN_SCALE
+            it.scaleY = CONTROLS_HIDDEN_SCALE
+        }
+        bottomControlsLayout?.let {
+            it.translationY = it.height.toFloat()
+            it.scaleX = CONTROLS_HIDDEN_SCALE
+            it.scaleY = CONTROLS_HIDDEN_SCALE
+        }
+        transportControlsLayout?.let {
+            it.scaleX = CONTROLS_HIDDEN_SCALE
+            it.scaleY = CONTROLS_HIDDEN_SCALE
+        }
+
+        controls.animate().alpha(1.0f).setDuration(CONTROLS_TRANSITION_DURATION_MS).setListener(null).start()
+        topControlsLayout?.animate()?.translationY(0f)?.scaleX(1f)?.scaleY(1f)
+            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
+        bottomControlsLayout?.animate()?.translationY(0f)?.scaleX(1f)?.scaleY(1f)
+            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
+        transportControlsLayout?.animate()?.scaleX(1f)?.scaleY(1f)
+            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
+
+        if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
+            playerControlsVisibilityTimer!!.cancel()
+            isOverlayTimerActive = false
+        }
+        playerControlsVisibilityTimer = Timer()
+        playerControlsVisibilityTimer!!.schedule( object : TimerTask() {
+            override fun run() {
+                GlobalScope.launch(Dispatchers.Main) {
+                    hidePlayerOverlay()
+                    isOverlayTimerActive = false
+                }
+            }
+        }, 5000)
+        isOverlayTimerActive = true
+    }
+
+    private fun hidePlayerOverlay() {
+        val controls = playerControlsLayout ?: return
+        controls.animate().cancel()
+        topControlsLayout?.animate()?.cancel()
+        bottomControlsLayout?.animate()?.cancel()
+        transportControlsLayout?.animate()?.cancel()
+
+        controls.animate().alpha(0.0f).setDuration(CONTROLS_TRANSITION_DURATION_MS).setListener(object: AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                super.onAnimationEnd(animation)
+                controls.visibility = View.GONE
+            }
+        }).start()
+        topControlsLayout?.let {
+            it.animate().translationY(-it.height.toFloat()).scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
+                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
+        }
+        bottomControlsLayout?.let {
+            it.animate().translationY(it.height.toFloat()).scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
+                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
+        }
+        transportControlsLayout?.let {
+            it.animate().scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
+                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
+        }
+
+        if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
+            playerControlsVisibilityTimer!!.cancel()
+            isOverlayTimerActive = false
+        }
+    }
+
+    // The description sits below the top bar and is shown/hidden together
+    // with it: prefer the video's own description (e.g. a YouTube video's
+    // snippet.description, when a data source ever populates it) and fall
+    // back to the episode's description; hide it entirely if neither is set.
+    private fun updateDescriptionText() {
+        val enclosure = model.enclosure.value
+        val description = enclosure?.description?.takeIf { it.isNotBlank() }
+            ?: enclosure?.consumable?.description?.takeIf { it.isNotBlank() }
+        descriptionTextView?.text = description
+        descriptionTextView?.visibility = if (description != null) View.VISIBLE else View.GONE
     }
     @SuppressLint("ClickableViewAccessibility")
     private fun initializeYouTubePlayer(uri: Uri) {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
+        topControlsLayout = findViewById(R.id.topControlsLayout)
+        bottomControlsLayout = findViewById(R.id.bottomControlsLayout)
+        transportControlsLayout = findViewById(R.id.transportControlsLayout)
+        descriptionTextView = findViewById(R.id.descriptionTextView)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
@@ -256,6 +390,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
@@ -285,6 +420,7 @@ class VideoPlayerActivity : AppCompatActivity() {
           //      subTitleTextView!!.text = model.enclosure.value!!.name
             }
         }
+        updateDescriptionText()
         exoPlayButton!!.setOnClickListener {
             if (youTubePlayer != null) {
                 youTubePlayer!!.play()
@@ -349,9 +485,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
         })
-        youTubePlayerSeekBar!!.progressDrawable.setTint(
-            Color.parseColor(accentColorHtml)
-        )
+        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
         youTubePlayerView!!.setOnClickListener { view ->
             togglePlayerOverlay()
             true
@@ -370,7 +504,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
 
         if (youTubePlayerView != null) {
-            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder()
+            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder(this)
                 .controls(0)
                 .build()
             youTubePlayerView!!.initialize(
@@ -392,7 +526,15 @@ class VideoPlayerActivity : AppCompatActivity() {
                                 youTubePlayer: YouTubePlayer,
                                 error: PlayerConstants.PlayerError
                             ) {
-                                TODO("Not yet implemented")
+                                // Common for real YouTube content: age-restricted,
+                                // region-blocked, or embedding disabled by the
+                                // uploader. Surface it instead of crashing.
+                                Toast.makeText(
+                                    this@VideoPlayerActivity,
+                                    "Couldn't play this video ($error)",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                finish()
                             }
 
                             override fun onPlaybackQualityChange(
@@ -450,7 +592,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                             videoId = uri.pathSegments[uri.pathSegments.lastIndex]
                         }
                         if (videoId != null) {
-                            youTubePlayer.loadVideo(videoId, 0f)
+                            youTubePlayer.loadVideo(videoId, restoredPositionSeconds)
                         }
 
                     }
@@ -465,6 +607,11 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
+        topControlsLayout = findViewById(R.id.topControlsLayout)
+        bottomControlsLayout = findViewById(R.id.bottomControlsLayout)
+        transportControlsLayout = findViewById(R.id.transportControlsLayout)
+        descriptionTextView = findViewById(R.id.descriptionTextView)
                 //youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
@@ -472,7 +619,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
+        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
@@ -491,6 +640,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 subTitleTextView!!.text = model.enclosure.value!!.name
             }
         }
+        updateDescriptionText()
         exoPlayButton!!.setOnClickListener {
             if (playerView?.player != null) {
                 playerView!!.player!!.play()
@@ -566,6 +716,11 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun initializeHTML5Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
+        applySystemBarInsetsPadding(playerControlsLayout!!)
+        topControlsLayout = findViewById(R.id.topControlsLayout)
+        bottomControlsLayout = findViewById(R.id.bottomControlsLayout)
+        transportControlsLayout = findViewById(R.id.transportControlsLayout)
+        descriptionTextView = findViewById(R.id.descriptionTextView)
         youTubePlayerView = findViewById(R.id.youtube_player_view)
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
@@ -574,6 +729,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
+        durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
@@ -595,6 +751,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 subTitleTextView!!.text = model.enclosure.value!!.name
             }
         }
+        updateDescriptionText()
         exoPlayButton!!.setOnClickListener {
             if (youTubePlayer != null) {
                 youTubePlayer!!.play()

@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.grid.items as grid_items
 import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Category
 import se.stadius.app.models.Node
 import se.stadius.app.models.SearchResult
@@ -61,8 +63,6 @@ fun SearchView(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.size(50.dp))
-
         TextField(
             value = q,
             onValueChange = { value ->
@@ -74,7 +74,9 @@ fun SearchView(
                 imeAction = ImeAction.Done
             ),
             keyboardActions = KeyboardActions(onDone = {
-                if (q.startsWith("stadius:") || q.startsWith("rss:")) {
+                // Like Spotify: entering a link (spacify:..., an
+                // open.spacify.se URL or e.g. a YouTube URL) opens it.
+                if (q.startsWith("stadius:") || q.startsWith("rss:") || DeepLinks.isDeepLink(q)) {
                     navigateStadiusUri(
                         navController,
                         q,
@@ -83,7 +85,24 @@ fun SearchView(
                 }
             })
         )
-        if (q.length > 1) {
+        val deepLink = DeepLinks.parse(q)
+        if (deepLink != null) {
+            Row(
+                modifier = Modifier.padding(20.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                PrimaryButton(
+                    label = "Open ${deepLink.type} on ${ServiceProviders.get(deepLink.provider)?.name ?: deepLink.provider}",
+                    onClick = {
+                        navigateStadiusUri(
+                            navController,
+                            q,
+                            context
+                        )
+                    }
+                )
+            }
+        } else if (q.length > 1) {
             if (status != 0) {
 
                 when (status) {

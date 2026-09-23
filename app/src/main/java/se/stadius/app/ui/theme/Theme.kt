@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import se.stadius.app.AppState
@@ -18,6 +19,7 @@ import se.stadius.app.features.theme.ThemeViewModel
 fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewModel: ThemeViewModel = viewModel(), content: @Composable() () -> Unit) {
     val colorScheme by themeViewModel.colorScheme.observeAsState()
     val lightOrDarkMode by themeViewModel.lightOrDarkMode.observeAsState()
+    val backgroundTintColor by themeViewModel.backgroundTintColor.observeAsState()
     var tertiary = Gold28
     if (colorScheme != null) {
         tertiary = colorScheme!!.tertiaryColor
@@ -25,12 +27,12 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
     val context = LocalContext.current
     val darkColorPalette = darkColorScheme(
         tertiary = tertiary,
-        background = Color(0.09f, 0.09f, 0.1f)
+        background = applyBackgroundTint(Color(0.09f, 0.09f, 0.1f), backgroundTintColor)
     )
 
    val lightColorPalette = lightColorScheme(
         tertiary = tertiary,
-        background = Color(0.95f, 0.95f, 0.95f, 1f),
+        background = applyBackgroundTint(Color(0.95f, 0.95f, 0.95f, 1f), backgroundTintColor),
         /*
          Other default colors to override,
            surface = Color.White,
@@ -63,4 +65,17 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
         shapes = Shapes,
         content = content
     )
+}
+
+// A subtle blend, not a full color replacement - the settings option is a
+// "little bg tint", applied on top of the normal light/dark background
+// rather than swapping it out entirely. An unset or unparsable tint leaves
+// the base background untouched.
+private fun applyBackgroundTint(base: Color, tintHex: String?): Color {
+    if (tintHex.isNullOrBlank()) return base
+    return try {
+        lerp(base, Color(android.graphics.Color.parseColor(tintHex)), 0.08f)
+    } catch (e: IllegalArgumentException) {
+        base
+    }
 }

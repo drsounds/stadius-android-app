@@ -18,6 +18,10 @@ class ThemeViewModel : ViewModel() {
     var colorScheme : MutableLiveData<ColorScheme?> = MutableLiveData(null)
     var isDynamicColors : MutableLiveData<Boolean> = MutableLiveData(true)
     var lightOrDarkMode : MutableLiveData<String> = MutableLiveData("auto")
+    // Null means "no tint" - unlike accent_color this has no default value,
+    // so an empty/unset preference should leave the background untouched
+    // rather than fall back to some baked-in color.
+    var backgroundTintColor : MutableLiveData<String?> = MutableLiveData(null)
     fun setColorScheme(colorScheme: ColorScheme) {
         this.colorScheme.value = colorScheme
     }
@@ -29,6 +33,7 @@ class ThemeViewModel : ViewModel() {
         val colorScheme = ColorScheme()
         colorScheme.tertiary = primary
         this.colorScheme.value = colorScheme
+        this.backgroundTintColor.value = sharedPreferences.getString("background_tint_color", null)
         this.isDynamicColors.value = sharedPreferences.getBoolean("use_material_you", false)
         this.lightOrDarkMode.value = sharedPreferences.getString("theme", "auto")
         val appCompatActivity = (context as Activity)

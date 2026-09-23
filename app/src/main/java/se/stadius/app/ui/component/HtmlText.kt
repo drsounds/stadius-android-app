@@ -14,8 +14,10 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.HtmlCompat
 import getForegroundColor
+import se.stadius.app.R
 import se.stadius.app.utils.colorFromHTML
 import se.stadius.app.utils.colorToHTML
 
@@ -37,6 +39,7 @@ fun HtmlText(
         modifier = modifier,
         factory = { context -> TextView(context) },
         update = {
+            it.typeface = ResourcesCompat.getFont(it.context, R.font.bungalow_sans_regular)
             it.setTextColor(textColor.toArgb())
             it.text = HtmlCompat.fromHtml(
                 "<p style=\"color: white; font-size: " + fontSize.toString() + "dp\">" + html + "</p>",
