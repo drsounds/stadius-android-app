@@ -43,7 +43,7 @@ fun SecondaryFilledButton(
             label = label,
             onClick = onClick,
             disabled = disabled,
-            containerColor = containerColor.copy(alpha = containerColor.alpha * 0.5f)
+            containerColor = containerColor.copy(alpha = containerColor.alpha * 0.2f)
         ) {
             CompositionLocalProvider(
                 LocalMinimumInteractiveComponentSize provides minimumInteractiveSize,
