@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Skyloft</string>
     <string name="play">Play</string>
+    <string name="resume">Resume</string>
+    <string name="history">History</string>
     <string name="published">Published</string>
     <string name="season">Season</string>
     <string name="description">Description</string>

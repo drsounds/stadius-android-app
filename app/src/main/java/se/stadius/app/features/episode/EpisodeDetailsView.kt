@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +35,8 @@ fun EpisodeDetailsView(
     episode : Episode,
     show: Show,
     position: Long = 0,
+    // Where playback should resume from, per the watch history (0 = start).
+    resumePosition: Long = 0,
     color: Color,
     season: Season? = null,
     selectedSeasonId : String,
@@ -67,9 +70,18 @@ fun EpisodeDetailsView(
         onVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
+        },
+        imageOverlay = {
+            WatchProgressBar(
+                uri = episode.uri,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     ) {
         var label = stringResource(R.string.play)
+        if (resumePosition > 0) {
+            label = stringResource(R.string.resume)
+        }
         if (!episode.isPlayable) {
             label = stringResource(id = R.string.not_playable)
         }
@@ -87,7 +99,7 @@ fun EpisodeDetailsView(
                         FilledButton(
                             label = label,
                             onClick = {
-                                onPlayButtonClicked(episode, 0)
+                                onPlayButtonClicked(episode, resumePosition)
                             },
                             disabled = !episode.isPlayable,
                             modifier = Modifier.weight(1f)
