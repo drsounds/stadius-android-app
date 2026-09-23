@@ -559,9 +559,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
 
         if (youTubePlayerView != null) {
-            val iFramePlayerOptions: IFramePlayerOptions = IFramePlayerOptions.Builder(this)
-                .controls(0)
-                .build()
+            // Hides YouTube's title bar, "More videos" pause overlay, end
+            // screen and cards - see YouTubePlayerChrome for why this can't
+            // be done with player parameters alone.
+            YouTubePlayerChrome.hideYouTubeChrome(youTubePlayerView!!)
+            val iFramePlayerOptions: IFramePlayerOptions = YouTubePlayerChrome.playerOptions(this)
             youTubePlayerView!!.initialize(
                 object : AbstractYouTubePlayerListener() {
                     override fun onReady(@NonNull youTubePlayer: YouTubePlayer) {
@@ -615,6 +617,11 @@ class VideoPlayerActivity : AppCompatActivity() {
                                 youTubePlayer: YouTubePlayer,
                                 state: PlayerConstants.PlayerState
                             ) {
+                                // Belt and braces for WebViews where the
+                                // end screen couldn't be styled away: keep
+                                // the video hidden once it has ended.
+                                youTubePlayerView?.visibility =
+                                    if (state == PlayerConstants.PlayerState.ENDED) View.INVISIBLE else View.VISIBLE
                                 when (state) {
                                     PlayerConstants.PlayerState.PLAYING -> {
                                         model.playbackState.value = PlaybackState.PLAYING
