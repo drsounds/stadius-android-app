@@ -87,6 +87,15 @@ android {
     // .github/workflows/android-release.yml) using the keystore checked
     // into the repo root ("keystore").
     buildTypes {
+        // Debug builds (local and CI's Android CI artifact) get their own
+        // applicationId so they install side by side with the Play Store
+        // build instead of replacing it. The "(Debug)" launcher label comes
+        // from app/src/debug/res. Each build type reads its Firebase config
+        // from app/src/<buildType>/google-services.json. See README.
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

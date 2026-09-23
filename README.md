@@ -51,8 +51,29 @@ different one:
 | Debug (local `./gradlew assembleDebug`, and CI's `Android CI` workflow artifact) | `debug.keystore` (committed to the repo root, so this fingerprint is fixed and won't change between machines or CI runs) | `F2:50:C9:F1:56:3B:C8:6F:4A:A3:71:2E:A8:31:78:D9:AC:39:FC:72` |
 | Release (Play Store, via the `Android Release` workflow) | `keystore` (repo root) | Run `keytool -list -v -keystore keystore -alias stadius` (needs the keystore password) and use the printed `SHA1` value |
 
-After adding both, download the updated `google-services.json` from Firebase
-Console and replace `app/google-services.json`.
+Debug builds use the application ID `se.stadius.app.debug` (and show up as
+"Skyloft (Debug)") so they can be installed alongside the Play Store build.
+They also use a separate Firebase project; the google-services plugin picks
+the config for the build being assembled:
+
+| Build | Config file | Firebase project | Package |
+|---|---|---|---|
+| Debug | `app/src/debug/google-services.json` | `tvplay-b1669` | `se.stadius.app.debug` |
+| Release (Play Store) | `app/src/release/google-services.json` | `tvplay-b1669` | `se.stadius.app` |
+
+Add each SHA-1 as a fingerprint on the matching app in Firebase Console
+(Project settings -> General -> Your apps -> Add fingerprint) - the "Add app"
+wizard marks SHA-1 as optional, so it's easy to skip. For the Play Store
+build, also add the **App signing key** SHA-1 from Play Console (Test and
+release -> App integrity): Play re-signs uploads with its own key, so that's
+the certificate installed builds actually carry.
+
+Then download each app's `google-services.json` again and replace the file
+above. A config with a fingerprint registered contains an `oauth_client`
+entry with `"client_type": 1`. Each file must contain a client for its
+build's package name, or that build fails with "No matching client found for
+package name". The plugin only looks in `app/src/<buildType>/` and then
+`app/` - not `app/src/main/` or `app/<buildType>/`.
 
 ## CI/CD
 
