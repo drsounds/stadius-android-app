@@ -14,4 +14,5 @@
     <color name="fade">#00000055</color>
     <color name="primary">#ff0088aa</color>
     <color name="seekbar_track">#FF4D4D4D</color>
+    <color name="dark_gray">#FF4D4D4D</color>
 </resources>
