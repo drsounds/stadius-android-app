@@ -122,19 +122,6 @@ fun EpisodeDetailsView(
             }
         }
 
-
-            AnimatedComponent(0) {
-                Row {
-                    LabelText(
-                        text = episode.name,
-                        modifier = Modifier.padding(13.dp),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        overflow = TextOverflow.Visible
-                    )
-                }
-            }
-
         AnimatedComponent(0) {
             LabelText(
                 text = show.name,
@@ -152,6 +139,19 @@ fun EpisodeDetailsView(
                 overflow = TextOverflow.Visible,
                 fontWeight = FontWeight.ExtraBold
             )
+        }
+
+
+        AnimatedComponent(0) {
+            Row {
+                LabelText(
+                    text = episode.name + " • " + episode.formattedDuration,
+                    modifier = Modifier.padding(13.dp),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    overflow = TextOverflow.Visible
+                )
+            }
         }
 
         AnimatedComponent(0) {
