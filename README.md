@@ -117,7 +117,18 @@ Required repository secrets for the release workflow:
 | `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Play Console service account with release access to this app |
 | `YOUTUBE_API_KEY` | (optional) so the published build can load real content |
 
-`versionCode` in `app/build.gradle` auto-bumps by 1 on every commit (see
-`.claude/hooks/bump-version-code.sh`, wired via a `PreToolUse` hook in
-`.claude/settings.json`), so it should always be ahead of the last version
-Play has seen without any manual editing.
+### versionCode
+
+`versionCode` is fully automatic - never edit it by hand, and don't bump it in
+feature branches:
+
+- It lives in `version.properties` (`VERSION_CODE=...`) at the repo root, read
+  by `app/build.gradle`.
+- On every merge to `main`, the **Bump versionCode** workflow
+  (`.github/workflows/version-bump.yml`) sets it to
+  `max(VERSION_CODE, highest versionCode on Google Play + 1)` and commits that
+  back to `main`.
+- The **Android Release** workflow resolves the same value against Google Play
+  again right before building (`.github/scripts/play_version_code.py`) and
+  builds with it, so a release can never reuse a versionCode Play has already
+  seen, even if the committed value is stale. Only one release runs at a time.

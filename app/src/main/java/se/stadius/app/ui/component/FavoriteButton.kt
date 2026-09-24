@@ -3,17 +3,13 @@ package se.stadius.app.ui.component
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import getAccentColor
-import getForegroundColor
 import se.stadius.app.R
-import se.stadius.app.themeViewModel
 
 @Composable
 fun FavoriteButton(
@@ -21,8 +17,7 @@ fun FavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit
 ) {
-    val colorScheme by themeViewModel.colorScheme.observeAsState()
-    var color = getForegroundColor()
+    var color: Color? = null
     var label = stringResource(id = R.string.favorite)
     var icon = painterResource(id = R.drawable.favorite)
     if (isFavorite) {
@@ -30,17 +25,18 @@ fun FavoriteButton(
         label =  stringResource(id = R.string.following)
         color = getAccentColor()
     }
-    FilledButton(
+    TertiaryFilledButton(
         modifier = modifier,
         onClick = onClick
     ) {
+        val tint = color ?: LocalContentColor.current
         Icon(
             painter = icon,
-            tint = color,
+            tint = tint,
             contentDescription = "",
             modifier = Modifier.size(20.dp)
         )
-        Text(label, color = color)
+        Text(label, color = tint)
 
     }
 }

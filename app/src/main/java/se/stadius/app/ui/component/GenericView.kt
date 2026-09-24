@@ -46,6 +46,15 @@ fun GenericView(
     // Drawn over the bottom edge of the view's main image (the header image
     // if there is one, else the cover image) - e.g. a playback progress bar.
     imageOverlay: @Composable BoxScope.() -> Unit = {},
+    // When true, the header image fades out to transparent towards the
+    // bottom, with the fade starting halfway down the image.
+    fadeHeaderImageBottom: Boolean = false,
+    // When false, the page background is not tinted with the gradient
+    // derived from the image colors.
+    imageBackgroundTint: Boolean = true,
+    // When true, the header area scrolls at half speed (parallax) and fades
+    // out and shrinks as the page is scrolled down.
+    headerImageParallax: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val shimmerColor = getShimmerColor()
@@ -87,7 +96,7 @@ fun GenericView(
                         )
                         drawContent()
                         //if (isDarkTheme) {
-                        drawRect(
+                        if (imageBackgroundTint) drawRect(
                             brush = Brush.verticalGradient(
                                 gradientColors,
                                 startY = 0f + scrollState.value.toFloat(),
@@ -166,6 +175,19 @@ fun GenericView(
                     modifier = Modifier
                         .aspectRatio(16f / 9f)
                         .fillMaxWidth(1f)
+                        .graphicsLayer {
+                            if (headerImageParallax && size.height > 0f) {
+                                // Read the scroll offset here, in the draw
+                                // phase, so scrolling doesn't recompose.
+                                val scroll = scrollState.value.toFloat()
+                                val progress = (scroll / size.height).coerceIn(0f, 1f)
+                                translationY = scroll * 0.5f
+                                alpha = 1f - progress
+                                val scale = 1f - 0.3f * progress
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                        }
                 ) {
                     if (headerImageUrl != null) {
                         WebImage(
@@ -177,25 +199,10 @@ fun GenericView(
                                 .onGloballyPositioned { coordinates ->
                                     headerImageSize = coordinates.size.toSize()
                                 }
-                                .graphicsLayer { alpha = 0.99f }
-                                .drawWithContent {
-                                    val colors = listOf(
-                                        Color.Black,
-                                        Color.Transparent
-                                    )
-                                    drawContent()
-
-                                    if (isDarkTheme) {
-                                        drawRect(
-                                            brush = Brush.verticalGradient(
-                                                colors,
-                                                startY = 0f,
-                                                endY = headerImageSize.height * 1.0f
-                                            ),
-                                            blendMode = BlendMode.DstIn
-                                        )
-                                    }
-                                },
+                                .headerImageMask(
+                                    fadeBottom = fadeHeaderImageBottom,
+                                    isDarkTheme = isDarkTheme
+                                ),
                             onVibrantPaletteReceived = { colors ->
                                 if (colors != null) {
                                     endColor =
@@ -209,6 +216,9 @@ fun GenericView(
                         imageOverlay()
                     }
                     if (imageUrl != null) {
+                        // Without a separate header image the cover image is
+                        // the page's header, so it gets the bottom fade.
+                        val fadeCover = fadeHeaderImageBottom && headerImageUrl == null
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(1f)
@@ -219,7 +229,7 @@ fun GenericView(
                                 modifier = Modifier
                                     .fillMaxWidth(0.75f)
                                     .padding(top = 20.dp)
-                                    .shadow(15.dp)
+                                    .shadow(if (fadeCover) 0.dp else 15.dp)
                                     .background(Color.Transparent)
                                     .aspectRatio(1f / 1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -230,7 +240,8 @@ fun GenericView(
                                         .fillMaxSize()
                                         .onGloballyPositioned { coordinates ->
                                             imageSize = coordinates.size.toSize()
-                                        },
+                                        }
+                                        .headerImageMask(fadeBottom = fadeCover),
                                     onVibrantPaletteReceived = { colors ->
                                         if (colors != null) {
                                             endColor =
@@ -253,4 +264,20 @@ fun GenericView(
             }
         }
     }
+}
+
+// Masks an image with a vertical alpha gradient. With fadeBottom the image
+// is fully opaque down to 50 % of its height and fades to transparent at the
+// bottom; otherwise, in dark theme, it fades over its full height.
+private fun Modifier.headerImageMask(
+    fadeBottom: Boolean,
+    isDarkTheme: Boolean = false
+): Modifier = when {
+    fadeBottom -> fadingEdge(
+        Brush.verticalGradient(0.5f to Color.Black, 1f to Color.Transparent)
+    )
+    isDarkTheme -> fadingEdge(
+        Brush.verticalGradient(listOf(Color.Black, Color.Transparent))
+    )
+    else -> this
 }

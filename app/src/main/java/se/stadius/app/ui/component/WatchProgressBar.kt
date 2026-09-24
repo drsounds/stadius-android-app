@@ -20,7 +20,7 @@ import se.stadius.app.service.StadiusServices
 /**
  * A thin, full-width bar showing how much of something has been played:
  * the played part in the user's preferred primary (accent) color, the rest
- * in gray.
+ * in gray at 90 % transparency.
  */
 @Composable
 fun PlaybackProgressBar(
@@ -28,7 +28,7 @@ fun PlaybackProgressBar(
     modifier: Modifier = Modifier,
     height: Dp = 4.dp,
     color: Color = getAccentColor(),
-    trackColor: Color = Color.Gray
+    trackColor: Color = Color.Gray.copy(alpha = 0.1f)
 ) {
     Box(
         modifier = modifier
@@ -54,7 +54,8 @@ fun PlaybackProgressBar(
 fun WatchProgressBar(
     uri: String?,
     modifier: Modifier = Modifier,
-    height: Dp = 4.dp
+    height: Dp = 4.dp,
+    trackColor: Color = Color.Gray.copy(alpha = 0.1f)
 ) {
     if (uri.isNullOrEmpty()) return
     val context = LocalContext.current
@@ -62,6 +63,11 @@ fun WatchProgressBar(
     val entry by flow.collectAsState(initial = null)
     val progress = entry?.progress ?: 0f
     if (progress > 0f) {
-        PlaybackProgressBar(progress = progress, modifier = modifier, height = height)
+        PlaybackProgressBar(
+            progress = progress,
+            modifier = modifier,
+            height = height,
+            trackColor = trackColor
+        )
     }
 }
