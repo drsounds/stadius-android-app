@@ -12,13 +12,10 @@ name: Android Release
 #   YOUTUBE_API_KEY            - (optional) YouTube Data API v3 key so the published
 #                                 build can actually load shows/seasons/episodes
 #
-# Defaults to the Internal testing track. Trigger this either by pushing a tag
-# like "v2.1.0", or manually via workflow_dispatch (Actions tab -> Android
-# Release -> Run workflow) when you want to pick a different track.
+# Defaults to the Internal testing track. Manual only (Actions tab -> Android
+# Release -> Run workflow) - it does not run automatically on a tag push, to
+# avoid unnecessary CI expenses.
 on:
-  push:
-    tags:
-      - 'v*.*.*'
   workflow_dispatch:
     inputs:
       track:

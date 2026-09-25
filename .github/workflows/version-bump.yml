@@ -1,21 +1,19 @@
 name: Bump versionCode
 
-# On every merge to main, moves version.properties' VERSION_CODE past the
-# highest versionCode Google Play has already seen (max(committed, Play + 1))
-# and commits it back to main. This is the only thing that should ever change
-# VERSION_CODE - don't bump it by hand or in feature branches, which is what
-# let it drift and collide before.
+# Moves version.properties' VERSION_CODE past the highest versionCode Google
+# Play has already seen (max(committed, Play + 1)) and commits it back to
+# main. This is the only thing that should ever change VERSION_CODE - don't
+# bump it by hand or in feature branches, which is what let it drift and
+# collide before.
 #
 # The release workflow resolves the code against Play again at build time, so
 # a release is safe even if this hasn't run yet; this keeps the committed value
 # honest so local/debug builds and the repo reflect the next release.
 #
-# The commit is pushed with GITHUB_TOKEN, which doesn't trigger workflows, so
-# it can't loop. Needs PLAY_SERVICE_ACCOUNT_JSON (same secret as releases).
+# Manual only (Actions tab -> Bump versionCode -> Run workflow) - it does not
+# run automatically on push to main, to avoid unnecessary CI expenses. Needs
+# PLAY_SERVICE_ACCOUNT_JSON (same secret as releases).
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
