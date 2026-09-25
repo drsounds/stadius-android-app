@@ -1,6 +1,7 @@
 package se.stadius.app.service.firestore
 
 import android.content.Context
+import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
@@ -42,6 +43,8 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
     companion object {
         const val ID = "firestore-playlists"
 
+        private const val TAG = "FirestorePlaylists"
+
         private const val FIELD_NAME = "name"
         private const val FIELD_DESCRIPTION = "description"
         private const val FIELD_CREATED_AT = "createdAt"
@@ -66,28 +69,37 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
     private suspend fun entriesRef(playlistId: String) =
         playlistsRef().document(playlistId).collection(COLLECTION_ENTRIES)
 
-    override suspend fun getPlaylist(id: String): Playlist? {
+    override suspend fun getPlaylist(id: String): Playlist? = try {
         val doc = playlistsRef().document(id).get().await()
-        if (!doc.exists()) return null
-        val entryDocs = entriesRef(id).orderBy(FIELD_POSITION, Query.Direction.ASCENDING).get().await()
-        return doc.toPlaylist().apply {
-            entries = entryDocs.documents.map { entryDoc ->
-                val uri = entryDoc.getString(FIELD_URI) ?: ""
-                PlaylistEntry().apply {
-                    this.entryId = entryDoc.id
-                    this.uri = uri
-                    node = PlaylistEntryResolver.resolve(appContext, uri)
-                }
-            }.toMutableList()
+        if (!doc.exists()) {
+            null
+        } else {
+            val entryDocs = entriesRef(id).orderBy(FIELD_POSITION, Query.Direction.ASCENDING).get().await()
+            doc.toPlaylist().apply {
+                entries = entryDocs.documents.map { entryDoc ->
+                    val uri = entryDoc.getString(FIELD_URI) ?: ""
+                    PlaylistEntry().apply {
+                        this.entryId = entryDoc.id
+                        this.uri = uri
+                        node = PlaylistEntryResolver.resolve(appContext, uri)
+                    }
+                }.toMutableList()
+            }
         }
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't load playlist $id", e)
+        null
     }
 
-    override suspend fun getOwnPlaylists(): List<Playlist>? {
+    override suspend fun getOwnPlaylists(): List<Playlist>? = try {
         val snapshot = playlistsRef().orderBy(FIELD_CREATED_AT, Query.Direction.DESCENDING).get().await()
-        return snapshot.documents.map { it.toPlaylist() }
+        snapshot.documents.map { it.toPlaylist() }
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't load own playlists", e)
+        null
     }
 
-    override suspend fun createPlaylist(name: String, description: String): Playlist? {
+    override suspend fun createPlaylist(name: String, description: String): Playlist? = try {
         val ref = playlistsRef().document()
         ref.set(
             mapOf(
@@ -97,23 +109,32 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
                 FIELD_UPDATED_AT to FieldValue.serverTimestamp()
             )
         ).await()
-        return ref.get().await().toPlaylist()
+        ref.get().await().toPlaylist()
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't create playlist $name", e)
+        null
     }
 
-    override suspend fun deletePlaylist(playlistId: String): Playlist? {
+    override suspend fun deletePlaylist(playlistId: String): Playlist? = try {
         val ref = playlistsRef().document(playlistId)
         val doc = ref.get().await()
-        if (!doc.exists()) return null
-        val playlist = doc.toPlaylist()
-        val entryDocs = entriesRef(playlistId).get().await()
-        val batch = db.batch()
-        for (entryDoc in entryDocs.documents) batch.delete(entryDoc.reference)
-        batch.delete(ref)
-        batch.commit().await()
-        return playlist
+        if (!doc.exists()) {
+            null
+        } else {
+            val playlist = doc.toPlaylist()
+            val entryDocs = entriesRef(playlistId).get().await()
+            val batch = db.batch()
+            for (entryDoc in entryDocs.documents) batch.delete(entryDoc.reference)
+            batch.delete(ref)
+            batch.commit().await()
+            playlist
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't delete playlist $playlistId", e)
+        null
     }
 
-    override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? {
+    override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? = try {
         val entries = entriesRef(playlistId)
         val existing = entries.orderBy(FIELD_POSITION, Query.Direction.ASCENDING).get().await().documents
         val insertAt = pos.coerceIn(0, existing.size)
@@ -133,14 +154,17 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
         batch.update(playlistsRef().document(playlistId), FIELD_UPDATED_AT, FieldValue.serverTimestamp())
         batch.commit().await()
 
-        return PlaylistEntry().apply {
+        PlaylistEntry().apply {
             this.entryId = newRef.id
             this.uri = uri
             node = PlaylistEntryResolver.resolve(appContext, uri)
         }
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't add $uri to playlist $playlistId", e)
+        null
     }
 
-    override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? {
+    override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? = try {
         val ref = playlistsRef().document(playlistId)
         ref.update(
             mapOf(
@@ -150,14 +174,17 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
             )
         ).await()
         val doc = ref.get().await()
-        if (!doc.exists()) return null
-        return doc.toPlaylist()
+        if (!doc.exists()) null else doc.toPlaylist()
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't update playlist $playlistId", e)
+        null
     }
 
     override suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean = try {
         entriesRef(playlistId).document(entryId).delete().await()
         true
     } catch (e: Exception) {
+        Log.e(TAG, "Couldn't remove entry $entryId from playlist $playlistId", e)
         false
     }
 
@@ -177,6 +204,7 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
             true
         }
     } catch (e: Exception) {
+        Log.e(TAG, "Couldn't move entry $entryId in playlist $playlistId", e)
         false
     }
 
