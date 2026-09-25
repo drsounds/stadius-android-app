@@ -40,10 +40,15 @@ abstract class StadiusPluginService : Service() {
     abstract fun createPlugin(): StadiusPlugin
 
     /**
-     * Packages allowed to call the plugin; by default only the Stadius app
-     * (release and debug builds). Return null to allow any caller.
+     * Whether the app [packageName] may call the plugin. By default only the
+     * Stadius app may: its release build, its debug build and the per-branch
+     * debug builds CI makes (se.stadius.app.debug.<branch>). Override it to
+     * allow other callers.
      */
-    open val allowedCallerPackages: Set<String>? = setOf("se.stadius.app", "se.stadius.app.debug")
+    open fun isAllowedCaller(packageName: String): Boolean =
+        packageName == STADIUS_PACKAGE ||
+            packageName == "$STADIUS_PACKAGE.debug" ||
+            packageName.startsWith("$STADIUS_PACKAGE.debug.")
 
     override fun onCreate() {
         super.onCreate()
@@ -106,13 +111,14 @@ abstract class StadiusPluginService : Service() {
     }
 
     private fun enforceCaller() {
-        val allowed = allowedCallerPackages ?: return
         val callers = packageManager.getPackagesForUid(Binder.getCallingUid()).orEmpty()
-        if (callers.none { it in allowed }) {
+        if (callers.none { isAllowedCaller(it) }) {
             throw SecurityException("${callers.joinToString()} may not call this Stadius plugin")
         }
     }
 }
+
+private const val STADIUS_PACKAGE = "se.stadius.app"
 
 internal fun capabilitiesOf(service: PluginService): List<String> = listOfNotNull(
     StadiusPluginContract.CAPABILITY_SHOWS.takeIf { service is PluginShowService },

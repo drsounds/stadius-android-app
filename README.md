@@ -109,7 +109,7 @@ class MyPlugin : StadiusPlugin() {
 
 Service ids must be unique across Stadius; one that clashes with an existing
 service (e.g. `youtube`) is skipped. By default `StadiusPluginService` only answers
-calls from the Stadius app (`allowedCallerPackages`).
+calls from the Stadius app, including its debug builds (`isAllowedCaller`).
 
 To try the sample, install both APKs (`./gradlew :app:installDebug
 :sample-plugin:installDebug`). Then enable *Sample plugin* in Stadius' Settings →
