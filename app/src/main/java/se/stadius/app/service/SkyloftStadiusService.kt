@@ -923,6 +923,18 @@ class SkyloftStadiusService(val context: Context) :
         }
     }
 
+    override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun toggleFollowNode(uri: String) : Follower? {
         return try {
             val followerEntity = apolloClient.mutation(ToggleFollowNodeMutation(uri))

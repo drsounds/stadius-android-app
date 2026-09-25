@@ -7,6 +7,7 @@ import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.models.Node
 import se.stadius.app.music.MusikRef
 import se.stadius.app.music.MusikUri
+import se.stadius.app.service.web.OpenGraphService
 
 /**
  * Turns a [se.stadius.app.models.PlaylistEntry.uri] back into the [Node] it
@@ -24,8 +25,9 @@ import se.stadius.app.music.MusikUri
  *  - a `spacify:` app deep link (see [DeepLinks]) - resolved through the
  *    matching capability of the service it names ([ShowStadiusService] for
  *    a show/season/episode);
- *  - a plain `http(s)` link - wrapped as an external-link [Node] directly,
- *    no service involved.
+ *  - a plain `http(s)` link that no [se.stadius.app.deeplink.ServiceProvider]
+ *    claims - resolved through [OpenGraphService], the default "WebService"
+ *    fallback that reads the page's Open Graph tags and caches them.
  */
 object PlaylistEntryResolver {
     private const val TAG = "PlaylistEntryResolver"
@@ -36,7 +38,7 @@ object PlaylistEntryResolver {
             MusikUri.parse(uri)?.let { return resolveMusik(context, it, uri) }
             DeepLinks.parse(uri)?.let { return resolveDeepLink(context, it) }
             if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
-                externalLinkNode(uri)
+                OpenGraphService.resolve(context, uri)
             } else {
                 null
             }
@@ -77,13 +79,6 @@ object PlaylistEntryResolver {
         DeepLinks.TYPE_SHOW -> StadiusServices.show(context, link.provider).getShow(link.id, false)
         DeepLinks.TYPE_SEASON -> StadiusServices.show(context, link.provider).getSeasonById(link.id)
         else -> null
-    }
-
-    private fun externalLinkNode(uri: String): Node = Node().apply {
-        this.uri = uri
-        externalUrl = uri
-        type = "link"
-        name = uri
     }
 
     private fun unresolvedNode(uri: String, label: String): Node = Node().apply {

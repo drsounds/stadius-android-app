@@ -47,6 +47,7 @@ class LocalPlaylistStadiusService(context: Context) : PlaylistStadiusService {
         return record.toPlaylist().apply {
             entries = rows.map { row ->
                 PlaylistEntry().apply {
+                    entryId = row.rowId.toString()
                     uri = row.uri
                     node = PlaylistEntryResolver.resolve(appContext, row.uri)
                 }
@@ -79,12 +80,40 @@ class LocalPlaylistStadiusService(context: Context) : PlaylistStadiusService {
         for (row in rows.filter { it.position >= insertAt }) {
             dao().insertRow(row.copy(position = row.position + 1))
         }
-        dao().insertRow(PlaylistRowEntry(playlistId = record.id, uri = uri, position = insertAt))
+        val rowId = dao().insertRow(PlaylistRowEntry(playlistId = record.id, uri = uri, position = insertAt))
 
         return PlaylistEntry().apply {
+            this.entryId = rowId.toString()
             this.uri = uri
             node = PlaylistEntryResolver.resolve(appContext, uri)
         }
+    }
+
+    override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? {
+        val record = dao().getById(playlistId) ?: return null
+        val updated = record.copy(name = name, description = description)
+        dao().update(updated)
+        return updated.toPlaylist()
+    }
+
+    override suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean {
+        val rowId = entryId.toLongOrNull() ?: return false
+        dao().deleteRow(playlistId, rowId)
+        return true
+    }
+
+    override suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean {
+        val rowId = entryId.toLongOrNull() ?: return false
+        val rows = dao().getRows(playlistId).toMutableList()
+        val fromIndex = rows.indexOfFirst { it.rowId == rowId }
+        if (fromIndex == -1) return false
+        val moved = rows.removeAt(fromIndex)
+        val insertAt = toPosition.coerceIn(0, rows.size)
+        rows.add(insertAt, moved)
+        rows.forEachIndexed { index, row ->
+            if (row.position != index) dao().updateRow(row.copy(position = index))
+        }
+        return true
     }
 
     private fun PlaylistRecord.toPlaylist(): Playlist = Playlist().apply {

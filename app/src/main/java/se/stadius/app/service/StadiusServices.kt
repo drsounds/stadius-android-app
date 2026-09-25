@@ -3,6 +3,7 @@ package se.stadius.app.service
 import android.content.Context
 import se.stadius.app.models.*
 import se.stadius.app.plugin.PluginManager
+import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
 import se.stadius.app.service.local.LocalPlaylistStadiusService
 
@@ -28,7 +29,7 @@ import se.stadius.app.service.local.LocalPlaylistStadiusService
 object StadiusServices {
     const val DEFAULT_ID = YouTubeStadiusService.ID
     const val DEFAULT_LIBRARY_ID = LocalLibraryStadiusService.ID
-    const val DEFAULT_PLAYLIST_ID = LocalPlaylistStadiusService.ID
+    const val DEFAULT_PLAYLIST_ID = FirestorePlaylistStadiusService.ID
 
     private const val PREFS_NAME = "stadius_services"
 
@@ -124,9 +125,10 @@ object StadiusServices {
             ?: NoStadiusService
 
     /**
-     * The playlist service [id], falling back to the local, on-device
-     * playlist storage (see LocalPlaylistStadiusService) if [id] is null,
-     * unknown or disabled, then to any enabled playlist service.
+     * The playlist service [id], falling back to the default cloud playlist
+     * storage (see FirestorePlaylistStadiusService) if [id] is null, unknown
+     * or disabled, then to any other enabled playlist service (e.g.
+     * LocalPlaylistStadiusService, kept on-device).
      */
     fun playlist(context: Context, id: String? = null): PlaylistStadiusService =
         id?.let { resolve<PlaylistStadiusService>(context, it) }
@@ -173,4 +175,7 @@ object NoStadiusService :
     override suspend fun createPlaylist(name: String, description: String): Playlist? = null
     override suspend fun deletePlaylist(playlistId: String): Playlist? = null
     override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? = null
+    override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? = null
+    override suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean = false
+    override suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean = false
 }

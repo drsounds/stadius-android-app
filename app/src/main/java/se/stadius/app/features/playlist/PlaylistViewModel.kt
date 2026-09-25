@@ -40,7 +40,7 @@ class PlaylistViewModel : ViewModel() {
         viewModelScope.launch {
             StadiusServices.library(context).toggleFollowNode(playlist.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
-                isFollowing.value = !isFavorite.value!!
+                isFollowing.value = !isFollowing.value!!
                 if (isFollowing.value!!) {
                     Toast.makeText(context, "Thanks for following!", Toast.LENGTH_LONG).show()
                 } else {
@@ -86,6 +86,53 @@ class PlaylistViewModel : ViewModel() {
                     status.value = 500
                 }
             }
+        }
+    }
+
+    /** Renames the playlist and/or changes its description, then reloads it. */
+    fun updatePlaylist(name: String, description: String, context: Context) {
+        val id = playlist.value?.id ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).updatePlaylist(id, name, description)
+            loadPlaylistById(id, context)
+        }
+    }
+
+    /** Deletes the playlist, then calls [onDeleted] (on the main thread) so the caller can navigate away. */
+    fun deletePlaylist(context: Context, onDeleted: () -> Unit) {
+        val id = playlist.value?.id ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).deletePlaylist(id)
+            GlobalScope.launch(Dispatchers.Main) {
+                onDeleted()
+            }
+        }
+    }
+
+    /** Adds [node] to the end of the playlist, then reloads it. */
+    fun addEntry(node: Node, context: Context) {
+        val current = playlist.value ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).addNodeToPlaylist(node.uri, current.id, current.entries.size)
+            loadPlaylistById(current.id, context)
+        }
+    }
+
+    /** Removes the row [entryId] (see [PlaylistEntry.id]), then reloads the playlist. */
+    fun removeEntry(entryId: String, context: Context) {
+        val id = playlist.value?.id ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).removeEntryFromPlaylist(id, entryId)
+            loadPlaylistById(id, context)
+        }
+    }
+
+    /** Moves the row [entryId] to [toPosition], then reloads the playlist. */
+    fun moveEntry(entryId: String, toPosition: Int, context: Context) {
+        val id = playlist.value?.id ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).moveEntry(id, entryId, toPosition)
+            loadPlaylistById(id, context)
         }
     }
 }

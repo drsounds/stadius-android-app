@@ -4,16 +4,22 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import se.stadius.app.models.LinkMetadataCache
 import se.stadius.app.models.PlaylistRecord
 import se.stadius.app.models.PlaylistRowEntry
 import se.stadius.app.models.WatchHistoryEntry
+import se.stadius.app.repositories.LinkMetadataDao
 import se.stadius.app.repositories.PlaylistDao
 import se.stadius.app.repositories.WatchHistoryDao
 
-@Database(entities = [WatchHistoryEntry::class, PlaylistRecord::class, PlaylistRowEntry::class], version = 2)
+@Database(
+    entities = [WatchHistoryEntry::class, PlaylistRecord::class, PlaylistRowEntry::class, LinkMetadataCache::class],
+    version = 3
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun watchHistoryDao(): WatchHistoryDao
     abstract fun playlistDao(): PlaylistDao
+    abstract fun linkMetadataDao(): LinkMetadataDao
 
     companion object {
         @Volatile

@@ -13,4 +13,15 @@ package se.stadius.app.models
  */
 class PlaylistEntry : ReferenceNode() {
     var uri: String = ""
+
+    /**
+     * The row's own stable id within its playlist (a Room rowId or a
+     * Firestore document id, depending on the backing
+     * [se.stadius.app.service.PlaylistStadiusService]) - distinct from both
+     * [uri] (the content reference it points at) and the inherited
+     * [id][se.stadius.app.models.BaseNode.id] (the resolved [node]'s own
+     * id). Used to remove or reorder this specific row without disturbing
+     * others that may share the same [uri].
+     */
+    var entryId: String = ""
 }

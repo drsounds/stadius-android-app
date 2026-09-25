@@ -17,4 +17,13 @@ interface PlaylistStadiusService : StadiusService {
     suspend fun createPlaylist(name: String, description: String): Playlist?
     suspend fun deletePlaylist(playlistId: String): Playlist?
     suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry?
+
+    /** Renames a playlist and/or changes its description. */
+    suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist?
+
+    /** Removes the row [entryId] (see [PlaylistEntry.id]) from the playlist. */
+    suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean
+
+    /** Moves the row [entryId] to [toPosition], shifting the rows between its old and new spot. */
+    suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean
 }

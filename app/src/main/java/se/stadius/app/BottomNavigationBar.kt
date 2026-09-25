@@ -17,7 +17,9 @@ import se.stadius.app.ui.component.LabelText
 @Composable
 fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
-        //NavigationItem.Browse,
+        NavigationItem.Home,
+        NavigationItem.Discover,
+        NavigationItem.CreatePlaylist,
         NavigationItem.Search,
         NavigationItem.Library
     )
@@ -31,11 +33,14 @@ fun BottomNavigationBar(navController: NavController) {
         //modifier = Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
     ) {
         items.forEach { item ->
+            // The create button always shows the accent color: it opens a
+            // one-off flow rather than tracking a selected tab.
+            val isCreate = item == NavigationItem.CreatePlaylist
             var color = getForegroundColor()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
             val selected = item.route == currentRoute
-            if (selected) {
+            if (selected || isCreate) {
                 color = getAccentColor()
             }
             BottomNavigationItem(
@@ -45,7 +50,15 @@ fun BottomNavigationBar(navController: NavController) {
                 unselectedContentColor = getForegroundColor(),
                 alwaysShowLabel = true,
                 selected = selected,
-                onClick = {
+                onClick = onClick@{
+                    if (isCreate) {
+                        // A one-off action, not a tab to land back on when
+                        // reselecting another item, so it's pushed on top
+                        // of the current destination rather than joining
+                        // the popUpTo/saveState dance below.
+                        navController.navigate(item.route)
+                        return@onClick
+                    }
                     navController.navigate(item.route) {
                         // Pop up to the start destination of the graph to
                         // avoid building up a large stack of destinations
