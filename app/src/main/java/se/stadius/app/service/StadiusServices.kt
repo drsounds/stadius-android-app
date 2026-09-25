@@ -178,4 +178,5 @@ object NoStadiusService :
     override suspend fun updatePlaylist(playlistId: String, name: String, description: String): Playlist? = null
     override suspend fun removeEntryFromPlaylist(playlistId: String, entryId: String): Boolean = false
     override suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean = false
+    override suspend fun reorderEntries(playlistId: String, orderedEntryIds: List<String>): Boolean = false
 }

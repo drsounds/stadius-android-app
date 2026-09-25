@@ -25,6 +25,8 @@ fun GenericRow(
     type: String = "node",
     isEpisode: Boolean = false,
     onClick: () -> Boolean,
+    onLongClick: (() -> Unit)? = null,
+    showContextMenuButton: Boolean = true,
     isVideo: Boolean = false
 ) {
     val playerItem by playerViewModel.playerItem.observeAsState()
@@ -110,6 +112,8 @@ fun GenericRow(
             imageUrl = node.imageUrl,
             id = node.id,
             duration = duration,
+            onLongClick = onLongClick,
+            showContextMenuButton = showContextMenuButton,
             onContextMenuClick = {
                 openDialog = true
             }
@@ -136,6 +140,8 @@ fun GenericRow(
             url = node.url,
             onClick = onRowClick,
             isPlaying = isPlaying,
+            onLongClick = onLongClick,
+            showContextMenuButton = showContextMenuButton,
             onContextMenuClick = {
                 openDialog = true
             }

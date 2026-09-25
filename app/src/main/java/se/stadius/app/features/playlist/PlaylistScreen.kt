@@ -33,7 +33,6 @@ fun PlaylistScreen(
     val playlist by model.playlist.observeAsState()
     val status by model.status.observeAsState()
     val isFavorite by model.isFavorite.observeAsState()
-    val isFollowing by model.isFollowing.observeAsState()
     val context = LocalContext.current
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     var showEditDialog by remember { mutableStateOf(false) }
@@ -45,7 +44,6 @@ fun PlaylistScreen(
                 navController,
                 playlist = playlist!!,
                 isFavorite = isFavorite!!,
-                isFollowing = isFollowing!!,
                 onPlayButtonClicked = {
 
                 },
@@ -53,9 +51,6 @@ fun PlaylistScreen(
                 },
                 onFavoriteButtonClick = {
                     model.toggleFavorite(context)
-                },
-                onFollowButtonClick = {
-                    model.toggleFollowing(context)
                 },
                 onShareClicked = {
                     model.startShare(context)
@@ -74,8 +69,8 @@ fun PlaylistScreen(
                 onRemoveEntry = { entry ->
                     model.removeEntry(entry.entryId, context)
                 },
-                onMoveEntry = { entry, toPosition ->
-                    model.moveEntry(entry.entryId, toPosition, context)
+                onReorderCommitted = { newOrder ->
+                    model.reorderEntries(newOrder.map { it.entryId }, context)
                 }
             )
 

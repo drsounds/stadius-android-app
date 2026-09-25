@@ -26,4 +26,11 @@ interface PlaylistStadiusService : StadiusService {
 
     /** Moves the row [entryId] to [toPosition], shifting the rows between its old and new spot. */
     suspend fun moveEntry(playlistId: String, entryId: String, toPosition: Int): Boolean
+
+    /**
+     * Rewrites every row's position to match [orderedEntryIds] (see
+     * [PlaylistEntry.entryId]), in one operation - used to commit a
+     * drag-and-drop reorder without a write per swap made while dragging.
+     */
+    suspend fun reorderEntries(playlistId: String, orderedEntryIds: List<String>): Boolean
 }
