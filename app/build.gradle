@@ -42,6 +42,11 @@ def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties
 def versionProperties = new Properties()
 rootProject.file("version.properties").withInputStream { versionProperties.load(it) }
 def appVersionCode = (System.getenv("ANDROID_VERSION_CODE") ?: versionProperties.getProperty("VERSION_CODE")).toInteger()
+// Optional extra applicationId segment for debug builds, e.g. "my_feature".
+// Android CI sets it from the branch name on every branch except main, so
+// debug builds of parallel branches install side by side instead of replacing
+// each other. Unset (local builds, main) keeps se.stadius.app.debug.
+def debugBranchId = (System.getenv("DEBUG_BRANCH_ID") ?: "").toString()
 
 android {
     // Play requires app updates to target API 36+ since Aug 31, 2026.
@@ -95,9 +100,13 @@ android {
         // build instead of replacing it. The "(Debug)" launcher label comes
         // from app/src/debug/res. Each build type reads its Firebase config
         // from app/src/<buildType>/google-services.json. See README.
+        //
+        // With DEBUG_BRANCH_ID set (Android CI on non-main branches), the id
+        // becomes se.stadius.app.debug.<branch>. Google Sign-In is registered
+        // per package name, so sign-in doesn't work in those builds.
         debug {
-            applicationIdSuffix ".debug"
-            versionNameSuffix "-debug"
+            applicationIdSuffix debugBranchId ? ".debug.${debugBranchId}" : ".debug"
+            versionNameSuffix debugBranchId ? "-debug-${debugBranchId}" : "-debug"
         }
         release {
             minifyEnabled false

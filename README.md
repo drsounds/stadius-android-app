@@ -156,6 +156,11 @@ different one:
 
 Debug builds use the application ID `se.stadius.app.debug` (and show up as
 "Skyloft (Debug)") so they can be installed alongside the Play Store build.
+The `Android CI` workflow keeps that ID only when run on `main`; on any other
+branch it builds `se.stadius.app.debug.<branch>` (labelled "Skyloft
+(<branch>)") so builds of several branches can be installed side by side.
+Google Sign-In doesn't work in those branch builds, since no OAuth client is
+registered for their package name - use a `main` build to test sign-in.
 They also use a separate Firebase project; the google-services plugin picks
 the config for the build being assembled:
 
