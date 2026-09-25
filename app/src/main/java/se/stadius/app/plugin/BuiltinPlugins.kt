@@ -1,11 +1,12 @@
 package se.stadius.app.plugin
 
 import se.stadius.app.service.YouTubeStadiusService
+import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
 
 /** The plugins compiled into the app, in activation order. */
 object BuiltinPlugins {
-    fun create(): List<Plugin> = listOf(YouTubePlugin(), LocalLibraryPlugin())
+    fun create(): List<Plugin> = listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin())
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */
@@ -45,5 +46,23 @@ class LibraryConcept : Concept {
 
     override fun onActivate(context: PluginContext) {
         context.registerService(LocalLibraryStadiusService(context.context))
+    }
+}
+
+/**
+ * Cloud playlists: registers [FirestorePlaylistStadiusService], the default
+ * playlist backend (see StadiusServices.DEFAULT_PLAYLIST_ID) - a signed-in
+ * user's playlists synced through Firestore rather than kept only on this
+ * device. Separate from [LocalLibraryPlugin]'s [PlaylistConcept] (on-device
+ * playlists), which stays registered as the fallback [PlaylistStadiusService]
+ * when this one is disabled.
+ */
+class FirestorePlaylistPlugin : Plugin {
+    override val id = "firestore-playlists"
+    override val name = "Cloud Playlists"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(FirestorePlaylistStadiusService(context.context))
     }
 }

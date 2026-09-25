@@ -1,0 +1,113 @@
+package se.stadius.app.service.web
+
+import android.content.Context
+import android.text.Html
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import se.stadius.app.AppDatabase
+import se.stadius.app.models.LinkMetadataCache
+import se.stadius.app.models.Node
+import se.stadius.app.repositories.LinkMetadataDao
+
+/**
+ * Default resolver for a pasted http(s) link that no registered
+ * [se.stadius.app.deeplink.ServiceProvider] recognizes (see
+ * [se.stadius.app.service.PlaylistEntryResolver], which tries every
+ * provider - "a service that can handle matching links" - first): fetches
+ * the page and reads its Open Graph tags (`og:title`, `og:description`,
+ * `og:image`, `og:site_name`), falling back to the page's `<title>` and the
+ * bare link itself when a page has none. The result is cached in the local
+ * database (see [LinkMetadataCache]) keyed by the exact link, so pasting the
+ * same link again, or replaying it from a stored playlist row, never
+ * re-fetches it.
+ */
+object OpenGraphService {
+    private const val TAG = "OpenGraphService"
+
+    private val httpClient = OkHttpClient.Builder().build()
+
+    suspend fun resolve(context: Context, url: String): Node {
+        val dao = AppDatabase.getInstance(context).linkMetadataDao()
+        val cached = dao.get(url)
+        val meta = cached ?: fetchAndCache(dao, url)
+        return meta.toNode()
+    }
+
+    private suspend fun fetchAndCache(dao: LinkMetadataDao, url: String): LinkMetadataCache {
+        val fetched = try {
+            fetch(url)
+        } catch (e: Exception) {
+            Log.e(TAG, "Couldn't fetch Open Graph metadata for $url", e)
+            null
+        }
+        val entry = LinkMetadataCache(
+            url = url,
+            title = fetched?.title?.takeIf { it.isNotBlank() } ?: url,
+            description = fetched?.description,
+            imageUrl = fetched?.imageUrl,
+            siteName = fetched?.siteName
+        )
+        dao.put(entry)
+        return entry
+    }
+
+    private suspend fun fetch(url: String): OgData = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url(url)
+            // Some sites only render Open Graph tags for a recognizable crawler UA.
+            .header("User-Agent", "Mozilla/5.0 (compatible; StadiusBot/1.0; +https://open.spacify.se)")
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            val html = response.body?.string().orEmpty()
+            OgData(
+                title = ogTag(html, "og:title") ?: titleTag(html),
+                description = ogTag(html, "og:description"),
+                imageUrl = ogTag(html, "og:image"),
+                siteName = ogTag(html, "og:site_name")
+            )
+        }
+    }
+
+    private fun ogTag(html: String, property: String): String? {
+        val patterns = listOf(
+            Regex(
+                """<meta[^>]+property=["']${Regex.escape(property)}["'][^>]*content=["']([^"']*)["']""",
+                RegexOption.IGNORE_CASE
+            ),
+            Regex(
+                """<meta[^>]+content=["']([^"']*)["'][^>]*property=["']${Regex.escape(property)}["']""",
+                RegexOption.IGNORE_CASE
+            )
+        )
+        for (pattern in patterns) {
+            pattern.find(html)?.let { return unescapeHtml(it.groupValues[1]) }
+        }
+        return null
+    }
+
+    private fun titleTag(html: String): String? =
+        Regex("""<title[^>]*>([^<]*)</title>""", RegexOption.IGNORE_CASE)
+            .find(html)?.groupValues?.get(1)?.let { unescapeHtml(it) }?.trim()
+
+    private fun unescapeHtml(value: String): String =
+        Html.fromHtml(value, Html.FROM_HTML_MODE_LEGACY).toString()
+
+    private data class OgData(
+        val title: String?,
+        val description: String?,
+        val imageUrl: String?,
+        val siteName: String?
+    )
+
+    private fun LinkMetadataCache.toNode(): Node = Node().apply {
+        this.uri = url
+        externalUrl = url
+        type = "link"
+        name = title
+        description = this@toNode.description ?: ""
+        imageUrl = this@toNode.imageUrl ?: ""
+    }
+}

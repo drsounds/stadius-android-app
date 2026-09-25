@@ -41,8 +41,11 @@ import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
+import se.stadius.app.features.create_playlist.NewPlaylistScreen
+import se.stadius.app.features.discover.DiscoverScreen
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
+import se.stadius.app.features.home.HomeScreen
 import se.stadius.app.features.episode.EpisodeDetailsScreen
 import se.stadius.app.features.episode.EpisodeDetailsViewModel
 import se.stadius.app.features.episode.PlaylistViewModel
@@ -225,7 +228,12 @@ var launchServiceSignIn : ((String) -> Unit)? = null
 private const val KEY_SIGNING_IN_SERVICE_ID = "signing_in_service_id"
 
 // The bottom navigation tabs' routes: these show the settings cog on top.
-private val tabRoutes = setOf(NavigationItem.Search.route, NavigationItem.Library.route)
+private val tabRoutes = setOf(
+    NavigationItem.Home.route,
+    NavigationItem.Discover.route,
+    NavigationItem.Search.route,
+    NavigationItem.Library.route
+)
 
 
 @ExperimentalCoilApi
@@ -298,6 +306,27 @@ fun StadiusApp(
                 storyletViewModel.showMiniPlayer()
                 searchViewModel.loadCategories(context)
                 SearchScreen(navController, searchViewModel)
+            }
+            composable(
+                "home",
+            ) {
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                HomeScreen(navController)
+            }
+            composable(
+                "discover",
+            ) {
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                DiscoverScreen(navController)
+            }
+            composable(
+                "create_playlist",
+            ) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                NewPlaylistScreen(navController)
             }
             composable(
                 "library",
