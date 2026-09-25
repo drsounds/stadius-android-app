@@ -77,6 +77,8 @@ fun navigateStadiusUri(
                 val categoryId = parts[2]
                 navController.navigate("category/$categoryId")
             }
+        } else if (parts[1] == "library") {
+            navController.navigate("library")
         }
     } else if (uri.startsWith("aquatify:")) {
     } else if (uri.startsWith("http:")) {

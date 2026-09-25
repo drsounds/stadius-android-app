@@ -4,6 +4,7 @@ import android.content.Context
 import se.stadius.app.models.*
 import se.stadius.app.plugin.PluginManager
 import se.stadius.app.service.local.LocalLibraryStadiusService
+import se.stadius.app.service.local.LocalPlaylistStadiusService
 
 /**
  * Registry of every [StadiusService], resolving them by id.
@@ -27,6 +28,7 @@ import se.stadius.app.service.local.LocalLibraryStadiusService
 object StadiusServices {
     const val DEFAULT_ID = YouTubeStadiusService.ID
     const val DEFAULT_LIBRARY_ID = LocalLibraryStadiusService.ID
+    const val DEFAULT_PLAYLIST_ID = LocalPlaylistStadiusService.ID
 
     private const val PREFS_NAME = "stadius_services"
 
@@ -122,12 +124,13 @@ object StadiusServices {
             ?: NoStadiusService
 
     /**
-     * The playlist service [id], falling back to the local library if [id]
-     * is null, unknown or disabled, then to any enabled playlist service.
+     * The playlist service [id], falling back to the local, on-device
+     * playlist storage (see LocalPlaylistStadiusService) if [id] is null,
+     * unknown or disabled, then to any enabled playlist service.
      */
     fun playlist(context: Context, id: String? = null): PlaylistStadiusService =
         id?.let { resolve<PlaylistStadiusService>(context, it) }
-            ?: resolve<PlaylistStadiusService>(context, DEFAULT_LIBRARY_ID)
+            ?: resolve<PlaylistStadiusService>(context, DEFAULT_PLAYLIST_ID)
             ?: all<PlaylistStadiusService>(context).firstOrNull()
             ?: NoStadiusService
 

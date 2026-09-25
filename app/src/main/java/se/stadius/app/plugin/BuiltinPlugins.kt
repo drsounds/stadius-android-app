@@ -22,10 +22,10 @@ class YouTubePlugin : Plugin {
 }
 
 /**
- * The user's library on the device. Registers its one [Concept] rather than
- * contributing directly - the shape a plugin with more than one feature
- * domain would use, one Concept per domain (see the Concepts & Features
- * section of the README).
+ * The user's library on the device. Registers one [Concept] per feature
+ * domain - the library itself and, separately, playlists - rather than
+ * contributing everything directly (see the Concepts & Features section of
+ * the README).
  */
 class LocalLibraryPlugin : Plugin {
     override val id = "local"
@@ -34,10 +34,11 @@ class LocalLibraryPlugin : Plugin {
 
     override fun onActivate(context: PluginContext) {
         context.registerConcept(LibraryConcept())
+        context.registerConcept(PlaylistConcept())
     }
 }
 
-/** Registers [LocalLibraryStadiusService] - the library, playlist and watch history capabilities. */
+/** Registers [LocalLibraryStadiusService] - the library and watch history capabilities. */
 class LibraryConcept : Concept {
     override val id = "library"
     override val name = "Library"

@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import se.stadius.app.AppDatabase
 import se.stadius.app.models.*
 import se.stadius.app.service.LibraryStadiusService
-import se.stadius.app.service.PlaylistStadiusService
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -21,11 +20,12 @@ import java.util.concurrent.ConcurrentHashMap
  * Watch/play history is stored here: players report their position through
  * [recordProgress]; UI reads it back with [observeWatchHistory].
  *
- * Favorites, follows and playlists aren't stored locally yet: the only
- * content service (YouTube) has no equivalent, so they read as empty, the
- * same as before the library was split out of it.
+ * Favorites and follows aren't stored locally yet: the only content service
+ * (YouTube) has no equivalent, so they read as empty, the same as before
+ * the library was split out of it. Playlists are their own service, see
+ * se.stadius.app.service.local.LocalPlaylistStadiusService.
  */
-class LocalLibraryStadiusService(context: Context) : LibraryStadiusService, PlaylistStadiusService {
+class LocalLibraryStadiusService(context: Context) : LibraryStadiusService {
     companion object {
         const val ID = "local"
 
@@ -106,10 +106,4 @@ class LocalLibraryStadiusService(context: Context) : LibraryStadiusService, Play
 
     override suspend fun toggleFollowNode(uri: String): Follower? = null
     override suspend fun getFollowingShows(q: String): MutableList<Follower>? = mutableListOf()
-
-    override suspend fun getPlaylist(id: String): Playlist? = null
-    override suspend fun getOwnPlaylists(): List<Playlist>? = emptyList()
-    override suspend fun createPlaylist(name: String, description: String): Playlist? = null
-    override suspend fun deletePlaylist(playlistId: String): Playlist? = null
-    override suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry? = null
 }
