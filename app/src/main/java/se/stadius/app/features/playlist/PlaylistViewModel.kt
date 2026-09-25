@@ -15,7 +15,6 @@ class PlaylistViewModel : ViewModel() {
     var playlist : MutableLiveData<Playlist> = MutableLiveData(null)
     var status : MutableLiveData<Int> = MutableLiveData(0)
     var isFavorite : MutableLiveData<Boolean> = MutableLiveData(false)
-    var isFollowing : MutableLiveData<Boolean> = MutableLiveData(false)
 
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
@@ -34,23 +33,6 @@ class PlaylistViewModel : ViewModel() {
         }
     }
 
-
-    @DelicateCoroutinesApi
-    fun toggleFollowing(context : Context) {
-        viewModelScope.launch {
-            StadiusServices.library(context).toggleFollowNode(playlist.value!!.uri)
-            GlobalScope.launch(Dispatchers.Main) {
-                isFollowing.value = !isFollowing.value!!
-                if (isFollowing.value!!) {
-                    Toast.makeText(context, "Thanks for following!", Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(context, "Sorry you no following this", Toast.LENGTH_LONG)
-                        .show()
-
-                }
-            }
-        }
-    }
 
     fun startShare(context: Context) {
         val share = Intent(Intent.ACTION_SEND)
@@ -94,7 +76,12 @@ class PlaylistViewModel : ViewModel() {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).updatePlaylist(id, name, description)
-            loadPlaylistById(id, context)
+            // loadPlaylistById's first line writes to LiveData, which only allows
+            // writes from the main thread - hop back before calling it, since this
+            // coroutine is still running on `dispatcher` (IO).
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 
@@ -114,16 +101,20 @@ class PlaylistViewModel : ViewModel() {
         val current = playlist.value ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).addNodeToPlaylist(node.uri, current.id, current.entries.size)
-            loadPlaylistById(current.id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(current.id, context)
+            }
         }
     }
 
-    /** Removes the row [entryId] (see [PlaylistEntry.id]), then reloads the playlist. */
+    /** Removes the row [entryId] (see [PlaylistEntry.entryId]), then reloads the playlist. */
     fun removeEntry(entryId: String, context: Context) {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).removeEntryFromPlaylist(id, entryId)
-            loadPlaylistById(id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 
@@ -132,7 +123,20 @@ class PlaylistViewModel : ViewModel() {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).moveEntry(id, entryId, toPosition)
-            loadPlaylistById(id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
+        }
+    }
+
+    /** Commits a drag-and-drop reorder: rewrites every row's position to match [orderedEntryIds]. */
+    fun reorderEntries(orderedEntryIds: List<String>, context: Context) {
+        val id = playlist.value?.id ?: return
+        viewModelScope.launch(dispatcher) {
+            StadiusServices.playlist(context).reorderEntries(id, orderedEntryIds)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 }

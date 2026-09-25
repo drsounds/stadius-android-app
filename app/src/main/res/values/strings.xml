@@ -90,10 +90,12 @@
     <string name="link_resolve_failed">Couldn\'t resolve that link</string>
     <string name="add">Add</string>
     <string name="remove">Remove</string>
-    <string name="move_up">Move up</string>
-    <string name="move_down">Move down</string>
     <string name="empty_playlist">This playlist is currently empty</string>
     <string name="add_item">Add item</string>
+    <string name="reorder_rows">Reorder rows</string>
+    <string name="remove_from_playlist">Remove from playlist</string>
+    <string name="reorder">Reorder</string>
+    <string name="done">Done</string>
     <string name="show">Show</string>
     <string name="add_show">Add show</string>
     <string name="enter_rss_url">Enter show RSS URL</string>

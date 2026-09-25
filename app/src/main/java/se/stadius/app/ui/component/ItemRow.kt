@@ -1,6 +1,6 @@
 package se.stadius.app.ui.component
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,15 +70,15 @@ fun ItemRow(
     isExpanded: Boolean = false,
     onClick: () -> Unit,
     onContextMenuClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    showContextMenuButton: Boolean = true,
     isPlaying : Boolean = false
 ) {
 
     Column(
         modifier= modifier
             .fillMaxWidth(1f)
-            .clickable {
-                onClick()
-            }
+            .combinedClickable(onLongClick = onLongClick, onClick = onClick)
     ){
         var foregroundColor = getForegroundColor()
         if (isPlaying) {
@@ -137,13 +137,15 @@ fun ItemRow(
 
             }
 
-            IconButton(onClick = onContextMenuClick) {
-                Icon(
-                    painter = painterResource(R.drawable.more_vert),
-                    "more_vert",
-                    tint = getForegroundColor(),
-                    modifier = Modifier.size(18.dp)
-                )
+            if (showContextMenuButton) {
+                IconButton(onClick = onContextMenuClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        "more_vert",
+                        tint = getForegroundColor(),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
         if (description != null && isExpanded) {

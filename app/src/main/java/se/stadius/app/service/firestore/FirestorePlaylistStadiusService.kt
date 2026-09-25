@@ -208,6 +208,23 @@ class FirestorePlaylistStadiusService(context: Context) : PlaylistStadiusService
         false
     }
 
+    override suspend fun reorderEntries(playlistId: String, orderedEntryIds: List<String>): Boolean = try {
+        val docs = entriesRef(playlistId).get().await().documents.associateBy { it.id }
+        if (orderedEntryIds.size != docs.size || orderedEntryIds.any { it !in docs }) {
+            false
+        } else {
+            val batch = db.batch()
+            orderedEntryIds.forEachIndexed { index, entryId ->
+                batch.update(docs.getValue(entryId).reference, FIELD_POSITION, index)
+            }
+            batch.commit().await()
+            true
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't reorder playlist $playlistId", e)
+        false
+    }
+
     private fun DocumentSnapshot.toPlaylist(): Playlist = Playlist().apply {
         id = this@toPlaylist.id
         slug = this@toPlaylist.id

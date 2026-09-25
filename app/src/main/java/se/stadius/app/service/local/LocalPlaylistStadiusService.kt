@@ -116,6 +116,17 @@ class LocalPlaylistStadiusService(context: Context) : PlaylistStadiusService {
         return true
     }
 
+    override suspend fun reorderEntries(playlistId: String, orderedEntryIds: List<String>): Boolean {
+        val rows = dao().getRows(playlistId).associateBy { it.rowId }
+        val orderedRowIds = orderedEntryIds.mapNotNull { it.toLongOrNull() }
+        if (orderedRowIds.size != rows.size || orderedRowIds.any { it !in rows }) return false
+        orderedRowIds.forEachIndexed { index, rowId ->
+            val row = rows.getValue(rowId)
+            if (row.position != index) dao().updateRow(row.copy(position = index))
+        }
+        return true
+    }
+
     private fun PlaylistRecord.toPlaylist(): Playlist = Playlist().apply {
         id = this@toPlaylist.id
         slug = this@toPlaylist.id
