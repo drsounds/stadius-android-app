@@ -70,6 +70,45 @@ jobs:
       #   env:
       #     YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || 'ci-placeholder' }}
 
+      # On any branch except main, give the debug build its own applicationId
+      # (se.stadius.app.debug.<branch>) and launcher label, so builds of
+      # several branches can be installed and debugged side by side. main
+      # keeps se.stadius.app.debug.
+      #
+      # The google-services plugin fails the build unless google-services.json
+      # has a client for the exact package name, so a copy of the debug client
+      # is added for the branch package. That keeps Firebase initialising, but
+      # Google Sign-In/OAuth won't work in branch builds: no OAuth client is
+      # registered for that package name. Use a main build to test sign-in.
+      - name: Give branch debug build its own identifier
+        if: github.ref != 'refs/heads/main'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Lowercase, map anything outside [a-z0-9] to "_", must start with
+          # a letter (package name segment rules), and keep it short.
+          id=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' \
+            | sed -e 's/[^a-z0-9]\+/_/g' -e 's/^_//' -e 's/_$//')
+          case "$id" in [a-z]*) ;; *) id="b_$id" ;; esac
+          if [ ${#id} -gt 40 ]; then
+            hash=$(printf '%s' "$BRANCH" | sha1sum | cut -c1-6)
+            id="$(printf '%s' "$id" | cut -c1-33 | sed 's/_$//')_$hash"
+          fi
+          package="se.stadius.app.debug.$id"
+          echo "Debug applicationId: $package"
+          echo "DEBUG_BRANCH_ID=$id" >> "$GITHUB_ENV"
+
+          json=app/src/debug/google-services.json
+          jq --arg pkg "$package" '.client += [
+                .client[]
+                | select(.client_info.android_client_info.package_name == "se.stadius.app.debug")
+                | .client_info.android_client_info.package_name = $pkg
+              ]' "$json" > "$json.tmp"
+          mv "$json.tmp" "$json"
+
+          # $id is [a-z0-9_] only, so it's safe in both sed and XML.
+          sed -i "s/>Skyloft (Debug)</>Skyloft ($id)</" app/src/debug/res/values/strings.xml
+
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --no-daemon
         env:
