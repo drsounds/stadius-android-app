@@ -702,6 +702,7 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
     if (playlistEntryEntityFragment.node != null) {
         val node = createEntityFromFragment(playlistEntryEntityFragment.node.genericEntityFragment)
         playlistEntry.node = node
+        playlistEntry.uri = node.uri
     } else {
         Log.v("Playlist entry node", "Could not playlist entry node")
     }
