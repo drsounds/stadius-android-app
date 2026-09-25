@@ -240,6 +240,7 @@ private fun ServiceCapability.labelResource(): Int = when (this) {
     ServiceCapability.SHOWS -> R.string.service_capability_shows
     ServiceCapability.BROWSE -> R.string.service_capability_browse
     ServiceCapability.LIBRARY -> R.string.service_capability_library
+    ServiceCapability.PLAYLIST -> R.string.service_capability_playlist
     ServiceCapability.MUSIC -> R.string.service_capability_music
     ServiceCapability.SOCIAL -> R.string.service_capability_social
 }

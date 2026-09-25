@@ -13,8 +13,8 @@ import se.stadius.app.service.local.LocalLibraryStadiusService
  * Android apps. Plugins register their services when activated and are
  * removed again when deactivated, so the set of services changes at runtime.
  * Look a service up by the capability you need - [show], [browse],
- * [library], [music], [social] - or generically with [resolve]; callers ask
- * for a capability, never a particular vendor.
+ * [library], [playlist], [music], [social] - or generically with [resolve];
+ * callers ask for a capability, never a particular vendor.
  *
  * The user can also enable or disable each registered service in Settings
  * (see [setEnabled]). A disabled service is skipped when resolving: lookups
@@ -121,6 +121,16 @@ object StadiusServices {
             ?: all<LibraryStadiusService>(context).firstOrNull()
             ?: NoStadiusService
 
+    /**
+     * The playlist service [id], falling back to the local library if [id]
+     * is null, unknown or disabled, then to any enabled playlist service.
+     */
+    fun playlist(context: Context, id: String? = null): PlaylistStadiusService =
+        id?.let { resolve<PlaylistStadiusService>(context, it) }
+            ?: resolve<PlaylistStadiusService>(context, DEFAULT_LIBRARY_ID)
+            ?: all<PlaylistStadiusService>(context).firstOrNull()
+            ?: NoStadiusService
+
     /** The music service [id] (or the first enabled one), or null if there is none. */
     fun music(context: Context, id: String? = null): MusicStadiusService? =
         if (id != null) resolve(context, id) else all<MusicStadiusService>(context).firstOrNull()
@@ -137,7 +147,8 @@ object StadiusServices {
  * Stands in for a capability when every service providing it is disabled:
  * loads nothing and saves nothing.
  */
-object NoStadiusService : ShowStadiusService, BrowseStadiusService, LibraryStadiusService {
+object NoStadiusService :
+    ShowStadiusService, BrowseStadiusService, LibraryStadiusService, PlaylistStadiusService {
     override val id = "none"
     override val name = "None"
 
@@ -153,6 +164,7 @@ object NoStadiusService : ShowStadiusService, BrowseStadiusService, LibraryStadi
     override suspend fun getFavoriteEpisodes(q: String): MutableList<Favorite>? = mutableListOf()
     override suspend fun toggleFollowNode(uri: String): Follower? = null
     override suspend fun getFollowingShows(q: String): MutableList<Follower>? = mutableListOf()
+
     override suspend fun getPlaylist(id: String): Playlist? = null
     override suspend fun getOwnPlaylists(): List<Playlist>? = emptyList()
     override suspend fun createPlaylist(name: String, description: String): Playlist? = null

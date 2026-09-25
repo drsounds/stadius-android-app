@@ -5,8 +5,9 @@ import kotlinx.coroutines.flow.flowOf
 import se.stadius.app.models.*
 
 /**
- * The user's library and saved state: favorites, followed shows, playlists
- * and watch/play history. The app's library is LocalLibraryStadiusService,
+ * The user's library and saved state: favorites, followed shows and
+ * watch/play history. Playlists are a separate capability, see
+ * [PlaylistStadiusService]. The app's library is LocalLibraryStadiusService,
  * which keeps it on the device.
  */
 interface LibraryStadiusService : StadiusService {
@@ -15,12 +16,6 @@ interface LibraryStadiusService : StadiusService {
 
     suspend fun toggleFollowNode(uri: String): Follower?
     suspend fun getFollowingShows(q: String): MutableList<Follower>?
-
-    suspend fun getPlaylist(id: String): Playlist?
-    suspend fun getOwnPlaylists(): List<Playlist>?
-    suspend fun createPlaylist(name: String, description: String): Playlist?
-    suspend fun deletePlaylist(playlistId: String): Playlist?
-    suspend fun addNodeToPlaylist(uri: String, playlistId: String, pos: Int): PlaylistEntry?
 
     // -----------------------------------------------------------------
     // Watch/play history. Optional: defaults to a library that doesn't

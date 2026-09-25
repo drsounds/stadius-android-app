@@ -42,6 +42,7 @@
     <string name="service_capability_shows">Shows</string>
     <string name="service_capability_browse">Browse</string>
     <string name="service_capability_library">Library</string>
+    <string name="service_capability_playlist">Playlists</string>
     <string name="service_capability_music">Music</string>
     <string name="service_capability_social">Social</string>
     <string name="sign_in_to_service">Sign in to %1$s</string>

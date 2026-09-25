@@ -41,6 +41,7 @@ enum class ServiceCapability {
     SHOWS,
     BROWSE,
     LIBRARY,
+    PLAYLIST,
     MUSIC,
     SOCIAL
 }
@@ -49,6 +50,7 @@ fun capabilitiesOf(service: StadiusService): List<ServiceCapability> = listOfNot
     ServiceCapability.SHOWS.takeIf { service is ShowStadiusService },
     ServiceCapability.BROWSE.takeIf { service is BrowseStadiusService },
     ServiceCapability.LIBRARY.takeIf { service is LibraryStadiusService },
+    ServiceCapability.PLAYLIST.takeIf { service is PlaylistStadiusService },
     ServiceCapability.MUSIC.takeIf { service is MusicStadiusService },
     ServiceCapability.SOCIAL.takeIf { service is SocialStadiusService }
 )

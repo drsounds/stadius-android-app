@@ -19,7 +19,7 @@ class CreatePlaylistViewModel : ViewModel() {
 
     fun createPlaylist(node: Node?, name: String, description: String, context: Context) {
         status.value = 100
-        val service = StadiusServices.library(context)
+        val service = StadiusServices.playlist(context)
         viewModelScope.launch {
             val playlistResult = service.createPlaylist(name, description)
             if (playlistResult != null) {
@@ -48,7 +48,7 @@ class CreatePlaylistViewModel : ViewModel() {
 
     fun addNodeToPlaylist(uri: String, playlistId: String, context: Context) {
         viewModelScope.launch {
-            val playlistEntryResult = StadiusServices.library(context).addNodeToPlaylist(uri, playlistId, 0)
+            val playlistEntryResult = StadiusServices.playlist(context).addNodeToPlaylist(uri, playlistId, 0)
 
             GlobalScope.launch {
                 if (playlistEntryResult != null) {

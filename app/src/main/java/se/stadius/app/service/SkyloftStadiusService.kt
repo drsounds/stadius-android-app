@@ -721,7 +721,7 @@ fun createPlaylistEntryFromFragment(playlistEntryEntityFragment: PlaylistEntryEn
  * 2026. Not registered in StadiusServices; kept for reference.
  */
 class SkyloftStadiusService(val context: Context) :
-    ShowStadiusService, BrowseStadiusService, LibraryStadiusService, MusicStadiusService {
+    ShowStadiusService, BrowseStadiusService, LibraryStadiusService, PlaylistStadiusService, MusicStadiusService {
     override val id = "skyloft"
     override val name = "Skyloft"
 

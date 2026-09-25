@@ -34,6 +34,7 @@
     <string name="service_capability_shows">Program</string>
     <string name="service_capability_browse">Bläddra</string>
     <string name="service_capability_library">Bibliotek</string>
+    <string name="service_capability_playlist">Spellistor</string>
     <string name="service_capability_music">Musik</string>
     <string name="service_capability_social">Socialt</string>
     <string name="sign_in_to_service">Logga in på %1$s</string>

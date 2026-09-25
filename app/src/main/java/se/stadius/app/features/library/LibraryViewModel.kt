@@ -21,7 +21,7 @@ class LibraryViewModel : ViewModel() {
         status.value = 100
         viewModelScope.launch {
             val favoritesResult = StadiusServices.library(context).getFavoriteEpisodes(q)
-            val playlistsResult = StadiusServices.library(context).getOwnPlaylists()
+            val playlistsResult = StadiusServices.playlist(context).getOwnPlaylists()
             GlobalScope.launch(Dispatchers.Main) {
                 objects.value = favoritesResult
                 playlists.value = playlistsResult

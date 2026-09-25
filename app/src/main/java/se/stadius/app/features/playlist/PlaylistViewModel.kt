@@ -74,7 +74,7 @@ class PlaylistViewModel : ViewModel() {
     fun loadPlaylistById(id: String, context: Context) {
         status.value = 100
         viewModelScope.launch(dispatcher) {
-            val stadiusService = StadiusServices.library(context)
+            val stadiusService = StadiusServices.playlist(context)
             viewModelScope.launch {
                 val playlistResult = stadiusService.getPlaylist(id)
                 if (playlistResult != null) {

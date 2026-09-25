@@ -19,7 +19,7 @@ class AddToPlaylistViewModel : ViewModel() {
     fun loadPlaylists(context: Context) {
         status.value = 100
         viewModelScope.launch {
-            val playlistsResult = StadiusServices.library(context).getOwnPlaylists()
+            val playlistsResult = StadiusServices.playlist(context).getOwnPlaylists()
             GlobalScope.launch(Dispatchers.Main) {
                 if (playlistsResult != null) {
                     playlists.value = playlistsResult
@@ -36,7 +36,7 @@ class AddToPlaylistViewModel : ViewModel() {
 
     fun addNodeToPlaylist(uri: String, playlistId: String, context: Context) {
         viewModelScope.launch {
-            val playlistEntryResult = StadiusServices.library(context).addNodeToPlaylist(uri, playlistId, 0)
+            val playlistEntryResult = StadiusServices.playlist(context).addNodeToPlaylist(uri, playlistId, 0)
 
             GlobalScope.launch(Dispatchers.Main) {
 

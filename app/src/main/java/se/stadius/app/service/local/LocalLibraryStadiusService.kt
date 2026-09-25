@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import se.stadius.app.AppDatabase
 import se.stadius.app.models.*
 import se.stadius.app.service.LibraryStadiusService
+import se.stadius.app.service.PlaylistStadiusService
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -24,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
  * content service (YouTube) has no equivalent, so they read as empty, the
  * same as before the library was split out of it.
  */
-class LocalLibraryStadiusService(context: Context) : LibraryStadiusService {
+class LocalLibraryStadiusService(context: Context) : LibraryStadiusService, PlaylistStadiusService {
     companion object {
         const val ID = "local"
 

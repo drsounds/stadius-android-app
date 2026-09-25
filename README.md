@@ -26,7 +26,8 @@ capability interface is in `app/src/main/java/se/stadius/app/service/`:
 |---|---|---|
 | `ShowStadiusService`    | Shows, seasons, episodes, enclosures (plus optional segments, publishers, books) | `YouTubeStadiusService` |
 | `BrowseStadiusService`  | Content curation: the home hub, categories, search | `YouTubeStadiusService` |
-| `LibraryStadiusService` | The user's library and saved state: favorites, follows, playlists, watch history | `LocalLibraryStadiusService` (Room) |
+| `LibraryStadiusService` | The user's library and saved state: favorites, follows, watch history | `LocalLibraryStadiusService` (Room) |
+| `PlaylistStadiusService`| Named playlists: the user's own, creating/deleting them, adding nodes | `LocalLibraryStadiusService` (stubbed) |
 | `MusicStadiusService`   | Releases, tracks, streams (for future music services) | - |
 | `SocialStadiusService`  | People and sharing (for future social media integrations) | - |
 
