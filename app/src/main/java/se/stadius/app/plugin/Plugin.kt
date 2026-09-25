@@ -14,9 +14,10 @@ enum class PluginSource {
 
 /**
  * A Stadius plugin ("app"): the unit that contributes services and anything
- * else pluggable to the app. When enabled, the [PluginManager] activates it
- * with a [PluginContext] that records every contribution, so deactivating
- * it removes them all again and leaves no trace.
+ * else pluggable to the app - directly, or grouped into one or more
+ * [Concept]s. When enabled, the [PluginManager] activates it with a
+ * [PluginContext] that records every contribution, so deactivating it
+ * removes them all again and leaves no trace.
  *
  * Built-in plugins implement this directly; plugins shipped as separate
  * Android packages are wrapped in a RemotePlugin, which forwards to them
@@ -53,6 +54,16 @@ interface PluginContext {
 
     /** Adds a deep link provider, so spacify:service:<id>:... links resolve. Throws if its id is taken. */
     fun registerServiceProvider(provider: ServiceProvider): Registration
+
+    /** Adds [feature]'s nav entries to [NavRegistry] (Settings' Quick Links). */
+    fun registerFeature(feature: Feature): Registration
+
+    /**
+     * Activates [concept] with this same context, so everything it
+     * registers - services, features, even nested concepts - is recorded
+     * and undone together with the rest of the plugin's contributions.
+     */
+    fun registerConcept(concept: Concept): Registration
 }
 
 /** A contribution a plugin made, which it can [remove] again. */

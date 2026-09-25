@@ -57,9 +57,10 @@ gracefully.
 Services are contributed by **plugins** ("apps"), following the architecture of
 [Bungalow](https://drsounds.github.io/bungalow/). A plugin is the unit of
 distribution. When it's enabled, the `PluginManager` activates it with a recording
-`PluginContext`. Everything the plugin registers through that context (services,
-deep link providers) is remembered, and deactivating the plugin removes all of it
-again. Everything lives in `app/src/main/java/se/stadius/app/plugin/`.
+`PluginContext`. Everything the plugin registers through that context - services,
+deep link providers, and the coarser-grained `Concept`s and `Feature`s below - is
+remembered, and deactivating the plugin removes all of it again. Everything lives
+in `app/src/main/java/se/stadius/app/plugin/`.
 
 Plugins come from two places:
 
@@ -80,6 +81,56 @@ that plugin again. Search queries every enabled browse service, plugins included
 and merges the results. If a plugin's process dies, its services disappear until
 Android reconnects it, and a failing plugin call returns nothing instead of
 crashing the app.
+
+### Concepts & Features
+
+Two coarser-grained, optional contributions sit above raw services, mirroring
+Bungalow's:
+
+- **`Concept`** - a feature domain a plugin activates (Bungalow's example is a
+  `LibraryConcept`; Stadius' own `LocalLibraryPlugin` registers one the same way).
+  It gets the same `PluginContext` a plugin does, so it can register services,
+  deep link providers, `Feature`s, even further Concepts - and undoing its own
+  registration calls its `onDeactivate()` and removes everything it contributed,
+  in reverse. Use one when a domain needs its own activation/teardown logic, or
+  when a plugin has more than one feature domain to keep separate.
+- **`Feature`** - a simpler bundle: just a list of `NavEntry` links (a label and a
+  `spacify:`/deep link URI). `PluginContext.registerFeature` adds them to
+  `NavRegistry`, and Settings' **Quick Links** section lists every registered
+  entry, tappable straight to what it names. Use a Feature when a domain has
+  nothing to activate or tear down beyond its entries.
+
+```kotlin
+class MyPlugin : Plugin {
+    override fun onActivate(context: PluginContext) {
+        context.registerConcept(MyConcept())      // a feature domain...
+        context.registerFeature(MyQuickLinks())    // ...or just some quick links
+    }
+}
+
+class MyConcept : Concept {
+    override val id = "mydomain"
+    override val name = "My domain"
+    override fun onActivate(context: PluginContext) {
+        context.registerService(MyLibraryService())
+    }
+}
+
+class MyQuickLinks : Feature {
+    override val id = "my-links"
+    override val name = "My plugin"
+    override val navEntries = listOf(NavEntry("Open my show", "spacify:service:myplugin:show:my-show"))
+}
+```
+
+Installed plugins reach the same two contributions over the wire: `plugin-sdk`'s
+`StadiusPluginContext.registerFeature(PluginFeature)` describes its nav entries in
+JSON (`PluginFeatureDescriptor`/`PluginNavEntry`), and the host wraps them as a
+`Feature` the same way it wraps a described service. `sample-plugin` registers one
+("Open Sample Radio"), so enabling it adds a Quick Links entry. Installed plugins
+have no host-side equivalent of `Concept` - there's no Kotlin object to hand back
+over Binder - so a remote plugin only reaches Stadius through services and
+features; Concepts are for composing a plugin's own Kotlin code (built-ins today).
 
 ### Writing a plugin
 
@@ -115,13 +166,15 @@ calls from the Stadius app, including its debug builds (`isAllowedCaller`).
 To try the sample, install both APKs (`./gradlew :app:installDebug
 :sample-plugin:installDebug`). Then enable *Sample plugin* in Stadius' Settings →
 Plugins and search for "sample". Its "Sample Radio" service also demonstrates
-password sign-in: any username with the password `stadius`.
+password sign-in (any username, password `stadius`), and its "Open Sample Radio"
+quick link shows up in Settings once enabled.
 
 Current limits of the plugin API (`StadiusPluginContract.API_VERSION` 1):
 
 - Plugins can provide shows and browse/search, not library, music or social services.
 - Sign-in is password-only.
-- Plugins can't add screens of their own.
+- Plugins can't add screens of their own - only `NavEntry` links into existing
+  ones (Settings' Quick Links, deep links to their own content).
 - Plugin video plays only through the default service's player, so plugin media
   should be audio for now.
 

@@ -18,7 +18,8 @@ import se.stadius.app.service.StadiusServices
  * installed on the device that declare a Stadius plugin service (see
  * RemotePlugins). Each enabled plugin is activated with a recording
  * [PluginContext]; deactivating it replays the recorded registrations in
- * reverse, removing every service and deep link provider it added.
+ * reverse, removing every service, deep link provider, [Concept] and
+ * [Feature] it added.
  *
  * Built-in plugins are enabled until the user disables them. Installed ones
  * run third-party code, so they stay disabled until the user enables them
@@ -170,6 +171,22 @@ object PluginManager {
             null,
             register = { ServiceProviders.register(provider) },
             undo = { ServiceProviders.unregister(provider) }
+        )
+
+        override fun registerFeature(feature: Feature): Registration = record(
+            null,
+            register = { NavRegistry.register(feature) },
+            undo = { NavRegistry.unregister(feature) }
+        )
+
+        override fun registerConcept(concept: Concept): Registration = record(
+            null,
+            // register() runs before this call's own Undoer is appended, so
+            // undo() (which unwinds newest-first) calls onDeactivate before
+            // tearing down whatever the concept itself registered here -
+            // the same order a top-level plugin's onDeactivate runs in.
+            register = { concept.onActivate(this) },
+            undo = { concept.onDeactivate() }
         )
 
         @Synchronized

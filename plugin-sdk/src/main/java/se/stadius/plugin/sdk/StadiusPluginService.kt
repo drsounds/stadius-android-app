@@ -11,6 +11,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import kotlinx.coroutines.runBlocking
 import se.stadius.plugin.sdk.model.PluginDescriptor
+import se.stadius.plugin.sdk.model.PluginFeatureDescriptor
 import se.stadius.plugin.sdk.model.PluginServiceDescriptor
 
 /** JSON result of IStadiusPlugin.call: a [result], or an [error] message. */
@@ -35,6 +36,7 @@ data class CallResult(val result: JsonElement? = null, val error: String? = null
 abstract class StadiusPluginService : Service() {
     private lateinit var plugin: StadiusPlugin
     private val services = linkedMapOf<String, PluginService>()
+    private val features = linkedMapOf<String, PluginFeature>()
     private val gson = Gson()
 
     abstract fun createPlugin(): StadiusPlugin
@@ -60,12 +62,18 @@ abstract class StadiusPluginService : Service() {
                 require(service.id !in services) { "Duplicate plugin service id ${service.id}" }
                 services[service.id] = service
             }
+
+            override fun registerFeature(feature: PluginFeature) {
+                require(feature.id !in features) { "Duplicate plugin feature id ${feature.id}" }
+                features[feature.id] = feature
+            }
         })
     }
 
     override fun onDestroy() {
         plugin.onDeactivate()
         services.clear()
+        features.clear()
         super.onDestroy()
     }
 
@@ -87,6 +95,13 @@ abstract class StadiusPluginService : Service() {
                             name = service.name,
                             capabilities = capabilitiesOf(service),
                             authMethod = service.authMethod.name
+                        )
+                    },
+                    features = features.values.map { feature ->
+                        PluginFeatureDescriptor(
+                            id = feature.id,
+                            name = feature.name,
+                            navEntries = feature.navEntries
                         )
                     }
                 )

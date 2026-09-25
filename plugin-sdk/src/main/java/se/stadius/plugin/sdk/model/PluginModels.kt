@@ -80,13 +80,27 @@ data class PluginSearchResult(
     val episodes: List<PluginEpisode> = emptyList()
 )
 
+/** A named link, see se.stadius.plugin.sdk.PluginFeature. */
+data class PluginNavEntry(
+    val label: String,
+    val uri: String,
+    val children: List<PluginNavEntry> = emptyList()
+)
+
+data class PluginFeatureDescriptor(
+    val id: String,
+    val name: String,
+    val navEntries: List<PluginNavEntry> = emptyList()
+)
+
 // Protocol envelopes (see IStadiusPlugin).
 
 data class PluginDescriptor(
     val id: String,
     val name: String,
     val apiVersion: Int,
-    val services: List<PluginServiceDescriptor>
+    val services: List<PluginServiceDescriptor>,
+    val features: List<PluginFeatureDescriptor> = emptyList()
 )
 
 data class PluginServiceDescriptor(

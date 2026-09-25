@@ -14,6 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import se.stadius.app.plugin.Feature
+import se.stadius.app.plugin.NavEntry
 import se.stadius.app.plugin.Plugin
 import se.stadius.app.plugin.PluginContext
 import se.stadius.app.plugin.PluginSource
@@ -21,6 +23,8 @@ import se.stadius.app.plugin.Registration
 import se.stadius.plugin.sdk.IStadiusPlugin
 import se.stadius.plugin.sdk.StadiusPluginContract
 import se.stadius.plugin.sdk.model.PluginDescriptor
+import se.stadius.plugin.sdk.model.PluginFeatureDescriptor
+import se.stadius.plugin.sdk.model.PluginNavEntry
 
 private const val TAG = "RemotePlugin"
 
@@ -56,8 +60,10 @@ object RemotePlugins {
  * A plugin shipped as its own Android app. Activating it binds to the app's
  * StadiusPluginService (from the plugin SDK); once connected, each service
  * the plugin describes is registered as a [RemoteStadiusService] that calls
- * it over Binder. The plugin runs in its own process: if it dies its
- * services are removed until Android reconnects it.
+ * it over Binder, and each feature it describes is registered as a
+ * [RemoteFeature] (see [se.stadius.app.plugin.NavRegistry]). The plugin
+ * runs in its own process: if it dies its services and features are
+ * removed until Android reconnects it.
  */
 class RemotePlugin(
     private val appContext: Context,
@@ -128,6 +134,10 @@ class RemotePlugin(
                     Log.w(TAG, "Skipping service ${service.id} of plugin $id: its id is taken", e)
                 }
             }
+            for (featureDescriptor in descriptor.features.orEmpty()) {
+                val registration = context.registerFeature(RemoteFeature(featureDescriptor))
+                synchronized(registrations) { registrations += registration }
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Couldn't connect to plugin $id", e)
         }
@@ -147,3 +157,13 @@ class RemotePlugin(
         removeRegistrations()
     }
 }
+
+/** Wraps one of a remote plugin's [PluginFeatureDescriptor]s as a host [Feature]. */
+private class RemoteFeature(descriptor: PluginFeatureDescriptor) : Feature {
+    override val id: String = descriptor.id
+    override val name: String = descriptor.name
+    override val navEntries: List<NavEntry> = mapNavEntries(descriptor.navEntries)
+}
+
+private fun mapNavEntries(entries: List<PluginNavEntry>?): List<NavEntry> =
+    entries.orEmpty().map { NavEntry(it.label, it.uri, mapNavEntries(it.children)) }

@@ -21,11 +21,26 @@ class YouTubePlugin : Plugin {
     }
 }
 
-/** The user's library on the device, see LocalLibraryStadiusService. */
+/**
+ * The user's library on the device. Registers its one [Concept] rather than
+ * contributing directly - the shape a plugin with more than one feature
+ * domain would use, one Concept per domain (see the Concepts & Features
+ * section of the README).
+ */
 class LocalLibraryPlugin : Plugin {
     override val id = "local"
     override val name = "Library"
     override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerConcept(LibraryConcept())
+    }
+}
+
+/** Registers [LocalLibraryStadiusService] - the library, playlist and watch history capabilities. */
+class LibraryConcept : Concept {
+    override val id = "library"
+    override val name = "Library"
 
     override fun onActivate(context: PluginContext) {
         context.registerService(LocalLibraryStadiusService(context.context))

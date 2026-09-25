@@ -8,14 +8,28 @@ class SamplePluginService : StadiusPluginService() {
     override fun createPlugin(): StadiusPlugin = SamplePlugin()
 }
 
-/** A minimal Stadius plugin contributing one service. */
+/** A minimal Stadius plugin contributing one service and one feature. */
 class SamplePlugin : StadiusPlugin() {
     override val id = "sample"
     override val name = "Sample plugin"
 
     override fun onActivate(context: StadiusPluginContext) {
         context.registerService(SampleRadioService())
+        context.registerFeature(SampleFeature())
     }
+}
+
+/**
+ * A quick link to the plugin's own show, shown in Stadius' Settings. The
+ * URI is built the same way Stadius itself builds one for a service's
+ * content: spacify:service:<service id>:<type>:<id>.
+ */
+class SampleFeature : PluginFeature {
+    override val id = "sample-links"
+    override val name = "Sample Radio"
+    override val navEntries = listOf(
+        PluginNavEntry(label = "Open Sample Radio", uri = "spacify:service:sampleradio:show:sample-show")
+    )
 }
 
 /**

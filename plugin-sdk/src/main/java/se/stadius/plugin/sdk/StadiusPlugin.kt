@@ -33,6 +33,25 @@ interface StadiusPluginContext {
 
     /** Offers [service] to Stadius. Its id must be unique among the plugin's services. */
     fun registerService(service: PluginService)
+
+    /** Offers [feature]'s nav entries to Stadius' Settings (Quick Links). */
+    fun registerFeature(feature: PluginFeature)
+}
+
+/**
+ * A simple bundle of [PluginNavEntry] links a plugin contributes - shown in
+ * Stadius' Settings as tappable "Quick links". Each entry's [PluginNavEntry.uri]
+ * is usually one of the plugin's own content links, built the same way
+ * Stadius itself would: `"spacify:service:<your service id>:<type>:<id>"`
+ * (type is "show", "season" or "episode").
+ */
+interface PluginFeature {
+    /** Stable id, unique among the plugin's features. */
+    val id: String
+
+    val name: String
+
+    val navEntries: List<PluginNavEntry> get() = emptyList()
 }
 
 enum class PluginAuthMethod {

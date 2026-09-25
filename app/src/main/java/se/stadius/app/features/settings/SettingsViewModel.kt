@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import se.stadius.app.plugin.NavRegistry
 import se.stadius.app.plugin.PluginManager
 import se.stadius.app.plugin.PluginSource
 import se.stadius.app.service.*
@@ -37,6 +38,17 @@ data class PluginState(
     val enabled: Boolean
 )
 
+/**
+ * One tappable row in Settings' Quick Links section: a [se.stadius.app.plugin.NavEntry]
+ * a plugin or one of its Concepts/Features registered (see [NavRegistry]),
+ * together with the feature it came from, so entries can be grouped/labeled.
+ */
+data class QuickLinkState(
+    val featureName: String,
+    val label: String,
+    val uri: String
+)
+
 enum class ServiceCapability {
     SHOWS,
     BROWSE,
@@ -56,14 +68,16 @@ fun capabilitiesOf(service: StadiusService): List<ServiceCapability> = listOfNot
 )
 
 /**
- * Drives the Plugins and Services sections of Settings: every plugin (see
- * [PluginManager]), which the user can enable/disable, and every service
- * the active plugins registered (see [StadiusServices]), which the user can
- * enable/disable and sign in to or out of one by one.
+ * Drives the Plugins, Services and Quick Links sections of Settings: every
+ * plugin (see [PluginManager]), which the user can enable/disable; every
+ * service the active plugins registered (see [StadiusServices]), which the
+ * user can enable/disable and sign in to or out of one by one; and every
+ * nav entry an active plugin/Concept/Feature registered (see [NavRegistry]).
  */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     val plugins: MutableLiveData<List<PluginState>> = MutableLiveData(emptyList())
     val services: MutableLiveData<List<ServiceState>> = MutableLiveData(emptyList())
+    val quickLinks: MutableLiveData<List<QuickLinkState>> = MutableLiveData(emptyList())
 
     private val context get() = getApplication<Application>()
 
@@ -95,6 +109,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 source = plugin.source,
                 enabled = PluginManager.isEnabled(context, plugin)
             )
+        }
+        quickLinks.value = NavRegistry.all.flatMap { feature ->
+            feature.navEntries.map { entry -> QuickLinkState(feature.name, entry.label, entry.uri) }
         }
         services.value = StadiusServices.registered(context).map { service ->
             ServiceState(

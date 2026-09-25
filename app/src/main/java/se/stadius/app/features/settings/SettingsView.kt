@@ -24,18 +24,21 @@ import se.stadius.app.ui.component.*
 
 /**
  * Settings: the plugins (enable/disable), the services they registered
- * (enable/disable, sign in/out of each) and a link to the app's preferences.
+ * (enable/disable, sign in/out of each), the quick links their Concepts and
+ * Features contributed, and a link to the app's preferences.
  */
 @Composable
 fun SettingsView(
     plugins: List<PluginState>,
     services: List<ServiceState>,
+    quickLinks: List<QuickLinkState>,
     onPluginEnabledChanged: (PluginState, Boolean) -> Unit,
     onBackClicked: () -> Unit,
     onServiceEnabledChanged: (ServiceState, Boolean) -> Unit,
     onSignInClicked: (ServiceState) -> Unit,
     onPasswordLogin: (ServiceState, String, String) -> Unit,
     onSignOutClicked: (ServiceState) -> Unit,
+    onQuickLinkClicked: (QuickLinkState) -> Unit,
     onAppPreferencesClicked: () -> Unit
 ) {
     // The password service being signed in to, while its dialog is open.
@@ -97,6 +100,20 @@ fun SettingsView(
                     onEnabledChanged = { enabled -> onPluginEnabledChanged(plugin, enabled) }
                 )
                 HorizontalDivider()
+            }
+
+            if (quickLinks.isNotEmpty()) {
+                SectionHeader(stringResource(R.string.settings_quick_links))
+                LabelText(
+                    text = stringResource(R.string.settings_quick_links_description),
+                    maxLines = 3
+                )
+                for (link in quickLinks) {
+                    ButtonRow(
+                        onClick = { onQuickLinkClicked(link) },
+                        label = "${link.featureName}: ${link.label}"
+                    )
+                }
             }
 
             SectionHeader(stringResource(R.string.settings_general))
