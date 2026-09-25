@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
+import GenericDialog
 import getForegroundColor
 import se.stadius.app.R
 import se.stadius.app.plugin.PluginSource
