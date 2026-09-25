@@ -48,7 +48,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
-import se.stadius.app.repositories.WatchHistoryRepository
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.ui.component.HTML5PlayerView
 import se.stadius.app.utils.formatDuration
 import java.util.*
@@ -301,7 +301,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     // enclosure to the watch history. Positions/durations are milliseconds.
     private fun recordWatchHistory(positionMs: Long, durationMs: Long, force: Boolean = false) {
         val consumable = model.enclosure.value?.consumable ?: return
-        WatchHistoryRepository.recordProgress(this, consumable, positionMs, durationMs, force, isVideo = true)
+        StadiusServices.library(this).recordProgress(consumable, positionMs, durationMs, force, isVideo = true)
     }
 
     // Writes the exact latest position (bypassing the history's write
@@ -325,7 +325,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     // according to the watch history (0 if never watched or finished).
     private suspend fun historyResumePositionMs(): Long {
         val consumable = model.enclosure.value?.consumable ?: return 0
-        return WatchHistoryRepository.get(this, consumable.uri)?.resumePosition ?: 0
+        return StadiusServices.library(this).getWatchHistory(consumable.uri)?.resumePosition ?: 0
     }
 
     fun togglePlayerOverlay() {

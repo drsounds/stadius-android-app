@@ -161,6 +161,10 @@ dependencies {
     // artifact below to versions actually tested against this compiler.
     implementation platform('androidx.compose:compose-bom:2024.12.01')
 
+    // The plugin SDK: the Binder contract and models for plugin apps (see
+    // se.stadius.app.plugin).
+    implementation project(':plugin-sdk')
+
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:29.1.0')
 

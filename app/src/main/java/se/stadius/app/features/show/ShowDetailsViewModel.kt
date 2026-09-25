@@ -15,7 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.deeplink.DeepLink
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
@@ -50,7 +50,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun toggleFollow(context: Context) {
         viewModelScope.launch {
 
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.library(context)
             if (show.value!!.slug != null) {
                 val follower = stadiusService.toggleFollowNode("skyloft:show:${show.value!!.slug}")
                 GlobalScope.launch(Dispatchers.Main) {
@@ -118,7 +118,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadSeasonById(id: String, context: Context) {
         season.value = null
         viewModelScope.launch(Dispatchers.Main) {
-            val stadiusService = createStadiusService(context, provider ?: ServiceProviders.default.id)
+            val stadiusService = StadiusServices.show(context, provider)
             viewModelScope.launch {
                 val seasonResult = stadiusService.getSeasonById(id)
                 GlobalScope.launch(Dispatchers.Main) {
@@ -141,7 +141,7 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadShowBySeasonId(seasonId: String, context: Context, provider: String = ServiceProviders.default.id) {
         status.value = 100
         viewModelScope.launch {
-            val seasonResult = createStadiusService(context, provider).getSeasonById(seasonId)
+            val seasonResult = StadiusServices.show(context, provider).getSeasonById(seasonId)
             GlobalScope.launch(Dispatchers.Main) {
                 val showId = seasonResult?.show?.slug
                 if (showId != null) {
@@ -177,7 +177,7 @@ class ShowDetailsViewModel : ViewModel() {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val stadiusService = createStadiusService(context, provider)
+            val stadiusService = StadiusServices.show(context, provider)
             viewModelScope.launch {
                 val showResult = stadiusService.getShow(id, refresh)
 

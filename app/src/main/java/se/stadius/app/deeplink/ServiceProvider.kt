@@ -1,13 +1,16 @@
 package se.stadius.app.deeplink
 
-import android.content.Context
-import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.service.YouTubeStadiusService
 import java.net.URI
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A content provider ("stadius service") the app can browse and deep link
  * into, addressed as /service/<id>/... in deep links (see [DeepLink]).
+ *
+ * [id] is also the id of the StadiusService that loads the provider's
+ * content, so a deep link's provider resolves straight to it through
+ * StadiusServices (e.g. StadiusServices.show(context, link.provider)).
  */
 interface ServiceProvider {
     /** Lower-case id used in deep links, e.g. "youtube". */
@@ -15,9 +18,6 @@ interface ServiceProvider {
 
     /** Human readable name, e.g. "YouTube". */
     val name: String
-
-    /** The StadiusService that loads this provider's content. */
-    fun createService(context: Context): SuspendStadiusService
 
     /**
      * Maps a link on the provider's own site (e.g. a YouTube watch URL) to a
@@ -30,9 +30,24 @@ interface ServiceProvider {
 }
 
 object ServiceProviders {
-    val all: List<ServiceProvider> = listOf(YouTubeServiceProvider)
+    private val builtin: List<ServiceProvider> = listOf(YouTubeServiceProvider)
+
+    // Added by plugins at runtime (see PluginContext.registerServiceProvider).
+    private val registered = CopyOnWriteArrayList<ServiceProvider>()
+
+    val all: List<ServiceProvider> get() = builtin + registered
 
     val default: ServiceProvider = YouTubeServiceProvider
+
+    /** Adds [provider], so deep links to its id resolve. Its id must be new. */
+    fun register(provider: ServiceProvider) {
+        check(get(provider.id) == null) { "A service provider with id ${provider.id} is already registered" }
+        registered.add(provider)
+    }
+
+    fun unregister(provider: ServiceProvider) {
+        registered.remove(provider)
+    }
 
     fun get(id: String?): ServiceProvider? = all.firstOrNull { it.id.equals(id, ignoreCase = true) }
 }
@@ -42,7 +57,7 @@ object ServiceProviders {
  * episode (see YouTubeStadiusService).
  */
 object YouTubeServiceProvider : ServiceProvider {
-    override val id = "youtube"
+    override val id = YouTubeStadiusService.ID
     override val name = "YouTube"
 
     private val hosts = setOf(
@@ -58,8 +73,6 @@ object YouTubeServiceProvider : ServiceProvider {
 
     /** Path prefixes whose next segment is a video id, e.g. /shorts/<id>. */
     private val videoPathPrefixes = setOf("shorts", "live", "embed", "v", "e")
-
-    override fun createService(context: Context): SuspendStadiusService = YouTubeStadiusService(context)
 
     override fun parseOriginalUrl(url: URI): DeepLink? {
         val host = url.host?.lowercase() ?: return null

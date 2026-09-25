@@ -13,13 +13,170 @@ content straight from the YouTube Data API v3:
 
 Playback reuses the app's existing YouTube player, so no player changes were needed.
 See `app/src/main/java/se/stadius/app/service/YouTubeStadiusService.kt` for the
-mapping and for which features (favorites, follows, editable playlists, releases,
-tracks, books, recordings, spiritual sessions...) are stubbed out because they have
-no equivalent on a read-only third-party video API.
+mapping.
 
-Other video providers (Vimeo, Dailymotion, ...) could be added the same way by
-implementing another `SuspendStadiusService` and swapping `createStadiusService()`
-in `MainActivity.kt`.
+## Service architecture
+
+Content and user data come from *Stadius services*. Each one implements one or
+more capability interfaces, all derived from `StadiusService`, which holds what they
+share: an `id`, a `name` and account functions (login, registration...). Every
+capability interface is in `app/src/main/java/se/stadius/app/service/`:
+
+| Service type | Handles | Implemented by |
+|---|---|---|
+| `ShowStadiusService`    | Shows, seasons, episodes, enclosures (plus optional segments, publishers, books) | `YouTubeStadiusService` |
+| `BrowseStadiusService`  | Content curation: the home hub, categories, search | `YouTubeStadiusService` |
+| `LibraryStadiusService` | The user's library and saved state: favorites, follows, watch history | `LocalLibraryStadiusService` (Room) |
+| `PlaylistStadiusService`| Named playlists: the user's own, creating/deleting them, adding nodes | `LocalLibraryStadiusService` (stubbed) |
+| `MusicStadiusService`   | Releases, tracks, streams (for future music services) | - |
+| `SocialStadiusService`  | People and sharing (for future social media integrations) | - |
+
+A single backend can implement several types. For example, `YouTubeStadiusService` is
+both a show service and a browse service. Services are resolved by id through
+`StadiusServices`, e.g. `StadiusServices.show(context, "youtube")` or
+`StadiusServices.library(context)`. Services are registered by plugins (see
+[Plugins](#plugins)), and lookups fall back to the defaults (YouTube for content, the
+local library for user data). Deep links name a service by the same id
+(`/service/<id>/...`).
+
+Every registered service is listed in **Settings** (the cog above the Search and
+Library tabs). There the user can enable or disable each service and sign in to each
+one separately. A service declares how users sign in with `authMethod`: `NONE`,
+`PASSWORD` (through `login()`), or `EXTERNAL`, meaning an activity such as Google
+Sign-In that it starts from `signInIntent()` and finishes in `completeSignIn()`. A
+disabled service is skipped when looking services up. Lookups fall back to another
+enabled service of the same type, or to `NoStadiusService` (which loads nothing) if
+there is none.
+
+Optional functions have default implementations that return nothing, so a service
+only implements what it supports, and screens that depend on the rest degrade
+gracefully.
+
+## Plugins
+
+Services are contributed by **plugins** ("apps"), following the architecture of
+[Bungalow](https://drsounds.github.io/bungalow/). A plugin is the unit of
+distribution. When it's enabled, the `PluginManager` activates it with a recording
+`PluginContext`. Everything the plugin registers through that context - services,
+deep link providers, and the coarser-grained `Concept`s and `Feature`s below - is
+remembered, and deactivating the plugin removes all of it again. Everything lives
+in `app/src/main/java/se/stadius/app/plugin/`.
+
+Plugins come from two places:
+
+- **Built in:** listed in `BuiltinPlugins`. These are YouTube (`YouTubePlugin`) and
+  the local library (`LocalLibraryPlugin`). They're enabled by default and can be
+  disabled in Settings.
+- **Installed apps:** any installed Android package with an exported service
+  declaring the `se.stadius.plugin.action.PLUGIN` intent action. These run
+  third-party code, so they stay disabled until the user enables them in
+  Settings → Plugins.
+
+An installed plugin runs in **its own process**. Stadius binds to its service and
+calls it over Binder with JSON payloads (`IStadiusPlugin`). Each service the plugin
+declares is registered as a `RemoteStadiusService` with the capabilities it
+declared (shows and/or browse). The plugin's content is linked with
+`spacify:service:<service id>:...` deep links, so opening an item loads it from
+that plugin again. Search queries every enabled browse service, plugins included,
+and merges the results. If a plugin's process dies, its services disappear until
+Android reconnects it, and a failing plugin call returns nothing instead of
+crashing the app.
+
+### Concepts & Features
+
+Two coarser-grained, optional contributions sit above raw services, mirroring
+Bungalow's:
+
+- **`Concept`** - a feature domain a plugin activates (Bungalow's example is a
+  `LibraryConcept`; Stadius' own `LocalLibraryPlugin` registers one the same way).
+  It gets the same `PluginContext` a plugin does, so it can register services,
+  deep link providers, `Feature`s, even further Concepts - and undoing its own
+  registration calls its `onDeactivate()` and removes everything it contributed,
+  in reverse. Use one when a domain needs its own activation/teardown logic, or
+  when a plugin has more than one feature domain to keep separate.
+- **`Feature`** - a simpler bundle: just a list of `NavEntry` links (a label and a
+  `spacify:`/deep link URI). `PluginContext.registerFeature` adds them to
+  `NavRegistry`, and Settings' **Quick Links** section lists every registered
+  entry, tappable straight to what it names. Use a Feature when a domain has
+  nothing to activate or tear down beyond its entries.
+
+```kotlin
+class MyPlugin : Plugin {
+    override fun onActivate(context: PluginContext) {
+        context.registerConcept(MyConcept())      // a feature domain...
+        context.registerFeature(MyQuickLinks())    // ...or just some quick links
+    }
+}
+
+class MyConcept : Concept {
+    override val id = "mydomain"
+    override val name = "My domain"
+    override fun onActivate(context: PluginContext) {
+        context.registerService(MyLibraryService())
+    }
+}
+
+class MyQuickLinks : Feature {
+    override val id = "my-links"
+    override val name = "My plugin"
+    override val navEntries = listOf(NavEntry("Open my show", "spacify:service:myplugin:show:my-show"))
+}
+```
+
+Installed plugins reach the same two contributions over the wire: `plugin-sdk`'s
+`StadiusPluginContext.registerFeature(PluginFeature)` describes its nav entries in
+JSON (`PluginFeatureDescriptor`/`PluginNavEntry`), and the host wraps them as a
+`Feature` the same way it wraps a described service. `sample-plugin` registers one
+("Open Sample Radio"), so enabling it adds a Quick Links entry. Installed plugins
+have no host-side equivalent of `Concept` - there's no Kotlin object to hand back
+over Binder - so a remote plugin only reaches Stadius through services and
+features; Concepts are for composing a plugin's own Kotlin code (built-ins today).
+
+### Writing a plugin
+
+Build against the `plugin-sdk` module. `sample-plugin` is a complete example:
+
+```kotlin
+class MyPluginService : StadiusPluginService() {
+    override fun createPlugin(): StadiusPlugin = MyPlugin()
+}
+
+class MyPlugin : StadiusPlugin() {
+    override val id = "myplugin"
+    override val name = "My plugin"
+
+    override fun onActivate(context: StadiusPluginContext) {
+        context.registerService(MyShowService()) // a PluginShowService and/or PluginBrowseService
+    }
+}
+```
+
+```xml
+<service android:name=".MyPluginService" android:exported="true">
+    <intent-filter>
+        <action android:name="se.stadius.plugin.action.PLUGIN" />
+    </intent-filter>
+</service>
+```
+
+Service ids must be unique across Stadius; one that clashes with an existing
+service (e.g. `youtube`) is skipped. By default `StadiusPluginService` only answers
+calls from the Stadius app, including its debug builds (`isAllowedCaller`).
+
+To try the sample, install both APKs (`./gradlew :app:installDebug
+:sample-plugin:installDebug`). Then enable *Sample plugin* in Stadius' Settings →
+Plugins and search for "sample". Its "Sample Radio" service also demonstrates
+password sign-in (any username, password `stadius`), and its "Open Sample Radio"
+quick link shows up in Settings once enabled.
+
+Current limits of the plugin API (`StadiusPluginContract.API_VERSION` 1):
+
+- Plugins can provide shows and browse/search, not library, music or social services.
+- Sign-in is password-only.
+- Plugins can't add screens of their own - only `NavEntry` links into existing
+  ones (Settings' Quick Links, deep links to their own content).
+- Plugin video plays only through the default service's player, so plugin media
+  should be audio for now.
 
 ## Local setup
 
@@ -39,7 +196,7 @@ still builds and runs; it just can't load any content.
 
 ## Google Sign-In setup
 
-"Sign in with Google" (account screen) needs an **Android**-type OAuth client
+Signing in to YouTube (Settings → Services, via Google Sign-In) needs an **Android**-type OAuth client
 registered for `se.stadius.app` in [Google Cloud Console -> Credentials](https://console.cloud.google.com/apis/credentials)
 for *each* signing certificate that produces a build people actually run -
 Google matches sign-in requests by package name **and** SHA-1 fingerprint, so

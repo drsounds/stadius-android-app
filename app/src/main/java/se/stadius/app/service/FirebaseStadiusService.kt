@@ -20,7 +20,7 @@ import com.google.firebase.ktx.Firebase
 
 import se.stadius.app.models.*
 
-class FirebaseStadiusService : StadiusService() {
+class FirebaseStadiusService : LegacyStadiusService() {
     val db = Firebase.firestore
 
     override fun getHub(id: String): CanvasObject? {

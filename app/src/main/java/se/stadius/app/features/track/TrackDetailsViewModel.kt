@@ -11,7 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Track
 
 class TrackDetailsViewModel : ViewModel() {
@@ -27,7 +27,7 @@ class TrackDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(track.value!!.uri)
+            StadiusServices.library(context).toggleFavoriteNode(track.value!!.uri)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -74,9 +74,9 @@ class TrackDetailsViewModel : ViewModel() {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.music(context)
             viewModelScope.launch {
-                val trackResult = stadiusService.getTrack(id)
+                val trackResult = stadiusService?.getTrack(id)
                 if (trackResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         track.value = trackResult

@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.service.*
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -24,7 +24,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         user.value = null
     }
     fun loadActiveSession(context: Context) {
-        val service = createStadiusService(context)
+        val service = StadiusServices.account(context)
         val accessTokenResult = getAccessToken(context)
         accessToken.value = accessTokenResult
         viewModelScope.launch {
@@ -37,7 +37,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun login(username: String, password: String) {
         val context = getApplication<Application>()
-        val stadiusService = createStadiusService(
+        val stadiusService = StadiusServices.account(
             context
         )
         loginStatus.value = LoginStatus.PROCESSING

@@ -11,7 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Release
 
 class ReleaseDetailsViewModel : ViewModel() {
@@ -27,7 +27,7 @@ class ReleaseDetailsViewModel : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(release.value!!.uri!!)
+            StadiusServices.library(context).toggleFavoriteNode(release.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -74,9 +74,9 @@ class ReleaseDetailsViewModel : ViewModel() {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.music(context)
             viewModelScope.launch {
-                val releaseResult = stadiusService.getRelease(id)
+                val releaseResult = stadiusService?.getRelease(id)
                 if (releaseResult != null) {
                     GlobalScope.launch(Dispatchers.Main) {
                         release.value = releaseResult

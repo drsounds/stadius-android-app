@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.features.node.NodeDetailsViewModel
 import se.stadius.app.models.Publisher
 
@@ -23,7 +23,7 @@ class PublisherDetailsViewModel : NodeDetailsViewModel<Publisher>() {
     fun loadPublisher(id: String, context: Context) {
         status.value = 100
         viewModelScope.launch {
-            val publisherResult = createStadiusService(context).getPublisher(id)
+            val publisherResult = StadiusServices.show(context).getPublisher(id)
             GlobalScope.launch(Dispatchers.Main) {
                 if (publisherResult != null) {
                     publisher.value = publisherResult

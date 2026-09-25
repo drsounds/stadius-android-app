@@ -57,7 +57,7 @@ interface YouTubeApi {
 
     /**
      * The signed-in user's own subscriptions. Unlike the calls above, this is
-     * authenticated with an OAuth access token (see GoogleAuthViewModel)
+     * authenticated with an OAuth access token (see YouTubeStadiusService.completeSignIn)
      * rather than the app's API key, since "my subscriptions" is per-user
      * data the API key alone can't read.
      */

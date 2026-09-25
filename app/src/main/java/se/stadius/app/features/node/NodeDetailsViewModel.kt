@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Node
 
 open class NodeDetailsViewModel<T : Node> : ViewModel() {
@@ -45,7 +45,7 @@ open class NodeDetailsViewModel<T : Node> : ViewModel() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleFavoriteNode(node.value!!.uri!!)
+            StadiusServices.library(context).toggleFavoriteNode(node.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {

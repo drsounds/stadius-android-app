@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -34,8 +35,6 @@ import androidx.preference.PreferenceManager
 import coil.annotation.ExperimentalCoilApi
 import com.facebook.stetho.Stetho
 import getBackgroundColor
-import se.stadius.app.features.account.AccountScreen
-import se.stadius.app.features.account.GoogleAuthViewModel
 import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
@@ -65,6 +64,10 @@ import se.stadius.app.features.search.SearchScreen
 import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.features.segment.SegmentDetailsScreen
 import se.stadius.app.features.segment.SegmentDetailsViewModel
+import se.stadius.app.features.settings.SettingsCogBar
+import se.stadius.app.features.settings.SettingsScreen
+import se.stadius.app.features.settings.SettingsViewModel
+import se.stadius.app.plugin.PluginManager
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
@@ -73,39 +76,34 @@ import se.stadius.app.features.storylet.StoryletViewModel
 import se.stadius.app.features.theme.ThemeViewModel
 import se.stadius.app.features.track.TrackDetailsScreen
 import se.stadius.app.features.track.TrackDetailsViewModel
-import se.stadius.app.service.SuspendStadiusService
 import se.stadius.app.deeplink.DeepLinks
-import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.ui.theme.StadiusTheme
 
 import se.stadius.app.utils.PaletteViewModel
 
-// Stadius' original backend ("Skyloft") went offline in 2026 along with the
-// company that hosted it. YouTubeStadiusService replaces it with the YouTube
-// Data API v3: channels are shows, playlists are seasons, videos are
-// episodes. See YouTubeStadiusService for setup (YOUTUBE_API_KEY).
-//
-// More providers can be registered in ServiceProviders; deep links name the
-// provider explicitly (/service/<provider>/...), everything else uses the
-// default one.
-fun createStadiusService(
-    context: Context,
-    provider: String = ServiceProviders.default.id
-) : SuspendStadiusService {
-    return (ServiceProviders.get(provider) ?: ServiceProviders.default).createService(context)
-}
-
 var globalNavController : NavController? = null
 val themeViewModel : ThemeViewModel = ThemeViewModel()
 class MainActivity : ComponentActivity() {
-    private val googleSignInLauncher = registerForActivityResult(
+    // The service whose sign-in activity (see StadiusService.signInIntent)
+    // is showing, so its result goes back to that service.
+    private var signingInServiceId: String? = null
+
+    private val serviceSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        googleAuthViewModel?.handleSignInResult(this, result.data)
+        val id = signingInServiceId ?: return@registerForActivityResult
+        signingInServiceId = null
+        settingsViewModel?.completeSignIn(id, result.data)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SIGNING_IN_SERVICE_ID, signingInServiceId)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        signingInServiceId = savedInstanceState?.getString(KEY_SIGNING_IN_SERVICE_ID)
         // Diagnostic: an ANR ("Input dispatching timed out ... Waited 5000ms")
         // has been reported when search results load, and a first fix
         // (WebImage's Palette generation moved off the main thread) didn't
@@ -157,11 +155,14 @@ class MainActivity : ComponentActivity() {
         }
         playerViewModel.loadState(this)
         loginViewModel = LoginViewModel(application = application)
-        googleAuthViewModel = GoogleAuthViewModel(application = application)
-        googleAuthViewModel!!.restoreSession(this)
-        launchGoogleSignIn = {
-            googleAuthViewModel?.let { vm ->
-                googleSignInLauncher.launch(vm.signInIntent(this))
+        // Activate the enabled plugins (built in and installed apps), which
+        // register the services everything else loads content from.
+        PluginManager.start(this)
+        settingsViewModel = settingsViewModel ?: SettingsViewModel(application = application)
+        launchServiceSignIn = { id ->
+            settingsViewModel?.signInIntent(id)?.let { intent ->
+                signingInServiceId = id
+                serviceSignInLauncher.launch(intent)
             }
         }
         setContent {
@@ -216,10 +217,15 @@ val trackDetailsViewModel = TrackDetailsViewModel()
 val releaseDetailsViewModel = ReleaseDetailsViewModel()
 val publisherDetailsViewModel = PublisherDetailsViewModel()
 var loginViewModel : LoginViewModel? = null
-var googleAuthViewModel : GoogleAuthViewModel? = null
+var settingsViewModel : SettingsViewModel? = null
 // Set in MainActivity.onCreate; lets Composables (which aren't Activities)
-// trigger the Google Sign-In flow through MainActivity's ActivityResultLauncher.
-var launchGoogleSignIn : (() -> Unit)? = null
+// launch a service's sign-in activity (by service id) through
+// MainActivity's ActivityResultLauncher.
+var launchServiceSignIn : ((String) -> Unit)? = null
+private const val KEY_SIGNING_IN_SERVICE_ID = "signing_in_service_id"
+
+// The bottom navigation tabs' routes: these show the settings cog on top.
+private val tabRoutes = setOf(NavigationItem.Search.route, NavigationItem.Library.route)
 
 
 @ExperimentalCoilApi
@@ -230,12 +236,19 @@ fun StadiusApp(
 ) {
     val context = LocalContext.current
 
-    // YouTubeStadiusService has no account system (login()/register() are
-    // stubbed no-ops), so the old splash/login gate would strand every
+    // No registered service has a Stadius account (login()/register() are
+    // no-ops), so the old splash/login gate would strand every
     // fresh install on a form that can never succeed. Go straight to the
-    // main content instead; AccountView already handles a null user.
+    // main content instead. Signing in to each service is optional and done
+    // from Settings.
     val isShowingPlayer by playerViewModel.isShowingPlayer.observeAsState()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
     Scaffold(
+        topBar = {
+            if (navBackStackEntry?.destination?.route in tabRoutes) {
+                SettingsCogBar(onClick = { navController.navigate("settings") })
+            }
+        },
         bottomBar = {
             // targetSdk 36 enforces edge-to-edge, so the system navigation
             // bar area is no longer reserved automatically - pad for it
@@ -603,10 +616,13 @@ fun StadiusApp(
                 )
             }
             composable(
-                "account",
-            ) { navBackStackEntry ->
-                AccountScreen(
-                    navController = navController
+                "settings",
+            ) {
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                SettingsScreen(
+                    navController = navController,
+                    model = settingsViewModel!!
                 )
             }
             composable(

@@ -12,7 +12,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.DelicateCoroutinesApi
-import se.stadius.app.repositories.WatchHistoryRepository
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.utils.navigateStadiusUri
 
@@ -25,7 +25,7 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
     val status by libraryViewModel.status.observeAsState(100)
     val playlists by libraryViewModel.playlists.observeAsState()
     val context = LocalContext.current
-    val historyFlow = remember { WatchHistoryRepository.observeAll(context) }
+    val historyFlow = remember { StadiusServices.library(context).observeWatchHistory() }
     val history by historyFlow.collectAsState(initial = listOf())
     if (objects != null && playlists != null) {
         LibraryView(

@@ -6,7 +6,7 @@ import android.widget.Button
 import android.widget.EditText
 import kotlinx.coroutines.*
 import se.stadius.app.R
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 
 class RecordBookActivity : AppCompatActivity() {
 
@@ -31,7 +31,7 @@ class RecordBookActivity : AppCompatActivity() {
 
     private suspend fun requestAudioBookGeneration(
     ) {
-        val stadiusService = createStadiusService(this)
+        val stadiusService = StadiusServices.show(this)
 
         val audiobook = stadiusService.generateAudiobook(
             name = titleTextField!!.text.toString(),

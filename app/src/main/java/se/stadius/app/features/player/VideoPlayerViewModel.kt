@@ -12,7 +12,7 @@ import kotlin.text.Regex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.models.Enclosure
 
 enum class PlaybackState {
@@ -31,7 +31,7 @@ class VideoPlayerViewModel : ViewModel() {
     @OptIn(DelicateCoroutinesApi::class)
     fun loadEnclosureById(id: String, context: Context) {
         status.value = 100
-        val stadiusService = createStadiusService(context)
+        val stadiusService = StadiusServices.show(context)
         viewModelScope.launch {
             val data = stadiusService.getEnclosure(id)
             GlobalScope.launch(Dispatchers.Main) {

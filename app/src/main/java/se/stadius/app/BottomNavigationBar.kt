@@ -19,8 +19,7 @@ fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         //NavigationItem.Browse,
         NavigationItem.Search,
-        NavigationItem.Library,
-        NavigationItem.Account
+        NavigationItem.Library
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }
     AppState.backgroundColor.observe(LocalLifecycleOwner.current) {

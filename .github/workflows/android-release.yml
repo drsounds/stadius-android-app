@@ -105,7 +105,8 @@ jobs:
         # versionCode is the one preflight resolved against Google Play.
         # No signingConfig is attached to the release build type, so this
         # produces an unsigned AAB - the sign job below signs it.
-        run: ./gradlew bundleRelease --no-daemon
+        # Only the app itself is released - not the sample plugin.
+        run: ./gradlew :app:bundleRelease --no-daemon
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           ANDROID_VERSION_CODE: ${{ needs.preflight.outputs.version_code }}

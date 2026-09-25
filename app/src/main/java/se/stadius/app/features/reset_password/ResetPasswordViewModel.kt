@@ -6,7 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 
 class ResetPasswordViewModel(application: Application) : AndroidViewModel(application) {
     var isResetting: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -15,7 +15,7 @@ class ResetPasswordViewModel(application: Application) : AndroidViewModel(applic
         email: String
     ) {
         isResetting.value = true
-        val service = createStadiusService(getApplication())
+        val service = StadiusServices.account(getApplication())
         viewModelScope.launch {
             service.resetPassword(email)
         }

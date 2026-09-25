@@ -1,0 +1,35 @@
+// A sample Stadius plugin, shipped as its own app: install it next to
+// Stadius, then enable "Sample plugin" in Stadius' Settings -> Plugins.
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+}
+
+android {
+    namespace 'se.stadius.plugin.sample'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "se.stadius.plugin.sample"
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation project(':plugin-sdk')
+}

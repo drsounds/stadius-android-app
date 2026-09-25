@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import se.stadius.app.AppState
-import se.stadius.app.createStadiusService
+import se.stadius.app.service.StadiusServices
 import se.stadius.app.features.node.NodeDetailsViewModel
 import se.stadius.app.models.Node
 import se.stadius.app.models.Segment
@@ -42,7 +42,7 @@ class SegmentDetailsViewModel : NodeDetailsViewModel<Node>() {
     @DelicateCoroutinesApi
     fun toggleFavorite(context : Context) {
         viewModelScope.launch {
-            createStadiusService(context).toggleCreateFavorite(segment.value!!.uri!!)
+            StadiusServices.library(context).toggleCreateFavorite(segment.value!!.uri!!)
             GlobalScope.launch(Dispatchers.Main) {
                 isFavorite.value = !isFavorite.value!!
                 if (isFavorite.value!!) {
@@ -68,7 +68,7 @@ class SegmentDetailsViewModel : NodeDetailsViewModel<Node>() {
                 status.value = 100
                 isLoading.value = false
             }
-            val stadiusService = createStadiusService(context)
+            val stadiusService = StadiusServices.show(context)
             viewModelScope.launch {
                 val segmentResult = stadiusService.getSegment(id)
                 if (segmentResult != null) {
