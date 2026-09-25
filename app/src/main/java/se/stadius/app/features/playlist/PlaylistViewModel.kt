@@ -94,7 +94,12 @@ class PlaylistViewModel : ViewModel() {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).updatePlaylist(id, name, description)
-            loadPlaylistById(id, context)
+            // loadPlaylistById's first line writes to LiveData, which only allows
+            // writes from the main thread - hop back before calling it, since this
+            // coroutine is still running on `dispatcher` (IO).
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 
@@ -114,7 +119,9 @@ class PlaylistViewModel : ViewModel() {
         val current = playlist.value ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).addNodeToPlaylist(node.uri, current.id, current.entries.size)
-            loadPlaylistById(current.id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(current.id, context)
+            }
         }
     }
 
@@ -123,7 +130,9 @@ class PlaylistViewModel : ViewModel() {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).removeEntryFromPlaylist(id, entryId)
-            loadPlaylistById(id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 
@@ -132,7 +141,9 @@ class PlaylistViewModel : ViewModel() {
         val id = playlist.value?.id ?: return
         viewModelScope.launch(dispatcher) {
             StadiusServices.playlist(context).moveEntry(id, entryId, toPosition)
-            loadPlaylistById(id, context)
+            withContext(Dispatchers.Main) {
+                loadPlaylistById(id, context)
+            }
         }
     }
 }
