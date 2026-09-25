@@ -1,5 +1,7 @@
 package se.stadius.app.service
 
+import android.content.Intent
+import androidx.annotation.StringRes
 import se.stadius.app.models.*
 
 data class User(
@@ -18,6 +20,22 @@ data class LoginResult(
     val session: UserSession
 )
 
+/** How the user signs in to a [StadiusService] (see the Services section in Settings). */
+enum class StadiusAuthMethod {
+    /** The service has no accounts. */
+    NONE,
+
+    /** Username and password, through [StadiusService.login]. */
+    PASSWORD,
+
+    /**
+     * An external sign-in activity (e.g. Google Sign-In): launch
+     * [StadiusService.signInIntent] and hand its result to
+     * [StadiusService.completeSignIn].
+     */
+    EXTERNAL
+}
+
 /**
  * Common base of every Stadius service type.
  *
@@ -28,8 +46,9 @@ data class LoginResult(
  * them (e.g. YouTubeStadiusService provides both shows and browsing).
  *
  * Account functions live here since they are shared by every capability.
- * They default to "no account system", so a service without one (like
- * YouTube, which uses Google Sign-In instead) doesn't have to stub them.
+ * They default to "no account system" ([StadiusAuthMethod.NONE]), so a
+ * service without one doesn't have to stub them. Each service keeps its own
+ * session: the user signs in to every service separately from Settings.
  */
 interface StadiusService {
     /** Lower-case id the service is resolved by, e.g. "youtube". Also used in deep links. */
@@ -38,9 +57,30 @@ interface StadiusService {
     /** Human readable name, e.g. "YouTube". */
     val name: String
 
+    /** How the user signs in to this service. */
+    val authMethod: StadiusAuthMethod get() = StadiusAuthMethod.NONE
+
+    /** Optional note shown in Settings once signed in, e.g. what signing in unlocks. */
+    @get:StringRes
+    val signedInNote: Int? get() = null
+
+    /** For [StadiusAuthMethod.PASSWORD]: signs in, returning the session token or null if it failed. */
     suspend fun login(username: String, password: String): String? = null
+
+    /** For [StadiusAuthMethod.EXTERNAL]: the activity to launch to sign in. */
+    fun signInIntent(): Intent? = null
+
+    /**
+     * For [StadiusAuthMethod.EXTERNAL]: completes sign-in with the result of
+     * the [signInIntent] activity, returning the signed in user or null if it
+     * failed.
+     */
+    suspend fun completeSignIn(data: Intent?): User? = null
+
     suspend fun logout() {}
     suspend fun getMe(): User? = null
+
+    /** The user signed in to this service, or null. */
     suspend fun getCurrentUser(): User? = null
     suspend fun register(invitationCode: String, email: String, username: String, password: String) {}
     suspend fun resetPassword(email: String) {}

@@ -1,6 +1,15 @@
 package se.stadius.app.service.google
 
 import android.content.Context
+import android.content.Intent
+import com.google.android.gms.auth.GoogleAuthUtil
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.Scope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Requested so the app can call authenticated (per-user) YouTube Data API
 // endpoints, e.g. subscriptions.list?mine=true, instead of only the public,
@@ -52,3 +61,41 @@ fun saveGoogleSession(context: Context, accessToken: String?, account: GoogleAcc
 }
 
 fun clearGoogleSession(context: Context) = saveGoogleSession(context, null, null)
+
+/** Google Sign-In, also requesting [YOUTUBE_READONLY_SCOPE]. */
+fun googleSignInClient(context: Context): GoogleSignInClient {
+    val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        .requestEmail()
+        .requestProfile()
+        .requestScopes(Scope(YOUTUBE_READONLY_SCOPE))
+        .build()
+    return GoogleSignIn.getClient(context, options)
+}
+
+/**
+ * Completes Google Sign-In with the result of [googleSignInClient]'s sign-in
+ * intent: fetches an OAuth access token for [YOUTUBE_READONLY_SCOPE] and saves
+ * the session (see [saveGoogleSession]). Throws if sign-in failed.
+ */
+suspend fun completeGoogleSignIn(context: Context, data: Intent?): GoogleAccountInfo {
+    val signedInAccount = GoogleSignIn.getSignedInAccountFromIntent(data)
+        .getResult(ApiException::class.java)
+    val androidAccount = signedInAccount.account
+        ?: throw IllegalStateException("Signed-in Google account has no underlying Android account")
+    val token = withContext(Dispatchers.IO) {
+        GoogleAuthUtil.getToken(context, androidAccount, "oauth2:$YOUTUBE_READONLY_SCOPE")
+    }
+    val info = GoogleAccountInfo(
+        email = signedInAccount.email,
+        displayName = signedInAccount.displayName,
+        photoUrl = signedInAccount.photoUrl?.toString()
+    )
+    saveGoogleSession(context, token, info)
+    return info
+}
+
+/** Signs out of Google and forgets the saved session. */
+fun signOutOfGoogle(context: Context) {
+    googleSignInClient(context).signOut()
+    clearGoogleSession(context)
+}

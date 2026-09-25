@@ -37,6 +37,15 @@ both a show service and a browse service. Services are resolved by id through
 the defaults (YouTube for content, the local library for user data). Deep links name
 a service by the same id (`/service/<id>/...`).
 
+Every registered service is listed in **Settings** (the cog above the Search and
+Library tabs). There the user can enable or disable each service and sign in to each
+one separately. A service declares how users sign in with `authMethod`: `NONE`,
+`PASSWORD` (through `login()`), or `EXTERNAL`, meaning an activity such as Google
+Sign-In that it starts from `signInIntent()` and finishes in `completeSignIn()`. A
+disabled service is skipped when looking services up. Lookups fall back to another
+enabled service of the same type, or to `NoStadiusService` (which loads nothing) if
+there is none.
+
 To add a provider (Vimeo, Dailymotion, a music service...), implement the service
 types it supports and register it in `StadiusServices`. Also add a `ServiceProvider`
 in `deeplink/ServiceProvider.kt` if its links should open in the app. Optional
@@ -61,7 +70,7 @@ still builds and runs; it just can't load any content.
 
 ## Google Sign-In setup
 
-"Sign in with Google" (account screen) needs an **Android**-type OAuth client
+Signing in to YouTube (Settings → Services, via Google Sign-In) needs an **Android**-type OAuth client
 registered for `se.stadius.app` in [Google Cloud Console -> Credentials](https://console.cloud.google.com/apis/credentials)
 for *each* signing certificate that produces a build people actually run -
 Google matches sign-in requests by package name **and** SHA-1 fingerprint, so

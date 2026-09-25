@@ -1,14 +1,21 @@
 package se.stadius.app.service
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import se.stadius.app.BuildConfig
+import se.stadius.app.R
 import se.stadius.app.models.*
+import se.stadius.app.service.google.GoogleAccountInfo
+import se.stadius.app.service.google.completeGoogleSignIn
 import se.stadius.app.service.google.getGoogleAccessToken
+import se.stadius.app.service.google.getGoogleAccountInfo
+import se.stadius.app.service.google.googleSignInClient
+import se.stadius.app.service.google.signOutOfGoogle
 import se.stadius.app.service.youtube.*
 import java.time.Duration
 import java.time.Instant
@@ -29,8 +36,12 @@ import java.util.Date
  * search ([BrowseStadiusService]). Features with no equivalent on YouTube's
  * public API are left to other services (the user's library lives in
  * LocalLibraryStadiusService) or to the optional capabilities' defaults
- * (segments, books, publishers, categories, accounts), which return nothing
- * so screens depending on them degrade gracefully instead of crashing.
+ * (segments, books, publishers, categories), which return nothing so
+ * screens depending on them degrade gracefully instead of crashing.
+ *
+ * Signing in is optional and goes through Google Sign-In (see Settings). A
+ * signed-in user's OAuth token unlocks per-user calls, e.g. their
+ * subscriptions on the home hub.
  */
 class YouTubeStadiusService(private val context: Context) : ShowStadiusService, BrowseStadiusService {
 
@@ -62,6 +73,39 @@ class YouTubeStadiusService(private val context: Context) : ShowStadiusService, 
         block()
     } catch (e: Exception) {
         null
+    }
+
+    // ---------------------------------------------------------------------
+    // Account == Google Sign-In
+    // ---------------------------------------------------------------------
+
+    override val authMethod = StadiusAuthMethod.EXTERNAL
+
+    override val signedInNote = R.string.google_personalization_note
+
+    override fun signInIntent(): Intent = googleSignInClient(context).signInIntent
+
+    override suspend fun completeSignIn(data: Intent?): User? = safely {
+        mapGoogleAccountToUser(completeGoogleSignIn(context, data))
+    }
+
+    override suspend fun getCurrentUser(): User? {
+        if (getGoogleAccessToken(context) == null) return null
+        return getGoogleAccountInfo(context)?.let { mapGoogleAccountToUser(it) }
+    }
+
+    override suspend fun getMe(): User? = getCurrentUser()
+
+    override suspend fun logout() = signOutOfGoogle(context)
+
+    private fun mapGoogleAccountToUser(account: GoogleAccountInfo): User {
+        val email = account.email ?: ""
+        return User(
+            id = email,
+            slug = email,
+            username = account.displayName ?: email,
+            imageUrl = account.photoUrl ?: ""
+        )
     }
 
     // ---------------------------------------------------------------------
@@ -233,8 +277,8 @@ class YouTubeStadiusService(private val context: Context) : ShowStadiusService, 
     }
 
     // ---------------------------------------------------------------------
-    // Home hub: the signed-in user's YouTube subscriptions (if authenticated
-    // via Google Sign-In, see GoogleAuthViewModel) followed by a carousel of
+    // Home hub: the signed-in user's YouTube subscriptions (if signed in via
+    // Google Sign-In, see completeSignIn) followed by a carousel of
     // configured shows (see YOUTUBE_CHANNEL_IDS), falling back to a prompt to
     // search when neither is available.
     // ---------------------------------------------------------------------
