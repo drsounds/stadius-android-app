@@ -2,29 +2,27 @@ package se.stadius.app.service
 
 import android.content.Context
 import se.stadius.app.models.*
+import se.stadius.app.plugin.PluginManager
 import se.stadius.app.service.local.LocalLibraryStadiusService
-import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Registry of every [StadiusService] implementation, resolving them by id.
+ * Registry of every [StadiusService], resolving them by id.
  *
- * Each service is created once (with the application context) and shared,
- * so services can keep state such as HTTP clients or write throttling. Look
- * a service up by the capability you need - [show], [browse], [library],
- * [music], [social] - or generically with [resolve].
+ * Services are contributed by plugins (see [PluginManager]): the built-in
+ * ones (YouTube, the local library) and plugins installed as separate
+ * Android apps. Plugins register their services when activated and are
+ * removed again when deactivated, so the set of services changes at runtime.
+ * Look a service up by the capability you need - [show], [browse],
+ * [library], [music], [social] - or generically with [resolve]; callers ask
+ * for a capability, never a particular vendor.
  *
- * The user can enable or disable each registered service in Settings (see
- * [setEnabled]). A disabled service is skipped when resolving: lookups fall
- * back to another enabled service of the same type, and if there is none,
- * to [NoStadiusService], so screens show nothing instead of crashing.
+ * The user can also enable or disable each registered service in Settings
+ * (see [setEnabled]). A disabled service is skipped when resolving: lookups
+ * fall back to another enabled service of the same type, and if there is
+ * none, to [NoStadiusService], so screens show nothing instead of crashing.
  *
- * Stadius' original backend ("Skyloft") went offline in 2026 along with the
- * company that hosted it; YouTube replaced it as the default content
- * service (see YouTubeStadiusService) and the user's library lives on the
- * device (see LocalLibraryStadiusService). Register more services in
- * [factories]; deep links name the service explicitly by id
- * (/service/<id>/..., see se.stadius.app.deeplink), everything else uses
- * the defaults.
+ * Deep links name a service explicitly by id (/service/<id>/..., see
+ * se.stadius.app.deeplink); everything else uses the defaults.
  */
 object StadiusServices {
     const val DEFAULT_ID = YouTubeStadiusService.ID
@@ -32,15 +30,34 @@ object StadiusServices {
 
     private const val PREFS_NAME = "stadius_services"
 
-    private val factories: Map<String, (Context) -> StadiusService> = linkedMapOf(
-        YouTubeStadiusService.ID to { context -> YouTubeStadiusService(context) },
-        LocalLibraryStadiusService.ID to { context -> LocalLibraryStadiusService(context) }
-    )
+    // In registration order, which is the order Settings lists them in.
+    private val services = LinkedHashMap<String, StadiusService>()
 
-    private val instances = ConcurrentHashMap<String, StadiusService>()
+    /**
+     * Adds [service]. Only plugins register services, through their
+     * PluginContext, so that deactivating the plugin removes them again.
+     */
+    internal fun register(service: StadiusService) {
+        synchronized(services) {
+            val key = service.id.lowercase()
+            check(key !in services) { "A service with id ${service.id} is already registered" }
+            services[key] = service
+        }
+        service.onCreate()
+    }
+
+    internal fun unregister(service: StadiusService) {
+        val removed = synchronized(services) {
+            services.remove(service.id.lowercase(), service)
+        }
+        if (removed) service.onDestroy()
+    }
 
     /** Ids of every registered service, enabled or not. */
-    val ids: Set<String> get() = factories.keys
+    fun ids(context: Context): List<String> {
+        PluginManager.start(context)
+        return synchronized(services) { services.keys.toList() }
+    }
 
     /**
      * The service registered as [id] (case-insensitive), whether or not it's
@@ -48,13 +65,12 @@ object StadiusServices {
      * lookups to get a service to load content from.
      */
     fun get(context: Context, id: String): StadiusService? {
-        val key = id.lowercase()
-        val factory = factories[key] ?: return null
-        return instances.getOrPut(key) { factory(context.applicationContext) }
+        PluginManager.start(context)
+        return synchronized(services) { services[id.lowercase()] }
     }
 
     /** Every registered service, enabled or not, in registration order (for Settings). */
-    fun registered(context: Context): List<StadiusService> = ids.mapNotNull { get(context, it) }
+    fun registered(context: Context): List<StadiusService> = ids(context).mapNotNull { get(context, it) }
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -73,7 +89,7 @@ object StadiusServices {
 
     /** Every enabled service implementing [T]. */
     inline fun <reified T : StadiusService> all(context: Context): List<T> =
-        ids.mapNotNull { resolve<T>(context, it) }
+        ids(context).mapNotNull { resolve<T>(context, it) }
 
     /**
      * The show service [id], falling back to the default one if [id] is null,

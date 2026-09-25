@@ -33,9 +33,10 @@ capability interface is in `app/src/main/java/se/stadius/app/service/`:
 A single backend can implement several types. For example, `YouTubeStadiusService` is
 both a show service and a browse service. Services are resolved by id through
 `StadiusServices`, e.g. `StadiusServices.show(context, "youtube")` or
-`StadiusServices.library(context)`. It creates each service once and falls back to
-the defaults (YouTube for content, the local library for user data). Deep links name
-a service by the same id (`/service/<id>/...`).
+`StadiusServices.library(context)`. Services are registered by plugins (see
+[Plugins](#plugins)), and lookups fall back to the defaults (YouTube for content, the
+local library for user data). Deep links name a service by the same id
+(`/service/<id>/...`).
 
 Every registered service is listed in **Settings** (the cog above the Search and
 Library tabs). There the user can enable or disable each service and sign in to each
@@ -46,11 +47,82 @@ disabled service is skipped when looking services up. Lookups fall back to anoth
 enabled service of the same type, or to `NoStadiusService` (which loads nothing) if
 there is none.
 
-To add a provider (Vimeo, Dailymotion, a music service...), implement the service
-types it supports and register it in `StadiusServices`. Also add a `ServiceProvider`
-in `deeplink/ServiceProvider.kt` if its links should open in the app. Optional
-functions have default implementations that return nothing, so a provider only
-implements what it supports, and screens that depend on the rest degrade gracefully.
+Optional functions have default implementations that return nothing, so a service
+only implements what it supports, and screens that depend on the rest degrade
+gracefully.
+
+## Plugins
+
+Services are contributed by **plugins** ("apps"), following the architecture of
+[Bungalow](https://drsounds.github.io/bungalow/). A plugin is the unit of
+distribution. When it's enabled, the `PluginManager` activates it with a recording
+`PluginContext`. Everything the plugin registers through that context (services,
+deep link providers) is remembered, and deactivating the plugin removes all of it
+again. Everything lives in `app/src/main/java/se/stadius/app/plugin/`.
+
+Plugins come from two places:
+
+- **Built in:** listed in `BuiltinPlugins`. These are YouTube (`YouTubePlugin`) and
+  the local library (`LocalLibraryPlugin`). They're enabled by default and can be
+  disabled in Settings.
+- **Installed apps:** any installed Android package with an exported service
+  declaring the `se.stadius.plugin.action.PLUGIN` intent action. These run
+  third-party code, so they stay disabled until the user enables them in
+  Settings → Plugins.
+
+An installed plugin runs in **its own process**. Stadius binds to its service and
+calls it over Binder with JSON payloads (`IStadiusPlugin`). Each service the plugin
+declares is registered as a `RemoteStadiusService` with the capabilities it
+declared (shows and/or browse). The plugin's content is linked with
+`spacify:service:<service id>:...` deep links, so opening an item loads it from
+that plugin again. Search queries every enabled browse service, plugins included,
+and merges the results. If a plugin's process dies, its services disappear until
+Android reconnects it, and a failing plugin call returns nothing instead of
+crashing the app.
+
+### Writing a plugin
+
+Build against the `plugin-sdk` module. `sample-plugin` is a complete example:
+
+```kotlin
+class MyPluginService : StadiusPluginService() {
+    override fun createPlugin(): StadiusPlugin = MyPlugin()
+}
+
+class MyPlugin : StadiusPlugin() {
+    override val id = "myplugin"
+    override val name = "My plugin"
+
+    override fun onActivate(context: StadiusPluginContext) {
+        context.registerService(MyShowService()) // a PluginShowService and/or PluginBrowseService
+    }
+}
+```
+
+```xml
+<service android:name=".MyPluginService" android:exported="true">
+    <intent-filter>
+        <action android:name="se.stadius.plugin.action.PLUGIN" />
+    </intent-filter>
+</service>
+```
+
+Service ids must be unique across Stadius; one that clashes with an existing
+service (e.g. `youtube`) is skipped. By default `StadiusPluginService` only answers
+calls from the Stadius app (`allowedCallerPackages`).
+
+To try the sample, install both APKs (`./gradlew :app:installDebug
+:sample-plugin:installDebug`). Then enable *Sample plugin* in Stadius' Settings →
+Plugins and search for "sample". Its "Sample Radio" service also demonstrates
+password sign-in: any username with the password `stadius`.
+
+Current limits of the plugin API (`StadiusPluginContract.API_VERSION` 1):
+
+- Plugins can provide shows and browse/search, not library, music or social services.
+- Sign-in is password-only.
+- Plugins can't add screens of their own.
+- Plugin video plays only through the default service's player, so plugin media
+  should be audio for now.
 
 ## Local setup
 

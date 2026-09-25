@@ -33,6 +33,10 @@
     <string name="settings">Settings</string>
     <string name="settings_services">Services</string>
     <string name="settings_services_description">Choose which services Stadius gets content from, and sign in to each of them.</string>
+    <string name="settings_plugins">Plugins</string>
+    <string name="settings_plugins_description">Plugins add services to Stadius. Installed plugins are separate apps: only enable the ones you trust.</string>
+    <string name="plugin_source_builtin">Built in</string>
+    <string name="plugin_source_installed">Installed app</string>
     <string name="settings_general">General</string>
     <string name="settings_app_preferences">App preferences</string>
     <string name="service_capability_shows">Shows</string>

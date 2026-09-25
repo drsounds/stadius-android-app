@@ -67,6 +67,7 @@ import se.stadius.app.features.segment.SegmentDetailsViewModel
 import se.stadius.app.features.settings.SettingsCogBar
 import se.stadius.app.features.settings.SettingsScreen
 import se.stadius.app.features.settings.SettingsViewModel
+import se.stadius.app.plugin.PluginManager
 import se.stadius.app.features.show.ShowDetailsScreen
 import se.stadius.app.features.show.ShowDetailsViewModel
 import se.stadius.app.features.storylet.MiniStoryletPlayerScreen
@@ -154,6 +155,9 @@ class MainActivity : ComponentActivity() {
         }
         playerViewModel.loadState(this)
         loginViewModel = LoginViewModel(application = application)
+        // Activate the enabled plugins (built in and installed apps), which
+        // register the services everything else loads content from.
+        PluginManager.start(this)
         settingsViewModel = settingsViewModel ?: SettingsViewModel(application = application)
         launchServiceSignIn = { id ->
             settingsViewModel?.signInIntent(id)?.let { intent ->

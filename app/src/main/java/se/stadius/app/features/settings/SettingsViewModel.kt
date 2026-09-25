@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import se.stadius.app.plugin.PluginManager
+import se.stadius.app.plugin.PluginSource
 import se.stadius.app.service.*
 
 enum class ServiceAuthStatus {
@@ -27,6 +29,14 @@ data class ServiceState(
     val authStatus: ServiceAuthStatus = ServiceAuthStatus.READY
 )
 
+/** What Settings shows for one plugin. */
+data class PluginState(
+    val id: String,
+    val name: String,
+    val source: PluginSource,
+    val enabled: Boolean
+)
+
 enum class ServiceCapability {
     SHOWS,
     BROWSE,
@@ -44,19 +54,46 @@ fun capabilitiesOf(service: StadiusService): List<ServiceCapability> = listOfNot
 )
 
 /**
- * Drives the Services section of Settings: every registered service (see
- * [StadiusServices]), which the user can enable/disable and sign in to or
- * out of one by one.
+ * Drives the Plugins and Services sections of Settings: every plugin (see
+ * [PluginManager]), which the user can enable/disable, and every service
+ * the active plugins registered (see [StadiusServices]), which the user can
+ * enable/disable and sign in to or out of one by one.
  */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
+    val plugins: MutableLiveData<List<PluginState>> = MutableLiveData(emptyList())
     val services: MutableLiveData<List<ServiceState>> = MutableLiveData(emptyList())
 
     private val context get() = getApplication<Application>()
 
+    init {
+        // Plugins come and go at runtime (enabled, installed, connected), so
+        // follow them instead of loading once.
+        viewModelScope.launch {
+            PluginManager.changes.collect { load() }
+        }
+    }
+
+    /** Looks for plugin apps installed or removed since the last look. */
+    fun refresh() {
+        PluginManager.refresh(context)
+    }
+
+    fun setPluginEnabled(id: String, enabled: Boolean) {
+        PluginManager.setEnabled(context, id, enabled)
+    }
+
     private fun service(id: String): StadiusService? = StadiusServices.get(context, id)
 
-    /** (Re)loads every registered service and who is signed in to it. */
+    /** (Re)loads every plugin and registered service, and who is signed in to each. */
     fun load() {
+        plugins.value = PluginManager.all(context).map { plugin ->
+            PluginState(
+                id = plugin.id,
+                name = plugin.name,
+                source = plugin.source,
+                enabled = PluginManager.isEnabled(context, plugin)
+            )
+        }
         services.value = StadiusServices.registered(context).map { service ->
             ServiceState(
                 id = service.id,

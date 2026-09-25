@@ -2,6 +2,7 @@ package se.stadius.app.deeplink
 
 import se.stadius.app.service.YouTubeStadiusService
 import java.net.URI
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A content provider ("stadius service") the app can browse and deep link
@@ -29,9 +30,24 @@ interface ServiceProvider {
 }
 
 object ServiceProviders {
-    val all: List<ServiceProvider> = listOf(YouTubeServiceProvider)
+    private val builtin: List<ServiceProvider> = listOf(YouTubeServiceProvider)
+
+    // Added by plugins at runtime (see PluginContext.registerServiceProvider).
+    private val registered = CopyOnWriteArrayList<ServiceProvider>()
+
+    val all: List<ServiceProvider> get() = builtin + registered
 
     val default: ServiceProvider = YouTubeServiceProvider
+
+    /** Adds [provider], so deep links to its id resolve. Its id must be new. */
+    fun register(provider: ServiceProvider) {
+        check(get(provider.id) == null) { "A service provider with id ${provider.id} is already registered" }
+        registered.add(provider)
+    }
+
+    fun unregister(provider: ServiceProvider) {
+        registered.remove(provider)
+    }
 
     fun get(id: String?): ServiceProvider? = all.firstOrNull { it.id.equals(id, ignoreCase = true) }
 }

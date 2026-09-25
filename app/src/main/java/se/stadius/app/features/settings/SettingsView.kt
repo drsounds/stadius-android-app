@@ -17,16 +17,19 @@ import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import getForegroundColor
 import se.stadius.app.R
+import se.stadius.app.plugin.PluginSource
 import se.stadius.app.service.StadiusAuthMethod
 import se.stadius.app.ui.component.*
 
 /**
- * Settings: the registered services (enable/disable, sign in/out of each)
- * and a link to the app's preferences.
+ * Settings: the plugins (enable/disable), the services they registered
+ * (enable/disable, sign in/out of each) and a link to the app's preferences.
  */
 @Composable
 fun SettingsView(
+    plugins: List<PluginState>,
     services: List<ServiceState>,
+    onPluginEnabledChanged: (PluginState, Boolean) -> Unit,
     onBackClicked: () -> Unit,
     onServiceEnabledChanged: (ServiceState, Boolean) -> Unit,
     onSignInClicked: (ServiceState) -> Unit,
@@ -82,6 +85,19 @@ fun SettingsView(
                 HorizontalDivider()
             }
 
+            SectionHeader(stringResource(R.string.settings_plugins))
+            LabelText(
+                text = stringResource(R.string.settings_plugins_description),
+                maxLines = 3
+            )
+            for (plugin in plugins) {
+                PluginSettings(
+                    plugin = plugin,
+                    onEnabledChanged = { enabled -> onPluginEnabledChanged(plugin, enabled) }
+                )
+                HorizontalDivider()
+            }
+
             SectionHeader(stringResource(R.string.settings_general))
             BorderedButton(
                 label = stringResource(R.string.settings_app_preferences),
@@ -112,6 +128,34 @@ private fun SectionHeader(text: String) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(top = 16.dp)
     )
+}
+
+@Composable
+private fun PluginSettings(
+    plugin: PluginState,
+    onEnabledChanged: (Boolean) -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth(1f)
+            .padding(vertical = 8.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            LabelText(text = plugin.name, fontWeight = FontWeight.Bold)
+            LabelText(
+                text = stringResource(
+                    if (plugin.source == PluginSource.BUILTIN) R.string.plugin_source_builtin
+                    else R.string.plugin_source_installed
+                ),
+                color = getForegroundColor().copy(alpha = 0.6f)
+            )
+        }
+        Switch(
+            checked = plugin.enabled,
+            onCheckedChange = onEnabledChanged
+        )
+    }
 }
 
 @OptIn(ExperimentalCoilApi::class)

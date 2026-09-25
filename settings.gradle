@@ -8,3 +8,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Stadius"
 include ':app'
+include ':plugin-sdk'
+include ':sample-plugin'

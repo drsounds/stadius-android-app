@@ -12,13 +12,16 @@ import se.stadius.app.launchServiceSignIn
 
 @Composable
 fun SettingsScreen(navController: NavController, model: SettingsViewModel) {
+    val plugins by model.plugins.observeAsState(emptyList())
     val services by model.services.observeAsState(emptyList())
     val context = LocalContext.current
     LaunchedEffect(model) {
-        model.load()
+        model.refresh()
     }
     SettingsView(
+        plugins = plugins,
         services = services,
+        onPluginEnabledChanged = { plugin, enabled -> model.setPluginEnabled(plugin.id, enabled) },
         onBackClicked = { navController.popBackStack() },
         onServiceEnabledChanged = { service, enabled -> model.setEnabled(service.id, enabled) },
         onSignInClicked = { service -> launchServiceSignIn?.invoke(service.id) },

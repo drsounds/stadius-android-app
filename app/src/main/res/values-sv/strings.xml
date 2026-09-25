@@ -25,6 +25,10 @@
     <string name="settings">Inställningar</string>
     <string name="settings_services">Tjänster</string>
     <string name="settings_services_description">Välj vilka tjänster Stadius hämtar innehåll från, och logga in på var och en av dem.</string>
+    <string name="settings_plugins">Tillägg</string>
+    <string name="settings_plugins_description">Tillägg lägger till tjänster i Stadius. Installerade tillägg är separata appar: aktivera bara dem du litar på.</string>
+    <string name="plugin_source_builtin">Inbyggt</string>
+    <string name="plugin_source_installed">Installerad app</string>
     <string name="settings_general">Allmänt</string>
     <string name="settings_app_preferences">Appinställningar</string>
     <string name="service_capability_shows">Program</string>

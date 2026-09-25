@@ -42,7 +42,8 @@ enum class StadiusAuthMethod {
  * A service implements one or more capability interfaces derived from this
  * one - [ShowStadiusService], [LibraryStadiusService], [BrowseStadiusService],
  * [MusicStadiusService] and [SocialStadiusService] - and is resolved by its
- * [id] through [StadiusServices]. A single backend can implement several of
+ * [id] through [StadiusServices]. Services are contributed by plugins (see
+ * se.stadius.app.plugin.Plugin), built in or installed as separate apps. A single backend can implement several of
  * them (e.g. YouTubeStadiusService provides both shows and browsing).
  *
  * Account functions live here since they are shared by every capability.
@@ -56,6 +57,12 @@ interface StadiusService {
 
     /** Human readable name, e.g. "YouTube". */
     val name: String
+
+    /** Called when the service is registered, i.e. its plugin was activated. */
+    fun onCreate() {}
+
+    /** Called when the service is unregistered, i.e. its plugin was deactivated or removed. */
+    fun onDestroy() {}
 
     /** How the user signs in to this service. */
     val authMethod: StadiusAuthMethod get() = StadiusAuthMethod.NONE
