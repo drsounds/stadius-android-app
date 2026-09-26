@@ -47,7 +47,15 @@ object PlaylistEntryResolver {
             if (uri.startsWith(STADIUS_SCHEME, ignoreCase = true)) {
                 resolveStadiusUri(context, uri)
             } else if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
-                StadiusServices.resolve<WebSkyloftService>(context, WebSkyloftService.ID)?.resolve(uri)
+                // The registered instance is preferred (it's what Settings'
+                // toggle for it affects), but this is the fallback of last
+                // resort for *any* http(s) link - if the lookup ever comes
+                // back null (disabled, or some plugin-registry edge case),
+                // fall back to a fresh instance rather than silently
+                // resolving to nothing.
+                val service = StadiusServices.resolve<WebSkyloftService>(context, WebSkyloftService.ID)
+                    ?: WebSkyloftService(context)
+                service.resolve(uri)
             } else {
                 null
             }

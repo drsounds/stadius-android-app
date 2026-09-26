@@ -14,7 +14,7 @@ import se.stadius.app.repositories.WatchHistoryDao
 
 @Database(
     entities = [WatchHistoryEntry::class, PlaylistRecord::class, PlaylistRowEntry::class, LinkMetadataCache::class],
-    version = 3
+    version = 4
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun watchHistoryDao(): WatchHistoryDao
@@ -32,9 +32,11 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "stadius.db"
                 )
-                    // No migrations exist yet; this first version bump only
-                    // adds the new playlist tables; wiping watch history (a
-                    // resumable cache) on upgrade is an acceptable cost.
+                    // No migrations exist yet; every entity here is a
+                    // resumable cache or an on-device fallback (the primary
+                    // playlist store is Firestore, see
+                    // FirestorePlaylistStadiusService), so wiping it on
+                    // upgrade is an acceptable cost.
                     .fallbackToDestructiveMigration()
                     .build().also { INSTANCE = it }
             }
