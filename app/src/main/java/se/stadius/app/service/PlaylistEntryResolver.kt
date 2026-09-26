@@ -25,19 +25,28 @@ import se.stadius.app.service.web.OpenGraphService
  *  - a `spacify:` app deep link (see [DeepLinks]) - resolved through the
  *    matching capability of the service it names ([ShowStadiusService] for
  *    a show/season/episode);
+ *  - a `stadius:<type>:<id>` reference - [se.stadius.app.models.Node.uri]'s
+ *    own default (a node whose `uri` was never explicitly set falls back to
+ *    exactly this), and what e.g. YouTubeStadiusService's show/season/
+ *    episode mapping functions set explicitly. Unlike a `spacify:` deep
+ *    link it names no provider, so it resolves through the *default* show
+ *    service - resolved via [resolveStadiusUri];
  *  - a plain `http(s)` link that no [se.stadius.app.deeplink.ServiceProvider]
  *    claims - resolved through [OpenGraphService], the default "WebService"
  *    fallback that reads the page's Open Graph tags and caches them.
  */
 object PlaylistEntryResolver {
     private const val TAG = "PlaylistEntryResolver"
+    private const val STADIUS_SCHEME = "stadius:"
 
     suspend fun resolve(context: Context, uri: String): Node? {
         if (uri.isBlank()) return null
         return try {
             MusikUri.parse(uri)?.let { return resolveMusik(context, it, uri) }
             DeepLinks.parse(uri)?.let { return resolveDeepLink(context, it) }
-            if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
+            if (uri.startsWith(STADIUS_SCHEME, ignoreCase = true)) {
+                resolveStadiusUri(context, uri)
+            } else if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
                 OpenGraphService.resolve(context, uri)
             } else {
                 null
@@ -45,6 +54,19 @@ object PlaylistEntryResolver {
         } catch (e: Exception) {
             Log.e(TAG, "Couldn't resolve playlist entry $uri", e)
             null
+        }
+    }
+
+    /** Resolves a `stadius:<type>:<id>` reference - see the class doc. */
+    private suspend fun resolveStadiusUri(context: Context, uri: String): Node? {
+        val segments = uri.substring(STADIUS_SCHEME.length).split(':')
+        val type = segments.getOrNull(0) ?: return null
+        val id = segments.getOrNull(1) ?: return null
+        return when (type) {
+            DeepLinks.TYPE_EPISODE -> StadiusServices.show(context).getEpisode(id, false)
+            DeepLinks.TYPE_SHOW -> StadiusServices.show(context).getShow(id, false)
+            DeepLinks.TYPE_SEASON -> StadiusServices.show(context).getSeasonById(id)
+            else -> null
         }
     }
 

@@ -45,7 +45,10 @@ object OpenGraphService {
         }
         val entry = LinkMetadataCache(
             url = url,
-            title = fetched?.title?.takeIf { it.isNotBlank() } ?: url,
+            // The full link is a poor stand-in for a title - it's long and
+            // reads as broken/corrupted rather than as a name. Fall back to
+            // the host (e.g. "example.com") when nothing better was found.
+            title = fetched?.title?.takeIf { it.isNotBlank() } ?: hostOf(url) ?: url,
             description = fetched?.description,
             imageUrl = fetched?.imageUrl,
             siteName = fetched?.siteName
@@ -94,6 +97,12 @@ object OpenGraphService {
 
     private fun unescapeHtml(value: String): String =
         Html.fromHtml(value, Html.FROM_HTML_MODE_LEGACY).toString()
+
+    private fun hostOf(url: String): String? = try {
+        java.net.URI(url).host
+    } catch (e: Exception) {
+        null
+    }
 
     private data class OgData(
         val title: String?,
