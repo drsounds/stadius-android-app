@@ -29,7 +29,7 @@ import se.stadius.app.ui.component.TextInput
  * The playlist toolbar's add-item modal: search across every registered
  * service, or paste a link (a known provider's own link, or any other
  * http(s) link - resolved via Open Graph, see
- * [se.stadius.app.service.web.OpenGraphService]). Picking a search result or
+ * [se.stadius.app.service.web.WebSkyloftService]). Picking a search result or
  * a resolved link calls [onNodeSelected] and closes.
  */
 @Composable
