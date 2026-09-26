@@ -7,7 +7,7 @@ import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.models.Node
 import se.stadius.app.music.MusikRef
 import se.stadius.app.music.MusikUri
-import se.stadius.app.service.web.OpenGraphService
+import se.stadius.app.service.web.WebSkyloftService
 
 /**
  * Turns a [se.stadius.app.models.PlaylistEntry.uri] back into the [Node] it
@@ -32,7 +32,7 @@ import se.stadius.app.service.web.OpenGraphService
  *    link it names no provider, so it resolves through the *default* show
  *    service - resolved via [resolveStadiusUri];
  *  - a plain `http(s)` link that no [se.stadius.app.deeplink.ServiceProvider]
- *    claims - resolved through [OpenGraphService], the default "WebService"
+ *    claims - resolved through [WebSkyloftService], the default "WebService"
  *    fallback that reads the page's Open Graph tags and caches them.
  */
 object PlaylistEntryResolver {
@@ -47,7 +47,7 @@ object PlaylistEntryResolver {
             if (uri.startsWith(STADIUS_SCHEME, ignoreCase = true)) {
                 resolveStadiusUri(context, uri)
             } else if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
-                OpenGraphService.resolve(context, uri)
+                StadiusServices.resolve<WebSkyloftService>(context, WebSkyloftService.ID)?.resolve(uri)
             } else {
                 null
             }

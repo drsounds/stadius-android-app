@@ -11,6 +11,7 @@ import se.stadius.app.AppDatabase
 import se.stadius.app.models.LinkMetadataCache
 import se.stadius.app.models.Node
 import se.stadius.app.repositories.LinkMetadataDao
+import se.stadius.app.service.StadiusService
 
 /**
  * Default resolver for a pasted http(s) link that no registered
@@ -19,18 +20,31 @@ import se.stadius.app.repositories.LinkMetadataDao
  * provider - "a service that can handle matching links" - first): fetches
  * the page and reads its Open Graph tags (`og:title`, `og:description`,
  * `og:image`, `og:site_name`), falling back to the page's `<title>` and the
- * bare link itself when a page has none. The result is cached in the local
+ * link's own host when a page has none. The result is cached in the local
  * database (see [LinkMetadataCache]) keyed by the exact link, so pasting the
  * same link again, or replaying it from a stored playlist row, never
  * re-fetches it.
+ *
+ * A registered [StadiusService] (see WebSkyloftPlugin) like any other
+ * content provider - toggleable in Settings, resolved by id - rather than a
+ * bare object PlaylistEntryResolver called directly, so a generic web link
+ * sits in the same service architecture as YouTubeStadiusService and the
+ * rest, instead of being a special case.
  */
-object OpenGraphService {
-    private const val TAG = "OpenGraphService"
+class WebSkyloftService(context: Context) : StadiusService {
+    companion object {
+        const val ID = "web"
+        private const val TAG = "WebSkyloftService"
+    }
 
+    override val id = ID
+    override val name = "Web Links"
+
+    private val appContext = context.applicationContext
     private val httpClient = OkHttpClient.Builder().build()
 
-    suspend fun resolve(context: Context, url: String): Node {
-        val dao = AppDatabase.getInstance(context).linkMetadataDao()
+    suspend fun resolve(url: String): Node {
+        val dao = AppDatabase.getInstance(appContext).linkMetadataDao()
         val cached = dao.get(url)
         val meta = cached ?: fetchAndCache(dao, url)
         return meta.toNode()

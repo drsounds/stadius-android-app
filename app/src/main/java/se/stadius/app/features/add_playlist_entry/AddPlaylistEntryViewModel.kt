@@ -20,7 +20,7 @@ import kotlin.concurrent.schedule
  * [se.stadius.app.service.BrowseStadiusService] (the Search tab), or resolve
  * a pasted link (the Paste link tab) through [PlaylistEntryResolver] - which
  * tries every [se.stadius.app.deeplink.ServiceProvider] that recognizes the
- * link first, falling back to [se.stadius.app.service.web.OpenGraphService]
+ * link first, falling back to [se.stadius.app.service.web.WebSkyloftService]
  * for a plain link none of them claims.
  */
 class AddPlaylistEntryViewModel : ViewModel() {

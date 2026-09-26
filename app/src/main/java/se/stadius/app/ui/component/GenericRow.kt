@@ -81,11 +81,19 @@ fun GenericRow(
                 }
             } else {
                 if (!onClick()) {
-                    Log.v("Item navigate", "${node.type}/${node.slug}")
+                    // A generic web link (see WebSkyloftService) has no
+                    // internal route - node.slug is blank and node.type
+                    // ("link") names no destination - so navigating it the
+                    // normal way would throw. Open it externally instead.
+                    if (node.type == "link" && !node.externalUrl.isNullOrBlank()) {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(node.externalUrl)))
+                    } else {
+                        Log.v("Item navigate", "${node.type}/${node.slug}")
 
-                    navController.navigate(
-                        "${node.type}/${node.slug}"
-                    )
+                        navController.navigate(
+                            "${node.type}/${node.slug}"
+                        )
+                    }
                 }
             }
         }

@@ -3,10 +3,12 @@ package se.stadius.app.plugin
 import se.stadius.app.service.YouTubeStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
+import se.stadius.app.service.web.WebSkyloftService
 
 /** The plugins compiled into the app, in activation order. */
 object BuiltinPlugins {
-    fun create(): List<Plugin> = listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin())
+    fun create(): List<Plugin> =
+        listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin(), WebSkyloftPlugin())
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */
@@ -64,5 +66,22 @@ class FirestorePlaylistPlugin : Plugin {
 
     override fun onActivate(context: PluginContext) {
         context.registerService(FirestorePlaylistStadiusService(context.context))
+    }
+}
+
+/**
+ * Generic web links: registers [WebSkyloftService], the default resolver a
+ * playlist row (or anything else that stores a portable content reference)
+ * falls back to when the link isn't one any other registered service's
+ * [se.stadius.app.deeplink.ServiceProvider] claims - see
+ * [se.stadius.app.service.PlaylistEntryResolver].
+ */
+class WebSkyloftPlugin : Plugin {
+    override val id = "web"
+    override val name = "Web Links"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(WebSkyloftService(context.context))
     }
 }
