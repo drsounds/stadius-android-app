@@ -45,7 +45,9 @@ class WebSkyloftService(context: Context) : StadiusService {
 
     suspend fun resolve(url: String): Node {
         val dao = AppDatabase.getInstance(appContext).linkMetadataDao()
-        val cached = dao.get(url)
+        // A row cached under an older extraction logic version is a stale
+        // result, not a hit - see LinkMetadataCache's class doc.
+        val cached = dao.get(url)?.takeIf { it.version == LinkMetadataCache.CURRENT_VERSION }
         val meta = cached ?: fetchAndCache(dao, url)
         return meta.toNode()
     }
@@ -74,18 +76,31 @@ class WebSkyloftService(context: Context) : StadiusService {
     private suspend fun fetch(url: String): OgData = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
-            // Some sites only render Open Graph tags for a recognizable crawler UA.
-            .header("User-Agent", "Mozilla/5.0 (compatible; StadiusBot/1.0; +https://open.spacify.se)")
+            // Many sites only render/allow Open Graph tags for a
+            // recognizable crawler UA, and specifically permit the ones
+            // link-preview features (Facebook, Slack, WhatsApp...) use,
+            // while blocking generic/unknown bots outright.
+            .header("User-Agent", "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")
             .build()
         httpClient.newCall(request).execute().use { response ->
+            // The page's own (post-redirect) URL, to resolve a relative
+            // og:image against - a plain og:image="/logo.png" is common,
+            // and not a valid, loadable image URL on its own.
+            val finalUrl = response.request.url.toString()
             val html = response.body?.string().orEmpty()
             OgData(
                 title = ogTag(html, "og:title") ?: titleTag(html),
                 description = ogTag(html, "og:description"),
-                imageUrl = ogTag(html, "og:image"),
+                imageUrl = ogTag(html, "og:image")?.let { resolveUrl(finalUrl, it) },
                 siteName = ogTag(html, "og:site_name")
             )
         }
+    }
+
+    private fun resolveUrl(base: String, maybeRelative: String): String? = try {
+        java.net.URI(base).resolve(maybeRelative).toString()
+    } catch (e: Exception) {
+        maybeRelative
     }
 
     private fun ogTag(html: String, property: String): String? {
