@@ -141,8 +141,15 @@ class WebSkyloftService(context: Context) : StadiusService {
     )
 
     private fun LinkMetadataCache.toNode(): Node = Node().apply {
-        this.uri = url
-        externalUrl = url
+        // Captured before assignment, not read inline: Node has its own `url`
+        // property (default "https://open.skyloft.nu/${type}/${slug}"), so an
+        // unqualified `url` inside this Node-receiver block would shadow
+        // LinkMetadataCache's - reading back the Node's own not-yet-set
+        // default instead of the real link this cache row is keyed by.
+        val link = this@toNode.url
+        this.uri = link
+        this.url = link
+        externalUrl = link
         type = "link"
         name = title
         description = this@toNode.description ?: ""
