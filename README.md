@@ -28,7 +28,7 @@ capability interface is in `app/src/main/java/se/stadius/app/service/`:
 | `BrowseStadiusService`  | Content curation: the home hub, categories, search | `YouTubeStadiusService` |
 | `LibraryStadiusService` | The user's library and saved state: favorites, follows, watch history | `LocalLibraryStadiusService` (Room) |
 | `PlaylistStadiusService`| Named playlists: the user's own, creating/deleting them, adding nodes | `LocalLibraryStadiusService` (stubbed) |
-| `MusicStadiusService`   | Releases, tracks, streams (for future music services) | - |
+| `MusicStadiusService`   | Releases, tracks, streams | `SoundCloudStadiusService` |
 | `SocialStadiusService`  | People and sharing (for future social media integrations) | - |
 
 A single backend can implement several types. For example, `YouTubeStadiusService` is
@@ -64,9 +64,9 @@ in `app/src/main/java/se/stadius/app/plugin/`.
 
 Plugins come from two places:
 
-- **Built in:** listed in `BuiltinPlugins`. These are YouTube (`YouTubePlugin`) and
-  the local library (`LocalLibraryPlugin`). They're enabled by default and can be
-  disabled in Settings.
+- **Built in:** listed in `BuiltinPlugins`. These are YouTube (`YouTubePlugin`),
+  SoundCloud (`SoundCloudPlugin`) and the local library (`LocalLibraryPlugin`).
+  They're enabled by default and can be disabled in Settings.
 - **Installed apps:** any installed Android package with an exported service
   declaring the `se.stadius.plugin.action.PLUGIN` intent action. These run
   third-party code, so they stay disabled until the user enables them in
@@ -187,12 +187,19 @@ sdk.dir=/path/to/Android/sdk
 youtube.api_key=YOUR_YOUTUBE_DATA_API_V3_KEY
 # optional: comma-separated channel IDs to feature on the home screen
 youtube.channel_ids=UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy
+soundcloud.client_id=YOUR_SOUNDCLOUD_CLIENT_ID
 ```
 
 Get a key from the [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
 with the YouTube Data API v3 enabled. The free tier is 10,000 quota units/day, which
 comfortably covers browsing and search for a personal app. Without a key the app
 still builds and runs; it just can't load any content.
+
+`SoundCloudStadiusService` talks to SoundCloud's API v2, which SoundCloud never
+opened to public registration (closed in 2015) and has no key you can request - a
+`client_id` is instead scraped from soundcloud.com's own web client, the way most
+third-party SoundCloud apps authenticate. Without one, SoundCloud content is
+skipped the same way YouTube's is without a key.
 
 ## Google Sign-In setup
 

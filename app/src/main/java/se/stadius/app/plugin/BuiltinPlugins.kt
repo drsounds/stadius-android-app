@@ -1,5 +1,6 @@
 package se.stadius.app.plugin
 
+import se.stadius.app.service.SoundCloudStadiusService
 import se.stadius.app.service.YouTubeStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
@@ -8,7 +9,7 @@ import se.stadius.app.service.web.WebSkyloftService
 /** The plugins compiled into the app, in activation order. */
 object BuiltinPlugins {
     fun create(): List<Plugin> =
-        listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin(), WebSkyloftPlugin())
+        listOf(YouTubePlugin(), SoundCloudPlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin(), WebSkyloftPlugin())
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */
@@ -21,6 +22,17 @@ class YouTubePlugin : Plugin {
         // Its deep link provider (YouTubeServiceProvider) is always
         // registered, so YouTube links keep parsing while it's disabled.
         context.registerService(YouTubeStadiusService(context.context))
+    }
+}
+
+/** SoundCloud: music (tracks, releases) and browsing, see SoundCloudStadiusService. */
+class SoundCloudPlugin : Plugin {
+    override val id = "soundcloud"
+    override val name = "SoundCloud"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(SoundCloudStadiusService(context.context))
     }
 }
 
