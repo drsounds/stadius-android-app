@@ -106,6 +106,7 @@
     <string name="remove_from_hub">Remove from hub</string>
     <string name="my_hubs">My hubs</string>
     <string name="new_hub">New hub</string>
+    <string name="edit_sections">Edit sections</string>
     <string name="no_hubs_yet">You don\'t have any hubs yet - tap New hub to create one.</string>
     <string name="show">Show</string>
     <string name="add_show">Add show</string>

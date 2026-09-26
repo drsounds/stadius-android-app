@@ -10,12 +10,14 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.suspendCancellableCoroutine
+import se.stadius.app.models.CanvasObject
 import se.stadius.app.models.Hub
 import se.stadius.app.models.HubEntry
 import se.stadius.app.models.SearchResult
 import se.stadius.app.service.BrowseStadiusService
 import se.stadius.app.service.PlaylistEntryResolver
 import java.util.Date
+import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -56,6 +58,13 @@ class FirebaseStadiusService(context: Context) : BrowseStadiusService {
         private const val FIELD_URI = "uri"
         private const val FIELD_POSITION = "position"
         private const val FIELD_ADDED_AT = "addedAt"
+        private const val FIELD_SECTIONS = "sections"
+        private const val FIELD_BLOCK_ID = "id"
+        private const val FIELD_CANVAS_OBJECT_TYPE = "canvasObjectType"
+        private const val FIELD_SUB_TYPE = "subType"
+        private const val FIELD_BODY = "body"
+        private const val FIELD_IMAGE_URL = "imageUrl"
+        private const val FIELD_OBJECTS = "objects"
         private const val COLLECTION_USERS = "users"
         private const val COLLECTION_HUBS = "hubs"
         private const val COLLECTION_ENTRIES = "entries"
@@ -93,6 +102,20 @@ class FirebaseStadiusService(context: Context) : BrowseStadiusService {
     } catch (e: Exception) {
         Log.e(TAG, "Couldn't load hub $id", e)
         null
+    }
+
+    override suspend fun updateHubSections(hubId: String, sections: List<CanvasObject>): Boolean = try {
+        val ref = hubsRef().document(hubId)
+        ref.update(
+            mapOf(
+                FIELD_SECTIONS to sections.map { it.toSectionMap() },
+                FIELD_UPDATED_AT to FieldValue.serverTimestamp()
+            )
+        ).await()
+        true
+    } catch (e: Exception) {
+        Log.e(TAG, "Couldn't update sections for hub $hubId", e)
+        false
     }
 
     /** This service curates nothing of its own to search - hubs are private, storage-backed lists. */
@@ -219,5 +242,37 @@ class FirebaseStadiusService(context: Context) : BrowseStadiusService {
         name = getString(FIELD_NAME) ?: ""
         description = getString(FIELD_DESCRIPTION) ?: ""
         published = getTimestamp(FIELD_CREATED_AT)?.toDate() ?: Date()
+        val rawSections = get(FIELD_SECTIONS) as? List<*> ?: emptyList<Any?>()
+        sections = rawSections.mapNotNull { (it as? Map<*, *>)?.toCanvasObject() }.toMutableList()
+    }
+
+    /** Encodes a section/block (see [se.stadius.app.models.Hub.sections]) as a nested Firestore map, recursing into [CanvasObject.objects]. */
+    private fun CanvasObject.toSectionMap(): Map<String, Any?> {
+        if (id.isBlank()) id = UUID.randomUUID().toString()
+        return mapOf(
+            FIELD_BLOCK_ID to id,
+            FIELD_CANVAS_OBJECT_TYPE to canvasObjectType,
+            FIELD_SUB_TYPE to subType,
+            FIELD_NAME to name,
+            FIELD_DESCRIPTION to description,
+            FIELD_BODY to body,
+            FIELD_IMAGE_URL to _imageUrl,
+            FIELD_URI to uri,
+            FIELD_OBJECTS to objects.map { it.toSectionMap() }
+        )
+    }
+
+    /** The inverse of [toSectionMap]. */
+    private fun Map<*, *>.toCanvasObject(): CanvasObject = CanvasObject().apply {
+        id = this@toCanvasObject[FIELD_BLOCK_ID] as? String ?: UUID.randomUUID().toString()
+        canvasObjectType = this@toCanvasObject[FIELD_CANVAS_OBJECT_TYPE] as? String ?: "blurb"
+        subType = this@toCanvasObject[FIELD_SUB_TYPE] as? String
+        name = this@toCanvasObject[FIELD_NAME] as? String ?: ""
+        description = this@toCanvasObject[FIELD_DESCRIPTION] as? String ?: ""
+        body = this@toCanvasObject[FIELD_BODY] as? String
+        _imageUrl = this@toCanvasObject[FIELD_IMAGE_URL] as? String
+        (this@toCanvasObject[FIELD_URI] as? String)?.let { uri = it }
+        val rawObjects = this@toCanvasObject[FIELD_OBJECTS] as? List<*> ?: emptyList<Any?>()
+        objects = rawObjects.mapNotNull { (it as? Map<*, *>)?.toCanvasObject() }.toMutableList()
     }
 }
