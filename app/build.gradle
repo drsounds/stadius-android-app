@@ -35,11 +35,11 @@ def youtubeApiKey = (System.getenv("YOUTUBE_API_KEY") ?: localProperties.getProp
 // screen, e.g. "UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy". Shows can
 // always be found via search regardless of this list.
 def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties.getProperty("youtube.channel_ids") ?: "").toString()
-// client_id for SoundCloud's API v2 (see SoundCloudStadiusService) - not a
-// registered app key (SoundCloud closed public API registration in 2015),
-// but one scraped from soundcloud.com's own web client, the way most
-// third-party SoundCloud clients authenticate.
+// Client ID/Secret for SoundCloud's official API (see SoundCloudStadiusService),
+// used for the OAuth 2.1 client_credentials grant. Registering an app needs a
+// SoundCloud Artist Pro subscription - see https://soundcloud.com/you/apps.
 def soundcloudClientId = (System.getenv("SOUNDCLOUD_CLIENT_ID") ?: localProperties.getProperty("soundcloud.client_id") ?: "").toString()
+def soundcloudClientSecret = (System.getenv("SOUNDCLOUD_CLIENT_SECRET") ?: localProperties.getProperty("soundcloud.client_secret") ?: "").toString()
 // versionCode lives in version.properties at the repo root, which CI bumps on
 // every merge to main (see .github/workflows/version-bump.yml) - never bump it
 // by hand or per commit. The release workflow passes ANDROID_VERSION_CODE,
@@ -92,10 +92,12 @@ android {
         // local.properties, for a build that can actually load content.
         buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
         buildConfigField "String", "YOUTUBE_CHANNEL_IDS", "\"${youtubeChannelIds}\""
-        // client_id for SoundCloudStadiusService. Set SOUNDCLOUD_CLIENT_ID as
-        // an env var/CI secret, or soundcloud.client_id in local.properties,
-        // for a build that can actually load SoundCloud content.
+        // Client ID/Secret for SoundCloudStadiusService's OAuth 2.1
+        // client_credentials grant. Set SOUNDCLOUD_CLIENT_ID/SOUNDCLOUD_CLIENT_SECRET
+        // as env vars/CI secrets, or soundcloud.client_id/soundcloud.client_secret
+        // in local.properties, for a build that can actually load SoundCloud content.
         buildConfigField "String", "SOUNDCLOUD_CLIENT_ID", "\"${soundcloudClientId}\""
+        buildConfigField "String", "SOUNDCLOUD_CLIENT_SECRET", "\"${soundcloudClientSecret}\""
     }
 
     // No signingConfig is attached to the release build type on purpose:

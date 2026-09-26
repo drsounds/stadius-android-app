@@ -188,6 +188,7 @@ youtube.api_key=YOUR_YOUTUBE_DATA_API_V3_KEY
 # optional: comma-separated channel IDs to feature on the home screen
 youtube.channel_ids=UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy
 soundcloud.client_id=YOUR_SOUNDCLOUD_CLIENT_ID
+soundcloud.client_secret=YOUR_SOUNDCLOUD_CLIENT_SECRET
 ```
 
 Get a key from the [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
@@ -195,11 +196,15 @@ with the YouTube Data API v3 enabled. The free tier is 10,000 quota units/day, w
 comfortably covers browsing and search for a personal app. Without a key the app
 still builds and runs; it just can't load any content.
 
-`SoundCloudStadiusService` talks to SoundCloud's API v2, which SoundCloud never
-opened to public registration (closed in 2015) and has no key you can request - a
-`client_id` is instead scraped from soundcloud.com's own web client, the way most
-third-party SoundCloud apps authenticate. Without one, SoundCloud content is
-skipped the same way YouTube's is without a key.
+`SoundCloudStadiusService` talks to SoundCloud's official public API
+(https://developers.soundcloud.com). Registering an app and getting a Client
+ID/Secret needs a SoundCloud Artist Pro subscription - register at
+https://soundcloud.com/you/apps (or with the `sc-api-auth.mjs` CLI in
+https://github.com/soundcloud/api). The service authenticates itself with
+OAuth 2.1's `client_credentials` grant (app-level access to public data, no
+per-user sign-in), so there's nothing to sign in to for SoundCloud in
+Settings. Without credentials, SoundCloud content is skipped the same way
+YouTube's is without a key.
 
 ## Google Sign-In setup
 

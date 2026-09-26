@@ -22,6 +22,8 @@ import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
+import com.google.android.exoplayer2.source.DefaultMediaSourceFactory
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -120,7 +122,17 @@ class AudioPlayerService() : Service()  {
 
             mediaSessionConnector!!.setPlayer(exoPlayer)
             mediaSessionCompat!!.isActive = true
-            exoPlayer!!.setMediaItem(mediaItem!!)
+            val httpHeaders = track.enclosure!!.httpHeaders
+            if (httpHeaders.isNotEmpty()) {
+                // A stream that needs extra headers (e.g. an OAuth Authorization
+                // header - see SoundCloudStadiusService) can't play through the
+                // default MediaItem path, which has no way to carry them.
+                val dataSourceFactory = DefaultHttpDataSource.Factory().setDefaultRequestProperties(httpHeaders)
+                val mediaSource = DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(mediaItem!!)
+                exoPlayer!!.setMediaSource(mediaSource)
+            } else {
+                exoPlayer!!.setMediaItem(mediaItem!!)
+            }
             exoPlayer!!.prepare()
             onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
             // Create a MediaStyle object and supply your media session token to it.

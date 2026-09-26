@@ -4,61 +4,42 @@ import com.google.gson.JsonObject
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
-import retrofit2.http.Url
 
 /**
- * Thin Retrofit client for the parts of SoundCloud's undocumented API v2
- * that SoundCloudStadiusService needs: resolving a permalink, tracks,
- * playlists (sets) and search. There's no official schema to generate this
- * from (see SoundCloudModels) - every endpoint here is reverse-engineered
- * from what soundcloud.com's own web client requests.
+ * Retrofit client for SoundCloud's official public API
+ * (https://developers.soundcloud.com/docs/api/reference). Every call needs
+ * an `Authorization: OAuth <token>` header - added by an OkHttp interceptor
+ * in SoundCloudStadiusService, not repeated as a parameter here - since the
+ * API has no unauthenticated key/client_id query param the way the old,
+ * unofficial API v2 did.
  */
 interface SoundCloudApi {
 
-    /** Turns a soundcloud.com permalink URL into the track/playlist/user it names. */
+    /** Turns a soundcloud.com permalink URL into the track/playlist/user it names (a 302 redirect OkHttp follows automatically). */
     @GET("resolve")
-    suspend fun resolve(
-        @Query("url") url: String,
-        @Query("client_id") clientId: String
-    ): JsonObject
+    suspend fun resolve(@Query("url") url: String): JsonObject
 
-    @GET("tracks/{id}")
-    suspend fun getTrack(
-        @Path("id") id: String,
-        @Query("client_id") clientId: String
-    ): SoundCloudTrack
+    @GET("tracks/{track_urn}")
+    suspend fun getTrack(@Path("track_urn") trackUrn: String): SoundCloudTrack
 
-    @GET("playlists/{id}")
+    @GET("tracks/{track_urn}/streams")
+    suspend fun getStreams(@Path("track_urn") trackUrn: String): SoundCloudStreams
+
+    @GET("playlists/{playlist_urn}")
     suspend fun getPlaylist(
-        @Path("id") id: String,
-        @Query("representation") representation: String = "full",
-        @Query("client_id") clientId: String
+        @Path("playlist_urn") playlistUrn: String,
+        @Query("show_tracks") showTracks: Boolean = true
     ): SoundCloudPlaylist
 
-    @GET("search/tracks")
+    @GET("tracks")
     suspend fun searchTracks(
         @Query("q") q: String,
-        @Query("limit") limit: Int = 25,
-        @Query("client_id") clientId: String
+        @Query("limit") limit: Int = 25
     ): SoundCloudSearchResponse<SoundCloudTrack>
 
-    @GET("search/playlists")
+    @GET("playlists")
     suspend fun searchPlaylists(
         @Query("q") q: String,
-        @Query("limit") limit: Int = 25,
-        @Query("client_id") clientId: String
+        @Query("limit") limit: Int = 25
     ): SoundCloudSearchResponse<SoundCloudPlaylist>
-
-    /**
-     * A transcoding's `url` (see [SoundCloudMedia.transcodings]) is an API
-     * endpoint, not a directly playable stream - GETting it with the
-     * client_id returns the actual signed CDN url. [url] is already
-     * absolute, so it's taken whole rather than built from the client's base
-     * url.
-     */
-    @GET
-    suspend fun resolveStreamUrl(
-        @Url url: String,
-        @Query("client_id") clientId: String
-    ): SoundCloudStreamUrl
 }

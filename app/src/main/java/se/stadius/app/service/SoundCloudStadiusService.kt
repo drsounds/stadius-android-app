@@ -3,7 +3,14 @@ package se.stadius.app.service
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import okhttp3.FormBody
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -11,55 +18,86 @@ import se.stadius.app.BuildConfig
 import se.stadius.app.models.*
 import se.stadius.app.service.soundcloud.SoundCloudApi
 import se.stadius.app.service.soundcloud.SoundCloudPlaylist
+import se.stadius.app.service.soundcloud.SoundCloudStreams
+import se.stadius.app.service.soundcloud.SoundCloudTokenResponse
 import se.stadius.app.service.soundcloud.SoundCloudTrack
 import se.stadius.app.service.soundcloud.SoundCloudUser
+import java.util.concurrent.TimeUnit
 
 /**
- * StadiusService backed by SoundCloud's API v2 (api-v2.soundcloud.com) -
- * the undocumented one soundcloud.com's own web client uses. SoundCloud
- * closed public API registration in 2015, so - like most third-party
- * SoundCloud clients - this authenticates every call with a client_id
- * scraped from that web client's own JS bundle rather than a registered app
- * key (see [BuildConfig.SOUNDCLOUD_CLIENT_ID] and the Local setup section of
- * the README).
+ * StadiusService backed by SoundCloud's *official* public API
+ * (https://developers.soundcloud.com, https://api.soundcloud.com) - not the
+ * unofficial, reverse-engineered api-v2.soundcloud.com the web client itself
+ * uses. Registering an app needs a SoundCloud Artist Pro subscription
+ * (via https://soundcloud.com/you/apps or the `sc-api-auth.mjs` CLI in
+ * https://github.com/soundcloud/api); see the Local setup section of the
+ * README for [BuildConfig.SOUNDCLOUD_CLIENT_ID]/[BuildConfig.SOUNDCLOUD_CLIENT_SECRET].
+ *
+ * Authenticates with OAuth 2.1's client_credentials grant against
+ * `secure.soundcloud.com/oauth/token`: app-level access to public resources
+ * (search, resolve, track/playlist metadata, streams) with no per-user
+ * sign-in, so there's nothing for this service to expose through
+ * [StadiusService.authMethod]. The resulting token is cached and reused
+ * ([ensureAccessToken]) rather than requested per call - SoundCloud
+ * rate-limits token issuance (50 tokens/12h per app) far tighter than the
+ * API itself.
  *
  * Provides music ([MusicStadiusService]): a SoundCloud track is a [Track],
- * a playlist/set is a [Release]. It also implements [BrowseStadiusService]
- * so tracks and sets are discoverable through search - e.g. from the "Add to
- * playlist" dialog (see se.stadius.app.features.add_playlist_entry).
+ * a playlist is a [Release]. It also implements [BrowseStadiusService] so
+ * tracks and playlists are discoverable through search - e.g. from the
+ * "Add to playlist" dialog (see se.stadius.app.features.add_playlist_entry).
  *
- * Playing a track needs an extra request per stream: [SoundCloudApi.getTrack]
- * only returns transcoding *endpoints* (see [SoundCloudTrack.media]), not a
- * direct url - GETting one of those with the client_id returns the actual
- * signed CDN url, which ExoPlayer can then play directly. That extra round
- * trip only happens in [getTrack] (see [mapTrack]'s `resolveStream`): a
- * track nested in a release's track list, a search result, or an
- * ISRC/name lookup are metadata only, since tapping any of them navigates to
- * `track/<id>` (see se.stadius.app.ui.component.GenericRow), which reloads
- * the full track - stream included - through [getTrack] again.
+ * Playing a track needs a second call: [SoundCloudApi.getTrack] only
+ * returns metadata, not a playable url - [SoundCloudApi.getStreams] is a
+ * separate, OAuth-gated endpoint for that (see [resolveEnclosure]). That
+ * only happens in [getTrack] (see [mapTrack]'s `resolveStream`): a track
+ * nested in a release's track list, a search result, or an ISRC/name lookup
+ * are metadata only, since tapping any of them navigates to `track/<id>`
+ * (see se.stadius.app.ui.component.GenericRow), which reloads the full
+ * track - stream included - through [getTrack] again. The stream urls
+ * SoundCloud hands back have themselves been reported to require the same
+ * OAuth header to fetch (see [Enclosure.httpHeaders], which
+ * [se.stadius.app.service.AudioPlayerService] attaches when playing), on
+ * top of whatever signing SoundCloud's CDN already does.
  */
 class SoundCloudStadiusService(private val context: Context) : MusicStadiusService, BrowseStadiusService {
 
     companion object {
         const val ID = "soundcloud"
-        private const val BASE_URL = "https://api-v2.soundcloud.com/"
+        private const val API_BASE_URL = "https://api.soundcloud.com/"
+        private const val TOKEN_URL = "https://secure.soundcloud.com/oauth/token"
+        // Refresh a little before actual expiry so a call never race the token dying mid-flight.
+        private const val EXPIRY_SAFETY_MARGIN_MS = 30_000L
     }
 
     override val id = ID
     override val name = "SoundCloud"
 
     private val clientId: String = BuildConfig.SOUNDCLOUD_CLIENT_ID
+    private val clientSecret: String = BuildConfig.SOUNDCLOUD_CLIENT_SECRET
 
     private val gson = Gson()
+    private val tokenMutex = Mutex()
+    private var accessToken: String? = null
+    private var accessTokenExpiresAt: Long = 0L
+
+    private val tokenHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(HttpLoggingInterceptor().apply {
+                level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+            })
+            .build()
+    }
 
     private val api: SoundCloudApi by lazy {
         val client = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor())
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
             })
             .build()
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(API_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
@@ -74,18 +112,72 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     }
 
     // ---------------------------------------------------------------------
+    // OAuth 2.1 client_credentials - see the class doc.
+    // ---------------------------------------------------------------------
+
+    /** A cached, still-valid access token, fetching a new one only if there isn't one. */
+    private suspend fun ensureAccessToken(): String? {
+        if (clientId.isBlank() || clientSecret.isBlank()) return null
+        accessToken?.let { if (System.currentTimeMillis() < accessTokenExpiresAt) return it }
+        return tokenMutex.withLock {
+            accessToken?.let { if (System.currentTimeMillis() < accessTokenExpiresAt) return@withLock it }
+            fetchAccessToken()
+        }
+    }
+
+    private fun fetchAccessToken(): String? {
+        val body = FormBody.Builder()
+            .add("grant_type", "client_credentials")
+            .add("client_id", clientId)
+            .add("client_secret", clientSecret)
+            .build()
+        val request = Request.Builder().url(TOKEN_URL).post(body).build()
+        return try {
+            tokenHttpClient.newCall(request).execute().use { response ->
+                val responseBody = response.body ?: return null
+                if (!response.isSuccessful) return null
+                val token = gson.fromJson(responseBody.charStream(), SoundCloudTokenResponse::class.java)
+                val accessToken = token.access_token ?: return null
+                val expiresInMs = TimeUnit.SECONDS.toMillis(token.expires_in ?: 0L)
+                this.accessToken = accessToken
+                this.accessTokenExpiresAt = System.currentTimeMillis() + expiresInMs - EXPIRY_SAFETY_MARGIN_MS
+                accessToken
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Attaches the OAuth token to every call; on a 401 (an expired/invalid token), fetches a fresh one and retries once. */
+    private inner class AuthInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val token = runBlocking { ensureAccessToken() }
+            val response = chain.proceed(if (token != null) authorize(chain.request(), token) else chain.request())
+            if (response.code != 401) return response
+            val freshToken = runBlocking {
+                accessToken = null
+                ensureAccessToken()
+            } ?: return response
+            response.close()
+            return chain.proceed(authorize(chain.request(), freshToken))
+        }
+
+        private fun authorize(request: Request, token: String): Request =
+            request.newBuilder().header("Authorization", "OAuth $token").build()
+    }
+
+    // ---------------------------------------------------------------------
     // Tracks
     // ---------------------------------------------------------------------
 
     override suspend fun getTrack(id: String): Track? = safely {
-        if (clientId.isBlank()) return@safely null
         val resource = fetchTrackResource(id) ?: return@safely null
         mapTrack(resource, resolveStream = true)
     }
 
     private suspend fun fetchTrackResource(reference: String): SoundCloudTrack? =
         if (reference.toLongOrNull() != null) {
-            api.getTrack(reference, clientId = clientId)
+            api.getTrack(trackUrn(reference))
         } else {
             resolvePermalink(reference)?.let { gson.fromJson(it, SoundCloudTrack::class.java) }
         }
@@ -93,17 +185,23 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     /** Resolves a soundcloud.com permalink URL, or a bare "artist/track-slug" reference, to its raw JSON resource. */
     private suspend fun resolvePermalink(reference: String): JsonObject? {
         val url = if (reference.startsWith("http", ignoreCase = true)) reference else "https://soundcloud.com/$reference"
-        return api.resolve(url, clientId)
+        return safely { api.resolve(url) }
     }
+
+    private fun trackUrn(id: String): String = if (id.startsWith("soundcloud:tracks:")) id else "soundcloud:tracks:$id"
+    private fun playlistUrn(id: String): String = if (id.startsWith("soundcloud:playlists:")) id else "soundcloud:playlists:$id"
+
+    /** The bare numeric id Stadius routes/uris use, out of a track/playlist "soundcloud:tracks:123" urn. */
+    private fun bareId(urn: String?): String = urn?.substringAfterLast(':') ?: ""
 
     /**
      * Maps a SoundCloud track resource to a [Track]. [resolveStream] resolves
-     * the actual playable CDN url (an extra request) - see the class doc for
+     * the actual playable url (an extra request) - see the class doc for
      * when that's needed.
      */
     private suspend fun mapTrack(resource: SoundCloudTrack, resolveStream: Boolean, release: Release? = null, index: Int = 0): Track {
         val track = Track()
-        val trackId = (resource.id ?: 0L).toString()
+        val trackId = bareId(resource.urn)
         track.id = trackId
         track.slug = trackId
         track.name = resource.title ?: ""
@@ -116,8 +214,8 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
         resource.permalink_url?.let { track.url = it }
         resource.user?.let { track.creators.add(mapArtist(it)) }
         if (release != null) track.release = release
-        if (resolveStream) {
-            resolveEnclosure(resource)?.let {
+        if (resolveStream && resource.urn != null) {
+            resolveEnclosure(resource.urn, trackId)?.let {
                 track.enclosure = it
                 track.enclosures = mutableListOf(it)
             }
@@ -127,7 +225,7 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
 
     private fun mapArtist(artist: SoundCloudUser): Creator {
         val creator = Creator()
-        val artistId = (artist.id ?: 0L).toString()
+        val artistId = bareId(artist.urn)
         creator.id = artistId
         creator.slug = artistId
         creator.name = artist.username ?: ""
@@ -138,28 +236,32 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     }
 
     /**
-     * Resolves the track's playable stream, preferring a progressive (plain
-     * mp3) transcoding - directly playable, no container demuxing needed -
-     * and falling back to HLS (which ExoPlayer also plays) for tracks that
-     * only offer that. Returns null for a track with no available
-     * transcoding (e.g. Go+-only), leaving the mapped [Track] unplayable
-     * rather than broken.
+     * Resolves the track's playable stream via [SoundCloudApi.getStreams],
+     * preferring the current AAC HLS format and falling back through the
+     * formats SoundCloud is retiring, down to a short preview for a
+     * track/tier that offers nothing else (see [SoundCloudStreams]).
+     * [Enclosure.httpHeaders] carries the same OAuth header this request
+     * used, in case the returned CDN url needs it too - see the class doc.
      */
-    private suspend fun resolveEnclosure(resource: SoundCloudTrack): Enclosure? {
-        val transcodings = resource.media?.transcodings.orEmpty()
-        val transcoding = transcodings.firstOrNull { it.format?.protocol == "progressive" }
-            ?: transcodings.firstOrNull { it.format?.protocol == "hls" }
-            ?: return null
-        val endpoint = transcoding.url ?: return null
-        val streamUrl = safely { api.resolveStreamUrl(endpoint, clientId).url } ?: return null
+    private suspend fun resolveEnclosure(trackUrn: String, trackId: String): Enclosure? {
+        val token = ensureAccessToken()
+        val streams = safely { api.getStreams(trackUrn) } ?: return null
+        val (streamUrl, contentType) = listOfNotNull(
+            streams.hls_aac_160_url?.let { it to "audio/x-mpegURL" },
+            streams.hls_aac_96_url?.let { it to "audio/x-mpegURL" },
+            streams.hls_mp3_128_url?.let { it to "audio/x-mpegURL" },
+            streams.preview_mp3_128_url?.let { it to "audio/mpeg" }
+        ).firstOrNull() ?: return null
 
-        val trackId = (resource.id ?: 0L).toString()
         val enclosure = Enclosure()
         enclosure.id = trackId
         enclosure.slug = trackId
         enclosure.type = "enclosure"
-        enclosure.contentType = if (transcoding.format?.protocol == "hls") "audio/x-mpegURL" else "audio/mpeg"
+        enclosure.contentType = contentType
         enclosure.url = streamUrl
+        if (token != null) {
+            enclosure.httpHeaders = mapOf("Authorization" to "OAuth $token")
+        }
         return enclosure
     }
 
@@ -170,25 +272,24 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     private fun artworkUrl(url: String?): String? = url?.replace("-large.", "-t500x500.")
 
     // ---------------------------------------------------------------------
-    // Releases == playlists/sets
+    // Releases == playlists
     // ---------------------------------------------------------------------
 
     override suspend fun getRelease(id: String): Release? = safely {
-        if (clientId.isBlank()) return@safely null
         val resource = fetchPlaylistResource(id) ?: return@safely null
         mapRelease(resource)
     }
 
     private suspend fun fetchPlaylistResource(reference: String): SoundCloudPlaylist? =
         if (reference.toLongOrNull() != null) {
-            api.getPlaylist(reference, clientId = clientId)
+            api.getPlaylist(playlistUrn(reference))
         } else {
             resolvePermalink(reference)?.let { gson.fromJson(it, SoundCloudPlaylist::class.java) }
         }
 
     private suspend fun mapRelease(resource: SoundCloudPlaylist): Release {
         val release = Release()
-        val releaseId = (resource.id ?: 0L).toString()
+        val releaseId = bareId(resource.urn)
         release.id = releaseId
         release.slug = releaseId
         release.name = resource.title ?: ""
@@ -212,9 +313,9 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     // ---------------------------------------------------------------------
 
     override suspend fun lookupByIsrc(isrc: String): Track? = safely {
-        if (clientId.isBlank() || isrc.isBlank()) return@safely null
-        api.searchTracks(isrc, limit = 10, clientId = clientId).collection.orEmpty()
-            .firstOrNull { it.publisher_metadata?.isrc.equals(isrc, ignoreCase = true) }
+        if (isrc.isBlank()) return@safely null
+        api.searchTracks(isrc, limit = 10).collection.orEmpty()
+            .firstOrNull { it.isrc.equals(isrc, ignoreCase = true) }
             ?.let { mapTrack(it, resolveStream = false) }
     }
 
@@ -225,10 +326,9 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
         name: String?,
         version: String?
     ): Track? = safely {
-        if (clientId.isBlank()) return@safely null
         val q = listOfNotNull(artist, name ?: release).joinToString(" ")
         if (q.isBlank()) return@safely null
-        api.searchTracks(q, limit = 10, clientId = clientId).collection.orEmpty()
+        api.searchTracks(q, limit = 10).collection.orEmpty()
             .firstOrNull { resource ->
                 val title = resource.title.orEmpty()
                 val artistName = resource.user?.username.orEmpty()
@@ -238,11 +338,10 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     }
 
     /**
-     * SoundCloud's v2 API has no documented endpoint for anonymously
-     * registering a play (its own web client's client-side play counting
-     * isn't part of the reverse-engineered surface this service relies on -
-     * see the class doc), so this is a no-op like [MusicStadiusService]'s
-     * default lookups: no stream record to hand back.
+     * SoundCloud's official API has no endpoint for registering a play (see
+     * its OpenAPI spec) - the closest thing, `playback_count` on a track, is
+     * read-only - so this is a no-op like [MusicStadiusService]'s default
+     * lookups: no stream record to hand back.
      */
     override suspend fun registerStream(uri: String): Stream? = null
 
@@ -255,13 +354,13 @@ class SoundCloudStadiusService(private val context: Context) : MusicStadiusServi
     override suspend fun search(q: String, type: String?): SearchResult? {
         val result = SearchResult()
         result.q = q
-        if (clientId.isBlank() || q.isBlank()) return result
+        if (q.isBlank()) return result
         if (type == null || type == "track") {
-            safely { api.searchTracks(q, limit = 25, clientId = clientId).collection }.orEmpty()
+            safely { api.searchTracks(q, limit = 25).collection }.orEmpty()
                 .forEach { result.tracks.add(mapTrack(it, resolveStream = false)) }
         }
         if (type == null || type == "release") {
-            safely { api.searchPlaylists(q, limit = 25, clientId = clientId).collection }.orEmpty()
+            safely { api.searchPlaylists(q, limit = 25).collection }.orEmpty()
                 .forEach { result.releases.add(mapRelease(it)) }
         }
         return result

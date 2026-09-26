@@ -1,39 +1,20 @@
 package se.stadius.app.service.soundcloud
 
-// Minimal subset of SoundCloud's API v2 JSON schema - only the fields
-// SoundCloudStadiusService actually reads. Unlike the YouTube Data API,
-// SoundCloud closed public API registration in 2015 and never published a
-// v2 schema; this is reverse-engineered from the fields soundcloud.com's own
-// web client requests (see SoundCloudStadiusService's class doc).
+// SoundCloud's official public API (https://developers.soundcloud.com,
+// OpenAPI spec at https://github.com/soundcloud/api/blob/master/openapi/api.yaml)
+// - only the fields SoundCloudStadiusService actually reads. Every resource
+// is keyed by a "urn" string (e.g. "soundcloud:tracks:308946187"), not a
+// bare numeric id.
 
 data class SoundCloudUser(
-    val id: Long? = null,
+    val urn: String? = null,
     val username: String? = null,
     val avatar_url: String? = null,
     val permalink_url: String? = null
 )
 
-data class SoundCloudPublisherMetadata(
-    val isrc: String? = null
-)
-
-data class SoundCloudTranscodingFormat(
-    val protocol: String? = null,
-    val mime_type: String? = null
-)
-
-data class SoundCloudTranscoding(
-    val url: String? = null,
-    val format: SoundCloudTranscodingFormat? = null,
-    val snipped: Boolean? = null
-)
-
-data class SoundCloudMedia(
-    val transcodings: List<SoundCloudTranscoding>? = null
-)
-
 data class SoundCloudTrack(
-    val id: Long? = null,
+    val urn: String? = null,
     val kind: String? = null,
     val title: String? = null,
     val description: String? = null,
@@ -41,13 +22,13 @@ data class SoundCloudTrack(
     val duration: Long? = null,
     val artwork_url: String? = null,
     val permalink_url: String? = null,
-    val user: SoundCloudUser? = null,
-    val media: SoundCloudMedia? = null,
-    val publisher_metadata: SoundCloudPublisherMetadata? = null
+    val isrc: String? = null,
+    val streamable: Boolean? = null,
+    val user: SoundCloudUser? = null
 )
 
 data class SoundCloudPlaylist(
-    val id: Long? = null,
+    val urn: String? = null,
     val kind: String? = null,
     val title: String? = null,
     val description: String? = null,
@@ -61,7 +42,23 @@ data class SoundCloudSearchResponse<T>(
     val collection: List<T>? = null
 )
 
-/** The response of GETting a transcoding's endpoint - see [SoundCloudApi.resolveStreamUrl]. */
-data class SoundCloudStreamUrl(
-    val url: String? = null
+/** The response of GET /tracks/{track_urn}/streams - see SoundCloudApi.getStreams. */
+data class SoundCloudStreams(
+    val hls_aac_160_url: String? = null,
+    val hls_aac_96_url: String? = null,
+    /**
+     * Deprecated by SoundCloud in favor of the AAC HLS urls above (removed
+     * 2025-11-15) - kept as a fallback for accounts/tracks the migration
+     * hasn't reached, since a null field costs nothing.
+     */
+    val hls_mp3_128_url: String? = null,
+    /** A short (~30s) preview, the only stream some tracks/tiers allow. */
+    val preview_mp3_128_url: String? = null
+)
+
+/** The response of POST https://secure.soundcloud.com/oauth/token. */
+data class SoundCloudTokenResponse(
+    val access_token: String? = null,
+    /** Seconds. */
+    val expires_in: Long? = null
 )
