@@ -3,6 +3,7 @@ package se.stadius.app.service
 import android.content.Context
 import se.stadius.app.models.*
 import se.stadius.app.plugin.PluginManager
+import se.stadius.app.service.firestore.FirebaseStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
 import se.stadius.app.service.local.LocalPlaylistStadiusService
@@ -30,6 +31,7 @@ object StadiusServices {
     const val DEFAULT_ID = YouTubeStadiusService.ID
     const val DEFAULT_LIBRARY_ID = LocalLibraryStadiusService.ID
     const val DEFAULT_PLAYLIST_ID = FirestorePlaylistStadiusService.ID
+    const val DEFAULT_HUB_ID = FirebaseStadiusService.ID
 
     private const val PREFS_NAME = "stadius_services"
 
@@ -134,6 +136,19 @@ object StadiusServices {
         id?.let { resolve<PlaylistStadiusService>(context, it) }
             ?: resolve<PlaylistStadiusService>(context, DEFAULT_PLAYLIST_ID)
             ?: all<PlaylistStadiusService>(context).firstOrNull()
+            ?: NoStadiusService
+
+    /**
+     * The browse service that owns the signed-in user's own hubs (see
+     * [BrowseStadiusService]'s CRUD methods): the Firebase-backed default
+     * (FirebaseStadiusService) if [id] is null, unknown or disabled, then any
+     * other enabled [BrowseStadiusService]. Distinct from [browse], whose
+     * default (YouTube) only ever curates hubs, never owns editable ones.
+     */
+    fun hub(context: Context, id: String? = null): BrowseStadiusService =
+        id?.let { resolve<BrowseStadiusService>(context, it) }
+            ?: resolve<BrowseStadiusService>(context, DEFAULT_HUB_ID)
+            ?: all<BrowseStadiusService>(context).firstOrNull()
             ?: NoStadiusService
 
     /** The music service [id] (or the first enabled one), or null if there is none. */

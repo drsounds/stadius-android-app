@@ -1,11 +1,13 @@
 rules_version = '2';
 
-// Security rules for the Firestore-backed playlist storage (see
-// se.stadius.app.service.firestore.FirestorePlaylistStadiusService).
-// Every user's playlists live under users/{uid}/playlists/{playlistId}, with
-// each row a document in that playlist's entries subcollection. StadiusAuth
-// signs the app in anonymously, so request.auth.uid is always the same
-// stable id for a given install/account, never a value the client can spoof.
+// Security rules for the Firestore-backed playlist and hub storage (see
+// se.stadius.app.service.firestore.FirestorePlaylistStadiusService and
+// se.stadius.app.service.firestore.FirebaseStadiusService).
+// Every user's playlists/hubs live under users/{uid}/playlists/{playlistId}
+// and users/{uid}/hubs/{hubId}, with each row a document in that
+// playlist's/hub's entries subcollection. StadiusAuth signs the app in
+// anonymously, so request.auth.uid is always the same stable id for a given
+// install/account, never a value the client can spoof.
 //
 // There's no deploy pipeline for this file in the repo (no firebase.json) -
 // paste it into the Firebase console's Firestore Rules tab, or deploy it
@@ -15,6 +17,14 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
       match /playlists/{playlistId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+
+        match /entries/{entryId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+      }
+
+      match /hubs/{hubId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
 
         match /entries/{entryId} {

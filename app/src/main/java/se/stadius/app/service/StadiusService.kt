@@ -94,8 +94,8 @@ interface StadiusService {
 }
 
 /**
- * The original, blocking service API (see WebStadiusService and
- * FirebaseStadiusService). Superseded by [StadiusService] and its capability
+ * The original, blocking service API (see WebStadiusService). Superseded by
+ * [StadiusService] and its capability
  * interfaces; kept only so those experimental implementations still compile.
  */
 abstract class LegacyStadiusService {

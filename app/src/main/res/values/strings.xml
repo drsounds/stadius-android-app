@@ -96,6 +96,17 @@
     <string name="remove_from_playlist">Remove from playlist</string>
     <string name="reorder">Reorder</string>
     <string name="done">Done</string>
+    <string name="create_hub">Create hub</string>
+    <string name="hub_name">Hub name</string>
+    <string name="edit_hub">Edit hub</string>
+    <string name="delete_hub">Delete hub</string>
+    <string name="delete_hub_confirm">Delete this hub? This can\'t be undone.</string>
+    <string name="add_item_to_hub">Add to hub</string>
+    <string name="empty_hub">This hub is currently empty</string>
+    <string name="remove_from_hub">Remove from hub</string>
+    <string name="my_hubs">My hubs</string>
+    <string name="new_hub">New hub</string>
+    <string name="no_hubs_yet">You don\'t have any hubs yet - tap New hub to create one.</string>
     <string name="show">Show</string>
     <string name="add_show">Add show</string>
     <string name="enter_rss_url">Enter show RSS URL</string>

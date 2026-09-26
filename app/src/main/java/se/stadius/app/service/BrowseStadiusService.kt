@@ -16,6 +16,26 @@ interface BrowseStadiusService : StadiusService {
     // Optional: not every service curates its content into categories.
     suspend fun getCategory(id: String): Category? = null
     suspend fun getCategories(): List<Category>? = emptyList()
+
+    // Optional: named hubs the signed-in user owns, storage-backed rather
+    // than curated (see se.stadius.app.service.firestore.FirebaseStadiusService,
+    // the only implementation that keeps hubs of its own today - split out
+    // as default no-ops here, the same way PlaylistStadiusService's CRUD
+    // isn't forced on every browse source), so getHub/search stay the only
+    // methods a purely curated service (YouTube, Skyloft...) has to implement.
+    suspend fun getOwnHubs(): List<Hub>? = null
+    suspend fun createHub(name: String, description: String): Hub? = null
+    suspend fun updateHub(hubId: String, name: String, description: String): Hub? = null
+    suspend fun deleteHub(hubId: String): Hub? = null
+
+    /** Adds a portable content reference (see [se.stadius.app.models.HubEntry.uri]) to the hub. */
+    suspend fun addNodeToHub(uri: String, hubId: String, pos: Int): HubEntry? = null
+
+    /** Removes the row [entryId] (see [se.stadius.app.models.HubEntry.entryId]) from the hub. */
+    suspend fun removeEntryFromHub(hubId: String, entryId: String): Boolean = false
+
+    /** Rewrites every row's position to match [orderedEntryIds], in one operation. */
+    suspend fun reorderHubEntries(hubId: String, orderedEntryIds: List<String>): Boolean = false
 }
 
 /**

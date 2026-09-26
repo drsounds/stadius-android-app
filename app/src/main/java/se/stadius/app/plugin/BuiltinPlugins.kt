@@ -1,6 +1,7 @@
 package se.stadius.app.plugin
 
 import se.stadius.app.service.YouTubeStadiusService
+import se.stadius.app.service.firestore.FirebaseStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
 import se.stadius.app.service.web.WebSkyloftService
@@ -8,7 +9,13 @@ import se.stadius.app.service.web.WebSkyloftService
 /** The plugins compiled into the app, in activation order. */
 object BuiltinPlugins {
     fun create(): List<Plugin> =
-        listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin(), WebSkyloftPlugin())
+        listOf(
+            YouTubePlugin(),
+            LocalLibraryPlugin(),
+            FirestorePlaylistPlugin(),
+            FirestoreHubPlugin(),
+            WebSkyloftPlugin()
+        )
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */
@@ -66,6 +73,23 @@ class FirestorePlaylistPlugin : Plugin {
 
     override fun onActivate(context: PluginContext) {
         context.registerService(FirestorePlaylistStadiusService(context.context))
+    }
+}
+
+/**
+ * Cloud hubs: registers [FirebaseStadiusService], the default owner of the
+ * signed-in user's own hubs (see StadiusServices.DEFAULT_HUB_ID) - a
+ * Firestore-backed [se.stadius.app.service.BrowseStadiusService] alongside
+ * [FirestorePlaylistPlugin]'s playlists, letting a user create, edit and
+ * delete their own hubs the same way they do playlists.
+ */
+class FirestoreHubPlugin : Plugin {
+    override val id = "firestore-hubs"
+    override val name = "Cloud Hubs"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(FirebaseStadiusService(context.context))
     }
 }
 
