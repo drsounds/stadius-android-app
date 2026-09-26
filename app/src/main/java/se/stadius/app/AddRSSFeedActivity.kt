@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.*
 import se.stadius.app.service.StadiusServices
+import se.stadius.app.service.registerShowFeedWithAnyService
 
 class AddRSSFeedActivity : AppCompatActivity() {
 
@@ -24,14 +25,16 @@ class AddRSSFeedActivity : AppCompatActivity() {
         rssFeedEditText = findViewById(R.id.edittext_rss_feed)
         addRSSFeedButton!!.setOnClickListener {
             val url = rssFeedEditText!!.text.toString()
-            val service = StadiusServices.show(this)
             scope.launch {
-                val show = service.registerShowFeed(url)
+                val result = StadiusServices.registerShowFeedWithAnyService(this@AddRSSFeedActivity, url)
                 GlobalScope.launch(Dispatchers.Main) {
-                    if (show != null) {
+                    if (result != null) {
+                        val (show, _) = result
                         addRSSFeedButton!!.setText(R.string.show_added_successfully)
+                        Toast.makeText(this@AddRSSFeedActivity, "Added show '" + show.name + "' with URL '" + show.rssFeedUrl + "'", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this@AddRSSFeedActivity, "Couldn't add that feed", Toast.LENGTH_LONG).show()
                     }
-                    Toast.makeText(this@AddRSSFeedActivity, "Added show '" + show!!.name + "' with URL '" + show.rssFeedUrl + "'", Toast.LENGTH_LONG).show()
                 }
             }
         }

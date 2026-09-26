@@ -21,7 +21,7 @@ import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Show
 import se.stadius.app.models.Season
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.registerShowFeedWithAnyService
 
 
 class ShowDetailsViewModel : ViewModel() {
@@ -33,8 +33,9 @@ class ShowDetailsViewModel : ViewModel() {
     var color : MutableLiveData<Color> = MutableLiveData(Color.Black)
     var selectedSeasonId : MutableLiveData<String> = MutableLiveData(null)
     var id by mutableStateOf("")
-    // The ServiceProvider (see se.stadius.app.deeplink) the show was loaded
-    // from, or null for one loaded from an RSS feed.
+    // The StadiusService (by id) the show was loaded from - the ServiceProvider
+    // id for one opened via deep link, or whichever registered ShowStadiusService
+    // accepted the URL for one added by feed (see loadPodcastByFeedUrl).
     var provider : String? = null
     // Season to select once the show has loaded, instead of its first one
     // (set when opening a season deep link).
@@ -88,15 +89,14 @@ class ShowDetailsViewModel : ViewModel() {
     fun loadPodcastByFeedUrl(url: String, context: Context) {
         if (this.url == url) return;
         this.url = url
-        this.provider = null
         viewModelScope.launch {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val showService = ShowRepository()
-            val podcast =  showService.loadPodcast(url, context)
+            val result = StadiusServices.registerShowFeedWithAnyService(context, url)
             GlobalScope.launch(Dispatchers.Main) {
-                show.value = podcast
+                show.value = result?.first
+                provider = result?.second
 
                 if (show.value != null) {
                     isFollowing.value = show.value!!.isSaved

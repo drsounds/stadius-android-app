@@ -35,6 +35,13 @@ def youtubeApiKey = (System.getenv("YOUTUBE_API_KEY") ?: localProperties.getProp
 // screen, e.g. "UCxxxxxxxxxxxxxxxxxxxxxx,UCyyyyyyyyyyyyyyyyyyyyyy". Shows can
 // always be found via search regardless of this list.
 def youtubeChannelIds = (System.getenv("YOUTUBE_CHANNEL_IDS") ?: localProperties.getProperty("youtube.channel_ids") ?: "").toString()
+// Key/secret pair for the PodcastIndex API, used by PodcastIndexService to
+// search/browse podcasts and resolve a show's own feed URL. PodcastIndex's
+// auth scheme needs both (see PodcastIndexAuthInterceptor); set
+// PODCASTINDEX_API_KEY/PODCASTINDEX_API_SECRET as env vars/CI secrets, or
+// podcastindex.api_key/podcastindex.api_secret in local.properties.
+def podcastIndexApiKey = (System.getenv("PODCASTINDEX_API_KEY") ?: localProperties.getProperty("podcastindex.api_key") ?: "").toString()
+def podcastIndexApiSecret = (System.getenv("PODCASTINDEX_API_SECRET") ?: localProperties.getProperty("podcastindex.api_secret") ?: "").toString()
 // versionCode lives in version.properties at the repo root, which CI bumps on
 // every merge to main (see .github/workflows/version-bump.yml) - never bump it
 // by hand or per commit. The release workflow passes ANDROID_VERSION_CODE,
@@ -87,6 +94,8 @@ android {
         // local.properties, for a build that can actually load content.
         buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
         buildConfigField "String", "YOUTUBE_CHANNEL_IDS", "\"${youtubeChannelIds}\""
+        buildConfigField "String", "PODCASTINDEX_API_KEY", "\"${podcastIndexApiKey}\""
+        buildConfigField "String", "PODCASTINDEX_API_SECRET", "\"${podcastIndexApiSecret}\""
     }
 
     // No signingConfig is attached to the release build type on purpose:

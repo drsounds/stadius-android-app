@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.service.StadiusServices
+import se.stadius.app.service.registerShowFeedWithAnyService
 import se.stadius.app.models.Show
 
 class AddShowViewModel : ViewModel() {
@@ -17,11 +18,10 @@ class AddShowViewModel : ViewModel() {
     fun addShow(url: String, context: Context) {
         status.value = 100
         viewModelScope.launch {
-            val service = StadiusServices.show(context)
-            val showResult = service.registerShowFeed(url)
+            val result = StadiusServices.registerShowFeedWithAnyService(context, url)
             GlobalScope.launch(Dispatchers.Main) {
-                if (showResult != null) {
-                    show.value = showResult
+                if (result != null) {
+                    show.value = result.first
                     status.value = 200
                 } else {
                     status.value = 500

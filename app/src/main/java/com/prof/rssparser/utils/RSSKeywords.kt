@@ -48,4 +48,6 @@ internal object RSSKeywords {
     const val RSS_ITEM_ITUNES_IMAGE = "itunes:image"
     const val RSS_ITEM_HREF = "href"
     const val RSS_ITEM_IMAGE_NEWS = "News:Image"
+    const val RSS_ITEM_ITUNES_DURATION = "itunes:duration"
+    const val RSS_ITEM_ITUNES_SUMMARY = "itunes:summary"
 }

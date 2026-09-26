@@ -21,7 +21,8 @@ import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
-import se.stadius.app.repositories.ShowRepository
+import se.stadius.app.service.registerShowFeedWithAnyService
+import se.stadius.app.service.rss.RSSFeedStadiusService
 
 class EpisodeDetailsViewModel : ViewModel() {
     var dispatcher = Dispatchers.IO
@@ -85,21 +86,24 @@ class EpisodeDetailsViewModel : ViewModel() {
     fun loadPodcastEpisodeByFeedUrl(showUrl: String, id: String, context: Context) {
         if (this.showUrl == showUrl && this.episodeId == id) return
         this.showUrl = showUrl
-        this.provider = null
         this.episodeId = id
         viewModelScope.launch(dispatcher) {
             GlobalScope.launch(Dispatchers.Main) {
                 status.value = 100
             }
-            val showService = ShowRepository()
-
-            val podcast = showService.loadPodcast(showUrl, context)
+            val result = StadiusServices.registerShowFeedWithAnyService(context, showUrl)
             GlobalScope.launch(Dispatchers.Main) {
-                show.value = podcast
+                show.value = result?.first
+                provider = result?.second
                 if (show.value != null) {
+                    // The route this is called from (see MainActivity) hands
+                    // in the episode's raw guid, but a registered
+                    // ShowStadiusService's own episode ids embed it rather
+                    // than being it (see RSSFeedStadiusService) - match by suffix.
+                    val guidSuffix = ":${RSSFeedStadiusService.encodeSegment(id)}"
                     for (_season in show.value!!.seasons) {
                         for (_episode in _season.episodes) {
-                            if (_episode.slug == id) {
+                            if (_episode.id.endsWith(guidSuffix)) {
                                 episode.value = _episode
                                 season.value = _season
                                 selectedSeasonId.value = season.value!!.slug

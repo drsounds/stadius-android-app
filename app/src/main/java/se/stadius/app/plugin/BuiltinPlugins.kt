@@ -3,12 +3,21 @@ package se.stadius.app.plugin
 import se.stadius.app.service.YouTubeStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
+import se.stadius.app.service.podcastindex.PodcastIndexService
+import se.stadius.app.service.rss.RSSFeedStadiusService
 import se.stadius.app.service.web.WebSkyloftService
 
 /** The plugins compiled into the app, in activation order. */
 object BuiltinPlugins {
     fun create(): List<Plugin> =
-        listOf(YouTubePlugin(), LocalLibraryPlugin(), FirestorePlaylistPlugin(), WebSkyloftPlugin())
+        listOf(
+            YouTubePlugin(),
+            LocalLibraryPlugin(),
+            FirestorePlaylistPlugin(),
+            WebSkyloftPlugin(),
+            RSSFeedPlugin(),
+            PodcastIndexPlugin()
+        )
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */
@@ -83,5 +92,34 @@ class WebSkyloftPlugin : Plugin {
 
     override fun onActivate(context: PluginContext) {
         context.registerService(WebSkyloftService(context.context))
+    }
+}
+
+/**
+ * Podcasts by bare RSS feed URL: registers [RSSFeedStadiusService], which
+ * parses whatever feed it's pointed at directly - no directory backing it,
+ * so a show only has seasons/episodes once its feed URL is already known
+ * (see AddRSSFeedActivity). [PodcastIndexPlugin] composes this same service
+ * internally to actually load a PodcastIndex-discovered show's content, so
+ * this stays registered independently rather than folded into it.
+ */
+class RSSFeedPlugin : Plugin {
+    override val id = "rss"
+    override val name = "RSS Feed"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(RSSFeedStadiusService(context.context))
+    }
+}
+
+/** Podcast discovery via the PodcastIndex directory: registers [PodcastIndexService]. */
+class PodcastIndexPlugin : Plugin {
+    override val id = "podcastindex"
+    override val name = "PodcastIndex"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(PodcastIndexService(context.context))
     }
 }

@@ -156,6 +156,31 @@ internal object CoreXMLParser {
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_ITUNES_IMAGE, ignoreCase = true)) {
                     if (insideItem) {
                         currentArticle.image = xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_HREF)
+                    } else if (insideChannel && !insideChannelImage) {
+                        // Most real podcast feeds only carry a channel-level
+                        // <itunes:image>, never the plain RSS <image><url>
+                        // this parser otherwise reads - without this, almost
+                        // every indexed podcast would come back with no
+                        // artwork at all.
+                        val href = xmlPullParser.getAttributeValue(null, RSSKeywords.RSS_ITEM_HREF)
+                        if (!href.isNullOrBlank() && channelImage?.url.isNullOrBlank()) {
+                            channelImage?.url = href
+                        }
+                    }
+
+                } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_ITUNES_DURATION, ignoreCase = true)) {
+                    if (insideItem) {
+                        currentArticle.duration = parseItunesDuration(xmlPullParser.nextText().trim())
+                    }
+
+                } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_ITUNES_SUMMARY, ignoreCase = true)) {
+                    // Fallback only: a real <description>/<content:encoded> always wins,
+                    // whichever order they appear in (see the END_TAG-adjacent overwrite below).
+                    val summary = xmlPullParser.nextText().trim()
+                    if (insideItem) {
+                        if (currentArticle.description.isNullOrBlank()) currentArticle.description = summary
+                    } else if (insideChannel && !insideChannelImage) {
+                        if (channelDescription.isNullOrBlank()) channelDescription = summary
                     }
 
                 } else if (xmlPullParser.name.equals(RSSKeywords.RSS_ITEM_ENCLOSURE, ignoreCase = true)) {
@@ -314,5 +339,19 @@ internal object CoreXMLParser {
             }
         }
         return url
+    }
+
+    /**
+     * Parses an <itunes:duration> value into seconds. The tag is
+     * inconsistently written in the wild as a plain second count ("1830"),
+     * "MM:SS" or "HH:MM:SS" - see
+     * https://podcasters.apple.com/support/823-podcast-requirements.
+     */
+    private fun parseItunesDuration(raw: String): Long? {
+        if (raw.isBlank()) return null
+        if (!raw.contains(':')) return raw.toLongOrNull()
+        val parts = raw.split(':').map { it.toLongOrNull() }
+        if (parts.any { it == null } || parts.size !in 2..3) return null
+        return parts.fold(0L) { acc, part -> acc * 60 + part!! }
     }
 }

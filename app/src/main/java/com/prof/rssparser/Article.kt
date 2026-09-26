@@ -38,6 +38,9 @@ data class Article(
         var sourceName: String? = null,
         var sourceUrl: String? = null,
         var colorHex: String? = null,
+        // Seconds, parsed from <itunes:duration> (either a plain second count
+        // or an HH:MM:SS/MM:SS clock string) - see CoreXMLParser.
+        var duration: Long? = null,
 
         private var _categories: MutableList<String> = mutableListOf()
 ): Serializable {

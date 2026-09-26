@@ -1,5 +1,6 @@
 package se.stadius.app.service
 
+import android.content.Context
 import se.stadius.app.models.*
 
 /**
@@ -28,4 +29,27 @@ interface ShowStadiusService : StadiusService {
 
     suspend fun getBook(id: String): Book? = null
     suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book? = null
+}
+
+/**
+ * Tries [url] against every enabled [ShowStadiusService]'s [ShowStadiusService.registerShowFeed]
+ * in turn, returning the first hit together with the id of the service that
+ * loaded it (so callers - see ShowDetailsViewModel/AddShowViewModel - can
+ * remember which service to route later getSeasonById/getEpisode calls
+ * through, instead of guessing).
+ *
+ * A pasted URL could be a YouTube channel, a bare podcast RSS feed, or
+ * anything else a plugin's service knows how to load - the caller has no way
+ * to know which up front, so every candidate is asked until one says yes.
+ */
+suspend fun StadiusServices.registerShowFeedWithAnyService(context: Context, url: String): Pair<Show, String>? {
+    for (service in all<ShowStadiusService>(context)) {
+        val show = try {
+            service.registerShowFeed(url)
+        } catch (e: Exception) {
+            null
+        }
+        if (show != null) return show to service.id
+    }
+    return null
 }
