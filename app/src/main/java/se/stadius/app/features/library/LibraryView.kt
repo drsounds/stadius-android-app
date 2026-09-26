@@ -14,6 +14,7 @@ import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.models.Favorite
 import se.stadius.app.models.Episode
+import se.stadius.app.models.Hub
 import se.stadius.app.models.Playlist
 import se.stadius.app.models.WatchHistoryEntry
 import se.stadius.app.ui.component.BorderedButton
@@ -27,6 +28,7 @@ fun LibraryView(
     navController : NavController,
     favorites : List<Favorite>,
     playlists: List<Playlist>,
+    hubs: List<Hub> = listOf(),
     history: List<WatchHistoryEntry> = listOf(),
     onFavoriteClicked: (Favorite) -> Unit,
     onSearch: (String) -> Unit,
@@ -35,7 +37,7 @@ fun LibraryView(
     val horizontalScrollState = rememberScrollState()
     //var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
-    val types = listOf("playlist", "episode", "history")
+    val types = listOf("playlist", "hub", "episode", "history")
     //val context = LocalContext.current
     var selectedNodeType by remember {
         mutableStateOf("playlist")
@@ -92,6 +94,20 @@ fun LibraryView(
                     GenericRow(
                         navController = navController,
                         node = item,
+                        onClick = {
+                            false
+                        },
+                        position = 0,
+                        isExpanded = false
+                    )
+                }
+            }
+            if (selectedNodeType == "hub") {
+                for (item in hubs) {
+                    GenericRow(
+                        navController = navController,
+                        node = item,
+                        type = "hub",
                         onClick = {
                             false
                         },

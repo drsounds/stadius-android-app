@@ -46,7 +46,8 @@ fun BrowseView(
     onEditClicked: () -> Unit = {},
     onDeleteClicked: () -> Unit = {},
     onAddItemClicked: () -> Unit = {},
-    onRemoveEntry: (HubEntry) -> Unit = {}
+    onRemoveEntry: (HubEntry) -> Unit = {},
+    onEditSectionsClicked: () -> Unit = {}
 ) {
     var scrollState = rememberScrollState(0)
     val colorHex = hub.colorHex
@@ -74,6 +75,13 @@ fun BrowseView(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Spacer(modifier = Modifier.weight(1f))
+                IconButton(onClick = onEditSectionsClicked) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_sections),
+                        tint = getForegroundColor(),
+                        contentDescription = stringResource(id = R.string.edit_sections)
+                    )
+                }
                 IconButton(onClick = onAddItemClicked) {
                     Icon(
                         painter = painterResource(id = R.drawable.add_circle),

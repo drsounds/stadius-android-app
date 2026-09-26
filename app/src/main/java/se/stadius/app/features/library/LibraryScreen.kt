@@ -24,6 +24,7 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
     val objects by libraryViewModel.objects.observeAsState()
     val status by libraryViewModel.status.observeAsState(100)
     val playlists by libraryViewModel.playlists.observeAsState()
+    val hubs by libraryViewModel.hubs.observeAsState(emptyList())
     val context = LocalContext.current
     val historyFlow = remember { StadiusServices.library(context).observeWatchHistory() }
     val history by historyFlow.collectAsState(initial = listOf())
@@ -33,6 +34,7 @@ fun LibraryScreen(navController: NavController, libraryViewModel: LibraryViewMod
             favorites = objects!!,
             status = status,
             playlists = playlists!!,
+            hubs = hubs,
             history = history,
             onFavoriteClicked = { favorite ->
                 Log.v("NAVURI", favorite.node!!.uri)

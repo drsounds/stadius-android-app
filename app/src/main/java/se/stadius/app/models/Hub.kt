@@ -28,4 +28,18 @@ open class Hub : CanvasObject() {
    * curated, service-built sub-hubs rather than a user's own rows.
    */
   var entries: MutableList<HubEntry> = mutableListOf()
+
+  /**
+   * A user-owned hub's own page layout: an ordered list of sections, each a
+   * [CanvasObject] of whatever [CanvasObject.canvasObjectType] the user picked
+   * (blurb, card, carousel, image, button...) - the same vocabulary
+   * [se.stadius.app.ui.component.canvas.CanvasObjectView] already renders for
+   * curated hubs. A section may itself hold child blocks one level deep, in
+   * its own [CanvasObject.objects]. Edited and saved as a whole tree via
+   * [se.stadius.app.service.BrowseStadiusService.updateHubSections] rather
+   * than a create/update/delete call per node. Kept separate from [hubs]/
+   * [objects] (curated sub-hubs) and [entries] (flat portable references) for
+   * the same reason those two are kept apart from each other.
+   */
+  var sections: MutableList<CanvasObject> = mutableListOf()
 }

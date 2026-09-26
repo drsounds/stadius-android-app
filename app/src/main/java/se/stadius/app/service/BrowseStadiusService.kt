@@ -36,6 +36,17 @@ interface BrowseStadiusService : StadiusService {
 
     /** Rewrites every row's position to match [orderedEntryIds], in one operation. */
     suspend fun reorderHubEntries(hubId: String, orderedEntryIds: List<String>): Boolean = false
+
+    /**
+     * Replaces the hub's [se.stadius.app.models.Hub.sections] wholesale: the
+     * caller edits the section/block tree client-side (add/edit/delete/reorder
+     * a section, or a block nested one level inside one) and saves it in a
+     * single call, rather than a create/update/delete/reorder method per node
+     * as [PlaylistStadiusService]/the entry methods above do for a flat list -
+     * simpler for a small tree whose shape (which nodes have children, how
+     * deep) varies per hub.
+     */
+    suspend fun updateHubSections(hubId: String, sections: List<CanvasObject>): Boolean = false
 }
 
 /**

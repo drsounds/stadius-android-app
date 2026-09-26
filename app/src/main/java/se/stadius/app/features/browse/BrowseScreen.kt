@@ -43,7 +43,8 @@ fun BrowseScreen(navController: NavController, model: BrowseViewModel = viewMode
                     model.deleteHub(context) { navController.popBackStack() }
                 },
                 onAddItemClicked = { showAddItemDialog = true },
-                onRemoveEntry = { entry -> model.removeEntry(entry.entryId, context) }
+                onRemoveEntry = { entry -> model.removeEntry(entry.entryId, context) },
+                onEditSectionsClicked = { navController.navigate("hub/${hub!!.id}/sections") }
             )
 
             if (showEditDialog) {

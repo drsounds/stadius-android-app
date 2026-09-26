@@ -43,6 +43,8 @@ import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.create_hub.NewHubScreen
 import se.stadius.app.features.create_playlist.NewPlaylistScreen
+import se.stadius.app.features.hub_sections.HubSectionsScreen
+import se.stadius.app.features.hub_sections.HubSectionsViewModel
 import se.stadius.app.features.discover.DiscoverScreen
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
@@ -212,6 +214,7 @@ var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
 var browseViewModel = BrowseViewModel()
 var hubViewModel = BrowseViewModel()
+var hubSectionsViewModel = HubSectionsViewModel()
 var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
@@ -349,6 +352,19 @@ fun StadiusApp(
                     hubViewModel.loadOwnHub(context, id)
                 }
                 BrowseScreen(navController, hubViewModel)
+            }
+            composable(
+                "hub/{id}/sections",
+            ) { navBackStackEntry ->
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                LaunchedEffect(id) {
+                    hubSectionsViewModel.load(context, id)
+                }
+                HubSectionsScreen(navController, hubSectionsViewModel)
             }
             composable(
                 "library",
