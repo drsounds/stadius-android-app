@@ -9,8 +9,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 
 /**
- * The destination the bottom nav's center Create button opens
- * (NavigationItem.CreatePlaylist): reuses [CreatePlaylistView], but - unlike
+ * The destination the bottom nav's create menu (NavigationItem.Create)
+ * opens for "Create playlist": reuses [CreatePlaylistView], but - unlike
  * [CreatePlaylistScreen], which dismisses back into whatever screen opened
  * it as a dialog (see [se.stadius.app.features.add_to_playlist.AddToPlaylistScreen])
  * - takes you to the new playlist once it's created, per the create flow's

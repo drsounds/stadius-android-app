@@ -1,17 +1,25 @@
 package se.stadius.app
 
+import GenericDialog
 import android.util.Log
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import getAccentColor
 import getForegroundColor
+import se.stadius.app.ui.component.ButtonRow
 import se.stadius.app.ui.component.LabelText
 
 @Composable
@@ -19,11 +27,12 @@ fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         NavigationItem.Home,
         NavigationItem.Discover,
-        NavigationItem.CreatePlaylist,
+        NavigationItem.Create,
         NavigationItem.Search,
         NavigationItem.Library
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }
+    var showCreateMenu by remember { mutableStateOf(false) }
     AppState.backgroundColor.observe(LocalLifecycleOwner.current) {
             color -> backgroundColor = color
         Log.v("T", backgroundColor.value.toString())
@@ -35,7 +44,7 @@ fun BottomNavigationBar(navController: NavController) {
         items.forEach { item ->
             // The create button always shows the accent color: it opens a
             // one-off flow rather than tracking a selected tab.
-            val isCreate = item == NavigationItem.CreatePlaylist
+            val isCreate = item == NavigationItem.Create
             var color = getForegroundColor()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
@@ -52,11 +61,7 @@ fun BottomNavigationBar(navController: NavController) {
                 selected = selected,
                 onClick = onClick@{
                     if (isCreate) {
-                        // A one-off action, not a tab to land back on when
-                        // reselecting another item, so it's pushed on top
-                        // of the current destination rather than joining
-                        // the popUpTo/saveState dance below.
-                        navController.navigate(item.route)
+                        showCreateMenu = true
                         return@onClick
                     }
                     navController.navigate(item.route) {
@@ -76,6 +81,36 @@ fun BottomNavigationBar(navController: NavController) {
                     }
                 }
             )
+        }
+    }
+
+    if (showCreateMenu) {
+        CreateMenuDialog(
+            onCreatePlaylist = {
+                showCreateMenu = false
+                navController.navigate("create_playlist")
+            },
+            onCreateHub = {
+                showCreateMenu = false
+                navController.navigate("create_hub")
+            },
+            onDismissRequest = { showCreateMenu = false }
+        )
+    }
+}
+
+/** The menu the bottom nav's center "+" opens: one entry per create flow, pushed on top of whatever screen is showing. */
+@Composable
+private fun CreateMenuDialog(
+    onCreatePlaylist: () -> Unit,
+    onCreateHub: () -> Unit,
+    onDismissRequest: () -> Unit
+) {
+    GenericDialog(onDismissRequest = onDismissRequest) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            LabelText(text = stringResource(id = R.string.create), fontWeight = FontWeight.Bold)
+            ButtonRow(label = stringResource(id = R.string.create_playlist), onClick = onCreatePlaylist)
+            ButtonRow(label = stringResource(id = R.string.create_hub), onClick = onCreateHub)
         }
     }
 }
