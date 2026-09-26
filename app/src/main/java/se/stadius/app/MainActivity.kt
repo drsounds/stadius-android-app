@@ -41,6 +41,7 @@ import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
+import se.stadius.app.features.create_hub.NewHubScreen
 import se.stadius.app.features.create_playlist.NewPlaylistScreen
 import se.stadius.app.features.discover.DiscoverScreen
 import se.stadius.app.features.enclosure.EnclosureScreen
@@ -210,6 +211,7 @@ var playlistViewModel = PlaylistViewModel()
 var showDetailsViewModel = ShowDetailsViewModel()
 var storyletViewModel = StoryletViewModel()
 var browseViewModel = BrowseViewModel()
+var hubViewModel = BrowseViewModel()
 var enclosureViewModel = EnclosureViewModel()
 val searchViewModel = SearchViewModel()
 val libraryViewModel = LibraryViewModel()
@@ -327,6 +329,26 @@ fun StadiusApp(
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
                 NewPlaylistScreen(navController)
+            }
+            composable(
+                "create_hub",
+            ) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                NewHubScreen(navController)
+            }
+            composable(
+                "hub/{id}",
+            ) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+
+                val id = navBackStackEntry.arguments?.getString("id")!!
+
+                LaunchedEffect(id) {
+                    hubViewModel.loadOwnHub(context, id)
+                }
+                BrowseScreen(navController, hubViewModel)
             }
             composable(
                 "library",

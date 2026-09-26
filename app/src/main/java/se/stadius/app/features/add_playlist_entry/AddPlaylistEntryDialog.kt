@@ -26,9 +26,9 @@ import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.TextInput
 
 /**
- * The playlist toolbar's add-item modal: search across every registered
- * service, or paste a link (a known provider's own link, or any other
- * http(s) link - resolved via Open Graph, see
+ * The add-item modal shared by the playlist and hub toolbars: search across
+ * every registered service, or paste a link (a known provider's own link, or
+ * any other http(s) link - resolved via Open Graph, see
  * [se.stadius.app.service.web.WebSkyloftService]). Picking a search result or
  * a resolved link calls [onNodeSelected] and closes.
  */
@@ -37,6 +37,7 @@ fun AddPlaylistEntryDialog(
     navController: NavController,
     onDismissRequest: () -> Unit,
     onNodeSelected: (Node) -> Unit,
+    title: String = stringResource(id = R.string.add_item_to_playlist),
     model: AddPlaylistEntryViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -52,7 +53,7 @@ fun AddPlaylistEntryDialog(
     GenericDialog(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.padding(16.dp)) {
             LabelText(
-                text = stringResource(id = R.string.add_item_to_playlist),
+                text = title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
