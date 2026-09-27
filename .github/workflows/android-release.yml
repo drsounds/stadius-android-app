@@ -12,6 +12,15 @@ name: Android Release
 #   YOUTUBE_API_KEY            - (optional) YouTube Data API v3 key so the published
 #                                 build can actually load shows/seasons/episodes
 #
+# Every publish also sends Google Play the "What's new" text shown to testers/
+# users on the release, via .github/scripts/generate_release_notes.py:
+#   - leave the release_notes input blank to auto-generate it from the commit
+#     subjects since the last release (a "release/<versionCode>" git tag the
+#     publish job pushes to the exact commit it just shipped), or
+#   - fill it in to use that text verbatim instead.
+# Either way the resolved text is also printed to the job log and the run
+# summary, so what's being shipped is visible before it reaches Play.
+#
 # Defaults to the Internal testing track. Manual only (Actions tab -> Android
 # Release -> Run workflow) - it does not run automatically on a tag push, to
 # avoid unnecessary CI expenses.
@@ -37,6 +46,16 @@ on:
           - completed
           - draft
           - inProgress
+      release_notes:
+        description: >-
+          "What's new" text for Play (single line). Leave blank to
+          auto-generate it from commit messages since the last release.
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
 
 # A preflight job first resolves the versionCode to build against what Google
 # Play already has: version.properties' VERSION_CODE, or the highest code on
@@ -65,6 +84,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history + tags: release notes are generated from the commits
+          # since the last "release/<versionCode>" tag (see generate_release_notes.py).
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -80,6 +103,18 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PACKAGE_NAME: se.stadius.app
+
+      - name: Generate Play release notes
+        run: python .github/scripts/generate_release_notes.py
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+
+      - name: Upload release notes artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: distribution/whatsnew
+          retention-days: 1
 
   build:
     name: Build release App Bundle
@@ -161,14 +196,26 @@ jobs:
 
   publish:
     name: Publish to Google Play
-    needs: sign
+    needs: [preflight, sign]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        # Only needed to push the release/<versionCode> tag below.
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Download signed App Bundle artifact
         uses: actions/download-artifact@v4
         with:
           name: app-release-bundle
           path: release
+
+      - name: Download release notes artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: distribution/whatsnew
 
       - name: Publish to Google Play
         uses: r0adkll/upload-google-play@v1
@@ -178,3 +225,14 @@ jobs:
           releaseFiles: release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
           status: ${{ inputs.release_status || 'completed' }}
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Tag the published commit
+        # So the next release's release notes are generated from commits
+        # since this exact point, regardless of what merges to main meanwhile.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="release/${{ needs.preflight.outputs.version_code }}"
+          git tag "$tag" "${{ github.sha }}"
+          git push origin "$tag"
