@@ -5,21 +5,12 @@
     android:viewportHeight="24"
     android:tint="#FFFFFF"
     android:alpha="0.8">
-  <group android:scaleX="0.08522727"
-      android:scaleY="0.08522727"
-      android:translateX="1.0909091"
-      android:translateY="1.0909091">
-    <path
-        android:pathData="M128,128m-96,0a96,96 0,1 1,192 0a96,96 0,1 1,-192 0"
-        android:strokeWidth="16"
-        android:fillColor="#00000000"
-        android:strokeColor="#000000"/>
-    <path
-        android:pathData="M160,128l-48,-32l0,64l48,-32z"
-        android:strokeLineJoin="round"
-        android:strokeWidth="16"
-        android:fillColor="#00000000"
-        android:strokeColor="#000000"
-        android:strokeLineCap="round"/>
-  </group>
+  <path
+      android:fillColor="#00000000"
+      android:strokeColor="#000000"
+      android:strokeWidth="1.5"
+      android:pathData="M3.00,12.00 a9.00,9.00 0 1,0 18.00,0 a9.00,9.00 0 1,0 -18.00,0 Z"/>
+  <path
+      android:fillColor="#000000"
+      android:pathData="M15.95,11.56 L16.07,11.63 L16.17,11.74 L16.23,11.86 L16.25,12.00 L16.23,12.14 L16.17,12.27 L16.07,12.37 L15.95,12.44 L8.35,15.41 L8.17,15.43 L7.99,15.37 L7.89,15.29 L7.79,15.14 L7.75,14.96 L7.75,9.04 L7.77,8.91 L7.83,8.78 L7.92,8.68 L8.04,8.61 L8.21,8.57 L8.39,8.60 Z M14.49,12.00 L8.69,9.73 L8.69,14.27 Z"/>
 </vector>
