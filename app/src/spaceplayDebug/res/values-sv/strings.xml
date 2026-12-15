@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides src/debug's values-sv "Skyloft (Debug)" for Space Play's debug builds on Swedish
+         phones: a build type's localized string otherwise wins over the variant's default one. -->
+    <string name="app_name">Space Play (Debug)</string>
+</resources>
