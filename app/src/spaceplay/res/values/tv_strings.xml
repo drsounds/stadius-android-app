@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Space Play's Android TV / Google TV app (se.stadius.app.tv). -->
+<resources>
+    <string name="tv_tab_home">Home</string>
+    <string name="tv_tab_channels">Channels</string>
+    <string name="tv_tab_search">Search</string>
+    <string name="tv_tab_account">Account</string>
+    <string name="tv_row_continue">Continue watching</string>
+    <string name="tv_row_channels">On the channels now</string>
+    <string name="tv_row_shows">Shows</string>
+    <string name="tv_row_videos">Videos</string>
+    <string name="tv_loading">Loading…</string>
+    <string name="tv_failed">Couldn\'t load this. Check the connection and try again.</string>
+    <string name="tv_empty">Nothing here yet.</string>
+    <string name="tv_now">Now: %1$s</string>
+    <string name="tv_at">%1$s · %2$s</string>
+    <string name="tv_off_air">Off air</string>
+    <string name="tv_play">Play</string>
+    <string name="tv_episode_number">Episode %1$d</string>
+    <string name="tv_upcoming">Upcoming</string>
+    <string name="tv_expired">No longer available</string>
+    <string name="tv_not_playable">This can\'t be played right now.</string>
+    <string name="tv_search_hint">Search shows and videos</string>
+    <string name="tv_search_none">Nothing found for “%1$s”.</string>
+    <string name="tv_sign_in">Sign in with Spacify</string>
+    <string name="tv_sign_out">Sign out</string>
+    <string name="tv_signed_in">Signed in to Spacify</string>
+    <string name="tv_signed_out_note">Without an account you can watch every public show, video and channel. Sign in to also see your own shows and videos.</string>
+    <string name="tv_sign_in_no_browser">Signing in on the TV needs a web browser, and this TV has none. You can still watch every public show, video and channel without an account.</string>
+    <string name="tv_sign_in_unavailable">This version of Space Play can\'t sign in. Every public show, video and channel can be watched without an account.</string>
+    <string name="tv_sign_in_failed">Signing in failed. Try again.</string>
+    <string name="tv_live_hint">▲ ▼ Change channel · OK Stop or play</string>
+</resources>
