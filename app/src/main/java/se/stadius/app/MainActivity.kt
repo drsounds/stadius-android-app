@@ -54,7 +54,9 @@ import se.stadius.app.features.manage_content.ManageShowScreen
 import se.stadius.app.features.hub_sections.HubSectionsScreen
 import se.stadius.app.features.hub_sections.HubSectionsViewModel
 import se.stadius.app.features.discover.DiscoverScreen
-import se.stadius.app.features.live.LiveChannelsScreen
+import se.stadius.app.features.live.CHANNEL_SCHEDULE_ROUTE
+import se.stadius.app.features.live.ChannelScheduleScreen
+import se.stadius.app.features.live.ChannelsScreen
 import se.stadius.app.features.enclosure.EnclosureScreen
 import se.stadius.app.features.enclosure.EnclosureViewModel
 import se.stadius.app.features.home.HomeScreen
@@ -340,12 +342,17 @@ fun StadiusApp(
             ) {
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
-                // Space Play: the live channels (Spacify's virtual live channels) instead.
-                if (BuildConfig.CONTENT_SERVICE_ID == "spacify") {
-                    LiveChannelsScreen()
-                } else {
-                    DiscoverScreen(navController)
-                }
+                DiscoverScreen(navController)
+            }
+            composable("channels") {
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ChannelsScreen(navController)
+            }
+            composable(CHANNEL_SCHEDULE_ROUTE) { navBackStackEntry ->
+                playerViewModel.showMiniPlayer()
+                storyletViewModel.showMiniPlayer()
+                ChannelScheduleScreen(navController, navBackStackEntry.arguments?.getString("key").orEmpty())
             }
             composable(
                 "create_playlist",

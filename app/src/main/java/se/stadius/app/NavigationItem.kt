@@ -12,4 +12,6 @@ sealed class NavigationItem(var route: String, var icon: Int, var title: String)
     object Create : NavigationItem("create", R.drawable.add_circle, "Create")
     object Search : NavigationItem("search", R.drawable.ic_search, "Search")
     object Library : NavigationItem("library", R.drawable.ic_library, "Library")
+    /** Space Play only: Spacify's virtual live channels (features/live). */
+    object Channels : NavigationItem("channels", R.drawable.ic_live, "Channels")
 }
