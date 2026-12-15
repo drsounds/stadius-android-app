@@ -313,6 +313,10 @@ dependencies {
 
     implementation "androidx.compose.material3:material3"
     implementation "androidx.compose.material3:material3-window-size-class"
+
+    // Space Play's Android TV / Google TV app (app/src/spaceplay/java/se/stadius/app/tv):
+    // Compose for TV's focus-aware cards, tabs, buttons and list items.
+    spaceplayImplementation 'androidx.tv:tv-material:1.0.1'
 }
 
 apollo {
