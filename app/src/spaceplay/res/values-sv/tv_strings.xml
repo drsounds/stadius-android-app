@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Space Play's Android TV / Google TV app (se.stadius.app.tv). -->
+<resources>
+    <string name="tv_tab_home">Hem</string>
+    <string name="tv_tab_channels">Kanaler</string>
+    <string name="tv_tab_search">Sök</string>
+    <string name="tv_tab_account">Konto</string>
+    <string name="tv_row_continue">Fortsätt titta</string>
+    <string name="tv_row_channels">Just nu i kanalerna</string>
+    <string name="tv_row_shows">Program</string>
+    <string name="tv_row_videos">Videor</string>
+    <string name="tv_loading">Laddar…</string>
+    <string name="tv_failed">Det gick inte att ladda. Kontrollera anslutningen och försök igen.</string>
+    <string name="tv_empty">Här finns inget ännu.</string>
+    <string name="tv_now">Nu: %1$s</string>
+    <string name="tv_at">%1$s · %2$s</string>
+    <string name="tv_off_air">Sändningsuppehåll</string>
+    <string name="tv_play">Spela</string>
+    <string name="tv_episode_number">Avsnitt %1$d</string>
+    <string name="tv_upcoming">Kommer snart</string>
+    <string name="tv_expired">Inte längre tillgänglig</string>
+    <string name="tv_not_playable">Det här går inte att spela just nu.</string>
+    <string name="tv_search_hint">Sök program och videor</string>
+    <string name="tv_search_none">Inga träffar för ”%1$s”.</string>
+    <string name="tv_sign_in">Logga in med Spacify</string>
+    <string name="tv_sign_out">Logga ut</string>
+    <string name="tv_signed_in">Inloggad på Spacify</string>
+    <string name="tv_signed_out_note">Utan konto kan du titta på alla offentliga program, videor och kanaler. Logga in för att också se dina egna program och videor.</string>
+    <string name="tv_sign_in_no_browser">Inloggning på tv:n kräver en webbläsare, och den här tv:n har ingen. Du kan ändå titta på alla offentliga program, videor och kanaler utan konto.</string>
+    <string name="tv_sign_in_unavailable">Den här versionen av Space Play kan inte logga in. Alla offentliga program, videor och kanaler går att titta på utan konto.</string>
+    <string name="tv_sign_in_failed">Inloggningen misslyckades. Försök igen.</string>
+    <string name="tv_live_hint">▲ ▼ Byt kanal · OK Stoppa eller spela</string>
+</resources>
