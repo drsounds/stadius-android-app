@@ -244,7 +244,7 @@ class VideoUploadService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_upload)
+            .setSmallIcon(R.drawable.ic_notification_status)
             .setContentTitle(getString(R.string.upload_video_uploading, title))
             .setContentIntent(openAppIntent())
             .setOngoing(true)
@@ -256,7 +256,7 @@ class VideoUploadService : Service() {
 
     private fun resultNotification(title: String, text: String, pageUrl: String? = null): Notification =
         Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_upload_done)
+            .setSmallIcon(R.drawable.ic_notification_status)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(pageUrl?.let { openPageIntent(it) } ?: openAppIntent())
