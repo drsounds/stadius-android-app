@@ -141,7 +141,7 @@ class AudioPlayerService() : Service()  {
 // === Removed some obsoletes
             val notificationBuilder = androidx.core.app.NotificationCompat.Builder(this, "285555")
                 .setStyle(mediaStyle)
-                .setSmallIcon(R.drawable.ic_media_play)
+                .setSmallIcon(R.drawable.ic_notification_status)
             var pauseIntent : PendingIntent? = null
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                 pauseIntent = PendingIntent.getActivity(
