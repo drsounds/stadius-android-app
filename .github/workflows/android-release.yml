@@ -1,6 +1,19 @@
 name: Android Release
 
-# Builds a signed release App Bundle and publishes it to Google Play.
+# Builds a signed release App Bundle and publishes it to Google Play, for
+# one of the app's two products (the "app" input, product flavors in
+# app/build.gradle):
+#   - stadius:   Stadius, se.stadius.app
+#   - spaceplay: Space Play, se.spacify.spaceplay
+#
+# Space Play's first release: Google Play only accepts API uploads for an app
+# that already exists in the Play Console and has had one bundle uploaded by
+# hand. Create the app (package se.spacify.spaceplay) in the Console, run
+# this workflow with app=spaceplay - the publish job fails for a new app, but
+# the signed bundle is kept as the run's "app-release-bundle" artifact -
+# upload that bundle in the Console once, and give the service account below
+# "Release manager" access to Space Play too. Every later release publishes
+# from here.
 #
 # Required repository secrets:
 #   ANDROID_KEYSTORE_PASSWORD  - password for the keystore checked in at repo root ("keystore")
@@ -11,6 +24,10 @@ name: Android Release
 #                                 upload the build via the Google Play Developer API
 #   YOUTUBE_API_KEY            - (optional) YouTube Data API v3 key so the published
 #                                 build can actually load shows/seasons/episodes
+#   SPACIFY_PUBLISHABLE_KEY    - (Space Play) db.spacify.se's publishable key, so
+#                                 the build can load public programs (or a variable)
+#   SPACIFY_OAUTH_CLIENT_ID    - (Space Play) the app.spacify.se/oauth credential's
+#                                 client id, for sign-in (or a variable)
 #
 # Every publish also sends Google Play the "What's new" text shown to testers/
 # users on the release, via .github/scripts/generate_release_notes.py:
@@ -27,6 +44,14 @@ name: Android Release
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: 'App to publish'
+        required: true
+        default: stadius
+        type: choice
+        options:
+          - stadius
+          - spaceplay
       track:
         description: 'Google Play track to publish to'
         required: true
@@ -75,6 +100,16 @@ concurrency:
   group: android-release
   cancel-in-progress: false
 
+# What differs between the two apps. Each app's releases are tagged
+# separately (release/<versionCode> for Stadius, spaceplay-release/<versionCode>
+# for Space Play), so each one's release notes start from its own last release.
+env:
+  APP_FLAVOR: ${{ inputs.app == 'spaceplay' && 'Spaceplay' || 'Stadius' }}
+  APP_FLAVOR_DIR: ${{ inputs.app == 'spaceplay' && 'spaceplayRelease' || 'stadiusRelease' }}
+  APP_BUNDLE: ${{ inputs.app == 'spaceplay' && 'app-spaceplay-release.aab' || 'app-stadius-release.aab' }}
+  PACKAGE_NAME: ${{ inputs.app == 'spaceplay' && 'se.spacify.spaceplay' || 'se.stadius.app' }}
+  RELEASE_TAG_PREFIX: ${{ inputs.app == 'spaceplay' && 'spaceplay-release/' || 'release/' }}
+
 jobs:
   preflight:
     name: Resolve versionCode against Google Play
@@ -102,7 +137,6 @@ jobs:
         run: python .github/scripts/play_version_code.py
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          PACKAGE_NAME: se.stadius.app
 
       - name: Generate Play release notes
         run: python .github/scripts/generate_release_notes.py
@@ -140,15 +174,17 @@ jobs:
         # versionCode is the one preflight resolved against Google Play.
         # No signingConfig is attached to the release build type, so this
         # produces an unsigned AAB - the sign job below signs it.
-        # Only the app itself is released - not the sample plugin.
-        # The stadius flavor is the Play Store app (se.stadius.app); Space
-        # Play (the spaceplay flavor) isn't published from here.
+        # Only the app itself is released - not the sample plugin. The
+        # "app" input picks the flavor; the bundle is copied to one fixed
+        # name so the sign and publish jobs don't depend on it.
         run: |
-          ./gradlew :app:bundleStadiusRelease --no-daemon
+          ./gradlew ":app:bundle${APP_FLAVOR}Release" --no-daemon
           mkdir -p app/build/outputs/bundle/release
-          cp app/build/outputs/bundle/stadiusRelease/app-stadius-release.aab app/build/outputs/bundle/release/app-release.aab
+          cp "app/build/outputs/bundle/${APP_FLAVOR_DIR}/${APP_BUNDLE}" app/build/outputs/bundle/release/app-release.aab
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SPACIFY_PUBLISHABLE_KEY: ${{ vars.SPACIFY_PUBLISHABLE_KEY || secrets.SPACIFY_PUBLISHABLE_KEY }}
+          SPACIFY_OAUTH_CLIENT_ID: ${{ vars.SPACIFY_OAUTH_CLIENT_ID || secrets.SPACIFY_OAUTH_CLIENT_ID }}
           ANDROID_VERSION_CODE: ${{ needs.preflight.outputs.version_code }}
 
       - name: Upload unsigned App Bundle artifact
@@ -226,7 +262,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: se.stadius.app
+          packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
           status: ${{ inputs.release_status || 'completed' }}
@@ -238,6 +274,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tag="release/${{ needs.preflight.outputs.version_code }}"
+          tag="${RELEASE_TAG_PREFIX}${{ needs.preflight.outputs.version_code }}"
           git tag "$tag" "${{ github.sha }}"
           git push origin "$tag"

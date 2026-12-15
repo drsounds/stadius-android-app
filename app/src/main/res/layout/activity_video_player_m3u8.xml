@@ -5,12 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"
-    android:fitsSystemWindows="true"
     android:background="@color/black"
+    android:paddingTop="15dp"
+    android:paddingBottom="25dp"
     >
     <!-- Cover art behind the player: a dimmed full-bleed copy and the cover
          itself, shown for audio-only streams (and while a video buffers) -
-         see VideoPlayerActivity.showArtwork(). -->
+         see VideoPlayerActivity.showArtwork(). The rest of this layout
+         mirrors activity_video_player_youtube.xml, so both players look and
+         behave the same. -->
     <ImageView
         android:id="@+id/artwork_background"
         android:layout_width="match_parent"
@@ -33,22 +36,38 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center">
-        <com.google.android.exoplayer2.ui.PlayerView
-            android:id="@+id/player_view"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:use_controller="false"
-            app:show_buffering="when_playing"
-            app:show_shuffle_button="true"
-            />
+            android:layout_height="wrap_content">
+            <com.google.android.exoplayer2.ui.PlayerView
+                android:id="@+id/player_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:use_controller="false"
+                app:show_buffering="when_playing"
+                />
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="true"
+                android:id="@+id/video_glass"
+                android:gravity="end|top"
+                android:padding="20dp">
+              <!--  <ImageView
+                    android:id="@+id/dog"
+                    android:src="@drawable/ic_dog"
+                    android:alpha="0.5"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:gravity="end|top" /> -->
+            </RelativeLayout>
+        </FrameLayout>
     </LinearLayout>
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"
         android:id="@+id/playerControlsLayout"
-        android:background="#00000088"
-        android:alpha="0">
+        android:background="#88000000">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -59,14 +78,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="13dp"
+                android:orientation="horizontal"
                 android:layout_marginTop="13dp">
                 <ImageButton
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:padding="10dp"
-                    android:src="@drawable/outline_arrow_back_white_24"
+                    android:scaleX="0.6"
+                    android:scaleY="0.6"
+                    android:alpha="1"
+                    android:src="@drawable/arrow_back"
                     android:background="@android:color/transparent"
-                    android:id="@+id/back_button" />
+                    app:tint="@color/white"
+                    android:id="@+id/back_button"
+                    android:contentDescription="@string/go_back" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -76,12 +101,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:maxLines="1"
+                        android:textFontWeight="300"
+                        android:textColor="@color/white"
+                        android:text="Show"
                         android:id="@+id/title" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="11sp"
                         android:maxLines="1"
+                        android:text="@string/episode"
+                        android:alpha="0.8"
                         android:id="@+id/sub_title" />
                 </LinearLayout>
                 <ImageButton
@@ -89,6 +119,7 @@
                     android:layout_height="wrap_content"
                     android:src="@drawable/outline_cast_24"
                     android:padding="10dp"
+                    android:visibility="gone"
                     android:background="@android:color/transparent"
                     android:id="@+id/cast_button" />
                 <ImageButton
@@ -121,15 +152,16 @@
             android:gravity="center">
             <ImageButton
                 android:id="@+id/exo_rew"
-                android:layout_width="50dp"
+                android:layout_width="0dp"
                 android:layout_height="50dp"
+                android:layout_weight="1"
                 android:src="@drawable/ic_jump_back_15"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
                 />
             <FrameLayout
-                android:layout_width="100dp"
-                android:layout_height="100dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 >
 
                 <ImageButton android:id="@id/exo_play"
@@ -140,8 +172,8 @@
                     style="@style/ExoMediaButton.Play"
                     />
                 <ImageButton android:id="@id/exo_pause"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
                     android:scaleType="fitCenter"
                     android:layout_gravity="center"
                     android:visibility="gone"
@@ -150,7 +182,8 @@
 
             <ImageButton
                 android:id="@+id/exo_ffwd"
-                android:layout_width="50dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="50dp"
                 android:scaleType="fitCenter"
                 android:background="@android:color/transparent"
@@ -201,6 +234,7 @@
                     android:minHeight="10dp"
                     android:maxHeight="10dp"
                     android:progressDrawable="@drawable/seekbar_progress"
+                    android:scrollbarSize="3dp"
                     android:thumbTint="@color/white"
                     android:id="@+id/youtube_player_seekbar">
                 </SeekBar>

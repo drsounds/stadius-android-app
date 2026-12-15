@@ -44,11 +44,17 @@ def run(*args):
     return result.stdout
 
 
+# Each app is tagged on its own: release/<versionCode> for Stadius,
+# spaceplay-release/<versionCode> for Space Play (RELEASE_TAG_PREFIX, set by
+# android-release.yml from its "app" input).
+TAG_PREFIX = os.environ.get("RELEASE_TAG_PREFIX") or "release/"
+
+
 def latest_release_tag():
-    tags = [t for t in run("git", "tag", "--list", "release/*", "--merged", "HEAD").splitlines() if t.strip()]
+    tags = [t for t in run("git", "tag", "--list", f"{TAG_PREFIX}*", "--merged", "HEAD").splitlines() if t.strip()]
     if not tags:
         return None
-    return max(tags, key=lambda tag: int(tag.split("/", 1)[1]))
+    return max(tags, key=lambda tag: int(tag[len(TAG_PREFIX):]))
 
 
 def commit_subjects(since_tag):

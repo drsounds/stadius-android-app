@@ -12,6 +12,8 @@ import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import com.squareup.picasso.Picasso
 import android.widget.ImageView
@@ -27,7 +29,9 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.metadata.Metadata
@@ -49,6 +53,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import se.stadius.app.deeplink.DeepLink
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.ServiceProviders
 import se.stadius.app.models.Enclosure
 import se.stadius.app.service.StadiusServices
 import se.stadius.app.ui.component.HTML5PlayerView
@@ -78,6 +85,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         private const val CONTROLS_TRANSITION_DURATION_MS = 320L
         private const val CONTROLS_HIDDEN_SCALE = 0.85f
         private const val STATE_PLAYBACK_POSITION_SECONDS = "playback_position_seconds"
+        private const val POSITION_TICK_MS = 500L
+        private const val SEEK_STEP_MS = 15_000L
     }
     private var backButton: ImageButton? = null
     private var player: SimpleExoPlayer? = null
@@ -114,6 +123,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var videoGlass: RelativeLayout? = null
     private var view: View? = null
     private var accentColorHtml: String = "#ffffff"
+    private val positionHandler = Handler(Looper.getMainLooper())
 
     var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
@@ -165,7 +175,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                        youTubePlayerSeekBar!!.progress = pos.toInt()
                    }
                }
-                positionTextView?.text = formatDuration(pos.toLong())
+                positionTextView?.text = formatDuration((pos * 1000).toLong())
             }
         })
         model.duration.observe(this, Observer<Float?> { dur ->
@@ -175,7 +185,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                         youTubePlayerSeekBar!!.max = dur.toInt()
                     }
                 }
-                durationTextView?.text = formatDuration(dur.toLong())
+                durationTextView?.text = formatDuration((dur * 1000).toLong())
             }
         })
     }
@@ -278,6 +288,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
 
     private fun releasePlayer() {
+        stopPositionTicker()
         if (player != null) {
             player!!.release()
             player = null
@@ -418,6 +429,36 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    // Show on the first line, episode on the second - the same for every
+    // player. Without a show the episode's name is the title on its own.
+    private fun updateTitleText() {
+        val enclosure = model.enclosure.value
+        val episodeName = enclosure?.consumable?.name?.takeIf { it.isNotBlank() }
+            ?: enclosure?.name?.takeIf { it.isNotBlank() }
+        val showName = enclosure?.consumable?.belongsTo?.name?.takeIf { it.isNotBlank() }
+        titleTextView?.text = showName ?: episodeName ?: ""
+        subTitleTextView?.text = if (showName != null) episodeName ?: "" else ""
+        subTitleTextView?.visibility = if (showName != null && episodeName != null) View.VISIBLE else View.GONE
+    }
+
+    // Shares the playing item: its own web address when the source has one,
+    // else the app's deep link for the episode on the default content
+    // provider (YouTube for Stadius, Spacify for Space Play).
+    private fun shareCurrentItem() {
+        val consumable = model.enclosure.value?.consumable ?: return
+        val url = consumable.externalUrl?.takeIf { it.startsWith("http") }
+            ?: consumable.slug?.takeIf { it.isNotBlank() }?.let {
+                DeepLink(ServiceProviders.default.id, DeepLinks.TYPE_EPISODE, it).url
+            }
+            ?: consumable.url
+        val share = Intent(Intent.ACTION_SEND)
+        share.type = "text/plain"
+        share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+        share.putExtra(Intent.EXTRA_SUBJECT, consumable.name)
+        share.putExtra(Intent.EXTRA_TEXT, url)
+        startActivity(Intent.createChooser(share, "Share link!"))
+    }
+
     // The description sits below the top bar and is shown/hidden together
     // with it: prefer the video's own description (e.g. a YouTube video's
     // snippet.description, when a data source ever populates it) and fall
@@ -459,24 +500,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 finish()
             }
         }
-        if (titleTextView != null) {
-            if (model.enclosure.value != null) {
-                if (model.enclosure.value!!.consumable != null) {
-                    titleTextView!!.text = model.enclosure.value!!.consumable!!.name
-                }
-           //     titleTextView!!.text = model.enclosure.value!!.name
-            }
-        }
-        if (subTitleTextView != null) {
-            if (model.enclosure.value != null) {
-                if (model.enclosure.value!!.consumable != null) {
-                    if (model.enclosure.value!!.consumable!!.belongsTo != null) {
-                        titleTextView!!.text = model.enclosure.value!!.consumable!!.belongsTo!!.name
-                    }
-                }
-          //      subTitleTextView!!.text = model.enclosure.value!!.name
-            }
-        }
+        updateTitleText()
         updateDescriptionText()
         exoPlayButton!!.setOnClickListener {
             if (youTubePlayer != null) {
@@ -498,30 +522,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 youTubePlayer!!.seekTo(model.position.value!!.plus(15f))
             }
         }
-        shareButton!!.setOnClickListener {
-            val share = Intent(Intent.ACTION_SEND)
-            share.type = "text/plain"
-            share.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
-
-            // Add data to the intent, the receiving app will decide
-            // what to do with it.
-
-            // Add data to the intent, the receiving app will decide
-            // what to do with it.
-            if (model.enclosure.value != null) {
-                val enclosure = model.enclosure.value!!
-                if (enclosure.consumable != null) {
-                    val consumable = enclosure.consumable!!
-
-                    share.putExtra(Intent.EXTRA_SUBJECT, consumable.name)
-                    share.putExtra(
-                        Intent.EXTRA_TEXT,
-                        "https://open.skyloft.nu/${consumable.type}/${consumable.slug}"
-                    )
-                    startActivity(Intent.createChooser(share, "Share link!"));
-                }
-            }
-        }
+        shareButton?.setOnClickListener { shareCurrentItem() }
         youTubePlayerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
 
@@ -708,6 +709,42 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    // Keeps the seek bar, position text and watch history up to date while
+    // the ExoPlayer plays, like the YouTube player's onCurrentSecond().
+    private val positionTicker = object : Runnable {
+        override fun run() {
+            val exoPlayer = player ?: return
+            val durationMs = exoPlayer.duration.takeIf { it != C.TIME_UNSET && it > 0 }
+            if (durationMs != null) {
+                model.duration.value = durationMs / 1000f
+            }
+            if (!isSeeking) {
+                model.position.value = exoPlayer.currentPosition / 1000f
+            }
+            if (exoPlayer.isPlaying && durationMs != null) {
+                recordWatchHistory(exoPlayer.currentPosition, durationMs)
+            }
+            positionHandler.postDelayed(this, POSITION_TICK_MS)
+        }
+    }
+
+    private fun startPositionTicker() {
+        positionHandler.removeCallbacks(positionTicker)
+        positionHandler.post(positionTicker)
+    }
+
+    private fun stopPositionTicker() {
+        positionHandler.removeCallbacks(positionTicker)
+    }
+
+    /**
+     * Plays an HLS (m3u8) stream - Space Play's Mux videos and audio - with
+     * the same controls and behaviour as the YouTube player: the overlay
+     * with show/episode titles, description, share, ±15 s, play/pause and a
+     * seek bar with position and duration, tap to show/hide, resuming from
+     * saved state or the watch history, and an error toast.
+     */
+    @SuppressLint("ClickableViewAccessibility")
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
@@ -716,125 +753,142 @@ class VideoPlayerActivity : AppCompatActivity() {
         bottomControlsLayout = findViewById(R.id.bottomControlsLayout)
         transportControlsLayout = findViewById(R.id.transportControlsLayout)
         descriptionTextView = findViewById(R.id.descriptionTextView)
-                //youTubePlayerView = findViewById(R.id.youtube_player_view)
-        //html5PlayerView = findViewById(R.id.html5_player_view)
+        playerView = findViewById(R.id.player_view)
+        playerView?.applyEdgeToEdgeInsetsAtTop()
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
         exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
         exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
-        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
         positionTextView = findViewById(R.id.positionTextView)
         durationTextView = findViewById(R.id.durationTextView)
         titleTextView = findViewById(R.id.title)
         subTitleTextView = findViewById(R.id.sub_title)
         backButton = findViewById(R.id.back_button)
-        if (backButton != null) {
-            backButton!!.setOnClickListener {
-                finish()
-            }
-        }
-        if (titleTextView != null) {
-            if (model.enclosure.value != null) {
-                titleTextView!!.text = model.enclosure.value!!.name
-            }
-        }
-        if (subTitleTextView != null) {
-            if (model.enclosure.value != null) {
-                subTitleTextView!!.text = model.enclosure.value!!.name
-            }
-        }
-        updateDescriptionText()
-        exoPlayButton!!.setOnClickListener {
-            if (playerView?.player != null) {
-                playerView!!.player!!.play()
-            }
-        }
-        exoPauseButton!!.setOnClickListener {
-            if (playerView?.player != null) {
-                playerView!!.player!!.pause()
-            }
-        }
-        exoRewindButton!!.setOnClickListener {
-            if (playerView?.player != null) {
-                playerView!!.player!!.seekTo(model.position.value!!.minus(15f).toLong())
-            }
-        }
-        exoForwardButton!!.setOnClickListener {
-            if (playerView != null) {
-                playerView!!.player!!.seekTo(model.position.value!!.plus(15f).toLong())
-            }
-        }
-        if (playerView != null) {
-            playerView!!.setOnClickListener { view ->
-                togglePlayerOverlay()
-                true
-            }
-        }
+        videoGlass = findViewById(R.id.video_glass)
+        shareButton = findViewById(R.id.share_button)
         view = findViewById(android.R.id.content)
-        if (view != null) {
-            view!!.setOnClickListener { view ->
-                togglePlayerOverlay()
-                true
+
+        backButton?.setOnClickListener { finish() }
+        updateTitleText()
+        updateDescriptionText()
+        shareButton?.setOnClickListener { shareCurrentItem() }
+        exoPlayButton!!.setOnClickListener {
+            player?.let {
+                if (it.playbackState == Player.STATE_ENDED) it.seekTo(0)
+                it.play()
             }
         }
-        playerView = findViewById<View>(R.id.player_view) as PlayerView
+        exoPauseButton!!.setOnClickListener { player?.pause() }
+        exoRewindButton!!.setOnClickListener { seekBy(-SEEK_STEP_MS) }
+        exoForwardButton!!.setOnClickListener { seekBy(SEEK_STEP_MS) }
+        youTubePlayerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    positionTextView?.text = formatDuration(progress * 1000L)
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                if (player != null) {
+                    isSeeking = true
+                    player!!.pause()
+                }
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                if (player != null) {
+                    isSeeking = false
+                    player!!.seekTo(seekBar!!.progress * 1000L)
+                    model.position.value = seekBar.progress.toFloat()
+                    player!!.play()
+                }
+            }
+        })
+        tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
+        listOf<View?>(playerView, videoGlass, view).forEach {
+            it?.setOnClickListener { togglePlayerOverlay() }
+        }
+
         // Let the cover art behind the player show through until (and, for
         // an audio-only stream, instead of) the first video frame.
-        playerView!!.setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+        playerView!!.setShutterBackgroundColor(Color.TRANSPARENT)
         showArtwork()
-        // Instantiate the player.
         player = SimpleExoPlayer.Builder(this).build()
-        // Attach player to the view.
         playerView!!.player = player
-        // Prepare the player with the dash media source.
-        val mediaItem = MediaItem.fromUri(
-            uri
-        )
+        val mediaItem = MediaItem.fromUri(uri)
         val dataSourceFactory: DataSource.Factory =
             DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
         mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
-        player!!.prepare(mediaSource as MediaSource)
-        player!!.playWhenReady = true
-        lifecycleScope.launch {
-            val startMs = historyResumePositionMs()
-            if (startMs > 0) {
-                player?.seekTo(startMs)
-            }
-        }
         player!!.addListener(object: Player.Listener {
-            override fun onMetadata(metadata: Metadata) {
-            }
-
             override fun onRenderedFirstFrame() {
                 // A video track: the picture replaces the cover art.
                 hideArtwork()
             }
 
-            override fun onPositionDiscontinuity(
-                oldPosition: Player.PositionInfo,
-                newPosition: Player.PositionInfo,
-                reason: Int
-            ) {
-                super.onPositionDiscontinuity(oldPosition, newPosition, reason)
-                if (!isSeeking) {
-                    model.position.value = player!!.currentPosition.toFloat()
-                }
-            }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) {
                     model.playbackState.value = PlaybackState.PLAYING
-                    model.duration.value = player!!.duration.toFloat()
                 } else {
                     model.playbackState.value = PlaybackState.PAUSED
                     player?.let {
-                        if (it.currentPosition > 0) {
+                        if (it.currentPosition > 0 && it.duration > 0) {
                             recordWatchHistory(it.currentPosition, it.duration, force = true)
                         }
                     }
                 }
             }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    // Finished: show the controls so the user can replay or
+                    // go back, and mark the episode as watched.
+                    model.playbackState.value = PlaybackState.PAUSED
+                    player?.let {
+                        if (it.duration > 0) {
+                            model.position.value = it.duration / 1000f
+                            recordWatchHistory(it.duration, it.duration, force = true)
+                        }
+                    }
+                    showPlayerOverlay()
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Toast.makeText(
+                    this@VideoPlayerActivity,
+                    "Couldn't play this video (${error.errorCodeName})",
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+            }
         })
+        player!!.setMediaSource(mediaSource as MediaSource)
+        player!!.prepare()
+        // A recreated activity resumes from its own saved state; a fresh one
+        // from the watch history.
+        if (restoredPositionSeconds > 0f) {
+            player!!.seekTo((restoredPositionSeconds * 1000).toLong())
+            player!!.playWhenReady = true
+        } else {
+            lifecycleScope.launch {
+                val startMs = historyResumePositionMs()
+                if (startMs > 0) {
+                    player?.seekTo(startMs)
+                }
+                player?.playWhenReady = true
+            }
+        }
+        startPositionTicker()
+    }
+
+    private fun seekBy(deltaMs: Long) {
+        val exoPlayer = player ?: return
+        val durationMs = exoPlayer.duration.takeIf { it != C.TIME_UNSET && it > 0 }
+        var target = (exoPlayer.currentPosition + deltaMs).coerceAtLeast(0)
+        if (durationMs != null) target = target.coerceAtMost(durationMs)
+        exoPlayer.seekTo(target)
+        model.position.value = target / 1000f
     }
 
     private fun initializeHTML5Player(uri: Uri) {

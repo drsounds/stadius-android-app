@@ -56,6 +56,12 @@ def write_version_code(code):
 def play_version_codes(session, package):
     base = f"{API}/{package}/edits"
     resp = session.post(base)
+    if resp.status_code == 404:
+        sys.exit(
+            f"::error::Google Play has no app {package} the service account can reach. Create it in the "
+            "Play Console, upload its first bundle there by hand, and give the service account "
+            "Release manager access to it (see android-release.yml)."
+        )
     resp.raise_for_status()
     edit = f"{base}/{resp.json()['id']}"
     try:
