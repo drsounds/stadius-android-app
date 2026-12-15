@@ -68,6 +68,7 @@ import se.stadius.app.features.library.LibraryViewModel
 import se.stadius.app.features.login.LoginScreen
 import se.stadius.app.features.login.LoginViewModel
 import se.stadius.app.features.player.MiniPlayerScreen
+import se.stadius.app.cast.Cast
 import se.stadius.app.features.player.PlayerScreen
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.playlist.PlaylistScreen
@@ -175,6 +176,8 @@ class MainActivity : ComponentActivity() {
         // Activate the enabled plugins (built in and installed apps), which
         // register the services everything else loads content from.
         PluginManager.start(this)
+        // Starts Google Cast early (Space Play only) so a session left on a TV is picked up again.
+        Cast.controller(this)
         settingsViewModel = settingsViewModel ?: SettingsViewModel(application = application)
         launchServiceSignIn = { id ->
             settingsViewModel?.signInIntent(id)?.let { intent ->
@@ -290,6 +293,12 @@ fun StadiusApp(
                 }
                 Box(modifier = Modifier.padding(13.dp)) {
                     MiniPlayerScreen(navController, playerViewModel)
+                }
+                // What plays on a Chromecast (Space Play only), over the tabs.
+                Cast.controller(context)?.let { cast ->
+                    Box(modifier = Modifier.padding(horizontal = 13.dp)) {
+                        cast.MiniController()
+                    }
                 }
                 BottomNavigationBar(navController)
             }

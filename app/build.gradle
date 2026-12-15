@@ -59,6 +59,13 @@ def spacifyDefaultPublishableKey = "sb_publishable_8jLxJId6bQF2rGntQqnjVz_edmMyv
 def spacifyPublishableKey = ([System.getenv("SPACIFY_PUBLISHABLE_KEY"), localProperties.getProperty("spacify.publishable_key")]
         .find { it?.trim() } ?: spacifyDefaultPublishableKey).toString().trim()
 def spacifyOAuthClientId = (System.getenv("SPACIFY_OAUTH_CLIENT_ID") ?: localProperties.getProperty("spacify.oauth_client_id") ?: "").toString()
+// Space Play's Google Cast application id, registered in the Google Cast SDK Developer Console
+// as a Custom Receiver (https://play.spacify.se/cast-receiver.html, in drsounds/spacify's public/)
+// with the Android TV app se.spacify.spaceplay added, so Google TV / Android TV devices open the TV
+// app as the receiver (Cast Connect). Not a secret. Unset: Google's Default Media Receiver, which
+// works on every Cast device but never opens the TV app.
+def castReceiverAppId = ([System.getenv("CAST_RECEIVER_APP_ID"), localProperties.getProperty("cast.receiver_app_id")]
+        .find { it?.trim() } ?: "").toString().trim()
 
 android {
     // Play requires app updates to target API 36+ since Aug 31, 2026.
@@ -107,6 +114,7 @@ android {
         buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"\""
         buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"\""
         buildConfigField "String", "SPACIFY_OAUTH_REDIRECT_URI", "\"spaceplay://oauth/callback\""
+        buildConfigField "String", "CAST_RECEIVER_APP_ID", "\"\""
     }
 
     // Two products from one codebase:
@@ -131,6 +139,7 @@ android {
             buildConfigField "String", "SPACIFY_SITE_DOMAIN", "\"play.spacify.se\""
             buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"${spacifyPublishableKey}\""
             buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"${spacifyOAuthClientId}\""
+            buildConfigField "String", "CAST_RECEIVER_APP_ID", "\"${castReceiverAppId}\""
         }
     }
 
@@ -314,6 +323,15 @@ dependencies {
     implementation "androidx.compose.material3:material3"
     implementation "androidx.compose.material3:material3-window-size-class"
 
+    // Google Cast, for Space Play only (se.stadius.app.cast; src/spaceplay/java/se/stadius/app/cast):
+    // the Cast Application Framework (Cast button, sessions, mini/expanded controller,
+    // media notification) with Space Play's receiver (CAST_RECEIVER_APP_ID above). Stadius never loads it.
+    spaceplayImplementation 'com.google.android.gms:play-services-cast-framework:22.3.1'
+    spaceplayImplementation 'androidx.mediarouter:mediarouter:1.8.1'
+    // ...and the receiver side: the Android TV app takes casts from phones (Cast Connect,
+    // se.stadius.app.tv.cast), started and stopped with the app's process.
+    spaceplayImplementation 'com.google.android.gms:play-services-cast-tv:21.1.1'
+    spaceplayImplementation 'androidx.lifecycle:lifecycle-process:2.9.4'
     // Space Play's Android TV / Google TV app (app/src/spaceplay/java/se/stadius/app/tv):
     // Compose for TV's focus-aware cards, tabs, buttons and list items.
     spaceplayImplementation 'androidx.tv:tv-material:1.0.1'

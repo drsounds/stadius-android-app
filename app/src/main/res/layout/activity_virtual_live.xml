@@ -106,6 +106,13 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
+                <!-- The Cast button goes in here where the app casts (Space Play). -->
+                <FrameLayout
+                    android:id="@+id/cast_button_container"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:visibility="gone" />
+
                 <ImageButton
                     android:id="@+id/share_button"
                     android:layout_width="wrap_content"

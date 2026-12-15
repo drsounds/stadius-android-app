@@ -5,4 +5,13 @@
     <!-- Texts in src/main that name Stadius, with this app's name instead. -->
     <string name="settings_services_description">Välj vilka tjänster Space Play hämtar innehåll från, och logga in på var och en av dem.</string>
     <string name="settings_plugins_description">Tillägg lägger till tjänster i Space Play. Installerade tillägg är separata appar: aktivera bara dem du litar på.</string>
+    <!-- Google Cast (se.stadius.app.cast.SpacePlayCast). -->
+    <string name="cast_button">Casta</string>
+    <string name="cast_casting_to">Castar till %1$s</string>
+    <string name="cast_device_fallback">din tv</string>
+    <string name="cast_play">Spela</string>
+    <string name="cast_pause">Pausa</string>
+    <string name="cast_not_available">Det här går inte att casta: det är inte publicerat just nu.</string>
+    <string name="cast_expired">Castningen stoppades: det här är inte längre publicerat.</string>
+    <string name="cast_channel_nothing">Det finns inget på kanalen som går att casta just nu.</string>
 </resources>

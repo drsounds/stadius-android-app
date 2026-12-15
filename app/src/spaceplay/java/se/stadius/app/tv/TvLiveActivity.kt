@@ -61,6 +61,17 @@ class TvLiveActivity : ComponentActivity() {
                     .putExtra(EXTRA_INDEX, index)
             )
         }
+
+        /** Tunes in to one channel cast from a phone (se.stadius.app.tv.cast.TvCastReceiver). */
+        fun openCast(context: Context, channelKey: String, channelName: String?) {
+            context.startActivity(
+                Intent(context, TvLiveActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra(EXTRA_KEYS, arrayOf(channelKey))
+                    .putExtra(EXTRA_NAMES, arrayOf(channelName.orEmpty()))
+                    .putExtra(EXTRA_INDEX, 0)
+            )
+        }
     }
 
     private lateinit var keys: Array<String>

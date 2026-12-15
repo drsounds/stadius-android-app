@@ -29,6 +29,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Enclosure
 import se.stadius.app.models.Node
 import se.stadius.app.service.StadiusServices
+import se.stadius.app.tv.cast.TvCastReceiver
 
 /**
  * Plays an episode or video on the TV with ExoPlayer's own controls, which are made for a remote:
@@ -43,10 +44,26 @@ import se.stadius.app.service.StadiusServices
 class TvPlayerActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_EPISODE_ID = "episode_id"
+        private const val EXTRA_START_MS = "start_ms"
+        private const val EXTRA_AUTOPLAY = "autoplay"
         private const val HISTORY_TICK_MS = 10_000L
 
         fun open(context: Context, episodeId: String) {
             context.startActivity(Intent(context, TvPlayerActivity::class.java).putExtra(EXTRA_EPISODE_ID, episodeId))
+        }
+
+        /**
+         * Plays what a phone cast to the TV (se.stadius.app.tv.cast.TvCastReceiver): from where the
+         * phone was ([startMs]) instead of the watch history, playing or paused as it was.
+         */
+        fun openCast(context: Context, episodeId: String, startMs: Long, autoplay: Boolean) {
+            context.startActivity(
+                Intent(context, TvPlayerActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra(EXTRA_EPISODE_ID, episodeId)
+                    .putExtra(EXTRA_START_MS, startMs)
+                    .putExtra(EXTRA_AUTOPLAY, autoplay)
+            )
         }
     }
 
@@ -115,7 +132,13 @@ class TvPlayerActivity : ComponentActivity() {
                 (resolved.consumable as? se.stadius.app.models.Episode)?.show?.name?.takeIf { it.isNotBlank() && it != resolved.name },
                 resolved.name,
             ).joinToString(" · ")
-            resumeAtMs = resolved.consumable?.let { StadiusServices.library(this@TvPlayerActivity).getWatchHistory(it.uri)?.resumePosition } ?: 0
+            val castStartMs = intent.getLongExtra(EXTRA_START_MS, -1L)
+            if (savedInstanceState == null && castStartMs >= 0) {
+                resumeAtMs = castStartMs
+                playWhenReady = intent.getBooleanExtra(EXTRA_AUTOPLAY, true)
+            } else {
+                resumeAtMs = resolved.consumable?.let { StadiusServices.library(this@TvPlayerActivity).getWatchHistory(it.uri)?.resumePosition } ?: 0
+            }
             if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) startPlayer()
         }
     }
@@ -158,6 +181,8 @@ class TvPlayerActivity : ComponentActivity() {
         session = MediaSessionCompat(this, "SpacePlayTv").also { s ->
             MediaSessionConnector(s).setPlayer(exo)
             s.isActive = true
+            // Phones casting to the TV see and control this player through its media session.
+            TvCastReceiver.setSession(s.sessionToken)
         }
         handler.postDelayed(historyTick, HISTORY_TICK_MS)
     }
@@ -169,6 +194,7 @@ class TvPlayerActivity : ComponentActivity() {
         resumeAtMs = exo.currentPosition
         playWhenReady = exo.playWhenReady
         session?.run {
+            TvCastReceiver.setSession(null)
             isActive = false
             release()
         }
