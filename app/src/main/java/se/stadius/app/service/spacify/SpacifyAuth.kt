@@ -32,11 +32,18 @@ import java.security.SecureRandom
  * SharedPreferences.
  */
 object SpacifyAuth {
-    /** The scopes Space Play asks for: who the user is, reading their shows and videos, and uploading videos. */
-    const val SCOPES = "profile entities:read videos:write"
+    /**
+     * The scopes Space Play asks for: who the user is, reading their shows and
+     * videos, managing them (creating, editing and deleting shows, seasons,
+     * episodes and videos, and their images) and uploading videos.
+     */
+    const val SCOPES = "profile entities:read entities:write videos:write"
 
     /** Uploading videos (the content app's create_video_upload/register_video functions). */
     const val SCOPE_VIDEOS_WRITE = "videos:write"
+
+    /** Managing shows, seasons, episodes and videos (the app API's /entities, attach_video, set_cover, ...). */
+    const val SCOPE_ENTITIES_WRITE = "entities:write"
 
     private const val PREFS = "spacify_auth"
     private const val KEY_ACCESS_TOKEN = "access_token"

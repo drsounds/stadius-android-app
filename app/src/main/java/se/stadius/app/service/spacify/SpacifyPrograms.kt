@@ -1,0 +1,273 @@
+package se.stadius.app.service.spacify
+
+import android.content.Context
+import android.net.Uri
+import com.google.gson.JsonElement
+import com.google.gson.JsonNull
+import com.google.gson.JsonObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** The kinds of program entity Space Play manages, by their Spacify type. */
+enum class ProgramType(val type: String) {
+    SHOW("show"), SEASON("season"), EPISODE("episode"), VIDEO("video");
+
+    companion object {
+        fun of(type: String?): ProgramType? = values().firstOrNull { it.type == type }
+    }
+}
+
+/**
+ * One of the user's shows, seasons, episodes or videos as the management
+ * screens edit it. [publishedAt]/[unpublishedAt] are the publish window of
+ * episodes and videos (null: right away / never); [availability] is the
+ * server's verdict on it ("upcoming", "available", "expired").
+ */
+data class ProgramItem(
+    val type: ProgramType,
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    val number: Int? = null,
+    val showId: String? = null,
+    val seasonId: String? = null,
+    val publishedAt: Date? = null,
+    val unpublishedAt: Date? = null,
+    val availability: String? = null,
+    val imageUrl: String? = null,
+    val mediaId: String? = null,
+) {
+    val uri: String get() = "spacify:${type.type}:$id"
+}
+
+/**
+ * Managing the signed-in user's programs on Spacify: shows › seasons ›
+ * episodes, and standalone videos.
+ *
+ *  - create, read, update and delete through the app API's /entities
+ *    (scopes entities:read and entities:write);
+ *  - a video becomes an episode of a show (and back) with the content app's
+ *    attach_video / detach_episode functions;
+ *  - images: create_image_upload hands out a signed upload into the user's
+ *    media folder, the image is PUT there, and set_cover makes it the cover.
+ *
+ * The server enforces the publish window: an upcoming or expired episode or
+ * video comes without playback (migration 20261215120000_program_availability.sql
+ * in drsounds/spacify).
+ */
+class SpacifyPrograms(private val context: Context) {
+    private val api = SpacifyApi(context.applicationContext)
+
+    /** Whether the user can manage programs: signed in and allowed entities:write. */
+    val canManage: Boolean
+        get() = SpacifyAuth.isSignedIn(context) && SpacifyAuth.hasScope(context, SpacifyAuth.SCOPE_ENTITIES_WRITE)
+
+    private suspend fun userId(): String? {
+        SpacifyAuth.userId(context)?.let { return it }
+        val me = api.appGet("/me")?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+        return me.str("id")?.also { SpacifyAuth.setUserId(context, it) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Reading
+    // ---------------------------------------------------------------------
+
+    /** The user's own shows (RLS also lets everyone read public rows, so this filters on the owner). */
+    suspend fun myShows(): List<ProgramItem> {
+        val owner = userId() ?: return emptyList()
+        return api.entitiesWhere("show", "user_id", owner, "title", 100).mapNotNull { map(it) }
+    }
+
+    /** The user's own standalone videos, newest first. */
+    suspend fun myVideos(): List<ProgramItem> {
+        val owner = userId() ?: return emptyList()
+        return api.entitiesWhere("video", "user_id", owner, "created_at", 100, descending = true).mapNotNull { map(it) }
+    }
+
+    suspend fun seasons(showId: String): List<ProgramItem> =
+        api.entitiesWhere("season", "show_id", showId, "number", 100).mapNotNull { map(it) }
+
+    suspend fun episodes(showId: String): List<ProgramItem> =
+        api.entitiesWhere("episode", "show_id", showId, "number", 100).mapNotNull { map(it) }
+
+    suspend fun get(type: ProgramType, id: String): ProgramItem? = api.entity("spacify:${type.type}:$id")?.let { map(it) }
+
+    /** Whether the signed-in user owns [type] [id] (so the app offers to edit it). */
+    suspend fun owns(type: ProgramType, id: String): Boolean {
+        if (!canManage) return false
+        val owner = userId() ?: return false
+        val entity = try {
+            api.entity("spacify:${type.type}:$id")
+        } catch (e: Exception) {
+            null
+        } ?: return false
+        return entity.obj("fields")?.str("user_id") == owner
+    }
+
+    // ---------------------------------------------------------------------
+    // Writing
+    // ---------------------------------------------------------------------
+
+    /** Creates a [type] with [values] (column: value); returns it. */
+    suspend fun create(type: ProgramType, values: JsonObject): ProgramItem {
+        val created = api.appPost("/entities", JsonObject().apply {
+            addProperty("type", type.type)
+            add("values", values)
+        })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        return map(created) ?: throw IOException("Unexpected answer")
+    }
+
+    /** Changes [values] (column: value; JSON null clears one) of [type] [id]; returns it. */
+    suspend fun update(type: ProgramType, id: String, values: JsonObject): ProgramItem {
+        val updated = api.appPatch("/entities/" + encode("spacify:${type.type}:$id"), JsonObject().apply { add("values", values) })
+            ?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(404, "Not found")
+        return map(updated) ?: throw IOException("Unexpected answer")
+    }
+
+    /** Deletes [type] [id] (a show takes its seasons and episodes along, a season its episodes). */
+    suspend fun delete(type: ProgramType, id: String) {
+        api.appDelete("/entities/" + encode("spacify:${type.type}:$id"))
+    }
+
+    /** A new show titled [title]. */
+    suspend fun createShow(title: String, description: String? = null): ProgramItem =
+        create(ProgramType.SHOW, JsonObject().apply {
+            addProperty("title", title)
+            description?.takeIf { it.isNotBlank() }?.let { addProperty("description", it) }
+        })
+
+    /** A new season of [showId], numbered after its last one unless [number] is given. */
+    suspend fun createSeason(showId: String, title: String?, number: Int? = null): ProgramItem {
+        val next = number ?: ((seasons(showId).mapNotNull { it.number }.maxOrNull() ?: 0) + 1)
+        return create(ProgramType.SEASON, JsonObject().apply {
+            addProperty("show_id", showId)
+            addProperty("number", next)
+            title?.takeIf { it.isNotBlank() }?.let { addProperty("title", it) }
+        })
+    }
+
+    /** Makes video [videoId] an episode of [showId] (in [seasonId]); returns the episode's id. */
+    suspend fun attachVideo(videoId: String, showId: String, seasonId: String?): String {
+        val answer = api.callFunction("content", "attach_video", JsonObject().apply {
+            addProperty("video_id", videoId)
+            addProperty("show_id", showId)
+            seasonId?.let { addProperty("season_id", it) }
+        })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        return answer.str("id") ?: throw IOException("Unexpected answer")
+    }
+
+    /** Makes episode [episodeId] a standalone video; returns the video's id. */
+    suspend fun detachEpisode(episodeId: String): String {
+        val answer = api.callFunction("content", "detach_episode", JsonObject().apply {
+            addProperty("episode_id", episodeId)
+        })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        return answer.str("id") ?: throw IOException("Unexpected answer")
+    }
+
+    /** Uploads the image at [image] and makes it [item]'s cover (its square and horizontal images). */
+    suspend fun setCover(item: ProgramItem, image: Uri) {
+        val mime = context.contentResolver.getType(image)?.lowercase(Locale.ROOT)
+            ?.takeIf { it in IMAGE_TYPES } ?: throw IOException("unsupported_image")
+        val upload = api.callFunction("content", "create_image_upload", JsonObject().apply { addProperty("mime_type", mime) })
+            ?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        val storagePath = upload.str("storage_path") ?: throw IOException("No storage path")
+        val url = upload.str("upload_url") ?: (SpacifyConfig.dbUrl + (upload.str("upload_path") ?: throw IOException("No upload path")))
+        val bytes = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(image)?.use { it.readBytes() } ?: throw IOException("Can't read $image")
+        }
+        withContext(Dispatchers.IO) {
+            api.http.newCall(
+                Request.Builder().url(url)
+                    .header("x-upsert", "false")
+                    .put(bytes.toRequestBody(mime.toMediaType()))
+                    .build()
+            ).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("The image upload answered ${response.code}")
+            }
+        }
+        api.callFunction("content", "set_cover", JsonObject().apply {
+            addProperty("uri", item.uri)
+            addProperty("storage_path", storagePath)
+        })
+    }
+
+    /** Removes [item]'s cover (its square and horizontal images). */
+    suspend fun clearCover(item: ProgramItem) {
+        api.callFunction("content", "set_cover", JsonObject().apply { addProperty("uri", item.uri) })
+    }
+
+    // ---------------------------------------------------------------------
+    // Mapping
+    // ---------------------------------------------------------------------
+
+    /** An /entities answer ({type, fields, cover, availability}) as a [ProgramItem]. */
+    private fun map(entity: JsonObject): ProgramItem? {
+        val type = ProgramType.of(entity.str("type")) ?: return null
+        val fields = entity.obj("fields") ?: return null
+        val id = fields.str("id") ?: return null
+        return ProgramItem(
+            type = type,
+            id = id,
+            title = fields.str("title") ?: entity.str("label") ?: "",
+            description = fields.str("description"),
+            number = fields.long("number")?.toInt(),
+            showId = fields.str("show_id"),
+            seasonId = fields.str("season_id"),
+            publishedAt = parseTimestamp(fields.str("published_at")),
+            unpublishedAt = parseTimestamp(fields.str("unpublished_at")),
+            availability = entity.str("availability"),
+            imageUrl = spacifyImageUrl(entity.obj("cover")),
+            mediaId = fields.str("media_id"),
+        )
+    }
+
+    private fun encode(value: String) = URLEncoder.encode(value, "UTF-8")
+
+    companion object {
+        val IMAGE_TYPES = setOf("image/jpeg", "image/png", "image/webp", "image/gif")
+    }
+}
+
+/** A cover (public_program()'s "image", the app API's "cover") as a URL. */
+internal fun spacifyImageUrl(image: JsonObject?): String? {
+    image ?: return null
+    val muxId = image.str("mux_playback_id")
+    return when {
+        image.str("provider") == "mux" && muxId != null -> "https://image.mux.com/$muxId/thumbnail.jpg"
+        image.str("source") == "link" -> image.str("url")
+        else -> image.str("storage_path")?.let { path ->
+            if (image.str("provider") == "gcs") "${SpacifyConfig.dbUrl}/functions/v1/media-file?path=${URLEncoder.encode(path, "UTF-8")}"
+            else "${SpacifyConfig.dbUrl}/storage/v1/object/public/media/$path"
+        }
+    }
+}
+
+/** An ISO 8601 date-time from Spacify (PostgREST's "2026-12-15T09:00:00+00:00"), or null. */
+fun parseTimestamp(value: String?): Date? {
+    value ?: return null
+    val normalized = value.replace(' ', 'T')
+        // Fractions of a second: keep milliseconds only.
+        .replace(Regex("\\.(\\d{3})\\d*"), ".$1")
+    for (pattern in listOf("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mmXXX")) {
+        try {
+            return SimpleDateFormat(pattern, Locale.US).parse(normalized)
+        } catch (e: Exception) {
+            // Try the next shape.
+        }
+    }
+    return null
+}
+
+/** [date] as an ISO 8601 date-time in UTC, or JSON null. */
+fun timestampJson(date: Date?): JsonElement =
+    if (date == null) JsonNull.INSTANCE
+    else com.google.gson.JsonPrimitive(SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(date))

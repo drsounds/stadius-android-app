@@ -400,6 +400,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         return fields.deepCopy().also { row ->
             obj("cover")?.let { row.add("image", it) }
             obj("playback")?.let { row.add("playback", it) }
+            str("availability")?.let { row.addProperty("availability", it) }
         }
     }
 
@@ -435,6 +436,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     private fun mapShow(row: JsonObject, label: String?): Show = Show().apply {
         fill(this, "show", row.str("id") ?: row.str("entity_id") ?: "", row.str("title") ?: label ?: "", row.str("description"))
         imageUrlOf(row.obj("image"), null)?.let { imageUrl = it }
+        editUri = ownUri(row, "show", id)
     }
 
     private fun mapShowCard(card: JsonObject): Show = Show().apply {
@@ -458,7 +460,9 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         fill(this, "episode", episodeId, row.str("title") ?: "", row.str("description"))
         number = row.long("number")?.toInt() ?: 0
         duration = row.long("duration_seconds") ?: 0L
-        published = parseDate(row.str("aired_on"))
+        published = parseDate(row.str("aired_on")) ?: parseTimestamp(row.str("published_at"))
+        applyWindow(this, row)
+        editUri = ownUri(row, "episode", episodeId)
         val play = playback ?: row.obj("playback")
         imageUrlOf(row.obj("image"), play)?.let { imageUrl = it }
         enclosureFor(this, play, row.str("media_id"))
@@ -467,6 +471,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     private fun mapEpisodeCard(card: JsonObject): Episode = Episode().apply {
         fill(this, "episode", card.str("entity_id") ?: "", card.str("title") ?: "", card.str("description"))
         imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
+        applyWindow(this, card)
         // public_entity_search() cards have no file; getEnclosure() resolves it on play.
         enclosureFor(this, null, "card")
     }
@@ -475,7 +480,9 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         val uuid = row.str("id") ?: row.str("entity_id") ?: ""
         fill(this, "episode", VIDEO_PREFIX + uuid, row.str("title") ?: label ?: "", row.str("description"), row.str("slug"))
         duration = row.long("duration_seconds") ?: 0L
-        published = parseDate(row.str("released_on"))
+        published = parseDate(row.str("released_on")) ?: parseTimestamp(row.str("published_at"))
+        applyWindow(this, row)
+        editUri = ownUri(row, "video", uuid)
         val play = playback ?: row.obj("playback")
         imageUrlOf(row.obj("image"), play)?.let { imageUrl = it }
         enclosureFor(this, play, row.str("media_id"))
@@ -484,6 +491,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     private fun mapVideoCard(card: JsonObject): Episode = Episode().apply {
         fill(this, "episode", VIDEO_PREFIX + (card.str("entity_id") ?: ""), card.str("title") ?: "", card.str("description"), card.str("slug"))
         imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
+        applyWindow(this, card)
         enclosureFor(this, null, "card")
     }
 
@@ -494,6 +502,12 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
      * button shows; [getEnclosure] resolves the real address on play.
      */
     private fun enclosureFor(episode: Episode, playback: JsonObject?, mediaId: String?) {
+        // Upcoming and expired episodes don't play (the server hands out no playback for them either).
+        if (episode.isUpcoming || episode.isExpired) {
+            episode.enclosure = null
+            episode.enclosures = mutableListOf()
+            return
+        }
         val address = playback?.let { playableUrl(it) }
         if (address == null && mediaId == null) return
         val enclosure = Enclosure().apply {
@@ -537,6 +551,31 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     private fun storageUrl(path: String, provider: String?): String =
         if (provider == "gcs") "${SpacifyConfig.dbUrl}/functions/v1/media-file?path=${URLEncoder.encode(path, "UTF-8")}"
         else "${SpacifyConfig.dbUrl}/storage/v1/object/public/media/$path"
+
+    /**
+     * The publish window of an episode or video (public_program()'s and the
+     * cards' published_at/unpublished_at/availability, or the app API's
+     * fields): upcoming and expired ones are shown as such and don't play.
+     */
+    private fun applyWindow(episode: Episode, row: JsonObject) {
+        episode.availableFrom = parseTimestamp(row.str("published_at"))
+        episode.availableUntil = parseTimestamp(row.str("unpublished_at"))
+        val now = Date()
+        episode.availability = row.str("availability") ?: when {
+            episode.availableUntil?.let { !it.after(now) } == true -> "expired"
+            episode.availableFrom?.after(now) == true -> "upcoming"
+            episode.availableFrom != null || episode.availableUntil != null -> "available"
+            else -> null
+        }
+    }
+
+    /** spacify:<type>:<id> when [row] (the app API's fields) is the signed-in user's, so the app offers to edit it. */
+    private fun ownUri(row: JsonObject, type: String, id: String): String? {
+        val owner = row.str("user_id") ?: return null
+        if (id.isBlank() || owner != SpacifyAuth.userId(context)) return null
+        if (!SpacifyAuth.hasScope(context, SpacifyAuth.SCOPE_ENTITIES_WRITE)) return null
+        return "spacify:$type:$id"
+    }
 
     private fun parseDate(value: String?): Date? = value?.let {
         try {

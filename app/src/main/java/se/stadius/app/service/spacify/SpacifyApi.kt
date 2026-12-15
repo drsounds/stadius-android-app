@@ -116,6 +116,24 @@ class SpacifyApi(private val context: Context) {
                 .build()
         }
 
+    /** PATCH [body] to [path] on the app API; null when signed out or not found. */
+    suspend fun appPatch(path: String, body: JsonObject): JsonElement? =
+        appCall {
+            Request.Builder().url(SpacifyConfig.appApiUrl + path)
+                .header("Authorization", "Bearer $it")
+                .patch(body.toString().toRequestBody(jsonType))
+                .build()
+        }
+
+    /** DELETE [path] on the app API; null when signed out or not found. */
+    suspend fun appDelete(path: String): JsonElement? =
+        appCall {
+            Request.Builder().url(SpacifyConfig.appApiUrl + path)
+                .header("Authorization", "Bearer $it")
+                .delete()
+                .build()
+        }
+
     /**
      * Runs the app function [app]/[name] (declared in that Spacify app's manifest)
      * with [input] through the app router, as the signed-in user; null when signed out.
@@ -134,7 +152,7 @@ class SpacifyApi(private val context: Context) {
         appGet("/entities/" + Uri.encode(uri))?.takeIf { it.isJsonObject }?.asJsonObject
 
     /** The user's entities of [type] whose [field] is [value], ordered by [orderBy]. */
-    suspend fun entitiesWhere(type: String, field: String?, value: String?, orderBy: String? = null, limit: Int = 100): List<JsonObject> =
+    suspend fun entitiesWhere(type: String, field: String?, value: String?, orderBy: String? = null, limit: Int = 100, descending: Boolean? = null): List<JsonObject> =
         appPost("/entities/query", JsonObject().apply {
             addProperty("type", type)
             if (field != null && value != null) {
@@ -147,6 +165,7 @@ class SpacifyApi(private val context: Context) {
                 })
             }
             if (orderBy != null) addProperty("order_by", orderBy)
+            if (descending != null) addProperty("descending", descending)
             addProperty("limit", limit)
         })?.objects().orEmpty()
 
@@ -167,7 +186,15 @@ class SpacifyApi(private val context: Context) {
         http.newCall(request).execute().use { response ->
             if (response.code == 404) return@use null
             val text = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw SpacifyApiException(response.code, "${request.url.encodedPath}: ${response.code}")
+            if (!response.isSuccessful) {
+                // The API's own words when it gives any ({"message": ...} or {"error": ...}).
+                val said = try {
+                    JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject?.let { it.str("message") ?: it.str("error") }
+                } catch (e: Exception) {
+                    null
+                }
+                throw SpacifyApiException(response.code, said ?: "${request.url.encodedPath}: ${response.code}")
+            }
             if (text.isBlank()) null else JsonParser.parseString(text)
         }
     }

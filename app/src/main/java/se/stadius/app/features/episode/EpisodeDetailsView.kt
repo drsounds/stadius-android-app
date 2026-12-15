@@ -28,6 +28,8 @@ import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import se.stadius.app.utils.formatDuration
+import se.stadius.app.utils.availabilityLabel
+import se.stadius.app.features.manage_content.editContentRoute
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
@@ -103,32 +105,51 @@ fun EpisodeDetailsView(
                 // The share action already has an icon-only entry point at the
                 // top right (GenericView's header), so this row only needs
                 // play + save - no need to duplicate share here too.
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (episode.isPlayable) {
-                        FilledButton(
-                            label = label,
-                            onClick = {
-                                onPlayButtonClicked(episode, resumePosition)
-                            },
-                            disabled = !episode.isPlayable,
-                            modifier = Modifier.weight(1f)
-                        )
-                    } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
-                        FilledButton(
-                            label = "View (In external page)",
-                            onClick = {
-                                onPlayButtonClicked(episode, 0)
-                            },
+                Column {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        val unavailable = availabilityLabel(context, episode)
+                        if (unavailable != null) {
+                            // Upcoming or expired: shown, but not playable (the server gives it no stream either).
+                            FilledButton(
+                                label = unavailable,
+                                onClick = {},
+                                disabled = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else if (episode.isPlayable) {
+                            FilledButton(
+                                label = label,
+                                onClick = {
+                                    onPlayButtonClicked(episode, resumePosition)
+                                },
+                                disabled = !episode.isPlayable,
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else if (episode.externalUrl != null && episode.externalUrl!!.isNotEmpty() || episode.enclosure?.externalUrl != null) {
+                            FilledButton(
+                                label = "View (In external page)",
+                                onClick = {
+                                    onPlayButtonClicked(episode, 0)
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        FavoriteButton(
+                            isFavorite = isFavorite,
+                            onClick = onFavoriteEpisodeClick,
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    FavoriteButton(
-                        isFavorite = isFavorite,
-                        onClick = onFavoriteEpisodeClick,
-                        modifier = Modifier.weight(1f)
-                    )
+                    // The user's own episode or video (Space Play): edit its details, image and dates.
+                    episode.editUri?.let { editUri ->
+                        BorderedButton(
+                            label = stringResource(R.string.edit),
+                            onClick = { navController.navigate(editContentRoute(editUri)) },
+                            modifier = Modifier.padding(top = 10.dp).fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
