@@ -228,6 +228,13 @@ spacify.oauth_client_id=...
 Without a key Space Play still builds and runs but shows no public programs; without a client id
 it hides sign-in.
 
+Space Play's **Live** tab (in place of Discover) lists Spacify's public virtual live channels with
+what each one airs now and next (`public_play_channels()`; the schedule is worked out on the device
+by `VirtualSchedule`, a port of spacify's `channelTimeline()`). Tapping one opens
+`VirtualLiveActivity`: the channel's web player, `https://app.spacify.se/play-channel/<key>/embed?controls=0`,
+in a WebView with the YouTube player's overlay on top, minus the jump buttons, progress bar and
+times, and with stop in place of pause. A channel shows up once its owner makes it public in Play.
+
 ## Google Sign-In setup
 
 Signing in to YouTube (Settings → Services, via Google Sign-In) needs an **Android**-type OAuth client

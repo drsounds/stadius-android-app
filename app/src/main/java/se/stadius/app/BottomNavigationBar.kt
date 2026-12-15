@@ -52,9 +52,13 @@ fun BottomNavigationBar(navController: NavController) {
             if (selected || isCreate) {
                 color = getAccentColor()
             }
+            // Space Play's Discover tab is its live channels (features/live).
+            val isLive = item == NavigationItem.Discover && BuildConfig.CONTENT_SERVICE_ID == "spacify"
+            val icon = if (isLive) R.drawable.ic_live else item.icon
+            val title = if (isLive) stringResource(id = R.string.live) else item.title
             BottomNavigationItem(
-                icon = { Icon(painterResource(id = item.icon), tint = color, contentDescription = item.title) },
-                label = { LabelText(text = item.title, color = color) },
+                icon = { Icon(painterResource(id = icon), tint = color, contentDescription = title) },
+                label = { LabelText(text = title, color = color) },
                 selectedContentColor = getAccentColor(),
                 unselectedContentColor = getForegroundColor(),
                 alwaysShowLabel = true,

@@ -106,6 +106,13 @@
                 <data android:scheme="rss" />
             </intent-filter>
         </activity>
+        <!-- Spacify's virtual live channels (Space Play's Live tab): the channel's web player in a
+             WebView. Rotating mustn't reload the page and restart the broadcast. -->
+        <activity
+            android:name=".features.live.VirtualLiveActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
