@@ -15,6 +15,7 @@ fun stringByResource(string: String) : String {
         "music" -> stringResource(id = R.string.music)
         "playlist" -> stringResource(id = R.string.playlist)
         "show" -> stringResource(id = R.string.show)
+        "season" -> stringResource(id = R.string.season)
         "history" -> stringResource(id = R.string.history)
         else -> string
     }

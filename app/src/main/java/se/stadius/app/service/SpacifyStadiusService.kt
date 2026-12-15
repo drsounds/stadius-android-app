@@ -46,6 +46,9 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         const val VIDEO_PREFIX = "video-"
 
         private const val HLS_CONTENT_TYPE = "video/hls"
+
+        /** How many of the user's own search hits are read in full (for their covers). */
+        private const val MAX_OWN_HITS = 30
     }
 
     override val id = ID
@@ -95,8 +98,13 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
 
     override suspend fun getShow(id: String, refresh: Boolean): Show? = safely {
         if (id == VIDEOS_ID) return@safely videosShow()
-        // The user's own (or their workspace's) show first, then a public one.
-        ownShow(id) ?: api.publicProgram("show", id)?.let { mapPublicShow(it) }
+        // The user's own (or their workspace's) show first, then a public one. A show the app API
+        // reads but whose seasons and episodes it doesn't (someone else's public show) is read
+        // through public_program() instead, which lists them.
+        val own = ownShow(id)
+        if (own != null && own.episodes.isNotEmpty()) return@safely own
+        safely { api.publicProgram("show", id) }?.let { mapPublicShow(it) }?.takeIf { own == null || it.episodes.isNotEmpty() }
+            ?: own
     }
 
     private suspend fun ownShow(id: String): Show? {
@@ -158,7 +166,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     }
 
     /** Every standalone video (the user's, then public ones) as one show with one season. */
-    private suspend fun videosShow(includePublic: Boolean = true): Show {
+    private suspend fun videosShow(): Show {
         val show = Show().apply {
             id = VIDEOS_ID
             slug = VIDEOS_ID
@@ -169,18 +177,11 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
             url = "https://${SpacifyServiceProvider.PLAY_HOST}/play"
         }
         val own = if (api.isSignedIn) {
-            if (includePublic) {
-                safely { api.entitiesWhere("video", null, null, "released_on") }.orEmpty()
-            } else {
-                // Only the user's own: RLS also lets everyone read public rows.
-                val userId = SpacifyAuth.userId(context)
-                if (userId == null) emptyList()
-                else safely { api.entitiesWhere("video", "user_id", userId, "created_at") }.orEmpty()
-            }.map { mapVideo(it.row(), it.str("label")) }
+            safely { api.entitiesWhere("video", null, null, "released_on") }.orEmpty().map { mapVideo(it.row(), it.str("label")) }
         } else {
             emptyList()
         }
-        val public = if (includePublic) safely { api.publicSearch("", "video", 100) }.orEmpty().map { mapVideoCard(it) } else emptyList()
+        val public = safely { api.publicSearch("", "video", 100) }.orEmpty().map { mapVideoCard(it) }
         val videos = (own + public).distinctBy { it.id }
         val season = Season().apply {
             id = VIDEOS_ID
@@ -209,13 +210,12 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         if (id == VIDEOS_ID) return@safely videosShow().seasons.firstOrNull()
         if (api.isSignedIn) {
             safely { api.entity("spacify:season:$id") }?.row()?.str("show_id")?.let { showId ->
-                ownShow(showId)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
+                getShow(showId, false)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
             }
-            // A show's loose episodes are a season with the show's id.
-            ownShow(id)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
         }
-        val season = api.publicProgram("season", id)
-        val showId = season?.str("show_id") ?: id
+        // A show's loose episodes are a season with the show's id.
+        getShow(id, false)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
+        val showId = api.publicProgram("season", id)?.str("show_id") ?: return@safely null
         getShow(showId, false)?.seasons?.firstOrNull { it.id == id }
     }
 
@@ -253,14 +253,30 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     }
 
     /**
-     * The videos the signed-in user uploaded (their own `videos` rows, not
-     * other users' public ones), newest first; Library's "Uploads" tab.
+     * What the signed-in user uploaded, newest first; Library's "Uploads" tab:
+     * their own `videos` rows (not other users' public ones) and the episodes
+     * they uploaded into one of their shows (register_video makes an episode
+     * instead of a video when given a show).
      */
     suspend fun getUploadedVideos(): List<Episode> = safely {
         if (!api.isSignedIn) return@safely emptyList()
         // getCurrentUser() remembers the user's id, which the query filters on.
-        if (SpacifyAuth.userId(context) == null && getCurrentUser() == null) return@safely emptyList()
-        videosShow(includePublic = false).episodes.toList()
+        val userId = SpacifyAuth.userId(context) ?: getCurrentUser()?.id ?: return@safely emptyList()
+        coroutineScope {
+            val videos = async {
+                safely { api.entitiesWhere("video", "user_id", userId, "created_at", descending = true) }.orEmpty()
+                    .map { it.row() to mapVideo(it.row(), it.str("label")) }
+            }
+            val episodes = async {
+                safely { api.entitiesWhere("episode", "user_id", userId, "created_at", descending = true) }.orEmpty()
+                    .map { it.row() }
+                    .filter { it.str("media_id") != null }
+                    .map { it to mapEpisode(it, null) }
+            }
+            (videos.await() + episodes.await())
+                .sortedByDescending { (row, _) -> row.str("created_at").orEmpty() }
+                .map { it.second }
+        }
     }.orEmpty()
 
     private suspend fun getVideo(key: String): Episode? {
@@ -364,13 +380,15 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
             }
             val public = async { safely { api.publicSearch(q, null, 100) }.orEmpty() }
 
-            for (hit in own.await()) {
-                val key = hit.str("uri")?.substringAfterLast(':') ?: continue
-                val label = hit.str("label") ?: ""
-                when (hit.str("type")) {
-                    "show" -> result.shows.add(Show().apply { fill(this, "show", key, label, null) })
-                    "episode" -> result.episodes.add(Episode().apply { fill(this, "episode", key, label, null) })
-                    "video" -> result.episodes.add(Episode().apply { fill(this, "episode", VIDEO_PREFIX + key, label, null) })
+            // Search hits are only type, URI and label: read each row (with its cover and playback)
+            // so the results get their thumbnails, falling back to the bare hit.
+            val ownNodes = own.await().take(MAX_OWN_HITS).map { hit ->
+                async { ownSearchHit(hit) }
+            }.mapNotNull { it.await() }
+            for (node in ownNodes) {
+                when (node) {
+                    is Show -> result.shows.add(node)
+                    is Episode -> result.episodes.add(node)
                 }
             }
             for (card in public.await()) {
@@ -384,6 +402,29 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         result.shows = result.shows.distinctBy { it.id }.toMutableList()
         result.episodes = result.episodes.distinctBy { it.id }.toMutableList()
         return result
+    }
+
+    /** A search hit of the user's ({type, uri, label}) as a show or episode, with its cover when the row can be read. */
+    private suspend fun ownSearchHit(hit: JsonObject): Node? {
+        val uri = hit.str("uri") ?: return null
+        val key = uri.substringAfterLast(':')
+        val label = hit.str("label") ?: ""
+        val type = hit.str("type") ?: return null
+        if (type !in setOf("show", "episode", "video")) return null
+        val entity = safely { api.entity(uri) }
+        if (entity != null) {
+            val row = entity.row()
+            return when (type) {
+                "show" -> mapShow(row, entity.str("label"))
+                "episode" -> mapEpisode(row, null)
+                else -> mapVideo(row, entity.str("label"))
+            }
+        }
+        return when (type) {
+            "show" -> Show().apply { fill(this, "show", key, label, null) }
+            "episode" -> Episode().apply { fill(this, "episode", key, label, null) }
+            else -> Episode().apply { fill(this, "episode", VIDEO_PREFIX + key, label, null) }
+        }
     }
 
     // ---------------------------------------------------------------------
