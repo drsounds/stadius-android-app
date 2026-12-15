@@ -13,6 +13,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import com.squareup.picasso.Picasso
+import android.widget.ImageView
 import android.view.ViewGroup
 import android.view.animation.Animation
 import android.widget.*
@@ -684,6 +686,28 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Shows the playing item's cover art (the episode's image, else its
+     * show's) behind the player, e.g. for an audio-only Mux stream.
+     */
+    private fun showArtwork() {
+        val imageUrl = model.enclosure.value?.consumable?.imageUrl
+            ?.takeIf { it.startsWith("http") && !it.contains("via.placeholder.com") }
+            ?: return
+        listOf(R.id.artwork_background, R.id.artwork).forEach { id ->
+            findViewById<ImageView>(id)?.let { view ->
+                view.visibility = View.VISIBLE
+                Picasso.get().load(imageUrl).into(view)
+            }
+        }
+    }
+
+    private fun hideArtwork() {
+        listOf(R.id.artwork_background, R.id.artwork).forEach { id ->
+            findViewById<ImageView>(id)?.visibility = View.GONE
+        }
+    }
+
     private fun initializeM3u8Player(uri: Uri) {
         setContentView(R.layout.activity_video_player_m3u8)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
@@ -755,6 +779,10 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         }
         playerView = findViewById<View>(R.id.player_view) as PlayerView
+        // Let the cover art behind the player show through until (and, for
+        // an audio-only stream, instead of) the first video frame.
+        playerView!!.setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+        showArtwork()
         // Instantiate the player.
         player = SimpleExoPlayer.Builder(this).build()
         // Attach player to the view.
@@ -776,6 +804,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
+            }
+
+            override fun onRenderedFirstFrame() {
+                // A video track: the picture replaces the cover art.
+                hideArtwork()
             }
 
             override fun onPositionDiscontinuity(

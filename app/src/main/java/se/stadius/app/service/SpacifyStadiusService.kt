@@ -219,7 +219,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
 
         val own = if (api.isSignedIn) safely { api.entity("spacify:episode:$id") }?.row() else null
         if (own != null) {
-            val episode = mapEpisode(own, resolveOwnMedia(own.str("media_id")))
+            val episode = mapEpisode(own, own.obj("playback") ?: resolveOwnMedia(own.str("media_id")))
             placeInShow(episode, own.str("show_id"), own.str("season_id"))
             return@safely episode
         }
@@ -247,7 +247,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         val own = if (api.isSignedIn) safely { api.entity("spacify:video:$uuid") } else null
         val video = if (own != null) {
             val row = own.row()
-            mapVideo(row, own.str("label"), resolveOwnMedia(row.str("media_id")))
+            mapVideo(row, own.str("label"), row.obj("playback") ?: resolveOwnMedia(row.str("media_id")))
         } else {
             api.publicProgram("video", uuid)?.let { mapVideo(it, null, it.obj("playback")) } ?: return null
         }
@@ -367,8 +367,18 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     // Mapping: Spacify rows (public_program() or the app API's fields) -> Stadius models
     // ---------------------------------------------------------------------
 
-    /** The app API's entities carry their columns under "fields"; public_program()'s at the top. */
-    private fun JsonObject.row(): JsonObject = obj("fields") ?: this
+    /**
+     * The app API's entities carry their columns under "fields", with their
+     * cover and media playback beside them; public_program()'s rows have all
+     * of it at the top, the cover as "image". This gives both the latter shape.
+     */
+    private fun JsonObject.row(): JsonObject {
+        val fields = obj("fields") ?: return this
+        return fields.deepCopy().also { row ->
+            obj("cover")?.let { row.add("image", it) }
+            obj("playback")?.let { row.add("playback", it) }
+        }
+    }
 
     private fun fill(node: Node, type: String, id: String, name: String, description: String?) {
         node.id = id
@@ -471,7 +481,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         return url to type
     }
 
-    /** A cover (public_program()/public_entity_search()'s "image"), else a frame of the Mux stream. */
+    /** A cover (public_program()/public_entity_search()'s "image", the app API's "cover"), else a frame of a Mux video. */
     private fun imageUrlOf(image: JsonObject?, playback: JsonObject?): String? {
         if (image != null) {
             val muxId = image.str("mux_playback_id")
@@ -481,6 +491,8 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
                 else -> image.str("storage_path")?.let { return storageUrl(it, image.str("provider")) }
             }
         }
+        // Audio-only streams have no frames: fall back to the show's image (Node.imageUrl).
+        if (playback?.str("kind") == "audio") return null
         val hls = playback?.str("hls_url") ?: return null
         val playbackId = hls.removePrefix("https://stream.mux.com/").substringBefore('.')
         return "https://image.mux.com/$playbackId/thumbnail.jpg"
