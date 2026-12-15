@@ -52,8 +52,12 @@ def debugBranchId = (System.getenv("DEBUG_BRANCH_ID") ?: "").toString()
 // through the Spacify app API's OAuth (app.spacify.se/oauth) with this
 // client id - a credential created at app.spacify.se/oauth with the redirect
 // URI spaceplay://oauth/callback. Like the YouTube key: an env var/CI secret,
-// or spacify.* in local.properties.
-def spacifyPublishableKey = (System.getenv("SPACIFY_PUBLISHABLE_KEY") ?: localProperties.getProperty("spacify.publishable_key") ?: "").toString()
+// or spacify.* in local.properties. The publishable key isn't a secret (app.spacify.se serves it
+// to every visitor), so db.spacify.se's own is the default; an empty env var (an unset CI
+// variable) falls through to it too.
+def spacifyDefaultPublishableKey = "sb_publishable_8jLxJId6bQF2rGntQqnjVz_edmMyvZW"
+def spacifyPublishableKey = ([System.getenv("SPACIFY_PUBLISHABLE_KEY"), localProperties.getProperty("spacify.publishable_key")]
+        .find { it?.trim() } ?: spacifyDefaultPublishableKey).toString().trim()
 def spacifyOAuthClientId = (System.getenv("SPACIFY_OAUTH_CLIENT_ID") ?: localProperties.getProperty("spacify.oauth_client_id") ?: "").toString()
 
 android {
