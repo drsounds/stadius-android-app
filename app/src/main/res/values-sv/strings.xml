@@ -171,7 +171,7 @@
     <!-- Live channels (features/live): Spacifys virtuella livekanaler i Space Play. -->
     <string name="stop">Stoppa</string>
     <string name="live">Live</string>
-    <string name="live_channels_empty">Inga kanaler sänder än.</string>
+    <string name="live_channels_empty">Inga kanaler är offentliga än. Gör en kanal offentlig i Spacify Play (”Gör offentlig”) så syns den här.</string>
     <string name="live_channels_failed">Kunde inte hämta kanalerna. Kontrollera anslutningen och försök igen.</string>
     <string name="live_off_air">Sändningsuppehåll</string>
     <string name="live_stopped">Stoppad</string>

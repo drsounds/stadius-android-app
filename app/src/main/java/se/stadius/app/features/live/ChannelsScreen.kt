@@ -78,6 +78,7 @@ class LiveChannelsViewModel : ViewModel() {
                 val api = SpacifyApi(context.applicationContext)
                 val json = if (key == null) api.publicPlayChannels() else listOfNotNull(api.publicPlayChannel(key))
                 channels.value = json.mapNotNull { VirtualSchedule.parseChannel(it) }
+                    .sortedWith(compareBy<LiveChannel>({ it.number ?: Int.MAX_VALUE }, { it.name.lowercase() }))
                 status.value = 200
             } catch (e: Exception) {
                 status.value = 500

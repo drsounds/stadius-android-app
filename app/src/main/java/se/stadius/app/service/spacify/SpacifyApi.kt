@@ -90,7 +90,9 @@ class SpacifyApi(private val context: Context) {
      * 20261215160000_public_play_channels.sql in drsounds/spacify).
      */
     suspend fun publicPlayChannels(limit: Int = 50): List<JsonObject> =
-        rpc("public_play_channels", JsonObject().apply { addProperty("p_limit", limit) })?.objects().orEmpty()
+        rpc("public_play_channels", JsonObject().apply { addProperty("p_limit", limit) })?.objects()
+            // No answer at all: no publishable key in this build, or a server without the function.
+            ?: throw SpacifyApiException(404, "public_play_channels")
 
     /** public_play_channel(): one public Play channel by uuid, slug or identifier, or null. */
     suspend fun publicPlayChannel(key: String): JsonObject? =
