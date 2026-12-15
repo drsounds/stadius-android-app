@@ -194,6 +194,40 @@ with the YouTube Data API v3 enabled. The free tier is 10,000 quota units/day, w
 comfortably covers browsing and search for a personal app. Without a key the app
 still builds and runs; it just can't load any content.
 
+## Space Play (the `spaceplay` flavor)
+
+The app is built as two products (product flavors in `app/build.gradle`):
+
+| Flavor | App | applicationId | Content | Sign-in |
+| --- | --- | --- | --- | --- |
+| `stadius` | Stadius (Play Store) | `se.stadius.app` | YouTube | Google Sign-In; playlists and hubs in Firebase |
+| `spaceplay` | Space Play | `se.spacify.spaceplay` | Spacify's CMS at db.spacify.se, played from Mux (HLS) | Optional, through Spacify's OAuth (app.spacify.se); no Firebase |
+
+Build them with `./gradlew assembleStadiusDebug` / `assembleSpaceplayDebug` (`assembleDebug` builds both).
+
+Space Play's content comes from `SpacifyStadiusService`: Spacify shows, seasons and episodes, plus
+standalone videos as the episodes of a virtual "Videos" show. Signed out it browses, searches and
+plays every public program with the database's publishable key (`public_entity_search()` and
+`public_program()`, from drsounds/spacify). Signing in (Settings › Services › Spacify) goes through
+the app API's OAuth with PKCE and adds the user's own shows and videos (`/entities`). Episodes play
+in `VideoPlayerActivity`'s ExoPlayer from `https://stream.mux.com/<playback id>.m3u8`. Library and
+playlists are kept on the device; Space Play never touches Firebase, so the google-services plugin
+is skipped for its variants.
+
+Add to `local.properties` (or set `SPACIFY_PUBLISHABLE_KEY` / `SPACIFY_OAUTH_CLIENT_ID` in the
+environment, as CI does from repository variables or secrets):
+
+```properties
+# db.spacify.se's publishable (anon) key, for public programs
+spacify.publishable_key=sb_publishable_...
+# an OAuth credential created at app.spacify.se/oauth with the redirect URI
+# spaceplay://oauth/callback and the scopes profile and entities:read
+spacify.oauth_client_id=...
+```
+
+Without a key Space Play still builds and runs but shows no public programs; without a client id
+it hides sign-in.
+
 ## Google Sign-In setup
 
 Signing in to YouTube (Settings → Services, via Google Sign-In) needs an **Android**-type OAuth client

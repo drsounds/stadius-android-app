@@ -85,4 +85,12 @@
         <item>Ljust</item>
         <item>Mörkt</item>
     </string-array>
+    <!-- Space Play (the spaceplay flavor): SpacifyStadiusService -->
+    <string name="spacify_signed_in_note">Dina egna program och videor på Spacify visas nu när du bläddrar och söker, bredvid de offentliga.</string>
+    <string name="spacify_account">Spacify-konto</string>
+    <string name="spacify_videos">Videor</string>
+    <string name="spacify_season">Säsong %d</string>
+    <string name="spacify_hub_title">Program och videor</string>
+    <string name="spacify_hub_description">Program och videor från Spacify</string>
+    <string name="spacify_hub_empty">Inget här än. Sök, eller logga in på Spacify i Inställningar för att se dina egna program och videor.</string>
 </resources>

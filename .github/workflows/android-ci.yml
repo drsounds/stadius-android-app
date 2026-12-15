@@ -108,18 +108,32 @@ jobs:
 
           # $id is [a-z0-9_] only, so it's safe in both sed and XML.
           sed -i "s/>Skyloft (Debug)</>Skyloft ($id)</" app/src/debug/res/values/strings.xml
+          sed -i "s/>Space Play (Debug)</>Space Play ($id)</" app/src/spaceplayDebug/res/values/strings.xml
 
-      - name: Assemble debug APK
+      # Builds both products: Stadius (stadius flavor) and Space Play
+      # (spaceplay flavor, Spacify's CMS - see app/build.gradle).
+      - name: Assemble debug APKs
         run: ./gradlew assembleDebug --no-daemon
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || 'ci-placeholder' }}
+          SPACIFY_PUBLISHABLE_KEY: ${{ vars.SPACIFY_PUBLISHABLE_KEY || secrets.SPACIFY_PUBLISHABLE_KEY }}
+          SPACIFY_OAUTH_CLIENT_ID: ${{ vars.SPACIFY_OAUTH_CLIENT_ID || secrets.SPACIFY_OAUTH_CLIENT_ID }}
 
       - name: Upload debug APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/stadius/debug/*.apk
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Space Play debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spaceplay-debug
+          path: app/build/outputs/apk/spaceplay/debug/*.apk
           if-no-files-found: ignore
           retention-days: 14
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Space Play flavor's name on the launcher (overrides src/main). -->
+    <string name="app_name">Space Play</string>
+</resources>

@@ -1,5 +1,7 @@
 package se.stadius.app.deeplink
 
+import se.stadius.app.BuildConfig
+import se.stadius.app.service.SpacifyStadiusService
 import se.stadius.app.service.YouTubeStadiusService
 import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
@@ -30,14 +32,18 @@ interface ServiceProvider {
 }
 
 object ServiceProviders {
-    private val builtin: List<ServiceProvider> = listOf(YouTubeServiceProvider)
+    // The flavor's own content provider (see BuildConfig.CONTENT_SERVICE_ID):
+    // Stadius parses YouTube links, Space Play Spacify's.
+    private val builtin: List<ServiceProvider> =
+        if (BuildConfig.CONTENT_SERVICE_ID == SpacifyStadiusService.ID) listOf(SpacifyServiceProvider)
+        else listOf(YouTubeServiceProvider)
 
     // Added by plugins at runtime (see PluginContext.registerServiceProvider).
     private val registered = CopyOnWriteArrayList<ServiceProvider>()
 
     val all: List<ServiceProvider> get() = builtin + registered
 
-    val default: ServiceProvider = YouTubeServiceProvider
+    val default: ServiceProvider = builtin.first()
 
     /** Adds [provider], so deep links to its id resolve. Its id must be new. */
     fun register(provider: ServiceProvider) {
@@ -103,6 +109,48 @@ object YouTubeServiceProvider : ServiceProvider {
         DeepLinks.TYPE_SHOW ->
             if (link.id.startsWith("@")) "https://www.youtube.com/${link.id}"
             else "https://www.youtube.com/channel/${link.id}"
+        else -> null
+    }
+
+    private fun link(type: String, id: String) = DeepLink(this.id, type, id)
+}
+
+/**
+ * Spacify (Space Play): a show, season or episode on Spacify's CMS, by its
+ * public address on app.spacify.se - /show/<key>, /episode/<key>,
+ * /season/<key> and /video/<key> (a standalone video, an episode of
+ * SpacifyStadiusService's virtual "Videos" show), or the Play pages
+ * /play/shows/<key>, /play/episodes/<key> and /play/videos/<key>. A key is
+ * the entity's uuid, slug or identifier.
+ */
+object SpacifyServiceProvider : ServiceProvider {
+    override val id = SpacifyStadiusService.ID
+    override val name = "Spacify"
+
+    private val hosts = setOf("app.spacify.se", "spacify.se", "www.spacify.se")
+
+    override fun parseOriginalUrl(url: URI): DeepLink? {
+        val host = url.host?.lowercase() ?: return null
+        if (host !in hosts) return null
+        val segments = DeepLinks.pathSegments(url).let { if (it.firstOrNull() == "play") it.drop(1) else it }
+        val kind = segments.getOrNull(0) ?: return null
+        val key = segments.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+        return when (kind) {
+            "show", "shows" -> link(DeepLinks.TYPE_SHOW, key)
+            "season", "seasons" -> link(DeepLinks.TYPE_SEASON, key)
+            "episode", "episodes" -> link(DeepLinks.TYPE_EPISODE, key)
+            "video", "videos" -> link(DeepLinks.TYPE_EPISODE, SpacifyStadiusService.VIDEO_PREFIX + key)
+            else -> null
+        }
+    }
+
+    override fun originalUrl(link: DeepLink): String? = when (link.type) {
+        DeepLinks.TYPE_EPISODE ->
+            if (link.id.startsWith(SpacifyStadiusService.VIDEO_PREFIX))
+                "https://app.spacify.se/video/${link.id.removePrefix(SpacifyStadiusService.VIDEO_PREFIX)}"
+            else "https://app.spacify.se/episode/${link.id}"
+        DeepLinks.TYPE_SEASON -> "https://app.spacify.se/season/${link.id}"
+        DeepLinks.TYPE_SHOW -> "https://app.spacify.se/show/${link.id}"
         else -> null
     }
 

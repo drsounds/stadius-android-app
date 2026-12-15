@@ -183,4 +183,12 @@
         <item>day</item>
         <item>night</item>
     </string-array>
+    <!-- Space Play (the spaceplay flavor): SpacifyStadiusService -->
+    <string name="spacify_signed_in_note">Your own Spacify shows and videos now show up when browsing and searching, next to the public ones.</string>
+    <string name="spacify_account">Spacify account</string>
+    <string name="spacify_videos">Videos</string>
+    <string name="spacify_season">Season %d</string>
+    <string name="spacify_hub_title">Shows and videos</string>
+    <string name="spacify_hub_description">Shows and videos from Spacify</string>
+    <string name="spacify_hub_empty">Nothing here yet. Search, or sign in to Spacify in Settings to see your own shows and videos.</string>
 </resources>
