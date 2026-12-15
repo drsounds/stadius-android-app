@@ -2,4 +2,7 @@
 <resources>
     <!-- The Space Play flavor's name on the launcher (overrides src/main). -->
     <string name="app_name">Space Play</string>
+    <!-- Texts in src/main that name Stadius, with this app's name instead. -->
+    <string name="settings_services_description">Choose which services Space Play gets content from, and sign in to each of them.</string>
+    <string name="settings_plugins_description">Plugins add services to Space Play. Installed plugins are separate apps: only enable the ones you trust.</string>
 </resources>

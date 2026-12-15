@@ -2,4 +2,7 @@
 <resources>
     <!-- The Space Play flavor's name on the launcher (overrides src/main). -->
     <string name="app_name">Space Play</string>
+    <!-- Texts in src/main that name Stadius, with this app's name instead. -->
+    <string name="settings_services_description">Välj vilka tjänster Space Play hämtar innehåll från, och logga in på var och en av dem.</string>
+    <string name="settings_plugins_description">Tillägg lägger till tjänster i Space Play. Installerade tillägg är separata appar: aktivera bara dem du litar på.</string>
 </resources>
