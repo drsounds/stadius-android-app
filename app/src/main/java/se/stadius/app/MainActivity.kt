@@ -47,6 +47,10 @@ import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.create_hub.NewHubScreen
 import se.stadius.app.features.create_playlist.NewPlaylistScreen
 import se.stadius.app.features.upload_video.UploadVideoScreen
+import se.stadius.app.features.manage_content.EditContentScreen
+import se.stadius.app.features.manage_content.MANAGE_CONTENT_ROUTE
+import se.stadius.app.features.manage_content.ManageContentScreen
+import se.stadius.app.features.manage_content.ManageShowScreen
 import se.stadius.app.features.hub_sections.HubSectionsScreen
 import se.stadius.app.features.hub_sections.HubSectionsViewModel
 import se.stadius.app.features.discover.DiscoverScreen
@@ -345,11 +349,38 @@ fun StadiusApp(
                 NewPlaylistScreen(navController)
             }
             composable(
-                "upload_video",
-            ) {
+                "upload_video?show={show}",
+                arguments = listOf(navArgument("show") { defaultValue = "" })
+            ) { navBackStackEntry ->
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
-                UploadVideoScreen(navController)
+                UploadVideoScreen(navController, navBackStackEntry.arguments?.getString("show")?.takeIf { it.isNotBlank() })
+            }
+            composable(MANAGE_CONTENT_ROUTE) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                ManageContentScreen(navController)
+            }
+            composable("manage_show/{id}") { navBackStackEntry ->
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                ManageShowScreen(navController, navBackStackEntry.arguments?.getString("id").orEmpty())
+            }
+            composable(
+                "edit_content/{type}?id={id}&show={show}",
+                arguments = listOf(
+                    navArgument("id") { defaultValue = "" },
+                    navArgument("show") { defaultValue = "" }
+                )
+            ) { navBackStackEntry ->
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                EditContentScreen(
+                    navController,
+                    navBackStackEntry.arguments?.getString("type").orEmpty(),
+                    navBackStackEntry.arguments?.getString("id")?.takeIf { it.isNotBlank() },
+                    navBackStackEntry.arguments?.getString("show")?.takeIf { it.isNotBlank() }
+                )
             }
             composable(
                 "create_hub",

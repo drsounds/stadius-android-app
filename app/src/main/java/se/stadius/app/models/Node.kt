@@ -68,6 +68,8 @@ open class Node : BaseNode() {
             _url = value
         }
     var published: Date? = null
+    /** The service's own URI of this node when the signed-in user may edit it (Space Play's spacify:<type>:<id>), else null. */
+    var editUri: String? = null
     var isFavorite: Boolean = false
     var collection : Node? = null
     var belongsTo: Node? = null

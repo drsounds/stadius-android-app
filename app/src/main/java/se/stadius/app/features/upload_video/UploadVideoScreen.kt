@@ -40,6 +40,19 @@ import se.stadius.app.service.spacify.SpacifyApi
 import se.stadius.app.service.spacify.SpacifyAuth
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PrimaryButton
+import se.stadius.app.features.manage_content.Choice
+import se.stadius.app.features.manage_content.ChoiceField
+import se.stadius.app.features.manage_content.PublishWindowFields
+import se.stadius.app.features.manage_content.TextPromptDialog
+import se.stadius.app.features.manage_content.seasonTitle
+import se.stadius.app.service.spacify.ProgramItem
+import se.stadius.app.service.spacify.ProgramType
+import se.stadius.app.service.spacify.SpacifyPrograms
+import java.util.Date
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 
 /** Whether the signed-in user can upload: signed in to Spacify and allowed videos:write. */
 fun canUploadVideos(context: Context): Boolean =
@@ -47,7 +60,14 @@ fun canUploadVideos(context: Context): Boolean =
 
 /**
  * "Upload video" from the bottom nav's "+" menu (Space Play only): pick a
- * video file, give it a title and press Upload. The upload then runs in
+ * video file, give it a title (and a description) and press Upload.
+ *
+ * It can go into one of the user's shows (and a season of it) as an
+ * episode, picked here or created on the fly ("+ New show…", "+ New
+ * season…"; [initialShowId] picks one from the show's page), or be a
+ * standalone video; and it gets a publish date (empty: right away; a later
+ * one shows it as upcoming) and an optional unpublish date (after which it
+ * shows as expired), both changeable later in its editor. The upload then runs in
  * [VideoUploadService], a foreground service, so the user can go on using
  * the app (or leave it) while it goes to Mux.
  *
@@ -56,7 +76,7 @@ fun canUploadVideos(context: Context): Boolean =
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UploadVideoScreen(navController: NavController) {
+fun UploadVideoScreen(navController: NavController, initialShowId: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var allowed by remember { mutableStateOf(canUploadVideos(context)) }
@@ -64,6 +84,25 @@ fun UploadVideoScreen(navController: NavController) {
     var file by remember { mutableStateOf<Uri?>(null) }
     var fileName by remember { mutableStateOf<String?>(null) }
     var title by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    val programs = remember { SpacifyPrograms(context) }
+    var canManage by remember { mutableStateOf(programs.canManage) }
+    var shows by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
+    var seasons by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
+    var showId by remember { mutableStateOf(initialShowId) }
+    var seasonId by remember { mutableStateOf<String?>(null) }
+    var publishedAt by remember { mutableStateOf<Date?>(null) }
+    var unpublishedAt by remember { mutableStateOf<Date?>(null) }
+    var prompt by remember { mutableStateOf<ProgramType?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(canManage) {
+        if (canManage) shows = try { programs.myShows() } catch (e: Exception) { emptyList() }
+    }
+    LaunchedEffect(showId) {
+        seasons = showId?.let { try { programs.seasons(it) } catch (e: Exception) { emptyList() } }.orEmpty()
+        if (seasons.none { it.id == seasonId }) seasonId = null
+    }
 
     val signIn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) {
@@ -73,6 +112,7 @@ fun UploadVideoScreen(navController: NavController) {
         scope.launch {
             SpacifyAuth.completeAuthorization(context, SpacifyApi(context).http, result.data?.data)
             allowed = canUploadVideos(context)
+            canManage = programs.canManage
             signingIn = false
         }
     }
@@ -93,7 +133,16 @@ fun UploadVideoScreen(navController: NavController) {
 
     fun startUpload() {
         val uri = file ?: return
-        VideoUploadService.start(context, uri, title.trim())
+        VideoUploadService.start(
+            context, uri, title.trim(),
+            UploadDetails(
+                description = description.trim().takeIf { it.isNotEmpty() },
+                showId = showId,
+                seasonId = seasonId,
+                publishedAt = publishedAt,
+                unpublishedAt = unpublishedAt,
+            )
+        )
         Toast.makeText(context, R.string.upload_video_started, Toast.LENGTH_SHORT).show()
         navController.popBackStack()
     }
@@ -104,7 +153,7 @@ fun UploadVideoScreen(navController: NavController) {
     }
 
     GenericDialog(onDismissRequest = { navController.popBackStack() }) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth().heightIn(max = 640.dp).verticalScroll(rememberScrollState())) {
             LabelText(text = stringResource(id = R.string.upload_video), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             if (!allowed) {
@@ -141,9 +190,49 @@ fun UploadVideoScreen(navController: NavController) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(12.dp))
+                TextField(
+                    value = description,
+                    onValueChange = { description = it.take(5000) },
+                    label = { Text(stringResource(id = R.string.upload_video_description)) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (canManage) {
+                    // Into a show as an episode (picked or created on the fly), or standalone.
+                    Spacer(Modifier.height(12.dp))
+                    ChoiceField(
+                        label = stringResource(id = R.string.show),
+                        selected = showId,
+                        choices = listOf(Choice(null, stringResource(id = R.string.standalone_video))) + shows.map { Choice(it.id, it.title) },
+                        onPick = { showId = it },
+                        createLabel = stringResource(id = R.string.new_show_ellipsis),
+                        onCreate = { prompt = ProgramType.SHOW }
+                    )
+                    if (showId != null) {
+                        ChoiceField(
+                            label = stringResource(id = R.string.season),
+                            selected = seasonId,
+                            choices = listOf(Choice(null, stringResource(id = R.string.no_season))) + seasons.map { Choice(it.id, seasonTitle(context, it)) },
+                            onPick = { seasonId = it },
+                            createLabel = stringResource(id = R.string.new_season_ellipsis),
+                            onCreate = { prompt = ProgramType.SEASON }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                PublishWindowFields(publishedAt, unpublishedAt) { published, unpublished ->
+                    publishedAt = published
+                    unpublishedAt = unpublished
+                }
+                error?.let {
+                    Spacer(Modifier.height(8.dp))
+                    LabelText(text = it, maxLines = 4)
+                }
+                Spacer(Modifier.height(12.dp))
                 PrimaryButton(
                     label = stringResource(id = R.string.upload),
-                    disabled = file == null || title.isBlank(),
+                    disabled = file == null || title.isBlank() ||
+                        (publishedAt != null && unpublishedAt != null && !unpublishedAt!!.after(publishedAt)),
                     onClick = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -157,7 +246,38 @@ fun UploadVideoScreen(navController: NavController) {
             }
         }
     }
+
+    prompt?.let { what ->
+        // A show, or a season of the picked show, created on the fly and picked.
+        TextPromptDialog(
+            title = stringResource(id = if (what == ProgramType.SHOW) R.string.new_show else R.string.new_season),
+            label = stringResource(id = R.string.upload_video_title),
+            allowBlank = what == ProgramType.SEASON,
+            onDismiss = { prompt = null },
+            onDone = { text ->
+                prompt = null
+                scope.launch {
+                    try {
+                        if (what == ProgramType.SHOW) {
+                            val created = programs.createShow(text)
+                            shows = shows + created
+                            showId = created.id
+                        } else {
+                            val forShow = showId ?: return@launch
+                            val created = programs.createSeason(forShow, text)
+                            seasons = seasons + created
+                            seasonId = created.id
+                        }
+                        error = null
+                    } catch (e: Exception) {
+                        error = e.message ?: context.getString(R.string.manage_content_failed)
+                    }
+                }
+            }
+        )
+    }
 }
+
 
 private fun displayName(context: Context, uri: Uri): String? =
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->

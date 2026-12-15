@@ -13,6 +13,7 @@ import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Node
 import se.stadius.app.playerViewModel
+import se.stadius.app.utils.availabilityLabel
 import java.util.*
 
 @Composable
@@ -122,6 +123,7 @@ fun GenericRow(
             duration = duration,
             onLongClick = onLongClick,
             showContextMenuButton = showContextMenuButton,
+            status = availabilityLabel(context, node),
             onContextMenuClick = {
                 openDialog = true
             }

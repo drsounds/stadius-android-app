@@ -40,7 +40,9 @@ fun EpisodeRow(
     onContextMenuClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     showContextMenuButton: Boolean = true,
-    isPlaying : Boolean = false
+    isPlaying : Boolean = false,
+    // "Upcoming · ..." or "Expired" (see availabilityLabel), shown under the name.
+    status: String? = null
 ) {
     Column(
         modifier= Modifier
@@ -87,6 +89,9 @@ fun EpisodeRow(
             ) {
                 if (name != null) {
                     LabelText(text = name, color=foregroundColor, maxLines = 1, fontSize = 15.sp, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                }
+                if (status != null) {
+                    LabelText(text = status, color = getAccentColor(), maxLines = 1, fontSize = 13.sp)
                 }
                 if (published != null) {
                     DateDisplay(published)

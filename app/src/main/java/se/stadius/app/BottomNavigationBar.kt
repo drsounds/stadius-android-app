@@ -104,6 +104,12 @@ fun BottomNavigationBar(navController: NavController) {
                     navController.navigate("upload_video")
                 }
             },
+            onManageContent = if (!isSpacePlay) null else {
+                {
+                    showCreateMenu = false
+                    navController.navigate("manage_content")
+                }
+            },
             onDismissRequest = { showCreateMenu = false }
         )
     }
@@ -115,6 +121,7 @@ private fun CreateMenuDialog(
     onCreatePlaylist: () -> Unit,
     onCreateHub: (() -> Unit)?,
     onUploadVideo: (() -> Unit)?,
+    onManageContent: (() -> Unit)?,
     onDismissRequest: () -> Unit
 ) {
     GenericDialog(onDismissRequest = onDismissRequest) {
@@ -123,6 +130,7 @@ private fun CreateMenuDialog(
             ButtonRow(label = stringResource(id = R.string.create_playlist), onClick = onCreatePlaylist)
             onCreateHub?.let { ButtonRow(label = stringResource(id = R.string.create_hub), onClick = it) }
             onUploadVideo?.let { ButtonRow(label = stringResource(id = R.string.upload_video), onClick = it) }
+            onManageContent?.let { ButtonRow(label = stringResource(id = R.string.manage_content), onClick = it) }
         }
     }
 }

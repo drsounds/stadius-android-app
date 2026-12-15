@@ -38,6 +38,8 @@ import se.stadius.app.service.spacify.SpacifyApi
 import se.stadius.app.service.spacify.SpacifyApiException
 import se.stadius.app.service.spacify.SpacifyAuth
 import se.stadius.app.service.spacify.str
+import se.stadius.app.service.spacify.timestampJson
+import java.util.Date
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -81,6 +83,13 @@ class VideoUploadService : Service() {
         }
         val uri = intent?.data
         val title = intent?.getStringExtra(EXTRA_TITLE)?.trim()
+        val details = UploadDetails(
+            description = intent?.getStringExtra(EXTRA_DESCRIPTION),
+            showId = intent?.getStringExtra(EXTRA_SHOW_ID),
+            seasonId = intent?.getStringExtra(EXTRA_SEASON_ID),
+            publishedAt = intent?.getLongExtra(EXTRA_PUBLISHED_AT, -1L)?.takeIf { it >= 0 }?.let { Date(it) },
+            unpublishedAt = intent?.getLongExtra(EXTRA_UNPUBLISHED_AT, -1L)?.takeIf { it >= 0 }?.let { Date(it) },
+        )
         startForeground(
             ONGOING_ID,
             progressNotification(title ?: getString(R.string.upload_video), null),
@@ -93,7 +102,7 @@ class VideoUploadService : Service() {
         pending++
         scope.launch {
             queue.withLock {
-                val job = launch { upload(uri, title) }
+                val job = launch { upload(uri, title, details) }
                 current = job
                 job.join()
                 current = null
@@ -114,7 +123,7 @@ class VideoUploadService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun upload(uri: Uri, title: String) {
+    private suspend fun upload(uri: Uri, title: String, details: UploadDetails) {
         val resultId = RESULT_ID_BASE + (uri.hashCode() and 0xffff)
         try {
             notifications.notify(ONGOING_ID, progressNotification(title, null))
@@ -131,15 +140,27 @@ class VideoUploadService : Service() {
             }
 
             notifications.notify(ONGOING_ID, progressNotification(title, 100))
+            // A standalone video, or with a show (and season) an episode of it,
+            // published from/until the dates picked (the server enforces them).
             val video = api.callFunction("content", "register_video", JsonObject().apply {
                 addProperty("upload_id", uploadId)
                 addProperty("title", title)
+                details.description?.takeIf { it.isNotBlank() }?.let { addProperty("description", it) }
+                details.showId?.let { addProperty("show_id", it) }
+                details.seasonId?.let { addProperty("season_id", it) }
+                details.publishedAt?.let { add("published_at", timestampJson(it)) }
+                details.unpublishedAt?.let { add("unpublished_at", timestampJson(it)) }
             })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
 
-            // The new video's page: https://play.spacify.se/play/videos/<slug>,
-            // opened by the notification, and right away if the app is open.
-            val link = video.str("id")?.let { DeepLink(SpacifyStadiusService.ID, DeepLinks.TYPE_EPISODE, SpacifyStadiusService.VIDEO_PREFIX + it) }
-            val pageUrl = (video.str("slug") ?: video.str("id"))?.let { SpacifyServiceProvider.videoUrl(it) }
+            // The new video's or episode's page (https://play.spacify.se/play/videos/<slug>
+            // or /play/episodes/<slug>), opened by the notification, and right away if the app is open.
+            val isEpisode = video.str("type") == "episode"
+            val link = video.str("id")?.let {
+                DeepLink(SpacifyStadiusService.ID, DeepLinks.TYPE_EPISODE, if (isEpisode) it else SpacifyStadiusService.VIDEO_PREFIX + it)
+            }
+            val pageUrl = (video.str("slug") ?: video.str("id"))?.let {
+                if (isEpisode) SpacifyServiceProvider.episodeUrl(it) else SpacifyServiceProvider.videoUrl(it)
+            }
             notifications.notify(resultId, resultNotification(title, getString(R.string.upload_video_done), pageUrl))
             link?.let { VideoUploads.uploaded.tryEmit(it.route) }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -250,13 +271,41 @@ class VideoUploadService : Service() {
         private const val EXTRA_TITLE = "title"
         private const val ACTION_CANCEL = "se.stadius.app.action.CANCEL_VIDEO_UPLOAD"
 
-        /** Starts uploading the video at [uri] as [title]. Call it while the app is in the foreground. */
-        fun start(context: Context, uri: Uri, title: String) {
+        private const val EXTRA_DESCRIPTION = "description"
+        private const val EXTRA_SHOW_ID = "show_id"
+        private const val EXTRA_SEASON_ID = "season_id"
+        private const val EXTRA_PUBLISHED_AT = "published_at"
+        private const val EXTRA_UNPUBLISHED_AT = "unpublished_at"
+
+        /**
+         * Starts uploading the video at [uri] as [title], with [details] (a
+         * show and season to make it an episode of, and its publish window).
+         * Call it while the app is in the foreground.
+         */
+        fun start(context: Context, uri: Uri, title: String, details: UploadDetails = UploadDetails()) {
             val intent = Intent(context, VideoUploadService::class.java)
                 .setData(uri)
                 .putExtra(EXTRA_TITLE, title)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            details.description?.let { intent.putExtra(EXTRA_DESCRIPTION, it) }
+            details.showId?.let { intent.putExtra(EXTRA_SHOW_ID, it) }
+            details.seasonId?.let { intent.putExtra(EXTRA_SEASON_ID, it) }
+            details.publishedAt?.let { intent.putExtra(EXTRA_PUBLISHED_AT, it.time) }
+            details.unpublishedAt?.let { intent.putExtra(EXTRA_UNPUBLISHED_AT, it.time) }
             context.startForegroundService(intent)
         }
     }
 }
+
+/** What an upload becomes besides its file and title: see [VideoUploadService.start]. */
+data class UploadDetails(
+    val description: String? = null,
+    /** Make it an episode of this show (else a standalone video)… */
+    val showId: String? = null,
+    /** …in this season of it. */
+    val seasonId: String? = null,
+    /** When it can first be watched (null: right away). */
+    val publishedAt: Date? = null,
+    /** When it can no longer be watched (null: never). */
+    val unpublishedAt: Date? = null,
+)

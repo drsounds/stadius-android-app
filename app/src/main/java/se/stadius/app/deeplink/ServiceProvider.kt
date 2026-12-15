@@ -142,6 +142,9 @@ object SpacifyServiceProvider : ServiceProvider {
     /** The Play page of a video ([key]: its uuid or slug), https://play.spacify.se/play/videos/<key>. */
     fun videoUrl(key: String): String = "https://$PLAY_HOST/play/videos/${encodePathSegment(key)}"
 
+    /** An episode's page on Spacify Play's site, by its slug or id. */
+    fun episodeUrl(key: String): String = "https://$PLAY_HOST/play/episodes/${encodePathSegment(key)}"
+
     /** True if [url] is a page on Spacify Play's site. */
     fun isPlayUrl(url: String?): Boolean =
         url != null && (url.startsWith("https://$PLAY_HOST/") || url.startsWith("http://$PLAY_HOST/"))

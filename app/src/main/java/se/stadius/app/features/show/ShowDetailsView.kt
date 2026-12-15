@@ -23,6 +23,7 @@ import se.stadius.app.models.Show
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
+import se.stadius.app.features.manage_content.manageShowRoute
 
 @Composable
 fun ShowDetailsView(
@@ -160,6 +161,17 @@ fun ShowDetailsView(
                             modifier = Modifier.weight(1f)
                         )
                     }
+                }
+            }
+
+            // The user's own show (Space Play): manage it, its seasons and episodes.
+            show.editUri?.let { editUri ->
+                AnimatedComponent(0) {
+                    BorderedButton(
+                        label = stringResource(R.string.manage_show),
+                        onClick = { navController.navigate(manageShowRoute(editUri.substringAfterLast(':'))) },
+                        modifier = Modifier.padding(horizontal = 13.dp).fillMaxWidth()
+                    )
                 }
             }
 
