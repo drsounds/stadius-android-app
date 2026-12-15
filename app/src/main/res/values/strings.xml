@@ -269,11 +269,13 @@
     <!-- Live channels (features/live): Spacify's virtual live channels in Space Play. -->
     <string name="stop">Stop</string>
     <string name="live">Live</string>
-    <string name="live_channels">Live</string>
-    <string name="live_channels_intro">Channels on air around the clock. Tap one to tune in.</string>
     <string name="live_channels_empty">No channels are on air yet.</string>
     <string name="live_channels_failed">Couldn\'t load the channels. Check your connection and try again.</string>
     <string name="live_off_air">Off air</string>
     <string name="live_stopped">Stopped</string>
     <string name="live_next">Next %1$s: %2$s</string>
+    <string name="channels">Channels</string>
+    <string name="channels_full_schedule">Show full schedule</string>
+    <string name="channels_not_found">This channel isn\'t on air.</string>
+    <string name="channels_back">Back</string>
 </resources>

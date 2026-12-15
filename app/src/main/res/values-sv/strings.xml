@@ -171,11 +171,13 @@
     <!-- Live channels (features/live): Spacifys virtuella livekanaler i Space Play. -->
     <string name="stop">Stoppa</string>
     <string name="live">Live</string>
-    <string name="live_channels">Live</string>
-    <string name="live_channels_intro">Kanaler som sänder dygnet runt. Tryck på en för att titta.</string>
     <string name="live_channels_empty">Inga kanaler sänder än.</string>
     <string name="live_channels_failed">Kunde inte hämta kanalerna. Kontrollera anslutningen och försök igen.</string>
     <string name="live_off_air">Sändningsuppehåll</string>
     <string name="live_stopped">Stoppad</string>
     <string name="live_next">Härnäst %1$s: %2$s</string>
+    <string name="channels">Kanaler</string>
+    <string name="channels_full_schedule">Visa hela tablån</string>
+    <string name="channels_not_found">Den här kanalen sänder inte.</string>
+    <string name="channels_back">Tillbaka</string>
 </resources>

@@ -24,12 +24,14 @@ import se.stadius.app.ui.component.LabelText
 
 @Composable
 fun BottomNavigationBar(navController: NavController) {
-    val items = listOf(
+    val items = listOfNotNull(
         NavigationItem.Home,
         NavigationItem.Discover,
         NavigationItem.Create,
         NavigationItem.Search,
-        NavigationItem.Library
+        NavigationItem.Library,
+        // Space Play's live channels (features/live).
+        NavigationItem.Channels.takeIf { BuildConfig.CONTENT_SERVICE_ID == "spacify" }
     )
     var backgroundColor by remember { mutableStateOf(Color.Transparent) }
     var showCreateMenu by remember { mutableStateOf(false) }
@@ -52,10 +54,8 @@ fun BottomNavigationBar(navController: NavController) {
             if (selected || isCreate) {
                 color = getAccentColor()
             }
-            // Space Play's Discover tab is its live channels (features/live).
-            val isLive = item == NavigationItem.Discover && BuildConfig.CONTENT_SERVICE_ID == "spacify"
-            val icon = if (isLive) R.drawable.ic_live else item.icon
-            val title = if (isLive) stringResource(id = R.string.live) else item.title
+            val icon = item.icon
+            val title = if (item == NavigationItem.Channels) stringResource(id = R.string.channels) else item.title
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = icon), tint = color, contentDescription = title) },
                 label = { LabelText(text = title, color = color) },
