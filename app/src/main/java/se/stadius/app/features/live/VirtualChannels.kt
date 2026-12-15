@@ -45,6 +45,8 @@ data class LiveChannel(
     val id: String,
     val slug: String?,
     val identifier: String?,
+    /** Its channel number: guides list channels by it, then by name (null last). */
+    val number: Int?,
     val name: String,
     val description: String?,
     val imageUrl: String?,
@@ -192,6 +194,7 @@ object VirtualSchedule {
             id = id,
             slug = json.text("slug"),
             identifier = json.text("identifier"),
+            number = json.number("number")?.toInt(),
             name = json.text("name") ?: json.text("title") ?: "",
             description = json.text("description"),
             imageUrl = imageUrl(json.get("image")?.takeIf { it.isJsonObject }?.asJsonObject),
