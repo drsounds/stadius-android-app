@@ -218,7 +218,8 @@ Add to `local.properties` (or set `SPACIFY_PUBLISHABLE_KEY` / `SPACIFY_OAUTH_CLI
 environment, as CI does from repository variables or secrets):
 
 ```properties
-# db.spacify.se's publishable (anon) key, for public programs
+# db.spacify.se's publishable (anon) key, for public programs. Optional: the build defaults
+# to db.spacify.se's own (it's public, served to every visitor of app.spacify.se).
 spacify.publishable_key=sb_publishable_...
 # an OAuth credential created at app.spacify.se/oauth with the redirect URI
 # spaceplay://oauth/callback and the scopes profile and entities:read
