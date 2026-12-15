@@ -47,6 +47,14 @@ def appVersionCode = (System.getenv("ANDROID_VERSION_CODE") ?: versionProperties
 // debug builds of parallel branches install side by side instead of replacing
 // each other. Unset (local builds, main) keeps se.stadius.app.debug.
 def debugBranchId = (System.getenv("DEBUG_BRANCH_ID") ?: "").toString()
+// Space Play (the "spaceplay" flavor) reads public programs from Spacify's
+// database (db.spacify.se) with its publishable key, and signs users in
+// through the Spacify app API's OAuth (app.spacify.se/oauth) with this
+// client id - a credential created at app.spacify.se/oauth with the redirect
+// URI spaceplay://oauth/callback. Like the YouTube key: an env var/CI secret,
+// or spacify.* in local.properties.
+def spacifyPublishableKey = (System.getenv("SPACIFY_PUBLISHABLE_KEY") ?: localProperties.getProperty("spacify.publishable_key") ?: "").toString()
+def spacifyOAuthClientId = (System.getenv("SPACIFY_OAUTH_CLIENT_ID") ?: localProperties.getProperty("spacify.oauth_client_id") ?: "").toString()
 
 android {
     // Play requires app updates to target API 36+ since Aug 31, 2026.
@@ -87,6 +95,38 @@ android {
         // local.properties, for a build that can actually load content.
         buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
         buildConfigField "String", "YOUTUBE_CHANNEL_IDS", "\"${youtubeChannelIds}\""
+        // Which built-in service provides shows, browsing and the account
+        // (see StadiusServices.DEFAULT_ID and BuiltinPlugins), per flavor.
+        buildConfigField "String", "CONTENT_SERVICE_ID", "\"youtube\""
+        buildConfigField "String", "SPACIFY_DB_URL", "\"https://db.spacify.se\""
+        buildConfigField "String", "SPACIFY_SITE_DOMAIN", "\"app.spacify.se\""
+        buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"\""
+        buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"\""
+        buildConfigField "String", "SPACIFY_OAUTH_REDIRECT_URI", "\"spaceplay://oauth/callback\""
+    }
+
+    // Two products from one codebase:
+    //  - stadius:   Stadius as published on Google Play (se.stadius.app):
+    //               YouTube shows, Firebase playlists/hubs, Google Sign-In.
+    //  - spaceplay: Space Play (se.spacify.spaceplay): shows, episodes and
+    //               videos from Spacify's CMS (db.spacify.se) played from Mux
+    //               over HLS, search, and optional sign-in through Spacify's
+    //               OAuth (app.spacify.se) instead of Firebase Auth. It never
+    //               touches Firebase, so it has no google-services.json (see
+    //               the task filter at the end of this file).
+    flavorDimensions "product"
+    productFlavors {
+        stadius {
+            dimension "product"
+            isDefault true
+        }
+        spaceplay {
+            dimension "product"
+            applicationId "se.spacify.spaceplay"
+            buildConfigField "String", "CONTENT_SERVICE_ID", "\"spacify\""
+            buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"${spacifyPublishableKey}\""
+            buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"${spacifyOAuthClientId}\""
+        }
     }
 
     // No signingConfig is attached to the release build type on purpose:
@@ -272,4 +312,13 @@ dependencies {
 
 apollo {
     packageName.set("se.stadius.app")
+}
+
+// Space Play has no Firebase project (it never calls Firebase), so skip the
+// google-services plugin's tasks for its variants: they'd fail looking for a
+// google-services.json client named se.spacify.spaceplay.
+tasks.configureEach { task ->
+    if (task.name.matches(/^process(Spaceplay)\w*GoogleServices$/)) {
+        task.enabled = false
+    }
 }

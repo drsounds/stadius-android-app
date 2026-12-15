@@ -1,21 +1,50 @@
 package se.stadius.app.plugin
 
+import se.stadius.app.BuildConfig
+import se.stadius.app.service.SpacifyStadiusService
 import se.stadius.app.service.YouTubeStadiusService
 import se.stadius.app.service.firestore.FirebaseStadiusService
 import se.stadius.app.service.firestore.FirestorePlaylistStadiusService
 import se.stadius.app.service.local.LocalLibraryStadiusService
 import se.stadius.app.service.web.WebSkyloftService
 
-/** The plugins compiled into the app, in activation order. */
+/**
+ * The plugins compiled into the app, in activation order - per product
+ * flavor (see app/build.gradle):
+ *
+ *  - Stadius: YouTube, with playlists and hubs in Firebase.
+ *  - Space Play: Spacify's CMS, with the library and playlists on the
+ *    device. It never touches Firebase (it has no Firebase project), so the
+ *    Firestore plugins aren't registered there.
+ */
 object BuiltinPlugins {
     fun create(): List<Plugin> =
-        listOf(
-            YouTubePlugin(),
-            LocalLibraryPlugin(),
-            FirestorePlaylistPlugin(),
-            FirestoreHubPlugin(),
-            WebSkyloftPlugin()
-        )
+        if (BuildConfig.CONTENT_SERVICE_ID == SpacifyStadiusService.ID) {
+            listOf(
+                SpacifyPlugin(),
+                LocalLibraryPlugin(),
+                WebSkyloftPlugin()
+            )
+        } else {
+            listOf(
+                YouTubePlugin(),
+                LocalLibraryPlugin(),
+                FirestorePlaylistPlugin(),
+                FirestoreHubPlugin(),
+                WebSkyloftPlugin()
+            )
+        }
+}
+
+/** Spacify: shows, episodes and videos from db.spacify.se, played from Mux - see SpacifyStadiusService. */
+class SpacifyPlugin : Plugin {
+    override val id = "spacify"
+    override val name = "Spacify"
+    override val source = PluginSource.BUILTIN
+
+    override fun onActivate(context: PluginContext) {
+        context.registerService(SpacifyStadiusService(context.context))
+    }
 }
 
 /** YouTube: shows and browsing, see YouTubeStadiusService. */

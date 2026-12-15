@@ -1,6 +1,7 @@
 package se.stadius.app.service
 
 import android.content.Context
+import se.stadius.app.BuildConfig
 import se.stadius.app.models.*
 import se.stadius.app.plugin.PluginManager
 import se.stadius.app.service.firestore.FirebaseStadiusService
@@ -28,7 +29,12 @@ import se.stadius.app.service.local.LocalPlaylistStadiusService
  * se.stadius.app.deeplink); everything else uses the defaults.
  */
 object StadiusServices {
-    const val DEFAULT_ID = YouTubeStadiusService.ID
+    /**
+     * The built-in service that provides shows, browsing and the account,
+     * per product flavor: YouTube in Stadius, Spacify in Space Play (see
+     * BuildConfig.CONTENT_SERVICE_ID in app/build.gradle and BuiltinPlugins).
+     */
+    const val DEFAULT_ID = BuildConfig.CONTENT_SERVICE_ID
     const val DEFAULT_LIBRARY_ID = LocalLibraryStadiusService.ID
     const val DEFAULT_PLAYLIST_ID = FirestorePlaylistStadiusService.ID
     const val DEFAULT_HUB_ID = FirebaseStadiusService.ID

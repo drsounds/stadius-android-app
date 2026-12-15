@@ -1,0 +1,501 @@
+package se.stadius.app.service
+
+import android.content.Context
+import android.content.Intent
+import com.google.gson.JsonObject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import se.stadius.app.R
+import se.stadius.app.features.login.SpacifyOAuthActivity
+import se.stadius.app.models.*
+import se.stadius.app.service.spacify.*
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Space Play's backend: Spacify's CMS at db.spacify.se (the content app's
+ * shows › seasons › episodes, and videos), played from Mux over HLS.
+ *
+ * A Spacify show is a Stadius show, its seasons are seasons and its episodes
+ * are episodes. Spacify's standalone videos have no show, so they are the
+ * episodes of one virtual show, "Videos" ([VIDEOS_ID]); their ids are
+ * prefixed with [VIDEO_PREFIX] so they never clash with an episode's.
+ *
+ * Without an account it reads every public program (public_program() and
+ * public_entity_search(), with the database's publishable key). Signing in
+ * through Spacify's OAuth (see [SpacifyAuth]) is optional and adds the user's
+ * own shows and videos through the app API; Firebase isn't involved.
+ *
+ * An episode's enclosure is its file's HLS stream on Mux
+ * (https://stream.mux.com/<playback id>.m3u8), which VideoPlayerActivity
+ * plays with ExoPlayer, like any other .m3u8 enclosure.
+ */
+class SpacifyStadiusService(private val context: Context) : ShowStadiusService, BrowseStadiusService {
+
+    companion object {
+        const val ID = "spacify"
+
+        /** The virtual show holding every standalone video. */
+        const val VIDEOS_ID = "videos"
+
+        /** Prefix of a standalone video's episode id: video-<uuid>. */
+        const val VIDEO_PREFIX = "video-"
+
+        private const val HLS_CONTENT_TYPE = "video/hls"
+    }
+
+    override val id = ID
+    override val name = "Spacify"
+
+    private val api by lazy { SpacifyApi(context.applicationContext) }
+
+    /** Runs a call, turning network/API failures into null instead of a crash. */
+    private suspend fun <T> safely(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: Exception) {
+        null
+    }
+
+    // ---------------------------------------------------------------------
+    // Account == Spacify OAuth (optional)
+    // ---------------------------------------------------------------------
+
+    override val authMethod: StadiusAuthMethod
+        get() = if (SpacifyAuth.isConfigured) StadiusAuthMethod.EXTERNAL else StadiusAuthMethod.NONE
+
+    override val signedInNote = R.string.spacify_signed_in_note
+
+    override fun signInIntent(): Intent = Intent(context, SpacifyOAuthActivity::class.java)
+
+    override suspend fun completeSignIn(data: Intent?): User? {
+        if (!SpacifyAuth.completeAuthorization(context, api.http, data?.data)) return null
+        return getCurrentUser()
+    }
+
+    override suspend fun getCurrentUser(): User? {
+        if (!SpacifyAuth.isSignedIn(context)) return null
+        val me = safely { api.appGet("/me") }?.takeIf { it.isJsonObject }?.asJsonObject
+        val userId = me?.str("id")?.also { SpacifyAuth.setUserId(context, it) }
+            ?: SpacifyAuth.userId(context)
+            ?: return null
+        return User(id = userId, slug = userId, username = context.getString(R.string.spacify_account), imageUrl = "")
+    }
+
+    override suspend fun getMe(): User? = getCurrentUser()
+
+    override suspend fun logout() = SpacifyAuth.signOut(context)
+
+    // ---------------------------------------------------------------------
+    // Shows
+    // ---------------------------------------------------------------------
+
+    override suspend fun getShow(id: String, refresh: Boolean): Show? = safely {
+        if (id == VIDEOS_ID) return@safely videosShow()
+        // The user's own (or their workspace's) show first, then a public one.
+        ownShow(id) ?: api.publicProgram("show", id)?.let { mapPublicShow(it) }
+    }
+
+    private suspend fun ownShow(id: String): Show? {
+        if (!api.isSignedIn) return null
+        val entity = safely { api.entity("spacify:show:$id") } ?: return null
+        val show = mapShow(entity.row(), entity.str("label"))
+        val (seasons, episodes) = coroutineScope {
+            val seasons = async { safely { api.entitiesWhere("season", "show_id", show.id, "number") }.orEmpty() }
+            val episodes = async { safely { api.entitiesWhere("episode", "show_id", show.id, "number") }.orEmpty() }
+            seasons.await() to episodes.await()
+        }
+        attachSeasons(show, seasons.map { it.row() }, episodes.map { it.row().let { row -> row.str("season_id") to mapEpisode(row, null) } })
+        return show
+    }
+
+    private fun mapPublicShow(json: JsonObject): Show {
+        val show = mapShow(json, null)
+        attachSeasons(show, json.list("seasons"), json.list("episodes").map { it.str("season_id") to mapEpisode(it, null) })
+        return show
+    }
+
+    /**
+     * Groups the episodes (each with its season id) into [show]'s seasons; episodes outside any season
+     * (Spacify's seasons are optional) go in a season of their own named
+     * after the show, first.
+     */
+    private fun attachSeasons(show: Show, seasonRows: List<JsonObject>, seasonEpisodes: List<Pair<String?, Episode>>) {
+        val seasons = seasonRows.mapIndexed { index, row -> mapSeason(row, show, index) }
+        val episodes = seasonEpisodes.map { it.second }
+        // Episodes of a season that isn't listed count as loose.
+        val known = seasons.map { it.id }.toSet()
+        val bySeason = seasonEpisodes.groupBy({ (seasonId, _) -> seasonId?.takeIf { it in known } }, { it.second })
+        val loose = bySeason[null].orEmpty()
+        val all = mutableListOf<Season>()
+        if (loose.isNotEmpty() || seasons.isEmpty()) {
+            all.add(Season().apply {
+                this.id = show.id
+                slug = show.id
+                name = show.name
+                type = "season"
+                number = 0
+                uri = "stadius:season:${show.id}"
+                this.show = show
+                this.episodes = loose.toMutableList()
+            })
+        }
+        for (season in seasons) {
+            season.episodes = bySeason[season.id].orEmpty().toMutableList()
+            all.add(season)
+        }
+        for (season in all) {
+            season.episodes.forEach { episode ->
+                episode.season = season
+                episode.show = show
+            }
+        }
+        show.seasons = all
+        show.episodes = episodes.toMutableList()
+    }
+
+    /** Every standalone video (the user's, then public ones) as one show with one season. */
+    private suspend fun videosShow(): Show {
+        val show = Show().apply {
+            id = VIDEOS_ID
+            slug = VIDEOS_ID
+            name = context.getString(R.string.spacify_videos)
+            type = "show"
+            isVideo = true
+            uri = "stadius:show:$VIDEOS_ID"
+            url = "https://${SpacifyConfig.siteDomain}/videos"
+        }
+        val own = if (api.isSignedIn) {
+            safely { api.entitiesWhere("video", null, null, "released_on") }.orEmpty().map { mapVideo(it.row(), it.str("label")) }
+        } else {
+            emptyList()
+        }
+        val public = safely { api.publicSearch("", "video", 100) }.orEmpty().map { mapVideoCard(it) }
+        val videos = (own + public).distinctBy { it.id }
+        val season = Season().apply {
+            id = VIDEOS_ID
+            slug = VIDEOS_ID
+            name = show.name
+            type = "season"
+            number = 1
+            uri = "stadius:season:$VIDEOS_ID"
+            this.show = show
+            episodes = videos.toMutableList()
+        }
+        videos.forEach {
+            it.season = season
+            it.show = show
+        }
+        show.seasons = mutableListOf(season)
+        show.episodes = videos.toMutableList()
+        return show
+    }
+
+    // ---------------------------------------------------------------------
+    // Seasons
+    // ---------------------------------------------------------------------
+
+    override suspend fun getSeasonById(id: String): Season? = safely {
+        if (id == VIDEOS_ID) return@safely videosShow().seasons.firstOrNull()
+        if (api.isSignedIn) {
+            safely { api.entity("spacify:season:$id") }?.row()?.str("show_id")?.let { showId ->
+                ownShow(showId)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
+            }
+            // A show's loose episodes are a season with the show's id.
+            ownShow(id)?.seasons?.firstOrNull { it.id == id }?.let { return@safely it }
+        }
+        val season = api.publicProgram("season", id)
+        val showId = season?.str("show_id") ?: id
+        getShow(showId, false)?.seasons?.firstOrNull { it.id == id }
+    }
+
+    // ---------------------------------------------------------------------
+    // Episodes and videos
+    // ---------------------------------------------------------------------
+
+    override suspend fun getEpisode(id: String, refresh: Boolean): Episode? = safely {
+        if (id.startsWith(VIDEO_PREFIX)) return@safely getVideo(id.removePrefix(VIDEO_PREFIX))
+
+        val own = if (api.isSignedIn) safely { api.entity("spacify:episode:$id") }?.row() else null
+        if (own != null) {
+            val episode = mapEpisode(own, resolveOwnMedia(own.str("media_id")))
+            placeInShow(episode, own.str("show_id"), own.str("season_id"))
+            return@safely episode
+        }
+        val json = api.publicProgram("episode", id) ?: return@safely null
+        val episode = mapEpisode(json, null)
+        placeInShow(episode, json.str("show_id"), json.str("season_id"))
+        episode
+    }
+
+    /** Sets [episode]'s show and season - EpisodeDetailsViewModel needs the show. */
+    private suspend fun placeInShow(episode: Episode, showId: String?, seasonId: String?) {
+        val show = showId?.let { getShow(it, false) } ?: Show().apply {
+            this.id = showId ?: VIDEOS_ID
+            slug = this.id
+            name = episode.name
+            type = "show"
+            isVideo = true
+        }
+        val key = seasonId ?: show.id
+        episode.show = show
+        episode.season = show.seasons.firstOrNull { it.id == key } ?: show.seasons.firstOrNull()
+    }
+
+    private suspend fun getVideo(uuid: String): Episode? {
+        val own = if (api.isSignedIn) safely { api.entity("spacify:video:$uuid") } else null
+        val video = if (own != null) {
+            val row = own.row()
+            mapVideo(row, own.str("label"), resolveOwnMedia(row.str("media_id")))
+        } else {
+            api.publicProgram("video", uuid)?.let { mapVideo(it, null, it.obj("playback")) } ?: return null
+        }
+        val show = videosShow()
+        video.show = show
+        video.season = show.seasons.firstOrNull()
+        return video
+    }
+
+    /** The playback of the user's media file [mediaId] (read through the app API), shaped like public_program()'s. */
+    private suspend fun resolveOwnMedia(mediaId: String?): JsonObject? {
+        mediaId ?: return null
+        val media = safely { api.entity("spacify:media:$mediaId") }?.row() ?: return null
+        return JsonObject().apply {
+            media.str("kind")?.let { addProperty("kind", it) }
+            media.str("mime_type")?.let { addProperty("mime_type", it) }
+            val playbackId = media.str("mux_playback_id")
+            when {
+                media.str("provider") == "mux" ->
+                    if (playbackId != null && media.str("mux_status") == "ready") {
+                        addProperty("hls_url", "https://stream.mux.com/$playbackId.m3u8")
+                    }
+                media.str("source") == "link" -> media.str("url")?.let { addProperty("url", it) }
+                else -> media.str("storage_path")?.let { addProperty("storage_path", it) }
+            }
+            media.str("provider")?.let { addProperty("provider", it) }
+        }
+    }
+
+    override suspend fun getEnclosure(id: String): Enclosure? = safely {
+        // VideoPlayerActivity resolves "skyloft:enclosure:<slug>" through
+        // this; an enclosure's slug is its episode's id (see enclosureFor).
+        val episode = getEpisode(id, false) ?: return@safely null
+        episode.enclosure?.takeIf { it.url.startsWith("http") }?.also { it.consumable = episode }
+    }
+
+    // ---------------------------------------------------------------------
+    // Browse: the home hub and search
+    // ---------------------------------------------------------------------
+
+    override suspend fun getHub(id: String): Hub {
+        val hub = Hub()
+        hub.name = context.getString(R.string.spacify_hub_title)
+        hub.canvasObjectType = "carousel"
+        val (ownShows, ownVideos, publicShows, publicVideos) = coroutineScope {
+            val ownShows = async {
+                if (api.isSignedIn) safely { api.entitiesWhere("show", null, null) }.orEmpty().map { mapShow(it.row(), it.str("label")) }
+                else emptyList()
+            }
+            val ownVideos = async {
+                if (api.isSignedIn) safely { api.entitiesWhere("video", null, null) }.orEmpty().map { mapVideo(it.row(), it.str("label")) }
+                else emptyList()
+            }
+            val publicShows = async { safely { api.publicSearch("", "show") }.orEmpty().map { mapShowCard(it) } }
+            val publicVideos = async { safely { api.publicSearch("", "video") }.orEmpty().map { mapVideoCard(it) } }
+            listOf(ownShows.await(), ownVideos.await(), publicShows.await(), publicVideos.await())
+        }
+        val shows = (ownShows + publicShows).distinctBy { it.id }
+        val videos = (ownVideos + publicVideos).distinctBy { it.id }
+        hub.description = context.getString(
+            if (shows.isEmpty() && videos.isEmpty()) R.string.spacify_hub_empty else R.string.spacify_hub_description
+        )
+        hub.objects = (shows.map { blurb(it) } + videos.map { blurb(it) }).toMutableList()
+        return hub
+    }
+
+    private fun blurb(node: Node): CanvasObject = CanvasObject().apply {
+        canvasObjectType = "blurb"
+        name = node.name
+        description = node.description
+        imageUrl = node.imageUrl
+        uri = node.uri
+    }
+
+    override suspend fun search(q: String, type: String?): SearchResult? {
+        val result = SearchResult()
+        result.q = q
+        if (q.isBlank()) return result
+        val wantShows = type == null || type == "show"
+        val wantEpisodes = type == null || type == "episode"
+        coroutineScope {
+            val own = async {
+                if (!api.isSignedIn) return@async emptyList<JsonObject>()
+                val types = listOfNotNull(
+                    "show".takeIf { wantShows },
+                    "episode".takeIf { wantEpisodes },
+                    "video".takeIf { wantEpisodes }
+                ).joinToString(",")
+                safely { api.appGet("/entities/search", mapOf("query" to q, "types" to types, "limit" to "50")) }
+                    ?.objects().orEmpty()
+            }
+            val public = async { safely { api.publicSearch(q, null, 100) }.orEmpty() }
+
+            for (hit in own.await()) {
+                val key = hit.str("uri")?.substringAfterLast(':') ?: continue
+                val label = hit.str("label") ?: ""
+                when (hit.str("type")) {
+                    "show" -> result.shows.add(Show().apply { fill(this, "show", key, label, null) })
+                    "episode" -> result.episodes.add(Episode().apply { fill(this, "episode", key, label, null) })
+                    "video" -> result.episodes.add(Episode().apply { fill(this, "episode", VIDEO_PREFIX + key, label, null) })
+                }
+            }
+            for (card in public.await()) {
+                when (card.str("entity_type")) {
+                    "show" -> if (wantShows) result.shows.add(mapShowCard(card))
+                    "video" -> if (wantEpisodes) result.episodes.add(mapVideoCard(card))
+                    "episode" -> if (wantEpisodes) result.episodes.add(mapEpisodeCard(card))
+                }
+            }
+        }
+        result.shows = result.shows.distinctBy { it.id }.toMutableList()
+        result.episodes = result.episodes.distinctBy { it.id }.toMutableList()
+        return result
+    }
+
+    // ---------------------------------------------------------------------
+    // Mapping: Spacify rows (public_program() or the app API's fields) -> Stadius models
+    // ---------------------------------------------------------------------
+
+    /** The app API's entities carry their columns under "fields"; public_program()'s at the top. */
+    private fun JsonObject.row(): JsonObject = obj("fields") ?: this
+
+    private fun fill(node: Node, type: String, id: String, name: String, description: String?) {
+        node.id = id
+        node.slug = id
+        node.type = type
+        node.name = name
+        node.description = description ?: ""
+        node.isVideo = true
+        node.uri = "stadius:$type:$id"
+        node.url = webUrl(type, id)
+    }
+
+    /** The entity's public address on app.spacify.se (see Spacify's ENTITY_ROUTES). */
+    private fun webUrl(type: String, id: String): String {
+        val (entityType, key) = if (id.startsWith(VIDEO_PREFIX)) "video" to id.removePrefix(VIDEO_PREFIX) else type to id
+        return "https://${SpacifyConfig.siteDomain}/$entityType/${URLEncoder.encode(key, "UTF-8")}"
+    }
+
+    private fun mapShow(row: JsonObject, label: String?): Show = Show().apply {
+        fill(this, "show", row.str("id") ?: row.str("entity_id") ?: "", row.str("title") ?: label ?: "", row.str("description"))
+        imageUrlOf(row.obj("image"), null)?.let { imageUrl = it }
+    }
+
+    private fun mapShowCard(card: JsonObject): Show = Show().apply {
+        fill(this, "show", card.str("entity_id") ?: "", card.str("title") ?: "", card.str("description"))
+        imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
+    }
+
+    private fun mapSeason(row: JsonObject, show: Show, index: Int): Season = Season().apply {
+        val number = row.long("number")?.toInt() ?: (index + 1)
+        fill(this, "season", row.str("id") ?: "", row.str("title") ?: context.getString(R.string.spacify_season, number), row.str("description"))
+        this.number = number
+        this.show = show
+    }
+
+    /**
+     * An episode, from public_program() (with "playback") or the app API's
+     * fields (with [playback] when its media was resolved).
+     */
+    private fun mapEpisode(row: JsonObject, playback: JsonObject?): Episode = Episode().apply {
+        val episodeId = row.str("id") ?: ""
+        fill(this, "episode", episodeId, row.str("title") ?: "", row.str("description"))
+        number = row.long("number")?.toInt() ?: 0
+        duration = row.long("duration_seconds") ?: 0L
+        published = parseDate(row.str("aired_on"))
+        val play = playback ?: row.obj("playback")
+        imageUrlOf(row.obj("image"), play)?.let { imageUrl = it }
+        enclosureFor(this, play, row.str("media_id"))
+    }
+
+    private fun mapEpisodeCard(card: JsonObject): Episode = Episode().apply {
+        fill(this, "episode", card.str("entity_id") ?: "", card.str("title") ?: "", card.str("description"))
+        imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
+        // public_entity_search() cards have no file; getEnclosure() resolves it on play.
+        enclosureFor(this, null, "card")
+    }
+
+    private fun mapVideo(row: JsonObject, label: String?, playback: JsonObject? = null): Episode = Episode().apply {
+        val uuid = row.str("id") ?: row.str("entity_id") ?: ""
+        fill(this, "episode", VIDEO_PREFIX + uuid, row.str("title") ?: label ?: "", row.str("description"))
+        duration = row.long("duration_seconds") ?: 0L
+        published = parseDate(row.str("released_on"))
+        val play = playback ?: row.obj("playback")
+        imageUrlOf(row.obj("image"), play)?.let { imageUrl = it }
+        enclosureFor(this, play, row.str("media_id"))
+    }
+
+    private fun mapVideoCard(card: JsonObject): Episode = Episode().apply {
+        fill(this, "episode", VIDEO_PREFIX + (card.str("entity_id") ?: ""), card.str("title") ?: "", card.str("description"))
+        imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
+        enclosureFor(this, null, "card")
+    }
+
+    /**
+     * Gives [episode] its enclosure: the file's HLS stream on Mux, its link or
+     * its place in storage. When the file isn't known yet ([playback] is null
+     * but there is a [mediaId]), the enclosure is a placeholder so the play
+     * button shows; [getEnclosure] resolves the real address on play.
+     */
+    private fun enclosureFor(episode: Episode, playback: JsonObject?, mediaId: String?) {
+        val address = playback?.let { playableUrl(it) }
+        if (address == null && mediaId == null) return
+        val enclosure = Enclosure().apply {
+            id = episode.id
+            slug = episode.id
+            type = "enclosure"
+            name = episode.name
+            url = address?.first ?: "spacify:${episode.type}:${episode.id}"
+            contentType = address?.second ?: HLS_CONTENT_TYPE
+        }
+        episode.enclosure = enclosure
+        episode.enclosures = mutableListOf(enclosure)
+    }
+
+    /** The URL to play and its content type (always video/..., which VideoPlayerActivity takes, HLS included). */
+    private fun playableUrl(playback: JsonObject): Pair<String, String>? {
+        playback.str("hls_url")?.let { return it to HLS_CONTENT_TYPE }
+        val url = playback.str("url") ?: playback.str("storage_path")?.let { storageUrl(it, playback.str("provider")) } ?: return null
+        val type = playback.str("mime_type")?.takeIf { it.startsWith("video/") } ?: "video/mp4"
+        return url to type
+    }
+
+    /** A cover (public_program()/public_entity_search()'s "image"), else a frame of the Mux stream. */
+    private fun imageUrlOf(image: JsonObject?, playback: JsonObject?): String? {
+        if (image != null) {
+            val muxId = image.str("mux_playback_id")
+            when {
+                image.str("provider") == "mux" && muxId != null -> return "https://image.mux.com/$muxId/thumbnail.jpg"
+                image.str("source") == "link" -> image.str("url")?.let { return it }
+                else -> image.str("storage_path")?.let { return storageUrl(it, image.str("provider")) }
+            }
+        }
+        val hls = playback?.str("hls_url") ?: return null
+        val playbackId = hls.removePrefix("https://stream.mux.com/").substringBefore('.')
+        return "https://image.mux.com/$playbackId/thumbnail.jpg"
+    }
+
+    /** A file in Spacify's storage: the public media bucket, or a signed-URL redirect for Google Cloud Storage. */
+    private fun storageUrl(path: String, provider: String?): String =
+        if (provider == "gcs") "${SpacifyConfig.dbUrl}/functions/v1/media-file?path=${URLEncoder.encode(path, "UTF-8")}"
+        else "${SpacifyConfig.dbUrl}/storage/v1/object/public/media/$path"
+
+    private fun parseDate(value: String?): Date? = value?.let {
+        try {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(it.take(10))
+        } catch (e: Exception) {
+            null
+        }
+    }
+}

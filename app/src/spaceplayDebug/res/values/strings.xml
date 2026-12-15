@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides src/debug's "Skyloft (Debug)" for Space Play's debug builds. -->
+    <string name="app_name">Space Play (Debug)</string>
+</resources>
