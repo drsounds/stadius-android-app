@@ -151,7 +151,10 @@ class SpacifyApi(private val context: Context) {
     suspend fun entity(uri: String): JsonObject? =
         appGet("/entities/" + Uri.encode(uri))?.takeIf { it.isJsonObject }?.asJsonObject
 
-    /** The user's entities of [type] whose [field] is [value], ordered by [orderBy]. */
+    /**
+     * The user's entities of [type] whose [field] is [value], ordered by [orderBy].
+     * entity_api_list() answers a page, {type, items, has_more, offset}, not a bare list.
+     */
     suspend fun entitiesWhere(type: String, field: String?, value: String?, orderBy: String? = null, limit: Int = 100, descending: Boolean? = null): List<JsonObject> =
         appPost("/entities/query", JsonObject().apply {
             addProperty("type", type)
@@ -167,7 +170,7 @@ class SpacifyApi(private val context: Context) {
             if (orderBy != null) addProperty("order_by", orderBy)
             if (descending != null) addProperty("descending", descending)
             addProperty("limit", limit)
-        })?.objects().orEmpty()
+        })?.pageItems().orEmpty()
 
     private suspend fun appCall(build: (token: String) -> Request): JsonElement? {
         val token = SpacifyAuth.accessToken(context, http) ?: return null
@@ -202,6 +205,10 @@ class SpacifyApi(private val context: Context) {
 
 internal fun JsonElement.objects(): List<JsonObject> =
     if (isJsonArray) asJsonArray.filter { it.isJsonObject }.map { it.asJsonObject } else emptyList()
+
+/** The rows of a page ({items: [...]}) or of a bare list. */
+internal fun JsonElement.pageItems(): List<JsonObject> =
+    if (isJsonObject) asJsonObject.list("items") else objects()
 
 /** The string at [key], or null when it's missing or JSON null. */
 internal fun JsonObject.str(key: String): String? =

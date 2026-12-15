@@ -16,6 +16,9 @@ import se.stadius.app.playerViewModel
 import se.stadius.app.utils.availabilityLabel
 import java.util.*
 
+/** Node types that hold episodes rather than play themselves. */
+private val CONTAINER_TYPES = setOf("show", "season", "playlist", "hub", "channel", "podcast", "category", "user", "publisher")
+
 @Composable
 fun GenericRow(
     modifier : Modifier = Modifier,
@@ -99,7 +102,10 @@ fun GenericRow(
             }
         }
     }
-    if (type == "episode" && node.isVideo || isVideo) {
+    // Shows, seasons and other containers can be video too (Space Play's are), but only
+    // playable things get an episode row; the rest keep their own type in an item row.
+    val isContainer = node.type in CONTAINER_TYPES
+    if ((type == "episode" && node.isVideo || isVideo) && !isContainer) {
         var duration : Long = 0
         if (isEpisode) {
             val e: Episode = node as Episode
@@ -124,6 +130,7 @@ fun GenericRow(
             onLongClick = onLongClick,
             showContextMenuButton = showContextMenuButton,
             status = availabilityLabel(context, node),
+            typeName = node.type,
             onContextMenuClick = {
                 openDialog = true
             }

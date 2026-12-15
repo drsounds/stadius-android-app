@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -18,6 +17,7 @@ import coil.annotation.ExperimentalCoilApi
 import getAccentColor
 import getForegroundColor
 import se.stadius.app.R
+import se.stadius.app.utils.stringByResource
 import se.stadius.app.utils.substring
 import java.util.*
 
@@ -42,7 +42,9 @@ fun EpisodeRow(
     showContextMenuButton: Boolean = true,
     isPlaying : Boolean = false,
     // "Upcoming · ..." or "Expired" (see availabilityLabel), shown under the name.
-    status: String? = null
+    status: String? = null,
+    // The node's type, named when it has no date (defaults to "episode").
+    typeName: String? = null
 ) {
     Column(
         modifier= Modifier
@@ -97,7 +99,7 @@ fun EpisodeRow(
                     DateDisplay(published)
                 } else {
                     LabelText(
-                        text = stringResource(id = R.string.episode),
+                        text = stringByResource(typeName ?: "episode"),
                         maxLines = 1,
                         fontSize = 15.sp,
                         color = foregroundColor
