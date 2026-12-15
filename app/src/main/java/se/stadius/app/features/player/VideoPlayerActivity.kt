@@ -124,6 +124,16 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var view: View? = null
     private var accentColorHtml: String = "#ffffff"
     private val positionHandler = Handler(Looper.getMainLooper())
+    // The HLS stream the m3u8 player plays, kept so the player can be rebuilt
+    // when the activity comes back after onStop() released it.
+    private var m3u8Uri: Uri? = null
+    // Where the m3u8 player was, and whether it was meant to play, when
+    // onStop() released it.
+    private var m3u8ResumePositionMs: Long = 0
+    private var m3u8ResumePlaying: Boolean = true
+    // Whether the m3u8 player was meant to play when the user started
+    // dragging the seek bar, so letting go doesn't start a paused video.
+    private var playingBeforeSeek: Boolean = false
 
     var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
@@ -217,6 +227,9 @@ class VideoPlayerActivity : AppCompatActivity() {
                     model.loadEnclosureByUri(uri, this)
                 }
             }
+            if (player == null) {
+                m3u8Uri?.let { createM3u8Player(it, m3u8ResumePositionMs, m3u8ResumePlaying) }
+            }
             if (playerView != null) {
                 playerView!!.onResume()
             }
@@ -241,6 +254,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         // trigger a relayout by accident.
         playerControlsLayout?.let { ViewCompat.requestApplyInsets(it) }
         if (Util.SDK_INT <= 23 || player == null) {
+            if (Util.SDK_INT <= 23 && player == null) {
+                m3u8Uri?.let { createM3u8Player(it, m3u8ResumePositionMs, m3u8ResumePlaying) }
+            }
             if (playerView != null) {
                 playerView!!.onResume()
             }
@@ -290,6 +306,9 @@ class VideoPlayerActivity : AppCompatActivity() {
     private fun releasePlayer() {
         stopPositionTicker()
         if (player != null) {
+            m3u8ResumePositionMs = player!!.currentPosition
+            m3u8ResumePlaying = player!!.playWhenReady &&
+                player!!.playbackState != Player.STATE_ENDED
             player!!.release()
             player = null
             mediaSource = null
@@ -773,13 +792,11 @@ class VideoPlayerActivity : AppCompatActivity() {
         updateTitleText()
         updateDescriptionText()
         shareButton?.setOnClickListener { shareCurrentItem() }
-        exoPlayButton!!.setOnClickListener {
-            player?.let {
-                if (it.playbackState == Player.STATE_ENDED) it.seekTo(0)
-                it.play()
-            }
+        exoPlayButton!!.setOnClickListener { playM3u8() }
+        exoPauseButton!!.setOnClickListener {
+            player?.pause()
+            updateM3u8PlayPauseState()
         }
-        exoPauseButton!!.setOnClickListener { player?.pause() }
         exoRewindButton!!.setOnClickListener { seekBy(-SEEK_STEP_MS) }
         exoForwardButton!!.setOnClickListener { seekBy(SEEK_STEP_MS) }
         youTubePlayerSeekBar!!.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -790,19 +807,20 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
-                if (player != null) {
-                    isSeeking = true
-                    player!!.pause()
-                }
+                val exoPlayer = player ?: return
+                isSeeking = true
+                playingBeforeSeek = exoPlayer.playWhenReady &&
+                    exoPlayer.playbackState != Player.STATE_ENDED
+                exoPlayer.pause()
             }
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                if (player != null) {
-                    isSeeking = false
-                    player!!.seekTo(seekBar!!.progress * 1000L)
-                    model.position.value = seekBar.progress.toFloat()
-                    player!!.play()
-                }
+                isSeeking = false
+                val exoPlayer = player ?: return
+                exoPlayer.seekTo(seekBar!!.progress * 1000L)
+                model.position.value = seekBar.progress.toFloat()
+                if (playingBeforeSeek) exoPlayer.play()
+                updateM3u8PlayPauseState()
             }
         })
         tintSeekBarProgress(youTubePlayerSeekBar!!, accentColorHtml)
@@ -814,8 +832,32 @@ class VideoPlayerActivity : AppCompatActivity() {
         // an audio-only stream, instead of) the first video frame.
         playerView!!.setShutterBackgroundColor(Color.TRANSPARENT)
         showArtwork()
-        player = SimpleExoPlayer.Builder(this).build()
-        playerView!!.player = player
+        m3u8Uri = uri
+        // A recreated activity resumes from its own saved state; a fresh one
+        // from the watch history.
+        if (restoredPositionSeconds > 0f) {
+            createM3u8Player(uri, (restoredPositionSeconds * 1000).toLong(), true)
+        } else {
+            lifecycleScope.launch {
+                val startMs = historyResumePositionMs()
+                if (player == null && m3u8Uri == uri) {
+                    createM3u8Player(uri, startMs, true)
+                }
+            }
+        }
+    }
+
+    /**
+     * Builds the ExoPlayer for an HLS stream, starting at [startMs]. Called
+     * when the player view is set up and again when the activity returns
+     * after onStop() released the player, so the controls always have a
+     * player to act on.
+     */
+    private fun createM3u8Player(uri: Uri, startMs: Long, playWhenReady: Boolean) {
+        releasePlayer()
+        val exoPlayer = SimpleExoPlayer.Builder(this).build()
+        player = exoPlayer
+        playerView!!.player = exoPlayer
         val mediaItem = MediaItem.fromUri(uri)
         val dataSourceFactory: DataSource.Factory =
             DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
@@ -826,11 +868,12 @@ class VideoPlayerActivity : AppCompatActivity() {
                 hideArtwork()
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                updateM3u8PlayPauseState()
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) {
-                    model.playbackState.value = PlaybackState.PLAYING
-                } else {
-                    model.playbackState.value = PlaybackState.PAUSED
+                if (!isPlaying) {
                     player?.let {
                         if (it.currentPosition > 0 && it.duration > 0) {
                             recordWatchHistory(it.currentPosition, it.duration, force = true)
@@ -840,10 +883,10 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+                updateM3u8PlayPauseState()
                 if (playbackState == Player.STATE_ENDED) {
                     // Finished: show the controls so the user can replay or
                     // go back, and mark the episode as watched.
-                    model.playbackState.value = PlaybackState.PAUSED
                     player?.let {
                         if (it.duration > 0) {
                             model.position.value = it.duration / 1000f
@@ -864,22 +907,33 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
         })
         player!!.setMediaSource(mediaSource as MediaSource)
+        if (startMs > 0) player!!.seekTo(startMs)
+        player!!.playWhenReady = playWhenReady
         player!!.prepare()
-        // A recreated activity resumes from its own saved state; a fresh one
-        // from the watch history.
-        if (restoredPositionSeconds > 0f) {
-            player!!.seekTo((restoredPositionSeconds * 1000).toLong())
-            player!!.playWhenReady = true
-        } else {
-            lifecycleScope.launch {
-                val startMs = historyResumePositionMs()
-                if (startMs > 0) {
-                    player?.seekTo(startMs)
-                }
-                player?.playWhenReady = true
-            }
-        }
+        updateM3u8PlayPauseState()
         startPositionTicker()
+    }
+
+    // Plays the m3u8 stream, from the start again if it had finished.
+    private fun playM3u8() {
+        val exoPlayer = player ?: return
+        if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.seekTo(0)
+        if (exoPlayer.playbackState == Player.STATE_IDLE) exoPlayer.prepare()
+        exoPlayer.play()
+        updateM3u8PlayPauseState()
+    }
+
+    // The play/pause button follows what the player is meant to do
+    // (playWhenReady), not whether frames are moving right now: while it
+    // buffers after a seek it still shows pause, and once the stream has
+    // ended it shows play.
+    private fun updateM3u8PlayPauseState() {
+        val exoPlayer = player ?: return
+        val playing = exoPlayer.playWhenReady &&
+            exoPlayer.playbackState != Player.STATE_ENDED &&
+            exoPlayer.playbackState != Player.STATE_IDLE
+        val state = if (playing) PlaybackState.PLAYING else PlaybackState.PAUSED
+        if (model.playbackState.value != state) model.playbackState.value = state
     }
 
     private fun seekBy(deltaMs: Long) {
