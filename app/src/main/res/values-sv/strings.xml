@@ -93,4 +93,18 @@
     <string name="spacify_hub_title">Program och videor</string>
     <string name="spacify_hub_description">Program och videor från Spacify</string>
     <string name="spacify_hub_empty">Inget här än. Sök, eller logga in på Spacify i Inställningar för att se dina egna program och videor.</string>
+    <string name="upload_video">Ladda upp video</string>
+    <string name="upload_video_select_file">Välj fil</string>
+    <string name="upload_video_title">Titel</string>
+    <string name="upload">Ladda upp</string>
+    <string name="upload_video_sign_in">Logga in på Spacify för att ladda upp videor.</string>
+    <string name="upload_video_needs_permission">Logga in på Spacify igen och låt Space Play ladda upp videor.</string>
+    <string name="upload_video_started">Laddar upp i bakgrunden</string>
+    <string name="upload_video_channel">Videouppladdningar</string>
+    <string name="upload_video_uploading">Laddar upp %1$s</string>
+    <string name="upload_video_done">Uppladdad. Den syns bland dina videor när den har bearbetats.</string>
+    <string name="upload_video_failed">Uppladdningen misslyckades. Försök igen.</string>
+    <string name="upload_video_cancelled">Uppladdningen avbröts</string>
+    <string name="upload_video_signed_out">Logga in på Spacify för att ladda upp videor.</string>
+    <string name="cancel_upload">Avbryt uppladdning</string>
 </resources>

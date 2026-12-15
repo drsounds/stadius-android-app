@@ -32,14 +32,18 @@ import java.security.SecureRandom
  * SharedPreferences.
  */
 object SpacifyAuth {
-    /** The scopes Space Play asks for: who the user is, and reading their shows and videos. */
-    const val SCOPES = "profile entities:read"
+    /** The scopes Space Play asks for: who the user is, reading their shows and videos, and uploading videos. */
+    const val SCOPES = "profile entities:read videos:write"
+
+    /** Uploading videos (the content app's create_video_upload/register_video functions). */
+    const val SCOPE_VIDEOS_WRITE = "videos:write"
 
     private const val PREFS = "spacify_auth"
     private const val KEY_ACCESS_TOKEN = "access_token"
     private const val KEY_REFRESH_TOKEN = "refresh_token"
     private const val KEY_EXPIRES_AT = "expires_at"
     private const val KEY_USER_ID = "user_id"
+    private const val KEY_SCOPE = "scope"
     private const val KEY_PENDING_STATE = "pending_state"
     private const val KEY_PENDING_VERIFIER = "pending_verifier"
 
@@ -55,6 +59,18 @@ object SpacifyAuth {
         prefs(context).getString(KEY_ACCESS_TOKEN, null) != null
 
     fun userId(context: Context): String? = prefs(context).getString(KEY_USER_ID, null)
+
+    /**
+     * Whether the signed-in user allowed [scope]. Sign-ins from before a scope was
+     * asked for (no granted scopes stored) don't have it: they sign in again.
+     */
+    fun hasScope(context: Context, scope: String): Boolean =
+        prefs(context).getString(KEY_SCOPE, null)?.split(' ')?.contains(scope) == true
+
+    /** Forgets the granted scopes, e.g. after the server refused one, so the app asks to sign in again. */
+    fun forgetScopes(context: Context) {
+        prefs(context).edit().remove(KEY_SCOPE).apply()
+    }
 
     fun setUserId(context: Context, id: String) {
         prefs(context).edit().putString(KEY_USER_ID, id).apply()
@@ -156,6 +172,9 @@ object SpacifyAuth {
             .putString(KEY_ACCESS_TOKEN, tokens.get("access_token").asString)
             .putLong(KEY_EXPIRES_AT, System.currentTimeMillis() + expiresIn * 1000)
         tokens.get("refresh_token")?.takeIf { it.isJsonPrimitive }?.let { edit.putString(KEY_REFRESH_TOKEN, it.asString) }
+        // The scopes the user allowed (RFC 6749 5.1); without one, the ones asked for.
+        val scope = tokens.get("scope")?.takeIf { it.isJsonPrimitive }?.asString ?: SCOPES
+        edit.putString(KEY_SCOPE, scope)
         edit.apply()
     }
 

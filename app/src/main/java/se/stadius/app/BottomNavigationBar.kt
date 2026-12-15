@@ -85,14 +85,24 @@ fun BottomNavigationBar(navController: NavController) {
     }
 
     if (showCreateMenu) {
+        val isSpacePlay = BuildConfig.CONTENT_SERVICE_ID == "spacify"
         CreateMenuDialog(
             onCreatePlaylist = {
                 showCreateMenu = false
                 navController.navigate("create_playlist")
             },
-            onCreateHub = {
-                showCreateMenu = false
-                navController.navigate("create_hub")
+            // Space Play's "+" offers a playlist or a video upload; Stadius's a playlist or a hub.
+            onCreateHub = if (isSpacePlay) null else {
+                {
+                    showCreateMenu = false
+                    navController.navigate("create_hub")
+                }
+            },
+            onUploadVideo = if (!isSpacePlay) null else {
+                {
+                    showCreateMenu = false
+                    navController.navigate("upload_video")
+                }
             },
             onDismissRequest = { showCreateMenu = false }
         )
@@ -103,14 +113,16 @@ fun BottomNavigationBar(navController: NavController) {
 @Composable
 private fun CreateMenuDialog(
     onCreatePlaylist: () -> Unit,
-    onCreateHub: () -> Unit,
+    onCreateHub: (() -> Unit)?,
+    onUploadVideo: (() -> Unit)?,
     onDismissRequest: () -> Unit
 ) {
     GenericDialog(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.padding(16.dp)) {
             LabelText(text = stringResource(id = R.string.create), fontWeight = FontWeight.Bold)
             ButtonRow(label = stringResource(id = R.string.create_playlist), onClick = onCreatePlaylist)
-            ButtonRow(label = stringResource(id = R.string.create_hub), onClick = onCreateHub)
+            onCreateHub?.let { ButtonRow(label = stringResource(id = R.string.create_hub), onClick = it) }
+            onUploadVideo?.let { ButtonRow(label = stringResource(id = R.string.upload_video), onClick = it) }
         }
     }
 }

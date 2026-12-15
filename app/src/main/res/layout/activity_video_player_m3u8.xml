@@ -45,7 +45,10 @@
                 android:layout_height="wrap_content"
                 app:use_controller="false"
                 app:show_buffering="when_playing"
+                app:resize_mode="fit"
                 />
+            <!-- resize_mode fit: videos that aren't 16:9 (upright, square, 4:3) keep
+                 their aspect ratio and are scaled to fit, never stretched or cropped. -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

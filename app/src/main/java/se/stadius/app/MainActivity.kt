@@ -43,6 +43,7 @@ import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.create_hub.NewHubScreen
 import se.stadius.app.features.create_playlist.NewPlaylistScreen
+import se.stadius.app.features.upload_video.UploadVideoScreen
 import se.stadius.app.features.hub_sections.HubSectionsScreen
 import se.stadius.app.features.hub_sections.HubSectionsViewModel
 import se.stadius.app.features.discover.DiscoverScreen
@@ -332,6 +333,13 @@ fun StadiusApp(
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
                 NewPlaylistScreen(navController)
+            }
+            composable(
+                "upload_video",
+            ) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                UploadVideoScreen(navController)
             }
             composable(
                 "create_hub",
