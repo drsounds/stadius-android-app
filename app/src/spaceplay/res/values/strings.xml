@@ -5,4 +5,13 @@
     <!-- Texts in src/main that name Stadius, with this app's name instead. -->
     <string name="settings_services_description">Choose which services Space Play gets content from, and sign in to each of them.</string>
     <string name="settings_plugins_description">Plugins add services to Space Play. Installed plugins are separate apps: only enable the ones you trust.</string>
+    <!-- Google Cast (se.stadius.app.cast.SpacePlayCast). -->
+    <string name="cast_button">Cast</string>
+    <string name="cast_casting_to">Casting to %1$s</string>
+    <string name="cast_device_fallback">your TV</string>
+    <string name="cast_play">Play</string>
+    <string name="cast_pause">Pause</string>
+    <string name="cast_not_available">This can\'t be cast: it isn\'t published right now.</string>
+    <string name="cast_expired">Casting stopped: this is no longer published.</string>
+    <string name="cast_channel_nothing">There\'s nothing on this channel that can be cast right now.</string>
 </resources>

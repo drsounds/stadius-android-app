@@ -12,6 +12,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import getForegroundColor
 import se.stadius.app.R
+import se.stadius.app.cast.Cast
+import androidx.compose.ui.platform.LocalContext
 
 /** Slim bar with a cog opening Settings, shown on top of the bottom navigation tabs. */
 @Composable
@@ -22,6 +24,8 @@ fun SettingsCogBar(onClick: () -> Unit) {
             .statusBarsPadding()
     ) {
         Spacer(modifier = Modifier.weight(1f))
+        // The Cast button, where the app casts (Space Play) and there's a device to cast to.
+        Cast.controller(LocalContext.current)?.CastButton(tint = getForegroundColor())
         IconButton(onClick = onClick) {
             Icon(
                 painter = painterResource(id = R.drawable.settings),

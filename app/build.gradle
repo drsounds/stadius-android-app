@@ -308,6 +308,12 @@ dependencies {
 
     implementation "androidx.compose.material3:material3"
     implementation "androidx.compose.material3:material3-window-size-class"
+
+    // Google Cast, for Space Play only (se.stadius.app.cast; src/spaceplay/java/se/stadius/app/cast):
+    // the Cast Application Framework (Cast button, sessions, mini/expanded controller,
+    // media notification) with the Default Media Receiver. Stadius never loads it.
+    spaceplayImplementation 'com.google.android.gms:play-services-cast-framework:22.3.1'
+    spaceplayImplementation 'androidx.mediarouter:mediarouter:1.8.1'
 }
 
 apollo {
