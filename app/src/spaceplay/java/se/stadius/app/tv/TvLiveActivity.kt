@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -238,15 +239,15 @@ class TvLiveActivity : ComponentActivity() {
 
     /** What the page reports (ChannelEmbedState in spacify's ChannelEmbed.tsx). */
     private fun applyState(state: JsonObject) {
-        state.getAsJsonObject("channel")?.get("name")?.takeIf { it.isJsonPrimitive }?.asString?.let { channelView.text = it }
-        if (state.get("notFound")?.asBoolean == true) {
+        state.get("channel")?.takeIf { it.isJsonObject }?.asJsonObject?.get("name")?.takeIf { it.isJsonPrimitive }?.asString?.let { channelView.text = it }
+        if (state.flag("notFound")) {
             nowView.setText(R.string.channels_not_found)
             nextView.text = ""
             return
         }
         val airing = state.get("airing")?.takeIf { it.isJsonObject }?.asJsonObject
         val next = state.get("next")?.takeIf { it.isJsonObject }?.asJsonObject
-        val stopped = state.get("stopped")?.asBoolean == true
+        val stopped = state.flag("stopped")
         val title = airing?.get("title")?.takeIf { it.isJsonPrimitive }?.asString
         val show = airing?.get("show")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it != title }
         val previous = nowView.text.toString()
@@ -269,6 +270,10 @@ class TvLiveActivity : ComponentActivity() {
         null
     }
 
+    /** A boolean field; false when missing or JSON null (asBoolean throws on a JsonNull). */
+    private fun JsonObject.flag(key: String): Boolean =
+        get(key)?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive?.takeIf { it.isBoolean }?.asBoolean == true
+
     /** The page's side of the bridge: called on a WebView thread. */
     private inner class Host {
         @JavascriptInterface
@@ -278,7 +283,15 @@ class TvLiveActivity : ComponentActivity() {
             } catch (e: Exception) {
                 return
             }
-            runOnUiThread { if (!isDestroyed) applyState(state) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                try {
+                    applyState(state)
+                } catch (e: RuntimeException) {
+                    // A state this build doesn't understand mustn't take the player down.
+                    Log.w("TvLive", "Couldn't apply the channel's state", e)
+                }
+            }
         }
     }
 }

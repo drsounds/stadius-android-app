@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -275,24 +276,28 @@ class VirtualLiveActivity : AppCompatActivity() {
         startActivity(Intent.createChooser(share, getString(R.string.share)))
     }
 
-    /** What the page reports (ChannelEmbedState in spacify's ChannelEmbed.tsx). */
+    /**
+     * What the page reports (ChannelEmbedState in spacify's ChannelEmbed.tsx). Until the channel has
+     * loaded, `channel`, `airing` and `next` are JSON nulls, so every field is read null-safely: Gson's
+     * getAsJsonObject() and asString/asBoolean throw on a JsonNull, which crashed the player on start.
+     */
     private fun applyState(state: JsonObject) {
-        val channel = state.getAsJsonObject("channel")
-        val airing = state.get("airing")?.takeIf { it.isJsonObject }?.asJsonObject
-        val next = state.get("next")?.takeIf { it.isJsonObject }?.asJsonObject
-        val stopped = state.get("stopped")?.asBoolean == true
-        channel?.get("name")?.asString?.let {
+        val channel = state.obj("channel")
+        val airing = state.obj("airing")
+        val next = state.obj("next")
+        val stopped = state.bool("stopped")
+        channel?.str("name")?.let {
             channelName = it
             titleTextView.text = it
         }
-        if (state.get("notFound")?.asBoolean == true) {
+        if (state.bool("notFound")) {
             subTitleTextView.text = getString(R.string.live_channels_failed)
             subTitleTextView.visibility = View.VISIBLE
             liveBadge.visibility = View.GONE
             return
         }
-        val airingTitle = airing?.get("title")?.asString
-        val show = airing?.get("show")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it != airingTitle }
+        val airingTitle = airing?.str("title")
+        val show = airing?.str("show")?.takeIf { it != airingTitle }
         subTitleTextView.text = when {
             castingStatus != null -> castingStatus
             stopped -> getString(R.string.live_stopped)
@@ -302,8 +307,8 @@ class VirtualLiveActivity : AppCompatActivity() {
         }
         subTitleTextView.visibility = View.VISIBLE
         liveBadge.visibility = if (airing != null && !stopped && castingStatus == null) View.VISIBLE else View.GONE
-        val nextTitle = next?.get("title")?.asString
-        val nextAt = next?.get("startsAt")?.asString?.let { parseTime(it) }
+        val nextTitle = next?.str("title")
+        val nextAt = next?.str("startsAt")?.let { parseTime(it) }
         if (nextTitle != null && nextAt != null) {
             descriptionTextView.text = getString(R.string.live_next, clock.format(nextAt), nextTitle)
             descriptionTextView.visibility = View.VISIBLE
@@ -312,6 +317,15 @@ class VirtualLiveActivity : AppCompatActivity() {
         }
         if (stopped || !stoppedByUser) updateButtons(playing = !stopped)
     }
+
+    private fun JsonObject.obj(key: String): JsonObject? =
+        get(key)?.takeIf { it.isJsonObject }?.asJsonObject
+
+    private fun JsonObject.str(key: String): String? =
+        get(key)?.takeIf { it.isJsonPrimitive }?.asString
+
+    private fun JsonObject.bool(key: String): Boolean =
+        get(key)?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive?.takeIf { it.isBoolean }?.asBoolean == true
 
     private fun parseTime(iso: String): Date? =
         try {
@@ -329,7 +343,15 @@ class VirtualLiveActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 return
             }
-            runOnUiThread { if (!isDestroyed) applyState(state) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                try {
+                    applyState(state)
+                } catch (e: RuntimeException) {
+                    // A state this build doesn't understand mustn't take the player down.
+                    Log.w("VirtualLive", "Couldn't apply the channel's state", e)
+                }
+            }
         }
     }
 

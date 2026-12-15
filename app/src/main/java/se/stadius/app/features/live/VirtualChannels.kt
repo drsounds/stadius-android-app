@@ -187,7 +187,7 @@ object VirtualSchedule {
         val loop = json.objects("loop").mapNotNull { parseItem(it) }
         loop.forEach { items[it.uri] = it }
         val broadcasts = json.objects("broadcasts").mapNotNull { b ->
-            val item = b.getAsJsonObject("item")?.let { parseItem(it) } ?: return@mapNotNull null
+            val item = b.get("item")?.takeIf { it.isJsonObject }?.asJsonObject?.let { parseItem(it) } ?: return@mapNotNull null
             items[item.uri] = item
             LiveBroadcast(
                 id = b.text("id") ?: return@mapNotNull null,
