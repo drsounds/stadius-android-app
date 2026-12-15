@@ -191,4 +191,18 @@
     <string name="spacify_hub_title">Shows and videos</string>
     <string name="spacify_hub_description">Shows and videos from Spacify</string>
     <string name="spacify_hub_empty">Nothing here yet. Search, or sign in to Spacify in Settings to see your own shows and videos.</string>
+    <string name="upload_video">Upload video</string>
+    <string name="upload_video_select_file">Select file</string>
+    <string name="upload_video_title">Title</string>
+    <string name="upload">Upload</string>
+    <string name="upload_video_sign_in">Sign in to Spacify to upload videos.</string>
+    <string name="upload_video_needs_permission">Sign in to Spacify again and allow Space Play to upload videos.</string>
+    <string name="upload_video_started">Uploading in the background</string>
+    <string name="upload_video_channel">Video uploads</string>
+    <string name="upload_video_uploading">Uploading %1$s</string>
+    <string name="upload_video_done">Uploaded. It shows up among your videos once it has been processed.</string>
+    <string name="upload_video_failed">The upload failed. Try again.</string>
+    <string name="upload_video_cancelled">Upload cancelled</string>
+    <string name="upload_video_signed_out">Sign in to Spacify to upload videos.</string>
+    <string name="cancel_upload">Cancel upload</string>
 </resources>

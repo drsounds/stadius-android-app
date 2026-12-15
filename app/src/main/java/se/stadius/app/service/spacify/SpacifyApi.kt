@@ -25,6 +25,9 @@ object SpacifyConfig {
     /** The app API (OAuth and /entities): db.spacify.se/functions/v1/app-api. */
     val appApiUrl: String get() = "$dbUrl/functions/v1/app-api"
 
+    /** The app router (apps' functions, e.g. the content app's video uploads): db.spacify.se/functions/v1/app-router. */
+    val appRouterUrl: String get() = "$dbUrl/functions/v1/app-router"
+
     /** The site whose public entities signed-out users browse (public_entity_search's p_domain). */
     val siteDomain: String get() = BuildConfig.SPACIFY_SITE_DOMAIN
 
@@ -110,6 +113,19 @@ class SpacifyApi(private val context: Context) {
             Request.Builder().url(SpacifyConfig.appApiUrl + path)
                 .header("Authorization", "Bearer $it")
                 .post(body.toString().toRequestBody(jsonType))
+                .build()
+        }
+
+    /**
+     * Runs the app function [app]/[name] (declared in that Spacify app's manifest)
+     * with [input] through the app router, as the signed-in user; null when signed out.
+     */
+    suspend fun callFunction(app: String, name: String, input: JsonObject): JsonElement? =
+        appCall {
+            Request.Builder()
+                .url("${SpacifyConfig.appRouterUrl}/apps/${Uri.encode(app)}/functions/${Uri.encode(name)}")
+                .header("Authorization", "Bearer $it")
+                .post(input.toString().toRequestBody(jsonType))
                 .build()
         }
 

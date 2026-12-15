@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Space Play: Spacify's OAuth sign-in (see SpacifyOAuthActivity). Merged
+<!-- Space Play: Spacify's OAuth sign-in (see SpacifyOAuthActivity) and video uploads. Merged
      into src/main's manifest for the spaceplay flavor only. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Uploading videos (VideoUploadService) runs as a foreground service with a progress notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application>
+        <service
+            android:name="se.stadius.app.features.upload_video.VideoUploadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <activity
             android:name="se.stadius.app.features.login.SpacifyOAuthActivity"
             android:exported="false"
