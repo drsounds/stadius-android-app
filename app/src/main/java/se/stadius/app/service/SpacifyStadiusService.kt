@@ -1,5 +1,6 @@
 package se.stadius.app.service
 
+import se.stadius.app.deeplink.SpacifyServiceProvider
 import android.content.Context
 import android.content.Intent
 import com.google.gson.JsonObject
@@ -39,6 +40,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
 
         /** The virtual show holding every standalone video. */
         const val VIDEOS_ID = "videos"
+        private val UUID_PATTERN = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
         /** Prefix of a standalone video's episode id: video-<uuid>. */
         const val VIDEO_PREFIX = "video-"
@@ -156,7 +158,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     }
 
     /** Every standalone video (the user's, then public ones) as one show with one season. */
-    private suspend fun videosShow(): Show {
+    private suspend fun videosShow(includePublic: Boolean = true): Show {
         val show = Show().apply {
             id = VIDEOS_ID
             slug = VIDEOS_ID
@@ -164,14 +166,21 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
             type = "show"
             isVideo = true
             uri = "stadius:show:$VIDEOS_ID"
-            url = "https://${SpacifyConfig.siteDomain}/videos"
+            url = "https://${SpacifyServiceProvider.PLAY_HOST}/play"
         }
         val own = if (api.isSignedIn) {
-            safely { api.entitiesWhere("video", null, null, "released_on") }.orEmpty().map { mapVideo(it.row(), it.str("label")) }
+            if (includePublic) {
+                safely { api.entitiesWhere("video", null, null, "released_on") }.orEmpty()
+            } else {
+                // Only the user's own: RLS also lets everyone read public rows.
+                val userId = SpacifyAuth.userId(context)
+                if (userId == null) emptyList()
+                else safely { api.entitiesWhere("video", "user_id", userId, "created_at") }.orEmpty()
+            }.map { mapVideo(it.row(), it.str("label")) }
         } else {
             emptyList()
         }
-        val public = safely { api.publicSearch("", "video", 100) }.orEmpty().map { mapVideoCard(it) }
+        val public = if (includePublic) safely { api.publicSearch("", "video", 100) }.orEmpty().map { mapVideoCard(it) } else emptyList()
         val videos = (own + public).distinctBy { it.id }
         val season = Season().apply {
             id = VIDEOS_ID
@@ -243,8 +252,22 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         episode.season = show.seasons.firstOrNull { it.id == key } ?: show.seasons.firstOrNull()
     }
 
-    private suspend fun getVideo(uuid: String): Episode? {
-        val own = if (api.isSignedIn) safely { api.entity("spacify:video:$uuid") } else null
+    /**
+     * The videos the signed-in user uploaded (their own `videos` rows, not
+     * other users' public ones), newest first; Library's "Uploads" tab.
+     */
+    suspend fun getUploadedVideos(): List<Episode> = safely {
+        if (!api.isSignedIn) return@safely emptyList()
+        // getCurrentUser() remembers the user's id, which the query filters on.
+        if (SpacifyAuth.userId(context) == null && getCurrentUser() == null) return@safely emptyList()
+        videosShow(includePublic = false).episodes.toList()
+    }.orEmpty()
+
+    private suspend fun getVideo(key: String): Episode? {
+        // A link (https://play.spacify.se/play/videos/<key>) can name the video by its slug.
+        val uuid = if (UUID_PATTERN.matches(key) || !api.isSignedIn) key
+            else safely { api.entitiesWhere("video", "slug", key, limit = 1) }?.firstOrNull()?.row()?.str("id") ?: key
+        val own = if (api.isSignedIn && UUID_PATTERN.matches(uuid)) safely { api.entity("spacify:video:$uuid") } else null
         val video = if (own != null) {
             val row = own.row()
             mapVideo(row, own.str("label"), row.obj("playback") ?: resolveOwnMedia(row.str("media_id")))
@@ -380,7 +403,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         }
     }
 
-    private fun fill(node: Node, type: String, id: String, name: String, description: String?) {
+    private fun fill(node: Node, type: String, id: String, name: String, description: String?, slug: String? = null) {
         node.id = id
         node.slug = id
         node.type = type
@@ -388,13 +411,25 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         node.description = description ?: ""
         node.isVideo = true
         node.uri = "stadius:$type:$id"
-        node.url = webUrl(type, id)
+        node.url = webUrl(type, id, slug?.takeIf { it.isNotBlank() })
     }
 
-    /** The entity's public address on app.spacify.se (see Spacify's ENTITY_ROUTES). */
-    private fun webUrl(type: String, id: String): String {
-        val (entityType, key) = if (id.startsWith(VIDEO_PREFIX)) "video" to id.removePrefix(VIDEO_PREFIX) else type to id
-        return "https://${SpacifyConfig.siteDomain}/$entityType/${URLEncoder.encode(key, "UTF-8")}"
+    /**
+     * The entity's public address: shows, episodes and videos have a Play
+     * page on Spacify Play's site (https://play.spacify.se/play/videos/<slug>,
+     * which also opens in the app), seasons their page on app.spacify.se
+     * (see Spacify's ENTITY_ROUTES). [slug] is used in place of the id when known.
+     */
+    private fun webUrl(type: String, id: String, slug: String?): String {
+        val (entityType, uuid) = if (id.startsWith(VIDEO_PREFIX)) "video" to id.removePrefix(VIDEO_PREFIX) else type to id
+        val key = URLEncoder.encode(slug ?: uuid, "UTF-8")
+        return when {
+            uuid == VIDEOS_ID -> "https://${SpacifyServiceProvider.PLAY_HOST}/play"
+            entityType == "video" -> "https://${SpacifyServiceProvider.PLAY_HOST}/play/videos/$key"
+            entityType == "episode" -> "https://${SpacifyServiceProvider.PLAY_HOST}/play/episodes/$key"
+            entityType == "show" -> "https://${SpacifyServiceProvider.PLAY_HOST}/play/shows/$key"
+            else -> "https://${SpacifyConfig.siteDomain}/$entityType/$key"
+        }
     }
 
     private fun mapShow(row: JsonObject, label: String?): Show = Show().apply {
@@ -438,7 +473,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
 
     private fun mapVideo(row: JsonObject, label: String?, playback: JsonObject? = null): Episode = Episode().apply {
         val uuid = row.str("id") ?: row.str("entity_id") ?: ""
-        fill(this, "episode", VIDEO_PREFIX + uuid, row.str("title") ?: label ?: "", row.str("description"))
+        fill(this, "episode", VIDEO_PREFIX + uuid, row.str("title") ?: label ?: "", row.str("description"), row.str("slug"))
         duration = row.long("duration_seconds") ?: 0L
         published = parseDate(row.str("released_on"))
         val play = playback ?: row.obj("playback")
@@ -447,7 +482,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
     }
 
     private fun mapVideoCard(card: JsonObject): Episode = Episode().apply {
-        fill(this, "episode", VIDEO_PREFIX + (card.str("entity_id") ?: ""), card.str("title") ?: "", card.str("description"))
+        fill(this, "episode", VIDEO_PREFIX + (card.str("entity_id") ?: ""), card.str("title") ?: "", card.str("description"), card.str("slug"))
         imageUrlOf(card.obj("image"), null)?.let { imageUrl = it }
         enclosureFor(this, null, "card")
     }

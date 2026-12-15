@@ -18,6 +18,7 @@ import se.stadius.app.service.StadiusServices
 import se.stadius.app.deeplink.DeepLink
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
+import se.stadius.app.deeplink.SpacifyServiceProvider
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
@@ -70,7 +71,8 @@ class EpisodeDetailsViewModel : ViewModel() {
         share.putExtra(Intent.EXTRA_SUBJECT, episode.value!!.name)
         share.putExtra(
             Intent.EXTRA_TEXT,
-            provider?.let { DeepLink(it, DeepLinks.TYPE_EPISODE, episode.value!!.slug).url }
+            episode.value!!.url?.takeIf { SpacifyServiceProvider.isPlayUrl(it) }
+                ?: provider?.let { DeepLink(it, DeepLinks.TYPE_EPISODE, episode.value!!.slug).shareUrl }
                 ?: "https://open.skyloft.nu/episode/" + episode.value!!.slug
         )
         context.startActivity(Intent.createChooser(share, "Share link!"))

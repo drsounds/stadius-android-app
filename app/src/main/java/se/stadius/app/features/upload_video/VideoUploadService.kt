@@ -1,5 +1,9 @@
 package se.stadius.app.features.upload_video
 
+import se.stadius.app.deeplink.DeepLink
+import se.stadius.app.deeplink.DeepLinks
+import se.stadius.app.deeplink.SpacifyServiceProvider
+import se.stadius.app.service.SpacifyStadiusService
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -127,12 +131,17 @@ class VideoUploadService : Service() {
             }
 
             notifications.notify(ONGOING_ID, progressNotification(title, 100))
-            api.callFunction("content", "register_video", JsonObject().apply {
+            val video = api.callFunction("content", "register_video", JsonObject().apply {
                 addProperty("upload_id", uploadId)
                 addProperty("title", title)
-            }) ?: throw SpacifyApiException(401, "Signed out")
+            })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
 
-            notifications.notify(resultId, resultNotification(title, getString(R.string.upload_video_done)))
+            // The new video's page: https://play.spacify.se/play/videos/<slug>,
+            // opened by the notification, and right away if the app is open.
+            val link = video.str("id")?.let { DeepLink(SpacifyStadiusService.ID, DeepLinks.TYPE_EPISODE, SpacifyStadiusService.VIDEO_PREFIX + it) }
+            val pageUrl = (video.str("slug") ?: video.str("id"))?.let { SpacifyServiceProvider.videoUrl(it) }
+            notifications.notify(resultId, resultNotification(title, getString(R.string.upload_video_done), pageUrl))
+            link?.let { VideoUploads.uploaded.tryEmit(it.route) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             notifications.notify(resultId, resultNotification(title, getString(R.string.upload_video_cancelled)))
             throw e
@@ -199,6 +208,14 @@ class VideoUploadService : Service() {
         PendingIntent.FLAG_IMMUTABLE
     )
 
+    /** Opens [url] (a video's Play page) in the app. */
+    private fun openPageIntent(url: String): PendingIntent = PendingIntent.getActivity(
+        this, url.hashCode(),
+        Intent(Intent.ACTION_VIEW, Uri.parse(url), this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
     private fun progressNotification(title: String, percent: Int?): Notification {
         val cancel = PendingIntent.getService(
             this, 1,
@@ -216,12 +233,12 @@ class VideoUploadService : Service() {
             .build()
     }
 
-    private fun resultNotification(title: String, text: String): Notification =
+    private fun resultNotification(title: String, text: String, pageUrl: String? = null): Notification =
         Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_upload_done)
             .setContentTitle(title)
             .setContentText(text)
-            .setContentIntent(openAppIntent())
+            .setContentIntent(pageUrl?.let { openPageIntent(it) } ?: openAppIntent())
             .setAutoCancel(true)
             .build()
 

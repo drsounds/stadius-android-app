@@ -56,6 +56,7 @@ import se.stadius.app.R
 import se.stadius.app.deeplink.DeepLink
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
+import se.stadius.app.deeplink.SpacifyServiceProvider
 import se.stadius.app.models.Enclosure
 import se.stadius.app.service.StadiusServices
 import se.stadius.app.ui.component.HTML5PlayerView
@@ -465,9 +466,10 @@ class VideoPlayerActivity : AppCompatActivity() {
     // provider (YouTube for Stadius, Spacify for Space Play).
     private fun shareCurrentItem() {
         val consumable = model.enclosure.value?.consumable ?: return
-        val url = consumable.externalUrl?.takeIf { it.startsWith("http") }
+        val url = consumable.url?.takeIf { SpacifyServiceProvider.isPlayUrl(it) }
+            ?: consumable.externalUrl?.takeIf { it.startsWith("http") }
             ?: consumable.slug?.takeIf { it.isNotBlank() }?.let {
-                DeepLink(ServiceProviders.default.id, DeepLinks.TYPE_EPISODE, it).url
+                DeepLink(ServiceProviders.default.id, DeepLinks.TYPE_EPISODE, it).shareUrl
             }
             ?: consumable.url
         val share = Intent(Intent.ACTION_SEND)

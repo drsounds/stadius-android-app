@@ -20,6 +20,9 @@ import se.stadius.app.models.WatchHistoryEntry
 import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.GenericRow
 import se.stadius.app.ui.component.PrimaryButton
+import se.stadius.app.ui.component.LabelText
+import androidx.compose.ui.res.stringResource
+import se.stadius.app.R
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -30,6 +33,8 @@ fun LibraryView(
     playlists: List<Playlist>,
     hubs: List<Hub> = listOf(),
     history: List<WatchHistoryEntry> = listOf(),
+    // Space Play's uploaded videos; null hides the "uploads" tab.
+    uploads: List<Episode>? = null,
     onFavoriteClicked: (Favorite) -> Unit,
     onSearch: (String) -> Unit,
     status: Int = 100
@@ -37,7 +42,7 @@ fun LibraryView(
     val horizontalScrollState = rememberScrollState()
     //var q by remember { mutableStateOf("") }
     val verticalScrollState = rememberScrollState()
-    val types = listOf("playlist", "hub", "episode", "history")
+    val types = listOfNotNull("playlist", "hub", "episode", "history", if (uploads != null) "uploads" else null)
     //val context = LocalContext.current
     var selectedNodeType by remember {
         mutableStateOf("playlist")
@@ -141,6 +146,27 @@ fun LibraryView(
                         },
                         type = "episode",
                         isVideo = entry.isVideo,
+                        isExpanded = false
+                    )
+                }
+            }
+            if (selectedNodeType == "uploads") {
+                val videos = uploads.orEmpty()
+                if (videos.isEmpty() && status != 100) {
+                    LabelText(
+                        text = stringResource(id = R.string.library_no_uploads),
+                        modifier = Modifier.padding(13.dp)
+                    )
+                }
+                for (item in videos) {
+                    GenericRow(
+                        navController = navController,
+                        node = item,
+                        onClick = {
+                            false
+                        },
+                        type = "episode",
+                        isVideo = true,
                         isExpanded = false
                     )
                 }

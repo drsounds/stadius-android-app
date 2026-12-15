@@ -8,6 +8,23 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
+        <!-- Spacify Play's pages open in the app: https://play.spacify.se/play/videos/<id or slug>
+             (and /play/episodes/…, /play/shows/…), the links Space Play shares (see
+             SpacifyServiceProvider). autoVerify needs https://play.spacify.se/.well-known/assetlinks.json
+             to list this app's signing certificate; until then Android offers the app in "Open with". -->
+        <activity android:name="se.stadius.app.MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="play.spacify.se" />
+                <data android:pathPrefix="/play/" />
+            </intent-filter>
+        </activity>
         <service
             android:name="se.stadius.app.features.upload_video.VideoUploadService"
             android:exported="false"

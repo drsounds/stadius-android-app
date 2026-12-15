@@ -1,5 +1,8 @@
 package se.stadius.app
 
+import se.stadius.app.features.upload_video.VideoUploads
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
@@ -185,6 +188,13 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     globalNavController = navController
                     StadiusApp(navController = navController)
+                    // A finished video upload opens the new video's page,
+                    // when the app is in the foreground.
+                    LaunchedEffect(navController) {
+                        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                            VideoUploads.uploaded.collect { route -> navController.navigate(route) }
+                        }
+                    }
                     navController.addOnDestinationChangedListener { _, destination, _ ->
                         if (startUri != null) {
                             var uri = startUri
