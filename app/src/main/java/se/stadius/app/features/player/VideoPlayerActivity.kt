@@ -161,22 +161,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         })
         model.playbackState.observe(this, Observer<PlaybackState?> { playbackState ->
             if (playbackState != null) {
-
-                if (playbackState == PlaybackState.PLAYING) {
-                    if (exoPauseButton != null) {
-                        exoPauseButton!!.visibility = ImageButton.VISIBLE
-                    }
-                    if (exoPlayButton != null) {
-                        exoPlayButton!!.visibility = ImageButton.GONE
-                    }
-                } else {
-                    if (exoPauseButton != null) {
-                        exoPauseButton!!.visibility = ImageButton.GONE
-                    }
-                    if (exoPlayButton != null) {
-                        exoPlayButton!!.visibility = ImageButton.VISIBLE
-                    }
-                }
+                updatePlayPauseButtons(playbackState == PlaybackState.PLAYING)
             }
         })
         model.position.observe(this, Observer<Float?> { pos ->
@@ -776,10 +761,10 @@ class VideoPlayerActivity : AppCompatActivity() {
         descriptionTextView = findViewById(R.id.descriptionTextView)
         playerView = findViewById(R.id.player_view)
         playerView?.applyEdgeToEdgeInsetsAtTop()
-        exoRewindButton = findViewById(R.id.exo_rew)
-        exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoRewindButton = transportControlsLayout!!.findViewById(R.id.exo_rew)
+        exoForwardButton = transportControlsLayout!!.findViewById(R.id.exo_ffwd)
+        exoPauseButton = transportControlsLayout!!.findViewById(com.google.android.exoplayer2.R.id.exo_pause)
+        exoPlayButton = transportControlsLayout!!.findViewById(com.google.android.exoplayer2.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         durationTextView = findViewById(R.id.durationTextView)
@@ -934,8 +919,14 @@ class VideoPlayerActivity : AppCompatActivity() {
         val playing = exoPlayer.playWhenReady &&
             exoPlayer.playbackState != Player.STATE_ENDED &&
             exoPlayer.playbackState != Player.STATE_IDLE
+        updatePlayPauseButtons(playing)
         val state = if (playing) PlaybackState.PLAYING else PlaybackState.PAUSED
         if (model.playbackState.value != state) model.playbackState.value = state
+    }
+
+    private fun updatePlayPauseButtons(playing: Boolean) {
+        exoPauseButton?.visibility = if (playing) View.VISIBLE else View.GONE
+        exoPlayButton?.visibility = if (playing) View.GONE else View.VISIBLE
     }
 
     private fun seekBy(deltaMs: Long) {
