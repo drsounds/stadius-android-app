@@ -29,6 +29,13 @@ data class LiveItem(
     /** Where in its file it starts (a segment that is a chapter of its episode's file). */
     val fileStart: Double,
     val imageUrl: String?,
+    /**
+     * Its file's address when the channel hands it out (public_play_channel()'s "playback": the Mux
+     * HLS stream, a link or a file in storage), so it can be cast; null when it has none.
+     */
+    val streamUrl: String? = null,
+    /** [streamUrl]'s content type: HLS for Mux streams, else the file's own. */
+    val streamContentType: String? = null,
 )
 
 data class LiveBroadcast(
@@ -206,6 +213,7 @@ object VirtualSchedule {
 
     private fun parseItem(json: JsonObject): LiveItem? {
         val uri = json.text("uri") ?: return null
+        val playback = json.get("playback")?.takeIf { it.isJsonObject }?.asJsonObject
         return LiveItem(
             uri = uri,
             type = json.text("type") ?: uri.split(':').getOrElse(1) { "" },
@@ -214,7 +222,21 @@ object VirtualSchedule {
             durationSeconds = json.number("duration_seconds"),
             fileStart = json.number("file_start") ?: 0.0,
             imageUrl = imageUrl(json.get("image")?.takeIf { it.isJsonObject }?.asJsonObject),
+            streamUrl = playback?.let { streamUrl(it) },
+            streamContentType = playback?.let { streamContentType(it) },
         )
+    }
+
+    /** The address to play a channel item's file from (public_media_playback()'s shape). */
+    private fun streamUrl(playback: JsonObject): String? =
+        playback.text("hls_url") ?: playback.text("url") ?: playback.text("storage_path")?.let { path ->
+            if (playback.text("provider") == "gcs") "${SpacifyConfig.dbUrl}/functions/v1/media-file?path=${URLEncoder.encode(path, "UTF-8")}"
+            else "${SpacifyConfig.dbUrl}/storage/v1/object/public/media/$path"
+        }
+
+    private fun streamContentType(playback: JsonObject): String? = when {
+        playback.text("hls_url") != null -> "application/x-mpegURL"
+        else -> playback.text("mime_type")
     }
 
     private fun parseTime(iso: String): Double? =

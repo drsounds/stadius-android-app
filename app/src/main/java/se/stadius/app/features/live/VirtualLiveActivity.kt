@@ -18,7 +18,10 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.Toast
+import androidx.lifecycle.Lifecycle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -28,6 +31,9 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import se.stadius.app.BuildConfig
 import se.stadius.app.R
+import se.stadius.app.cast.Cast
+import se.stadius.app.cast.CastChannelBinding
+import se.stadius.app.cast.CastChannelHost
 import java.text.DateFormat
 import java.time.OffsetDateTime
 import java.util.Date
@@ -92,6 +98,12 @@ class VirtualLiveActivity : AppCompatActivity() {
     /** Stopped by the user (kept across recreation and backgrounding). */
     private var stoppedByUser = false
     private var channelName: String? = null
+
+    // Casting the channel to a Chromecast (Space Play only): the TV gets the channel's schedule as
+    // a queue (see SpacePlayCast.bindChannel) and the WebView stays stopped meanwhile.
+    private var castBinding: CastChannelBinding? = null
+    /** "Casting to <TV>" while casting, shown instead of what's on. */
+    private var castingStatus: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -161,7 +173,7 @@ class VirtualLiveActivity : AppCompatActivity() {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                if (stoppedByUser) stop()
+                if (stoppedByUser || castingStatus != null) stop()
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -171,6 +183,10 @@ class VirtualLiveActivity : AppCompatActivity() {
                     showPlayerOverlay(autoHide = false)
                 }
             }
+        }
+        Cast.controller(this)?.let { cast ->
+            cast.addCastButton(findViewById<ViewGroup>(R.id.cast_button_container))
+            castBinding = cast.bindChannel(this, castHost)
         }
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(embedUrl(channelKey))
@@ -187,8 +203,8 @@ class VirtualLiveActivity : AppCompatActivity() {
         super.onResume()
         webView.onResume()
         ViewCompat.requestApplyInsets(playerControlsLayout)
-        // Back from the background: tune in again at the live edge.
-        if (!stoppedByUser) play()
+        // Back from the background: tune in again at the live edge (unless the TV has it).
+        if (!stoppedByUser && castingStatus == null) play()
     }
 
     override fun onPause() {
@@ -199,6 +215,8 @@ class VirtualLiveActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        castBinding?.release()
+        castBinding = null
         handler.removeCallbacksAndMessages(null)
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface("SpacifyChannelHost")
@@ -218,8 +236,35 @@ class VirtualLiveActivity : AppCompatActivity() {
     }
 
     private fun updateButtons(playing: Boolean) {
-        stopButton.visibility = if (playing) View.VISIBLE else View.GONE
-        playButton.visibility = if (playing) View.GONE else View.VISIBLE
+        // While the TV has the channel, the Cast button and its controllers are the controls.
+        val casting = castingStatus != null
+        stopButton.visibility = if (playing && !casting) View.VISIBLE else View.GONE
+        playButton.visibility = if (playing || casting) View.GONE else View.VISIBLE
+    }
+
+    private val castHost = object : CastChannelHost {
+        override val channelKey: String get() = this@VirtualLiveActivity.channelKey
+
+        override fun onCastStarted(status: String) {
+            castingStatus = status
+            stop()
+            subTitleTextView.text = status
+            subTitleTextView.visibility = View.VISIBLE
+            liveBadge.visibility = View.GONE
+            updateButtons(playing = false)
+            showPlayerOverlay()
+        }
+
+        override fun onCastEnded() {
+            castingStatus = null
+            if (!stoppedByUser && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) play()
+            else updateButtons(playing = false)
+            showPlayerOverlay()
+        }
+
+        override fun onCastRefused(message: String) {
+            Toast.makeText(this@VirtualLiveActivity, message, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun share() {
@@ -254,13 +299,14 @@ class VirtualLiveActivity : AppCompatActivity() {
         val airingTitle = airing?.str("title")
         val show = airing?.str("show")?.takeIf { it != airingTitle }
         subTitleTextView.text = when {
+            castingStatus != null -> castingStatus
             stopped -> getString(R.string.live_stopped)
             airingTitle == null -> getString(R.string.live_off_air)
             show != null -> "$show · $airingTitle"
             else -> airingTitle
         }
         subTitleTextView.visibility = View.VISIBLE
-        liveBadge.visibility = if (airing != null && !stopped) View.VISIBLE else View.GONE
+        liveBadge.visibility = if (airing != null && !stopped && castingStatus == null) View.VISIBLE else View.GONE
         val nextTitle = next?.str("title")
         val nextAt = next?.str("startsAt")?.let { parseTime(it) }
         if (nextTitle != null && nextAt != null) {

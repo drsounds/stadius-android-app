@@ -26,6 +26,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -53,6 +54,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import se.stadius.app.cast.Cast
+import se.stadius.app.cast.CastMedia
+import se.stadius.app.cast.CastPlayerBinding
+import se.stadius.app.cast.CastPlayerHost
+import se.stadius.app.models.PlayableCreativeNode
 import se.stadius.app.deeplink.DeepLink
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
@@ -135,6 +141,11 @@ class VideoPlayerActivity : AppCompatActivity() {
     // Whether the m3u8 player was meant to play when the user started
     // dragging the seek bar, so letting go doesn't start a paused video.
     private var playingBeforeSeek: Boolean = false
+    // Casting the m3u8 stream to a Chromecast (Space Play only; null elsewhere). While it casts
+    // there is no local player: the controls drive the TV (see castHost).
+    private var castBinding: CastPlayerBinding? = null
+    private var castStatusTextView: TextView? = null
+    private val isCasting: Boolean get() = castBinding?.isCasting == true
 
     var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
@@ -213,7 +224,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                     model.loadEnclosureByUri(uri, this)
                 }
             }
-            if (player == null) {
+            if (player == null && !isCasting) {
                 m3u8Uri?.let { createM3u8Player(it, m3u8ResumePositionMs, m3u8ResumePlaying) }
             }
             if (playerView != null) {
@@ -240,7 +251,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         // trigger a relayout by accident.
         playerControlsLayout?.let { ViewCompat.requestApplyInsets(it) }
         if (Util.SDK_INT <= 23 || player == null) {
-            if (Util.SDK_INT <= 23 && player == null) {
+            if (Util.SDK_INT <= 23 && player == null && !isCasting) {
                 m3u8Uri?.let { createM3u8Player(it, m3u8ResumePositionMs, m3u8ResumePlaying) }
             }
             if (playerView != null) {
@@ -313,6 +324,8 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
 
     public override fun onDestroy() {
+        castBinding?.release()
+        castBinding = null
         super.onDestroy()
     }
     // Saves how far the user got into the episode behind the current
@@ -330,7 +343,7 @@ class VideoPlayerActivity : AppCompatActivity() {
             if (exoPlayer.currentPosition > 0) {
                 recordWatchHistory(exoPlayer.currentPosition, exoPlayer.duration, force = true)
             }
-        } else if (youTubePlayer != null) {
+        } else if (youTubePlayer != null || isCasting) {
             val positionSeconds = model.position.value ?: 0f
             val durationSeconds = model.duration.value ?: 0f
             if (positionSeconds > 0f) {
@@ -773,16 +786,23 @@ class VideoPlayerActivity : AppCompatActivity() {
         backButton = findViewById(R.id.back_button)
         videoGlass = findViewById(R.id.video_glass)
         shareButton = findViewById(R.id.share_button)
+        castStatusTextView = findViewById(R.id.cast_status)
         view = findViewById(android.R.id.content)
 
         backButton?.setOnClickListener { finish() }
         updateTitleText()
         updateDescriptionText()
         shareButton?.setOnClickListener { shareCurrentItem() }
-        exoPlayButton!!.setOnClickListener { playM3u8() }
+        exoPlayButton!!.setOnClickListener {
+            if (isCasting) castBinding?.play() else playM3u8()
+        }
         exoPauseButton!!.setOnClickListener {
-            player?.pause()
-            updateM3u8PlayPauseState()
+            if (isCasting) {
+                castBinding?.pause()
+            } else {
+                player?.pause()
+                updateM3u8PlayPauseState()
+            }
         }
         exoRewindButton!!.setOnClickListener { seekBy(-SEEK_STEP_MS) }
         exoForwardButton!!.setOnClickListener { seekBy(SEEK_STEP_MS) }
@@ -794,6 +814,10 @@ class VideoPlayerActivity : AppCompatActivity() {
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                if (isCasting) {
+                    isSeeking = true
+                    return
+                }
                 val exoPlayer = player ?: return
                 isSeeking = true
                 playingBeforeSeek = exoPlayer.playWhenReady &&
@@ -803,6 +827,11 @@ class VideoPlayerActivity : AppCompatActivity() {
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
                 isSeeking = false
+                if (isCasting) {
+                    castBinding?.seekTo(seekBar!!.progress * 1000L)
+                    model.position.value = seekBar!!.progress.toFloat()
+                    return
+                }
                 val exoPlayer = player ?: return
                 exoPlayer.seekTo(seekBar!!.progress * 1000L)
                 model.position.value = seekBar.progress.toFloat()
@@ -823,14 +852,107 @@ class VideoPlayerActivity : AppCompatActivity() {
         // A recreated activity resumes from its own saved state; a fresh one
         // from the watch history.
         if (restoredPositionSeconds > 0f) {
-            createM3u8Player(uri, (restoredPositionSeconds * 1000).toLong(), true)
+            startM3u8(uri, (restoredPositionSeconds * 1000).toLong())
         } else {
             lifecycleScope.launch {
                 val startMs = historyResumePositionMs()
                 if (player == null && m3u8Uri == uri) {
-                    createM3u8Player(uri, startMs, true)
+                    startM3u8(uri, startMs)
                 }
             }
+        }
+    }
+
+    /**
+     * Starts the m3u8 stream at [startMs]: on the TV when a Cast session is on (Space Play), else
+     * in the app. Casting is bound only now, once the start position is known, so a session that's
+     * already on picks the video up from there.
+     */
+    private fun startM3u8(uri: Uri, startMs: Long) {
+        m3u8ResumePositionMs = startMs
+        m3u8ResumePlaying = true
+        val cast = Cast.controller(this)
+        if (cast != null && castBinding == null) {
+            findViewById<ViewGroup>(R.id.cast_button_container)?.let { cast.addCastButton(it) }
+            castBinding = cast.bindPlayer(this, castHost)
+        }
+        if (!isCasting) createM3u8Player(uri, startMs, true)
+    }
+
+    /** What casting needs from this player, and how it hands over to and back from the TV. */
+    private val castHost = object : CastPlayerHost {
+        override fun castMedia(): CastMedia? {
+            val uri = m3u8Uri ?: return null
+            val enclosure = model.enclosure.value ?: return null
+            val consumable = enclosure.consumable
+            val playable = consumable as? PlayableCreativeNode
+            val episodeName = consumable?.name?.takeIf { it.isNotBlank() }
+                ?: enclosure.name.takeIf { it.isNotBlank() } ?: ""
+            val showName = consumable?.belongsTo?.name?.takeIf { it.isNotBlank() }
+            val description = enclosure.description?.takeIf { it.isNotBlank() }
+                ?: consumable?.description?.takeIf { it.isNotBlank() }
+            val url = uri.toString()
+            val type = enclosure.contentType
+            val isHls = url.contains(".m3u8") || type.contains("hls", ignoreCase = true) ||
+                type.contains("mpegurl", ignoreCase = true)
+            val durationMs = model.duration.value?.takeIf { it > 0f }?.let { (it * 1000).toLong() }
+                ?: playable?.duration?.takeIf { it > 0 }?.let { it * 1000 }
+            return CastMedia(
+                contentId = consumable?.uri?.takeIf { it.isNotBlank() } ?: url,
+                url = url,
+                contentType = if (isHls) "application/x-mpegURL" else type.ifBlank { "video/mp4" },
+                title = episodeName,
+                subtitle = showName,
+                description = description,
+                imageUrl = consumable?.imageUrl
+                    ?.takeIf { it.startsWith("http") && !it.contains("via.placeholder.com") },
+                durationMs = durationMs,
+                availableUntil = playable?.availableUntil,
+                isAvailable = playable?.let { !it.isUpcoming && !it.isExpired } ?: true,
+            )
+        }
+
+        override fun localPositionMs(): Long = player?.currentPosition ?: m3u8ResumePositionMs
+
+        override fun isLocalPlaying(): Boolean =
+            player?.let { it.playWhenReady && it.playbackState != Player.STATE_ENDED } ?: m3u8ResumePlaying
+
+        override fun onCastStarted(status: String) {
+            flushWatchHistory()
+            // releasePlayer() keeps where the phone was in m3u8ResumePositionMs.
+            releasePlayer()
+            showArtwork()
+            castStatusTextView?.text = status
+            castStatusTextView?.visibility = View.VISIBLE
+            showPlayerOverlay()
+        }
+
+        override fun onRemoteState(positionMs: Long, durationMs: Long, playing: Boolean, ended: Boolean) {
+            if (durationMs > 0) model.duration.value = durationMs / 1000f
+            if (!isSeeking) model.position.value = positionMs / 1000f
+            val state = if (playing && !ended) PlaybackState.PLAYING else PlaybackState.PAUSED
+            if (model.playbackState.value != state) model.playbackState.value = state
+            updatePlayPauseButtons(playing && !ended)
+            if (durationMs > 0) {
+                if (ended) recordWatchHistory(durationMs, durationMs, force = true)
+                else if (playing) recordWatchHistory(positionMs, durationMs)
+            }
+        }
+
+        override fun onCastEnded(positionMs: Long, playing: Boolean) {
+            castStatusTextView?.visibility = View.GONE
+            val durationMs = ((model.duration.value ?: 0f) * 1000).toLong()
+            if (positionMs > 0 && durationMs > 0) recordWatchHistory(positionMs, durationMs, force = true)
+            m3u8ResumePositionMs = positionMs
+            m3u8ResumePlaying = playing
+            // Play on in the app from where the TV was; if the app isn't showing, onStart() will.
+            if (!isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                m3u8Uri?.let { createM3u8Player(it, positionMs, playing) }
+            }
+        }
+
+        override fun onCastRefused(message: String) {
+            Toast.makeText(this@VideoPlayerActivity, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -930,6 +1052,15 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
 
     private fun seekBy(deltaMs: Long) {
+        if (isCasting) {
+            val durationMs = ((model.duration.value ?: 0f) * 1000).toLong()
+            var target = ((model.position.value ?: 0f) * 1000).toLong() + deltaMs
+            target = target.coerceAtLeast(0)
+            if (durationMs > 0) target = target.coerceAtMost(durationMs)
+            castBinding?.seekTo(target)
+            model.position.value = target / 1000f
+            return
+        }
         val exoPlayer = player ?: return
         val durationMs = exoPlayer.duration.takeIf { it != C.TIME_UNSET && it > 0 }
         var target = (exoPlayer.currentPosition + deltaMs).coerceAtLeast(0)
