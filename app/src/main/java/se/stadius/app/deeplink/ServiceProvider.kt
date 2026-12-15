@@ -29,6 +29,9 @@ interface ServiceProvider {
 
     /** The provider's own link to [link], if it has one. */
     fun originalUrl(link: DeepLink): String?
+
+    /** The link to share for [link], when it isn't the app's open.spacify.se deep link. */
+    fun shareUrl(link: DeepLink): String? = null
 }
 
 object ServiceProviders {
@@ -120,14 +123,28 @@ object YouTubeServiceProvider : ServiceProvider {
  * public address on app.spacify.se - /show/<key>, /episode/<key>,
  * /season/<key> and /video/<key> (a standalone video, an episode of
  * SpacifyStadiusService's virtual "Videos" show), or the Play pages
- * /play/shows/<key>, /play/episodes/<key> and /play/videos/<key>. A key is
- * the entity's uuid, slug or identifier.
+ * /play/shows/<key>, /play/episodes/<key> and /play/videos/<key>, on
+ * app.spacify.se or Spacify Play's own site, play.spacify.se. A key is the
+ * entity's uuid, slug or identifier.
+ *
+ * Shows, episodes and videos are shared (and opened in the app from) their
+ * Play page on play.spacify.se, e.g. https://play.spacify.se/play/videos/<key>.
  */
 object SpacifyServiceProvider : ServiceProvider {
     override val id = SpacifyStadiusService.ID
     override val name = "Spacify"
 
-    private val hosts = setOf("app.spacify.se", "spacify.se", "www.spacify.se")
+    /** Spacify Play's site: the address shows, episodes and videos are shared with. */
+    const val PLAY_HOST = "play.spacify.se"
+
+    private val hosts = setOf(PLAY_HOST, "app.spacify.se", "spacify.se", "www.spacify.se")
+
+    /** The Play page of a video ([key]: its uuid or slug), https://play.spacify.se/play/videos/<key>. */
+    fun videoUrl(key: String): String = "https://$PLAY_HOST/play/videos/${encodePathSegment(key)}"
+
+    /** True if [url] is a page on Spacify Play's site. */
+    fun isPlayUrl(url: String?): Boolean =
+        url != null && (url.startsWith("https://$PLAY_HOST/") || url.startsWith("http://$PLAY_HOST/"))
 
     override fun parseOriginalUrl(url: URI): DeepLink? {
         val host = url.host?.lowercase() ?: return null
@@ -151,6 +168,18 @@ object SpacifyServiceProvider : ServiceProvider {
             else "https://app.spacify.se/episode/${link.id}"
         DeepLinks.TYPE_SEASON -> "https://app.spacify.se/season/${link.id}"
         DeepLinks.TYPE_SHOW -> "https://app.spacify.se/show/${link.id}"
+        else -> null
+    }
+
+    override fun shareUrl(link: DeepLink): String? = when (link.type) {
+        DeepLinks.TYPE_EPISODE ->
+            if (link.id.startsWith(SpacifyStadiusService.VIDEO_PREFIX))
+                videoUrl(link.id.removePrefix(SpacifyStadiusService.VIDEO_PREFIX))
+            else "https://$PLAY_HOST/play/episodes/${encodePathSegment(link.id)}"
+        DeepLinks.TYPE_SHOW ->
+            // The virtual "Videos" show has no Play page of its own.
+            if (link.id == SpacifyStadiusService.VIDEOS_ID) null
+            else "https://$PLAY_HOST/play/shows/${encodePathSegment(link.id)}"
         else -> null
     }
 

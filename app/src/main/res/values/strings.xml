@@ -200,7 +200,8 @@
     <string name="upload_video_started">Uploading in the background</string>
     <string name="upload_video_channel">Video uploads</string>
     <string name="upload_video_uploading">Uploading %1$s</string>
-    <string name="upload_video_done">Uploaded. It shows up among your videos once it has been processed.</string>
+    <string name="upload_video_done">Uploaded. Tap to open it; it plays once it has been processed.</string>
+    <string name="library_no_uploads">Videos you upload show up here.</string>
     <string name="upload_video_failed">The upload failed. Try again.</string>
     <string name="upload_video_cancelled">Upload cancelled</string>
     <string name="upload_video_signed_out">Sign in to Spacify to upload videos.</string>

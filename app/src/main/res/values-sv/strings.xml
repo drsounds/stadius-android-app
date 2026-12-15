@@ -102,7 +102,8 @@
     <string name="upload_video_started">Laddar upp i bakgrunden</string>
     <string name="upload_video_channel">Videouppladdningar</string>
     <string name="upload_video_uploading">Laddar upp %1$s</string>
-    <string name="upload_video_done">Uppladdad. Den syns bland dina videor när den har bearbetats.</string>
+    <string name="upload_video_done">Uppladdad. Tryck för att öppna den; den går att spela när den har bearbetats.</string>
+    <string name="library_no_uploads">Videor du laddar upp visas här.</string>
     <string name="upload_video_failed">Uppladdningen misslyckades. Försök igen.</string>
     <string name="upload_video_cancelled">Uppladdningen avbröts</string>
     <string name="upload_video_signed_out">Logga in på Spacify för att ladda upp videor.</string>

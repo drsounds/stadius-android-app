@@ -37,6 +37,13 @@ data class DeepLink(
     val route: String
         get() = "${DeepLinks.SERVICE}/$provider/$type/${encodePathSegment(id)}"
 
+    /**
+     * The link to share: the provider's own share link when it has one (Space
+     * Play's play.spacify.se pages), else [url].
+     */
+    val shareUrl: String
+        get() = ServiceProviders.get(provider)?.shareUrl(this) ?: url
+
     /** The provider's own link to this item (e.g. a youtube.com URL), if it has one. */
     val originalUrl: String?
         get() = ServiceProviders.get(provider)?.originalUrl(this)
