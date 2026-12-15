@@ -128,6 +128,7 @@ android {
             dimension "product"
             applicationId "se.spacify.spaceplay"
             buildConfigField "String", "CONTENT_SERVICE_ID", "\"spacify\""
+            buildConfigField "String", "SPACIFY_SITE_DOMAIN", "\"play.spacify.se\""
             buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"${spacifyPublishableKey}\""
             buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"${spacifyOAuthClientId}\""
         }
