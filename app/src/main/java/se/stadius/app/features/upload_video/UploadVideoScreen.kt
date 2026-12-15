@@ -13,10 +13,12 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -25,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -81,18 +84,19 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
     val scope = rememberCoroutineScope()
     var allowed by remember { mutableStateOf(canUploadVideos(context)) }
     var signingIn by remember { mutableStateOf(false) }
-    var file by remember { mutableStateOf<Uri?>(null) }
-    var fileName by remember { mutableStateOf<String?>(null) }
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    var file by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var fileName by rememberSaveable { mutableStateOf<String?>(null) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var description by rememberSaveable { mutableStateOf("") }
+    var recordingUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val programs = remember { SpacifyPrograms(context) }
     var canManage by remember { mutableStateOf(programs.canManage) }
     var shows by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
     var seasons by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
-    var showId by remember { mutableStateOf(initialShowId) }
-    var seasonId by remember { mutableStateOf<String?>(null) }
-    var publishedAt by remember { mutableStateOf<Date?>(null) }
-    var unpublishedAt by remember { mutableStateOf<Date?>(null) }
+    var showId by rememberSaveable { mutableStateOf(initialShowId) }
+    var seasonId by rememberSaveable { mutableStateOf<String?>(null) }
+    var publishedAt by rememberSaveable { mutableStateOf<Date?>(null) }
+    var unpublishedAt by rememberSaveable { mutableStateOf<Date?>(null) }
     var prompt by remember { mutableStateOf<ProgramType?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -117,6 +121,13 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
         }
     }
 
+    fun selectVideo(uri: Uri) {
+        file = uri
+        val name = displayName(context, uri)
+        fileName = name
+        if (title.isBlank() && name != null) title = name.substringBeforeLast('.')
+    }
+
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         // Keep reading it after this screen is gone (the upload outlives it).
@@ -125,10 +136,14 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
         } catch (e: SecurityException) {
             // Not persistable: the grant still lasts while the app runs.
         }
-        file = uri
-        val name = displayName(context, uri)
-        fileName = name
-        if (title.isBlank() && name != null) title = name.substringBeforeLast('.')
+        selectVideo(uri)
+    }
+
+    val recordVideo = rememberLauncherForActivityResult(ActivityResultContracts.CaptureVideo()) { success ->
+        recordingUri?.let { uri ->
+            if (success) selectVideo(uri) else discardVideoRecording(context, uri)
+        }
+        recordingUri = null
     }
 
     fun startUpload() {
@@ -173,10 +188,33 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
                     }
                 )
             } else {
-                PrimaryButton(
-                    label = stringResource(id = R.string.upload_video_select_file),
-                    onClick = { pickFile.launch(arrayOf("video/*")) }
-                )
+                Row {
+                    PrimaryButton(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(id = R.string.upload_video_select_file),
+                        onClick = { pickFile.launch(arrayOf("video/*")) }
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    PrimaryButton(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(id = R.string.upload_video_record),
+                        onClick = {
+                            try {
+                                val uri = createVideoRecording(context)
+                                if (uri == null) {
+                                    Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
+                                } else {
+                                    recordingUri = uri
+                                    recordVideo.launch(uri)
+                                }
+                            } catch (e: RuntimeException) {
+                                recordingUri?.let { discardVideoRecording(context, it) }
+                                recordingUri = null
+                                Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+                }
                 fileName?.let { name ->
                     Spacer(Modifier.height(8.dp))
                     LabelText(text = name)

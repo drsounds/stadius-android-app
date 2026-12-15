@@ -193,6 +193,8 @@
     <string name="spacify_hub_empty">Nothing here yet. Search, or sign in to Spacify in Settings to see your own shows and videos.</string>
     <string name="upload_video">Upload video</string>
     <string name="upload_video_select_file">Select file</string>
+    <string name="upload_video_record">Record</string>
+    <string name="upload_video_record_failed">Could not open the camera or save the recording.</string>
     <string name="upload_video_title">Title</string>
     <string name="upload">Upload</string>
     <string name="upload_video_sign_in">Sign in to Spacify to upload videos.</string>

@@ -95,6 +95,8 @@
     <string name="spacify_hub_empty">Inget här än. Sök, eller logga in på Spacify i Inställningar för att se dina egna program och videor.</string>
     <string name="upload_video">Ladda upp video</string>
     <string name="upload_video_select_file">Välj fil</string>
+    <string name="upload_video_record">Spela in</string>
+    <string name="upload_video_record_failed">Kunde inte öppna kameran eller spara inspelningen.</string>
     <string name="upload_video_title">Titel</string>
     <string name="upload">Ladda upp</string>
     <string name="upload_video_sign_in">Logga in på Spacify för att ladda upp videor.</string>
