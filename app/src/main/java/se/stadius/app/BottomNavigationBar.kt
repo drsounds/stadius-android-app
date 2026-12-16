@@ -28,7 +28,8 @@ fun BottomNavigationBar(navController: NavController) {
         NavigationItem.Home,
         NavigationItem.Discover,
         NavigationItem.Create,
-        NavigationItem.Search,
+        // Space Play's tab is Categories (search is the top bar's icon there).
+        if (BuildConfig.CONTENT_SERVICE_ID == "spacify") NavigationItem.Categories else NavigationItem.Search,
         NavigationItem.Library,
         // Space Play's live channels (features/live).
         NavigationItem.Channels.takeIf { BuildConfig.CONTENT_SERVICE_ID == "spacify" }
@@ -55,7 +56,11 @@ fun BottomNavigationBar(navController: NavController) {
                 color = getAccentColor()
             }
             val icon = item.icon
-            val title = if (item == NavigationItem.Channels) stringResource(id = R.string.channels) else item.title
+            val title = when (item) {
+                NavigationItem.Channels -> stringResource(id = R.string.channels)
+                NavigationItem.Categories -> stringResource(id = R.string.categories)
+                else -> item.title
+            }
             BottomNavigationItem(
                 icon = { Icon(painterResource(id = icon), tint = color, contentDescription = title) },
                 label = { LabelText(text = title, color = color) },

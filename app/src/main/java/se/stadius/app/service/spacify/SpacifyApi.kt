@@ -99,6 +99,23 @@ class SpacifyApi(private val context: Context) {
         rpc("public_play_channel", JsonObject().apply { addProperty("p_key", key) })
             ?.takeIf { it.isJsonObject }?.asJsonObject
 
+    /**
+     * public_content_categories(): the top public content categories (genres and themes, each with
+     * a colour), by position and name (migration 20261216120000_content_categories.sql in
+     * drsounds/spacify).
+     */
+    suspend fun publicContentCategories(limit: Int = 100): List<JsonObject> =
+        rpc("public_content_categories", JsonObject().apply { addProperty("p_limit", limit) })?.objects()
+            ?: throw SpacifyApiException(404, "public_content_categories")
+
+    /**
+     * public_content_category(): one public category by uuid, slug or identifier, with its sub
+     * categories and the public shows and episodes/videos filed under it, or null.
+     */
+    suspend fun publicContentCategory(key: String): JsonObject? =
+        rpc("public_content_category", JsonObject().apply { addProperty("p_key", key) })
+            ?.takeIf { it.isJsonObject }?.asJsonObject
+
     /** public_entity_search(): public entities' cards whose title or description has [query] (all when blank). */
     suspend fun publicSearch(query: String, type: String?, limit: Int = 50): List<JsonObject> =
         rpc("public_entity_search", JsonObject().apply {

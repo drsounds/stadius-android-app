@@ -11,6 +11,11 @@ sealed class NavigationItem(var route: String, var icon: Int, var title: String)
      */
     object Create : NavigationItem("create", R.drawable.add_circle, "Create")
     object Search : NavigationItem("search", R.drawable.ic_search, "Search")
+    /**
+     * Space Play only: the tab that was Search, now the content categories as coloured boxes;
+     * search itself opens from the icon at the top left of the app bar.
+     */
+    object Categories : NavigationItem("categories", R.drawable.ic_categories, "Categories")
     object Library : NavigationItem("library", R.drawable.ic_library, "Library")
     /** Space Play only: Spacify's virtual live channels (features/live). */
     object Channels : NavigationItem("channels", R.drawable.ic_live, "Channels")

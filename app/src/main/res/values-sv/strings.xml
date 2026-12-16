@@ -180,4 +180,15 @@
     <string name="channels_full_schedule">Visa hela tablån</string>
     <string name="channels_not_found">Den här kanalen sänder inte.</string>
     <string name="channels_back">Tillbaka</string>
+    <!-- Categories tab, category pages and the search view. -->
+    <string name="categories">Kategorier</string>
+    <string name="shows">Program</string>
+    <string name="sub_categories">Underkategorier</string>
+    <string name="categories_empty">Inga kategorier än. Kategorier som görs offentliga i Spacify visas här.</string>
+    <string name="category_empty_episodes">Inga avsnitt i den här kategorin än.</string>
+    <string name="category_empty_shows">Inga program i den här kategorin än.</string>
+    <string name="search_back">Tillbaka</string>
+    <string name="search_latest">Från din senaste sökning</string>
+    <string name="search_open">Sök</string>
+    <string name="search_no_results">Inga resultat för ”%1$s”</string>
 </resources>
