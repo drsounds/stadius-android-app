@@ -3,6 +3,13 @@
     <string name="app_name">Skyloft</string>
     <string name="play">Spela</string>
     <string name="resume">Fortsätt</string>
+    <string name="pause">Pausa</string>
+    <string name="audio_player_playing_from">Spelas från</string>
+    <string name="audio_player_close">Stäng spelaren</string>
+    <string name="audio_player_skip_back">Hoppa bakåt 15 sekunder</string>
+    <string name="audio_player_skip_forward">Hoppa framåt 15 sekunder</string>
+    <string name="audio_player_add_segment">Lägg till ett segment här</string>
+    <string name="audio_player_share">Dela</string>
     <string name="history">Historik</string>
     <string name="published">Publicerades</string>
     <string name="season">Säsong</string>

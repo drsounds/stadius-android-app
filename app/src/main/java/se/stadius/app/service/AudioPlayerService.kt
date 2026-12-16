@@ -18,10 +18,13 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.media.app.NotificationCompat
 import androidx.media.session.MediaButtonReceiver
+import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.audio.AudioAttributes
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
+import com.google.android.exoplayer2.util.MimeTypes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -38,12 +41,28 @@ import se.stadius.app.models.PlayableCreativeNode
 class AudioPlayerService() : Service()  {
     override fun onCreate() {
         super.onCreate()
-        exoPlayer = ExoPlayer.Builder(this).build()
+        exoPlayer = ExoPlayer.Builder(this)
+            // Takes audio focus, so a video started elsewhere in the app (or another app) pauses it,
+            // and pauses when headphones are unplugged.
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.CONTENT_TYPE_SPEECH)
+                    .build(),
+                true
+            )
+            .setHandleAudioBecomingNoisy(true)
+            .build()
         exoPlayer!!.addListener(object : Player.Listener {
+            // Reports PlaybackState constants (not ExoPlayer's own STATE_* values, which overlap
+            // them): playing while the player wants to play (buffering included, like Spotify's
+            // pause button), paused otherwise, stopped once the episode ended.
             override fun onPlaybackStateChanged(playbackState: Int) {
-                onPlaybackStateChange(playbackState, exoPlayer!!.duration)
+                reportState()
+            }
 
-
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                reportState()
             }
         })
         onPlaybackStateChange(PlaybackState.STATE_NONE, exoPlayer!!.duration)
@@ -51,7 +70,8 @@ class AudioPlayerService() : Service()  {
         timer!!.scheduleAtFixedRate(object : TimerTask() {
             override fun run() {
                 GlobalScope.launch(Dispatchers.Main) {
-                    onPositionChanged(exoPlayer!!.currentPosition, exoPlayer!!.duration)
+                    val player = exoPlayer ?: return@launch
+                    onPositionChanged(player.currentPosition, player.duration)
                 }
             }
         }, 0, 100)
@@ -60,9 +80,21 @@ class AudioPlayerService() : Service()  {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (exoPlayer != null) {
-            exoPlayer!!.stop()
+        timer?.cancel()
+        mediaSessionCompat?.release()
+        exoPlayer?.release()
+        exoPlayer = null
+    }
+
+    private fun reportState() {
+        val player = exoPlayer ?: return
+        val state = when {
+            player.playbackState == Player.STATE_ENDED -> PlaybackState.STATE_STOPPED
+            player.playbackState == Player.STATE_IDLE && !player.playWhenReady -> PlaybackState.STATE_NONE
+            player.playWhenReady -> PlaybackState.STATE_PLAYING
+            else -> PlaybackState.STATE_PAUSED
         }
+        onPlaybackStateChange(state, player.duration)
     }
     override fun onBind(intent: Intent?): IBinder? {
         return binder
@@ -99,7 +131,7 @@ class AudioPlayerService() : Service()  {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        MediaButtonReceiver.handleIntent(mediaSessionCompat!!, intent)
+        mediaSessionCompat?.let { MediaButtonReceiver.handleIntent(it, intent) }
         return super.onStartCommand(intent, flags, startId)
     }
     fun load(track : PlayableCreativeNode?) {
@@ -108,7 +140,19 @@ class AudioPlayerService() : Service()  {
             exoPlayer!!.stop()
         }
         if (track?.enclosure != null) {
-            mediaItem = MediaItem.fromUri(Uri.parse(track.enclosure!!.url))
+            val enclosure = track.enclosure!!
+            mediaItem = MediaItem.Builder()
+                .setUri(Uri.parse(enclosure.url))
+                // Mux's audio-only streams are HLS (audio/hls); say so in case the URL doesn't end in .m3u8.
+                .apply {
+                    if (enclosure.contentType.endsWith("/hls") || enclosure.url.contains(".m3u8")) {
+                        setMimeType(MimeTypes.APPLICATION_M3U8)
+                    }
+                }
+                .build()
+            // One media session at a time: the previous episode's is let go.
+            mediaSessionConnector?.setPlayer(null)
+            mediaSessionCompat?.release()
             mediaSessionCompat = MediaSessionCompat(this, packageName)
             mediaSessionCompat!!.setPlaybackState(
                 PlaybackStateCompat.Builder()
@@ -121,8 +165,10 @@ class AudioPlayerService() : Service()  {
             mediaSessionConnector!!.setPlayer(exoPlayer)
             mediaSessionCompat!!.isActive = true
             exoPlayer!!.setMediaItem(mediaItem!!)
+            // Loaded paused: play() starts it (a restored episode waits for the user).
+            exoPlayer!!.playWhenReady = false
             exoPlayer!!.prepare()
-            onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
+            reportState()
             // Create a MediaStyle object and supply your media session token to it.
             val token: MediaSessionCompat.Token = mediaSessionCompat!!.getSessionToken()
             val mediaStyle = NotificationCompat.MediaStyle().setMediaSession(token)
@@ -219,26 +265,32 @@ class AudioPlayerService() : Service()  {
         } else -1
     }
     fun stop() {
-        exoPlayer!!.stop()
-        onPlaybackStateChange(PlaybackState.STATE_STOPPED, exoPlayer!!.duration)
+        val player = exoPlayer ?: return
+        player.playWhenReady = false
+        player.stop()
+        onPlaybackStateChange(PlaybackState.STATE_STOPPED, player.duration)
     }
     fun play() {
-        exoPlayer!!.play()
-        onPlaybackStateChange(PlaybackState.STATE_PLAYING, exoPlayer!!.duration)
+        val player = exoPlayer ?: return
+        // After the end or a stop, playing again starts over (from the start, or where play() callers seek).
+        if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
+        if (player.playbackState == Player.STATE_IDLE && player.currentMediaItem != null) player.prepare()
+        player.play()
+        onPlaybackStateChange(PlaybackState.STATE_PLAYING, player.duration)
     }
     override fun startService(service: Intent?): ComponentName? {
         return super.startService(service)
     }
 
     fun seek(pos: Long) {
-        exoPlayer!!.seekTo(pos)
+        exoPlayer?.seekTo(pos.coerceAtLeast(0))
     }
 
     fun resume() {
         play()
     }
     fun pause() {
-        exoPlayer!!.pause()
+        exoPlayer?.pause()
     }
 
     private val mAudioFocusChangeListener = OnAudioFocusChangeListener { }

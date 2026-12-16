@@ -46,6 +46,8 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         const val VIDEO_PREFIX = "video-"
 
         private const val HLS_CONTENT_TYPE = "video/hls"
+        // A Mux audio-only stream (media kind "audio"): plays in the audio player, not VideoPlayerActivity.
+        private const val AUDIO_HLS_CONTENT_TYPE = "audio/hls"
 
         /** How many of the user's own search hits are read in full (for their covers). */
         private const val MAX_OWN_HITS = 30
@@ -601,11 +603,20 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         episode.enclosures = mutableListOf(enclosure)
     }
 
-    /** The URL to play and its content type (always video/..., which VideoPlayerActivity takes, HLS included). */
+    /**
+     * The URL to play and its content type: video/... (VideoPlayerActivity, HLS included), or
+     * audio/... for an audio-only file (the media kind "audio", e.g. a Mux audio-only stream),
+     * which plays in the persistent audio player above the tab bar.
+     */
     private fun playableUrl(playback: JsonObject): Pair<String, String>? {
-        playback.str("hls_url")?.let { return it to HLS_CONTENT_TYPE }
+        val audio = playback.str("kind") == "audio"
+        playback.str("hls_url")?.let { return it to if (audio) AUDIO_HLS_CONTENT_TYPE else HLS_CONTENT_TYPE }
         val url = playback.str("url") ?: playback.str("storage_path")?.let { storageUrl(it, playback.str("provider")) } ?: return null
-        val type = playback.str("mime_type")?.takeIf { it.startsWith("video/") } ?: "video/mp4"
+        val type = if (audio) {
+            playback.str("mime_type")?.takeIf { it.startsWith("audio/") } ?: "audio/mpeg"
+        } else {
+            playback.str("mime_type")?.takeIf { it.startsWith("video/") } ?: "video/mp4"
+        }
         return url to type
     }
 

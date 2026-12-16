@@ -42,6 +42,8 @@ fun EpisodeDetailsView(
     position: Long = 0,
     // Where playback should resume from, per the watch history (0 = start).
     resumePosition: Long = 0,
+    // Set when this episode is in the audio player: true while it plays (the button pauses), false while paused (resumes).
+    audioPlaying: Boolean? = null,
     color: Color,
     season: Season? = null,
     selectedSeasonId : String,
@@ -92,8 +94,11 @@ fun EpisodeDetailsView(
         }
     ) {
         var label = stringResource(R.string.play)
-        if (resumePosition > 0) {
+        if (resumePosition > 0 || audioPlaying == false) {
             label = stringResource(R.string.resume)
+        }
+        if (audioPlaying == true) {
+            label = stringResource(R.string.pause)
         }
         if (!episode.isPlayable) {
             label = stringResource(id = R.string.not_playable)

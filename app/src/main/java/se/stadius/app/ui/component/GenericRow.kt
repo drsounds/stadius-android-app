@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import se.stadius.app.features.node.NodeContextDialog
+import se.stadius.app.features.player.EpisodeMedia
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Node
@@ -51,7 +52,9 @@ fun GenericRow(
     val onRowClick = {
         if (!onClick()) {
             if (isEpisode) {
-                val e: Episode = node as Episode
+                // Audio-only episodes start in the audio player above the tab bar (no player activity);
+                // a Space Play card's media file is looked up first to tell audio from video.
+                EpisodeMedia.resolve(context, node as Episode) { e ->
                 if (e.enclosures.isNotEmpty()) {
                     val enclosure = e.enclosures[0]
                     val enclosureUrl = enclosure.url
@@ -82,6 +85,7 @@ fun GenericRow(
                             )
                         }
                     }
+                }
                 }
             } else {
                 if (!onClick()) {

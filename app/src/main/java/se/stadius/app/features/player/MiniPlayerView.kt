@@ -1,6 +1,5 @@
 package se.stadius.app.features.player
 
-import android.annotation.SuppressLint
 import android.media.session.PlaybackState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,145 +7,115 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
 import se.stadius.app.R
 import se.stadius.app.models.PlayerItem
-import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.WebImage
 
-
+/**
+ * The audio player's bar just above the tab bar, like Spotify's: the artwork, the episode's
+ * title and its show on the left, play/pause on the right and a thin progress line along the
+ * bottom. Tapping it opens the full player ([AudioPlayerView]).
+ */
 @ExperimentalCoilApi
-@SuppressLint("UnrememberedMutableState")
 @Composable
 fun MiniPlayerView(
-    navController: NavController,
     playbackState: Int,
+    modifier: Modifier = Modifier,
     item: PlayerItem,
     color: Color,
-    foreColor: Color,
     duration: Long,
     position: Long,
-    onTogglePlayPause : () -> Unit,
-    onClose: () -> Unit,
-    onSkipBack15 : () -> Unit,
-    onSkipForward15 : () -> Unit,
+    onTogglePlayPause: () -> Unit,
     onMiniPlayerClicked: () -> Unit,
-    onVibrantPaletteReceived : (Palette?) -> Unit
+    onVibrantPaletteReceived: (Palette?) -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .padding(0.dp)
-            .shadow(25.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .height(50.dp)
-            .fillMaxWidth(1f)
+    val isPlaying = playbackState == PlaybackState.STATE_PLAYING
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(color)
-            .padding(0.dp)
-            .clickable {
-                onMiniPlayerClicked()
-                //navController.navigate("player")
-            }
-
+            .clickable { onMiniPlayerClicked() }
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 8.dp, end = 4.dp)
         ) {
-            if (item.imageUrl != null) {
-                WebImage(
-                    url = item.imageUrl!!,
-                    modifier = Modifier.fillMaxHeight(1f).aspectRatio(1f/1f),
-                    onVibrantPaletteReceived = { colors ->
-                        onVibrantPaletteReceived(colors)
-                    }
-                )
-            }
+            WebImage(
+                url = item.imageUrl,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                onVibrantPaletteReceived = onVibrantPaletteReceived
+            )
             Column(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(0.dp)
                     .weight(1f)
+                    .padding(horizontal = 10.dp)
             ) {
-                LabelText(
+                Text(
                     text = item.name,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = foreColor,
+                    color = Color.White,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-
-                LabelText(
-                    text = item.contextName,
+                    fontSize = 14.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = foreColor,
-                    fontSize = 8.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp)
+                    overflow = TextOverflow.Ellipsis
                 )
-
-
-            }
-            /*IconButton(onClick = {
-                onSkipBack15()
-            }) {
-                Icon(
-                    painter=painterResource(R.drawable.ic_skip_back_15),
-                    "skip_back_15",
-                    tint = foreColor,
-                    modifier=Modifier.size(35.dp)
-                )
-            }*/
-            IconButton(onClick = {
-                onTogglePlayPause()
-            }) {
-                if (playbackState == PlaybackState.STATE_PLAYING) {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_pause),
-                        "pause",
-                        tint = foreColor,
-                        modifier=Modifier.size(38.dp)
-                    )
-                } else {
-                    Icon(
-                        painter= painterResource(R.drawable.ic_play),
-                        "play",
-                        tint = foreColor,
-                        modifier=Modifier.size(38.dp)
+                item.context?.name?.takeIf { it.isNotBlank() }?.let { show ->
+                    Text(
+                        text = show,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-            /*IconButton(onClick = {
-                onSkipForward15()
-            }) {
+            IconButton(onClick = onTogglePlayPause) {
                 Icon(
-                    painter=painterResource(R.drawable.ic_skip_forward_15),
-                    "skip_forward_15",
-                    tint = foreColor,
-                    modifier=Modifier.size(35.dp)
+                    painter = painterResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
+                    contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
                 )
-            }*/
+            }
         }
-        if (duration > 0 && position > 0) {
-            LinearProgressIndicator(
-                progress = position.toFloat() / duration.toFloat(),
-                modifier = Modifier.weight(0.15f)
-            )
+        // How far it has played, as a thin line along the bottom edge.
+        if (duration > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 8.dp)
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(Color.White.copy(alpha = 0.25f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth((position.toFloat() / duration.toFloat()).coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .background(Color.White)
+                )
+            }
         }
     }
-
 }

@@ -17,6 +17,7 @@ import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.DelicateCoroutinesApi
+import se.stadius.app.features.player.EpisodeMedia
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.ui.component.GenericViewShimmer
@@ -64,7 +65,7 @@ fun ShowDetailsScreen(
                     onPlayButtonClicked = {
                         if (model.season.value != null) {
                             if (model.season.value!!.episodes.count() > 0) {
-                                val latestEpisode = model.season.value!!.episodes.first()
+                                EpisodeMedia.resolve(context, model.season.value!!.episodes.first()) { latestEpisode ->
                                 if (latestEpisode.enclosures.count() > 0) {
                                     val enclosure = latestEpisode.enclosures[0]
                                     val enclosureUrl = enclosure.url
@@ -95,6 +96,7 @@ fun ShowDetailsScreen(
                                             )
                                         }
                                     }
+                                }
                                 }
                             }
                         }

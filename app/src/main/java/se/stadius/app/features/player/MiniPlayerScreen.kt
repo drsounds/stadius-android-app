@@ -1,59 +1,42 @@
 package se.stadius.app.features.player
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.annotation.ExperimentalCoilApi
-import se.stadius.app.playerViewModel
 
+/** The audio player's bar above the tab bar, on every view that shows it, while something is loaded. */
 @ExperimentalCoilApi
 @Composable
-fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel()) {
-    val position by model.position.observeAsState(1)
-    val duration by model.duration.observeAsState(2)
+fun MiniPlayerScreen(navController: NavController, model : PlayerViewModel = viewModel(), modifier: Modifier = Modifier) {
+    val position by model.position.observeAsState(0L)
+    val duration by model.duration.observeAsState(0L)
     val item by model.playerItem.observeAsState(null)
-    val color by model.color.observeAsState(Color.Gray)
-    val foreColor by model.foreColor.observeAsState(MaterialTheme.colorScheme.onSurface)
+    val color by model.color.observeAsState(Color.DarkGray)
     val playbackState by model.playbackState.observeAsState(0)
     val isMiniPlayerHidden by model.isMiniPlayerHidden.observeAsState(false)
-    val context = LocalContext.current
-    if (item != null && color != null && !isMiniPlayerHidden) {
-        MiniPlayerView(
-            navController,
-            playbackState!!,
-            item!!,
-            color!!,
-            foreColor!!,
-            duration!!,
-            position!!,
-            onTogglePlayPause = {
-                playerViewModel.togglePlayPause()
-            },
-            onClose = {
-                playerViewModel.closePlayer(context)
-            },
-            onSkipBack15 = {
-                playerViewModel.skip(-15L)
-            },
-            onSkipForward15 = {
-                playerViewModel.skip(+15L)
-            },
-            onMiniPlayerClicked = {
-                playerViewModel.showPlayer()
-            },
-            onVibrantPaletteReceived = { colors ->
-                if (colors != null) {
-                    model.color.value = Color(colors.getDarkMutedColor(Color.Black.toArgb()))
-                    model.foreColor.value =
-                        Color(colors.getLightVibrantColor(Color.Gray.toArgb()))
-                }
-            },
-        )
-    }
+    val current = item ?: return
+    if (isMiniPlayerHidden == true) return
+    MiniPlayerView(
+        modifier = modifier,
+        playbackState = playbackState ?: 0,
+        item = current,
+        color = color ?: Color.DarkGray,
+        duration = duration ?: 0L,
+        position = position ?: 0L,
+        onTogglePlayPause = { model.togglePlayPause() },
+        onMiniPlayerClicked = { model.showPlayer() },
+        onVibrantPaletteReceived = { colors ->
+            if (colors != null) {
+                // Dark enough for the white text, like Spotify's tinted bar.
+                model.color.value = Color(colors.getDarkMutedColor(colors.getDarkVibrantColor(Color.DarkGray.toArgb())))
+                model.foreColor.value = Color.White
+            }
+        },
+    )
 }

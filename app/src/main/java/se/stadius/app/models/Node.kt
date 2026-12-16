@@ -104,6 +104,7 @@ open class Node : BaseNode() {
         node.id = id
         node.slug = slug
         node.uri = uri
+        node._imageUrl = _imageUrl
         return node
     }
 }
