@@ -1,0 +1,9 @@
+<!-- "More episodes" / "Discover more" under the video player's seek bar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33ffffff">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <solid android:color="#FF2B2B2B" />
+        </shape>
+    </item>
+</ripple>
