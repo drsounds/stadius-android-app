@@ -41,6 +41,8 @@ class PlayerViewModel : ViewModel() {
     var playableContext: MutableLiveData<Node> = MutableLiveData(null)
     var isMiniPlayerHidden : MutableLiveData<Boolean> = MutableLiveData(false)
     var isShowingPlayer : MutableLiveData<Boolean> = MutableLiveData(false)
+    // Set by playTrack() until the service is bound, which then starts playback.
+    private var playWhenBound = false
 
     @DelicateCoroutinesApi
     private val connection = object : ServiceConnection {
@@ -75,6 +77,11 @@ class PlayerViewModel : ViewModel() {
                 audioPlayerService!!.load(playerItem.value!!.playable)
             }
             bound = true
+            // playTrack() was called before the service was bound: start it now.
+            if (playWhenBound) {
+                playWhenBound = false
+                play()
+            }
         }
 
         override fun onServiceDisconnected(arg0: ComponentName) {
@@ -142,8 +149,11 @@ class PlayerViewModel : ViewModel() {
     }
     @DelicateCoroutinesApi
     fun loadPlayerItem(playable: PlayableCreativeNode?, pos : Long, context : Context) {
-        this.playerItem.value = PlayerItem()
-        this.playerItem.value!!.playable = playable
+        this.playerItem.value = PlayerItem().apply {
+            this.playable = playable
+            // The show (or other context) it's played from: the mini player's second line.
+            this.context = playable?.belongsTo ?: playable?.belongsToContext
+        }
         this.color.value = this.playerItem.value!!.playable!!.color
         val i = Intent(context, AudioPlayerService::class.java)
         this.context = context
@@ -170,7 +180,8 @@ class PlayerViewModel : ViewModel() {
         share.putExtra(Intent.EXTRA_SUBJECT, playerItem.value!!.playable!!.name)
         share.putExtra(
             Intent.EXTRA_TEXT,
-            "https://open.skyloft.nu/${playerItem.value!!.playable!!.type}/${playerItem.value!!.playable!!.slug}"
+            // The service's own link (Space Play: play.spacify.se), else the old open.skyloft.nu one.
+            playerItem.value!!.playable!!.url
         )
         context.startActivity(Intent.createChooser(share, "Share link!"));
     }
@@ -204,28 +215,37 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Starts [track] (an audio enclosure) in the persistent audio player from [position] ms,
+     * without leaving the current view: the mini player above the tab bar shows it, and
+     * tapping that opens the full player.
+     */
     @OptIn(DelicateCoroutinesApi::class)
     fun playTrack(track : PlayableCreativeNode, position: Long, context : Context) {
-        var imageUrl = track.imageUrl
-
-        val i = Intent(context, AudioPlayerService::class.java)
+        // loadPlayerItem() loads it into the service when it's already bound.
         loadPlayerItem(track, position, context)
+        startPosition.value = position
+        this.position.value = position
+        playbackState.value = PlaybackState.STATE_PLAYING
         Log.v("track", track.name)
-        if (audioPlayerService != null && playerItem.value?.playable != null) {
-            audioPlayerService!!.load(playerItem.value?.playable)
-            Log.v("Started playback of ", playerItem.value!!.playable!!.name)
-            audioPlayerService!!.play()
-            seekTo(position)
-            viewModelScope.launch {
-                val stadiusService = StadiusServices.music(context)
-                val stream = stadiusService?.registerStream(track.uri)
-            }
+        if (bound && audioPlayerService != null) {
+            play()
         } else {
-            // Not bound to the service yet - play()/resume() seek here once it is.
-            startPosition.value = position
+            // Not bound to the service yet: onServiceConnected() starts it.
+            playWhenBound = true
         }
-
+        viewModelScope.launch {
+            try {
+                StadiusServices.music(context)?.registerStream(track.uri)
+            } catch (e: Exception) {
+                Log.w("PlayerViewModel", "registerStream failed", e)
+            }
+        }
     }
+
+    /** True when [uri] is what the audio player has loaded (playing or paused). */
+    fun isCurrent(uri: String?): Boolean = uri != null && playerItem.value?.playable?.uri == uri
+
     @OptIn(DelicateCoroutinesApi::class)
     fun loadState(context: Context) {
 
@@ -273,9 +293,10 @@ class PlayerViewModel : ViewModel() {
             audioPlayerService!!.seek(pos)
         }
     }
+    /** Jumps [offset] milliseconds forward (negative: back). */
     fun skip(offset : Long) {
         if (bound && audioPlayerService != null) {
-            audioPlayerService!!.seek(position.value!! + offset)
+            audioPlayerService!!.seek(audioPlayerService!!.getPosition() + offset)
         }
     }
     fun resume() {

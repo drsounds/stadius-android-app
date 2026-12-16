@@ -16,6 +16,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import se.stadius.app.models.WatchHistoryEntry
 import se.stadius.app.service.StadiusServices
+import android.media.session.PlaybackState
+import se.stadius.app.features.player.EpisodeMedia
 import se.stadius.app.features.player.VideoPlayerActivity
 import se.stadius.app.features.player.PlayerViewModel
 import se.stadius.app.ui.component.GenericViewShimmer
@@ -46,6 +48,10 @@ fun EpisodeDetailsScreen(
         episode?.uri?.let { StadiusServices.library(context).observeWatchHistory(it) } ?: flowOf<WatchHistoryEntry?>(null)
     }
     val historyEntry by historyFlow.collectAsState(initial = null)
+    // When this episode is the one in the audio player, its button pauses and resumes it there.
+    val playerItem by playerViewModel.playerItem.observeAsState()
+    val audioState by playerViewModel.playbackState.observeAsState()
+    val isCurrentAudio = episode != null && playerItem?.playable?.uri == episode!!.uri
 
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     if (isLoading!!) {
@@ -60,6 +66,7 @@ fun EpisodeDetailsScreen(
                 color = color!!,
                 position = position!!,
                 resumePosition = historyEntry?.resumePosition ?: 0,
+                audioPlaying = if (isCurrentAudio) audioState == PlaybackState.STATE_PLAYING else null,
                 selectedSeasonId = selectedSeasonId!!,
                 isFavorite = isFavorite!!,
                 onSeasonIdSelected = { seasonId: String ->
@@ -77,7 +84,10 @@ fun EpisodeDetailsScreen(
                     model.loadEpisodeById(episode!!.slug, context)
 
                 },
-                onPlayButtonClicked = { e, pos ->
+                onPlayButtonClicked = { clicked, pos ->
+                    if (playerViewModel.isCurrent(clicked.uri)) {
+                        playerViewModel.togglePlayPause()
+                    } else EpisodeMedia.resolve(context, clicked) { e ->
                     if (e.enclosures.isNotEmpty()) {
                         val enclosure = e.enclosures[0]
                         val enclosureUrl = enclosure.url
@@ -123,6 +133,7 @@ fun EpisodeDetailsScreen(
                             i.data = Uri.parse(enclosure.externalUrl)
                             context.startActivity(i)
                         }
+                    }
                     }
                 },
                 onFavoriteEpisodeClick = {

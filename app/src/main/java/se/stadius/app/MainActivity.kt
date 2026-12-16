@@ -306,9 +306,12 @@ fun StadiusApp(
                 Box(modifier = Modifier.padding(13.dp)) {
                     MiniStoryletPlayerScreen(navController, storyletViewModel)
                 }
-                Box(modifier = Modifier.padding(13.dp)) {
-                    MiniPlayerScreen(navController, playerViewModel)
-                }
+                // The audio player's bar, just above the tab bar on every view (like Spotify's).
+                MiniPlayerScreen(
+                    navController,
+                    playerViewModel,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
                 // What plays on a Chromecast (Space Play only), over the tabs.
                 Cast.controller(context)?.let { cast ->
                     Box(modifier = Modifier.padding(horizontal = 13.dp)) {

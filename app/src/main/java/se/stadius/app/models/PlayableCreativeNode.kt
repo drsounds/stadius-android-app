@@ -34,13 +34,15 @@ open class PlayableCreativeNode : ConsumableCreativeNode() {
         playable.availability = availability
         playable.availableFrom = availableFrom
         playable.availableUntil = availableUntil
-        if (playable.belongsToContext != null) {
+        if (belongsToContext != null) {
             playable.belongsToContext = belongsToContext!!.toNode()
         }
-        if (playable.belongsTo != null) {
+        // The show, kept so a restored player still names it.
+        if (belongsTo != null) {
             playable.belongsTo = belongsTo!!.toNode()
         }
         playable.uri = uri
+        playable.url = url
         playable.type = type
         playable.id = id
         playable.slug = slug
