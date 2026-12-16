@@ -3,7 +3,19 @@ package se.stadius.app.features.player
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.app.PictureInPictureParams
+import android.app.RemoteAction
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Rect
+import android.graphics.drawable.Icon
+import android.util.Rational
+import android.widget.PopupMenu
 import android.graphics.BlendMode
 import android.graphics.BlendModeColorFilter
 import android.graphics.Color
@@ -38,6 +50,9 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.metadata.Metadata
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
+import com.google.android.exoplayer2.util.MimeTypes
+import com.google.android.exoplayer2.video.VideoSize
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
@@ -53,7 +68,9 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import se.stadius.app.MainActivity
 import se.stadius.app.R
+import se.stadius.app.models.Episode
 import se.stadius.app.cast.Cast
 import se.stadius.app.cast.CastMedia
 import se.stadius.app.cast.CastPlayerBinding
@@ -94,6 +111,58 @@ class VideoPlayerActivity : AppCompatActivity() {
         private const val STATE_PLAYBACK_POSITION_SECONDS = "playback_position_seconds"
         private const val POSITION_TICK_MS = 500L
         private const val SEEK_STEP_MS = 15_000L
+        // Picture in picture: the window's buttons send these back to the activity.
+        private const val ACTION_PIP_CONTROL = "se.stadius.app.player.PIP_CONTROL"
+        private const val EXTRA_PIP_CONTROL = "control"
+        private const val PIP_PREVIOUS = 1
+        private const val PIP_PLAY = 2
+        private const val PIP_PAUSE = 3
+        private const val PIP_NEXT = 4
+        private val PLAYBACK_SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+        // Android refuses aspect ratios outside 1:2.39..2.39:1 for the PiP window.
+        private val PIP_MIN_ASPECT = Rational(100, 239)
+        private val PIP_MAX_ASPECT = Rational(239, 100)
+        // Below this height (a phone on its side) the buttons and icons under the
+        // seek bar share one row, so they stay clear of the play button.
+        private const val SHORT_SCREEN_HEIGHT_DP = 480
+    }
+
+    /** Which player the current layout holds. */
+    private enum class PlayerKind { YOUTUBE, M3U8, HTML5 }
+    private var playerKind: PlayerKind? = null
+    // The YouTube video to load once the YouTube player is ready.
+    private var youTubeUri: Uri? = null
+    private var prevTrackButton: ImageButton? = null
+    private var nextTrackButton: ImageButton? = null
+    private var speedButton: ImageButton? = null
+    private var subtitlesButton: ImageButton? = null
+    private var qualityButton: ImageButton? = null
+    private var pipButton: ImageButton? = null
+    private var moreEpisodesButton: Button? = null
+    private var discoverMoreButton: Button? = null
+    private var trackSelector: DefaultTrackSelector? = null
+    // Kept across episodes in the queue.
+    private var playbackSpeed: Float = 1f
+    // The subtitle language picked (null: off).
+    private var subtitleLanguage: String? = null
+    // The highest video quality picked (null: automatic).
+    private var maxVideoHeight: Int? = null
+    // Whether the HLS stream has a picture (audio-only streams never go to picture in picture).
+    private var hasVideoFrame: Boolean = false
+    private var videoAspectRatio: Rational? = null
+    private val pipSupported: Boolean by lazy {
+        packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    }
+    private var savedRootPadding: Rect? = null
+    private val pipReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.getIntExtra(EXTRA_PIP_CONTROL, 0)) {
+                PIP_PREVIOUS -> model.previousInQueue?.let { playQueueItem(it) }
+                PIP_PLAY -> exoPlayButton?.performClick()
+                PIP_PAUSE -> exoPauseButton?.performClick()
+                PIP_NEXT -> model.nextInQueue?.let { playQueueItem(it) }
+            }
+        }
     }
     private var backButton: ImageButton? = null
     private var player: SimpleExoPlayer? = null
@@ -167,14 +236,22 @@ class VideoPlayerActivity : AppCompatActivity() {
         model.enclosure.observe(this, Observer<Enclosure?> { content ->
             if (content != null) {
                 title = content.name
+                model.updateQueue(content)
                 initializePlayer(Uri.parse(content.url))
             }
         })
         model.playbackState.observe(this, Observer<PlaybackState?> { playbackState ->
             if (playbackState != null) {
                 updatePlayPauseButtons(playbackState == PlaybackState.PLAYING)
+                updatePipParams()
             }
         })
+        model.queueIndex.observe(this, Observer<Int?> { updateQueueButtons() })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(pipReceiver, IntentFilter(ACTION_PIP_CONTROL), RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(pipReceiver, IntentFilter(ACTION_PIP_CONTROL))
+        }
         model.position.observe(this, Observer<Float?> { pos ->
             if (pos != null) {
                if (youTubePlayerSeekBar != null) {
@@ -197,16 +274,93 @@ class VideoPlayerActivity : AppCompatActivity() {
         })
     }
     private fun initializePlayer(uri: Uri) {
-        if (
+        val kind = when {
             uri.toString().startsWith("https://youtu.be/") ||
-            uri.toString().startsWith("https://www.youtube.com/watch")
-        ) {
-            initializeYouTubePlayer(uri)
-        } else if (uri.toString().endsWith(".html")) {
-            initializeHTML5Player(uri)
-        } else {
-            initializeM3u8Player(uri)
+                uri.toString().startsWith("https://www.youtube.com/watch") -> PlayerKind.YOUTUBE
+            uri.toString().endsWith(".html") -> PlayerKind.HTML5
+            else -> PlayerKind.M3U8
         }
+        // The next episode in the queue: keep the player and give it the new video.
+        if (kind == playerKind && kind != PlayerKind.HTML5) {
+            switchMedia(kind, uri)
+            return
+        }
+        releaseForNewLayout()
+        playerKind = kind
+        when (kind) {
+            PlayerKind.YOUTUBE -> initializeYouTubePlayer(uri)
+            PlayerKind.HTML5 -> initializeHTML5Player(uri)
+            PlayerKind.M3U8 -> initializeM3u8Player(uri)
+        }
+        bindExtraControls()
+    }
+
+    /** Lets go of the current player before another kind of player's layout replaces it. */
+    private fun releaseForNewLayout() {
+        castBinding?.release()
+        castBinding = null
+        releasePlayer()
+        m3u8Uri = null
+        youTubePlayerView?.let {
+            lifecycle.removeObserver(it)
+            it.release()
+        }
+        youTubePlayerView = null
+        youTubePlayer = null
+        hasVideoFrame = false
+        videoAspectRatio = null
+    }
+
+    /** Plays [uri] in the player that's already on screen (an episode picked from the queue). */
+    private fun switchMedia(kind: PlayerKind, uri: Uri) {
+        updateTitleText()
+        updateDescriptionText()
+        model.position.value = 0f
+        model.duration.value = 0f
+        when (kind) {
+            PlayerKind.YOUTUBE -> {
+                youTubeUri = uri
+                val player = youTubePlayer ?: return // onReady() loads youTubeUri.
+                val videoId = youTubeVideoId(uri) ?: return
+                lifecycleScope.launch {
+                    player.loadVideo(videoId, historyResumePositionMs() / 1000f)
+                }
+            }
+            PlayerKind.M3U8 -> {
+                // A Cast session picks the new episode up when the player binds again.
+                castBinding?.release()
+                castBinding = null
+                releasePlayer()
+                hasVideoFrame = false
+                videoAspectRatio = null
+                hideArtwork()
+                showArtwork()
+                m3u8Uri = uri
+                lifecycleScope.launch {
+                    val startMs = historyResumePositionMs()
+                    if (player == null && m3u8Uri == uri) startM3u8(uri, startMs)
+                }
+            }
+            PlayerKind.HTML5 -> Unit
+        }
+        updatePipParams()
+    }
+
+    private fun youTubeVideoId(uri: Uri): String? =
+        uri.getQueryParameter("v") ?: uri.pathSegments.lastOrNull()
+
+    /**
+     * Plays [episode] from the queue in this player: its enclosure is looked
+     * up like the first one was, and the enclosure observer hands it over.
+     */
+    private fun playQueueItem(episode: Episode) {
+        val enclosure = episode.enclosure ?: episode.enclosures.firstOrNull() ?: return
+        flushWatchHistory()
+        restoredPositionSeconds = 0f
+        // A recreated activity opens the episode playing now.
+        intent?.data = Uri.parse("skyloft:enclosure:" + enclosure.slug)
+        model.queueIndex.value = PlayQueue.indexOf(model.queue.value.orEmpty(), episode)
+        model.loadEnclosureById(enclosure.slug, this)
     }
     public override fun onStart() {
         super.onStart()
@@ -326,6 +480,10 @@ class VideoPlayerActivity : AppCompatActivity() {
     public override fun onDestroy() {
         castBinding?.release()
         castBinding = null
+        try {
+            unregisterReceiver(pipReceiver)
+        } catch (_: IllegalArgumentException) {
+        }
         super.onDestroy()
     }
     // Saves how far the user got into the episode behind the current
@@ -360,6 +518,7 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
 
     fun togglePlayerOverlay() {
+        if (isInPictureInPictureMode) return
         if (playerControlsLayout!!.visibility == View.VISIBLE) {
             hidePlayerOverlay()
         } else {
@@ -491,6 +650,9 @@ class VideoPlayerActivity : AppCompatActivity() {
     }
     @SuppressLint("ClickableViewAccessibility")
     private fun initializeYouTubePlayer(uri: Uri) {
+        youTubeUri = uri
+        // YouTube videos are 16:9; the picture in picture window follows that.
+        videoAspectRatio = Rational(16, 9)
         setContentView(R.layout.activity_video_player_youtube)
         playerControlsLayout = findViewById(R.id.playerControlsLayout)
         applySystemBarInsetsPadding(playerControlsLayout!!)
@@ -590,6 +752,8 @@ class VideoPlayerActivity : AppCompatActivity() {
                 object : AbstractYouTubePlayerListener() {
                     override fun onReady(@NonNull youTubePlayer: YouTubePlayer) {
                         this@VideoPlayerActivity.youTubePlayer = youTubePlayer
+                        applyPlaybackSpeed()
+                        updatePipParams()
                         youTubePlayer.addListener(object: YouTubePlayerListener {
                             override fun onApiChange(youTubePlayer: YouTubePlayer) {
                             }
@@ -660,6 +824,10 @@ class VideoPlayerActivity : AppCompatActivity() {
                                     val positionSeconds = if (state == PlayerConstants.PlayerState.ENDED) durationSeconds else model.position.value ?: 0f
                                     recordWatchHistory((positionSeconds * 1000).toLong(), (durationSeconds * 1000).toLong(), force = true)
                                 }
+                                // Play on through the queue.
+                                if (state == PlayerConstants.PlayerState.ENDED) {
+                                    model.nextInQueue?.let { playQueueItem(it) }
+                                }
                             }
 
                             override fun onVideoDuration(
@@ -680,10 +848,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                             }
 
                         })
-                        var videoId: String? = uri.getQueryParameter("v")
-                        if (videoId == null) {
-                            videoId = uri.pathSegments[uri.pathSegments.lastIndex]
-                        }
+                        val videoId: String? = youTubeVideoId(youTubeUri ?: uri)
                         if (videoId != null) {
                             // A recreated activity resumes from its own saved
                             // state; a fresh one from the watch history.
@@ -873,7 +1038,9 @@ class VideoPlayerActivity : AppCompatActivity() {
         m3u8ResumePlaying = true
         val cast = Cast.controller(this)
         if (cast != null && castBinding == null) {
-            findViewById<ViewGroup>(R.id.cast_button_container)?.let { cast.addCastButton(it) }
+            findViewById<ViewGroup>(R.id.cast_button_container)
+                ?.takeIf { it.childCount == 0 }
+                ?.let { cast.addCastButton(it) }
             castBinding = cast.bindPlayer(this, castHost)
         }
         if (!isCasting) createM3u8Player(uri, startMs, true)
@@ -925,6 +1092,9 @@ class VideoPlayerActivity : AppCompatActivity() {
             castStatusTextView?.text = status
             castStatusTextView?.visibility = View.VISIBLE
             showPlayerOverlay()
+            // No speed, subtitles, quality or picture in picture while the TV plays.
+            updateSecondaryButtons()
+            updatePipParams()
         }
 
         override fun onRemoteState(positionMs: Long, durationMs: Long, playing: Boolean, ended: Boolean) {
@@ -941,6 +1111,7 @@ class VideoPlayerActivity : AppCompatActivity() {
 
         override fun onCastEnded(positionMs: Long, playing: Boolean) {
             castStatusTextView?.visibility = View.GONE
+            updateSecondaryButtons()
             val durationMs = ((model.duration.value ?: 0f) * 1000).toLong()
             if (positionMs > 0 && durationMs > 0) recordWatchHistory(positionMs, durationMs, force = true)
             m3u8ResumePositionMs = positionMs
@@ -964,8 +1135,12 @@ class VideoPlayerActivity : AppCompatActivity() {
      */
     private fun createM3u8Player(uri: Uri, startMs: Long, playWhenReady: Boolean) {
         releasePlayer()
-        val exoPlayer = SimpleExoPlayer.Builder(this).build()
+        val selector = DefaultTrackSelector(this)
+        trackSelector = selector
+        val exoPlayer = SimpleExoPlayer.Builder(this).setTrackSelector(selector).build()
         player = exoPlayer
+        applyTrackPreferences()
+        applyPlaybackSpeed()
         playerView!!.player = exoPlayer
         val mediaItem = MediaItem.fromUri(uri)
         val dataSourceFactory: DataSource.Factory =
@@ -975,6 +1150,27 @@ class VideoPlayerActivity : AppCompatActivity() {
             override fun onRenderedFirstFrame() {
                 // A video track: the picture replaces the cover art.
                 hideArtwork()
+                hasVideoFrame = true
+                updatePipParams()
+                updateSecondaryButtons()
+            }
+
+            override fun onVideoSizeChanged(videoSize: VideoSize) {
+                if (videoSize.width > 0 && videoSize.height > 0) {
+                    videoAspectRatio = Rational(
+                        (videoSize.width * videoSize.pixelWidthHeightRatio).toInt(),
+                        videoSize.height
+                    )
+                    updatePipParams()
+                }
+            }
+
+            @Suppress("DEPRECATION")
+            override fun onTracksChanged(
+                trackGroups: com.google.android.exoplayer2.source.TrackGroupArray,
+                trackSelections: com.google.android.exoplayer2.trackselection.TrackSelectionArray
+            ) {
+                updateSecondaryButtons()
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -994,15 +1190,21 @@ class VideoPlayerActivity : AppCompatActivity() {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 updateM3u8PlayPauseState()
                 if (playbackState == Player.STATE_ENDED) {
-                    // Finished: show the controls so the user can replay or
-                    // go back, and mark the episode as watched.
+                    // Finished: mark the episode as watched, then play on
+                    // through the queue, or show the controls so the user
+                    // can replay or go back.
                     player?.let {
                         if (it.duration > 0) {
                             model.position.value = it.duration / 1000f
                             recordWatchHistory(it.duration, it.duration, force = true)
                         }
                     }
-                    showPlayerOverlay()
+                    val next = model.nextInQueue
+                    if (next != null) {
+                        playQueueItem(next)
+                    } else if (!isInPictureInPictureMode) {
+                        showPlayerOverlay()
+                    }
                 }
             }
 
@@ -1163,6 +1365,388 @@ class VideoPlayerActivity : AppCompatActivity() {
 
         if (html5PlayerView != null) {
             // TODO Add events here
+        }
+    }
+
+
+    // ---- Queue, secondary controls and picture in picture ------------------------------
+
+    /**
+     * Finds and wires what every player layout shares under and around the
+     * seek bar: previous/next episode, the secondary icons (speed, subtitles,
+     * quality, picture in picture) and "More episodes" / "Discover more".
+     */
+    private fun bindExtraControls() {
+        prevTrackButton = findViewById(R.id.prev_track_button)
+        nextTrackButton = findViewById(R.id.next_track_button)
+        speedButton = findViewById(R.id.speed_button)
+        subtitlesButton = findViewById(R.id.subtitles_button)
+        qualityButton = findViewById(R.id.quality_button)
+        pipButton = findViewById(R.id.pip_button)
+        moreEpisodesButton = findViewById(R.id.more_episodes_button)
+        discoverMoreButton = findViewById(R.id.discover_more_button)
+
+        prevTrackButton?.setOnClickListener { model.previousInQueue?.let { playQueueItem(it) } }
+        nextTrackButton?.setOnClickListener { model.nextInQueue?.let { playQueueItem(it) } }
+        speedButton?.setOnClickListener { showSpeedMenu(it) }
+        subtitlesButton?.setOnClickListener { showSubtitlesMenu(it) }
+        qualityButton?.setOnClickListener { showQualityMenu(it) }
+        pipButton?.setOnClickListener { enterPip() }
+        moreEpisodesButton?.setOnClickListener { showMoreEpisodes() }
+        discoverMoreButton?.setOnClickListener { showDiscoverMore() }
+        layoutActionsRow()
+        updateQueueButtons()
+        updateSecondaryButtons()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isInPictureInPictureMode) layoutActionsRow()
+    }
+
+    /** Stacks the icons above the buttons, or puts them on one row on a short screen. */
+    private fun layoutActionsRow() {
+        val row = findViewById<LinearLayout>(R.id.actionsRow) ?: return
+        val icons = findViewById<View>(R.id.secondaryControlsLayout) ?: return
+        val pills = findViewById<View>(R.id.pillButtonsLayout) ?: return
+        val density = resources.displayMetrics.density
+        val iconEdge = (-12 * density).toInt()
+        row.removeAllViews()
+        if (resources.configuration.screenHeightDp < SHORT_SCREEN_HEIGHT_DP) {
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = android.view.Gravity.CENTER_VERTICAL
+            row.addView(pills, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(icons, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = iconEdge })
+        } else {
+            row.orientation = LinearLayout.VERTICAL
+            row.addView(icons, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (4 * density).toInt()
+                marginEnd = iconEdge
+            })
+            row.addView(pills, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * density).toInt() })
+        }
+    }
+
+    /** Previous/next are dimmed at the ends of the queue and hidden without one. */
+    private fun updateQueueButtons() {
+        val queue = model.queue.value.orEmpty()
+        val hasQueue = queue.size > 1
+        listOf(prevTrackButton to model.previousInQueue, nextTrackButton to model.nextInQueue).forEach { (button, episode) ->
+            button ?: return@forEach
+            button.visibility = if (hasQueue) View.VISIBLE else View.INVISIBLE
+            button.isEnabled = episode != null
+            button.alpha = if (episode != null) 1f else 0.35f
+        }
+        moreEpisodesButton?.visibility = if (hasQueue) View.VISIBLE else View.GONE
+        val canDiscover = model.otherSeasons.value.orEmpty().isNotEmpty() ||
+            model.show.value?.slug?.isNotBlank() == true
+        discoverMoreButton?.visibility = if (canDiscover) View.VISIBLE else View.GONE
+        updatePipParams()
+    }
+
+    /** Shows the icons the current player can act on. */
+    private fun updateSecondaryButtons() {
+        val hls = playerKind == PlayerKind.M3U8
+        speedButton?.visibility =
+            if (playerKind == PlayerKind.YOUTUBE || (hls && !isCasting)) View.VISIBLE else View.GONE
+        subtitlesButton?.visibility = if (hls && !isCasting && subtitleLanguages().isNotEmpty()) View.VISIBLE else View.GONE
+        subtitlesButton?.alpha = if (subtitleLanguage != null) 1f else 0.6f
+        qualityButton?.visibility = if (hls && !isCasting && videoHeights().size > 1) View.VISIBLE else View.GONE
+        pipButton?.visibility = if (pipSupported && canEnterPip()) View.VISIBLE else View.GONE
+    }
+
+    private fun episodeDetail(episode: Episode, index: Int, currentIndex: Int): String = when {
+        index == currentIndex -> getString(R.string.player_now_playing)
+        currentIndex >= 0 && index == currentIndex + 1 -> getString(R.string.player_up_next)
+        episode.duration > 0 -> formatDuration(episode.duration * 1000)
+        else -> episode.show?.name ?: ""
+    }
+
+    /** "More episodes": the queue, with the playing episode marked. */
+    private fun showMoreEpisodes() {
+        val queue = model.queue.value.orEmpty()
+        val current = model.queueIndex.value ?: -1
+        val entries = queue.mapIndexed { index, episode ->
+            PlayerSheetEntry.Item(episode, episodeDetail(episode, index, current), index == current)
+        }
+        val title = model.show.value?.name?.takeIf { it.isNotBlank() }
+            ?.let { "${getString(R.string.player_more_episodes)} · $it" }
+            ?: getString(R.string.player_more_episodes)
+        showPlayerEpisodesSheet(this, title, entries) { playQueueItem(it) }
+    }
+
+    /** "Discover more": the show's other seasons, and the show's own page. */
+    private fun showDiscoverMore() {
+        val entries = mutableListOf<PlayerSheetEntry>()
+        model.show.value?.takeIf { it.slug.isNotBlank() }?.let { show ->
+            entries.add(PlayerSheetEntry.Header(getString(R.string.player_open_show, show.name)) { openShow() })
+        }
+        for (season in model.otherSeasons.value.orEmpty()) {
+            entries.add(PlayerSheetEntry.Header(season.name))
+            PlayQueue.playable(season.episodes).forEachIndexed { index, episode ->
+                entries.add(PlayerSheetEntry.Item(episode, episodeDetail(episode, index, -1), false))
+            }
+        }
+        showPlayerEpisodesSheet(this, getString(R.string.player_discover_more), entries) { episode ->
+            // Another season: it becomes the queue.
+            val season = model.otherSeasons.value.orEmpty().firstOrNull { s -> s.episodes.any { PlayQueue.sameEpisode(it, episode) } }
+            if (season != null) {
+                model.queue.value = PlayQueue.playable(season.episodes)
+                model.otherSeasons.value = model.show.value?.seasons
+                    ?.filter { it !== season && PlayQueue.playable(it.episodes).isNotEmpty() }
+                    .orEmpty()
+            }
+            playQueueItem(episode)
+        }
+    }
+
+    /** The show's page in the app; a playing video goes on in picture in picture. */
+    private fun openShow() {
+        val show = model.show.value ?: return
+        val playing = model.playbackState.value == PlaybackState.PLAYING
+        if (playing && canEnterPip()) enterPip()
+        val intent = Intent(this, MainActivity::class.java)
+        intent.data = Uri.parse("stadius:show:" + show.slug)
+        if (isInPictureInPictureMode) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+    }
+
+    // ---- Speed, subtitles and quality ------------------------------------------------
+
+    private fun showSpeedMenu(anchor: View) {
+        val menu = PopupMenu(this, anchor)
+        PLAYBACK_SPEEDS.forEachIndexed { index, speed ->
+            val label = if (speed == 1f) getString(R.string.player_speed_normal) else formatSpeed(speed)
+            menu.menu.add(0, index, index, label).apply {
+                isCheckable = true
+                isChecked = speed == playbackSpeed
+            }
+        }
+        menu.menu.setGroupCheckable(0, true, true)
+        menu.setOnMenuItemClickListener { item ->
+            playbackSpeed = PLAYBACK_SPEEDS[item.itemId]
+            applyPlaybackSpeed()
+            true
+        }
+        menu.show()
+    }
+
+    private fun formatSpeed(speed: Float): String =
+        (if (speed % 1f == 0f) speed.toInt().toString() else speed.toString().trimEnd('0')) + "×"
+
+    private fun applyPlaybackSpeed() {
+        player?.setPlaybackSpeed(playbackSpeed)
+        youTubePlayer?.setPlaybackRate(
+            when (playbackSpeed) {
+                0.5f -> PlayerConstants.PlaybackRate.RATE_0_5
+                0.75f -> PlayerConstants.PlaybackRate.RATE_0_75
+                1.25f -> PlayerConstants.PlaybackRate.RATE_1_25
+                1.5f -> PlayerConstants.PlaybackRate.RATE_1_5
+                2f -> PlayerConstants.PlaybackRate.RATE_2
+                else -> PlayerConstants.PlaybackRate.RATE_1
+            }
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun trackFormats(type: (String?) -> Boolean): List<com.google.android.exoplayer2.Format> {
+        val groups = player?.currentTrackGroups ?: return emptyList()
+        return (0 until groups.length).flatMap { g ->
+            val group = groups[g]
+            (0 until group.length).map { group.getFormat(it) }
+        }.filter { type(it.sampleMimeType) || type(it.containerMimeType) }
+    }
+
+    /** The stream's subtitle languages ("und" when a track names none). */
+    private fun subtitleLanguages(): List<String> =
+        trackFormats { MimeTypes.isText(it) }.map { it.language ?: "und" }.distinct()
+
+    private fun videoHeights(): List<Int> =
+        trackFormats { MimeTypes.isVideo(it) }.map { it.height }.filter { it > 0 }.distinct().sortedDescending()
+
+    private fun languageLabel(language: String): String =
+        if (language == "und") getString(R.string.player_subtitles)
+        else Locale.forLanguageTag(language).getDisplayLanguage(Locale.getDefault())
+            .replaceFirstChar { it.titlecase(Locale.getDefault()) }
+
+    private fun showSubtitlesMenu(anchor: View) {
+        val languages = subtitleLanguages()
+        val menu = PopupMenu(this, anchor)
+        menu.menu.add(0, 0, 0, getString(R.string.player_subtitles_off)).apply {
+            isCheckable = true
+            isChecked = subtitleLanguage == null
+        }
+        languages.forEachIndexed { index, language ->
+            menu.menu.add(0, index + 1, index + 1, languageLabel(language)).apply {
+                isCheckable = true
+                isChecked = language == subtitleLanguage
+            }
+        }
+        menu.menu.setGroupCheckable(0, true, true)
+        menu.setOnMenuItemClickListener { item ->
+            subtitleLanguage = if (item.itemId == 0) null else languages[item.itemId - 1]
+            applyTrackPreferences()
+            updateSecondaryButtons()
+            true
+        }
+        menu.show()
+    }
+
+    private fun showQualityMenu(anchor: View) {
+        val heights = videoHeights()
+        val menu = PopupMenu(this, anchor)
+        menu.menu.add(0, 0, 0, getString(R.string.player_quality_auto)).apply {
+            isCheckable = true
+            isChecked = maxVideoHeight == null
+        }
+        heights.forEachIndexed { index, height ->
+            menu.menu.add(0, index + 1, index + 1, "${height}p").apply {
+                isCheckable = true
+                isChecked = height == maxVideoHeight
+            }
+        }
+        menu.menu.setGroupCheckable(0, true, true)
+        menu.setOnMenuItemClickListener { item ->
+            maxVideoHeight = if (item.itemId == 0) null else heights[item.itemId - 1]
+            applyTrackPreferences()
+            true
+        }
+        menu.show()
+    }
+
+    /** Applies the picked subtitles and quality to the HLS player's track selection. */
+    private fun applyTrackPreferences() {
+        val selector = trackSelector ?: return
+        val exoPlayer = player ?: return
+        val builder = selector.buildUponParameters()
+        val textRenderer = (0 until exoPlayer.rendererCount).firstOrNull { exoPlayer.getRendererType(it) == C.TRACK_TYPE_TEXT }
+        val language = subtitleLanguage
+        if (textRenderer != null) builder.setRendererDisabled(textRenderer, language == null)
+        if (language != null) {
+            builder.setPreferredTextLanguage(language.takeIf { it != "und" })
+            builder.setSelectUndeterminedTextLanguage(true)
+        }
+        val height = maxVideoHeight
+        if (height == null) {
+            builder.clearVideoSizeConstraints()
+            builder.setForceHighestSupportedBitrate(false)
+        } else {
+            builder.setMaxVideoSize(Int.MAX_VALUE, height)
+            builder.setForceHighestSupportedBitrate(true)
+        }
+        selector.setParameters(builder)
+    }
+
+    // ---- Picture in picture ----------------------------------------------------------
+
+    /** Whether there's a picture to show in the small window: never for audio or while casting. */
+    private fun canEnterPip(): Boolean = pipSupported && !isCasting && when (playerKind) {
+        PlayerKind.YOUTUBE -> youTubePlayer != null
+        PlayerKind.M3U8 -> player != null && hasVideoFrame
+        else -> false
+    }
+
+    private fun pipAction(control: Int, icon: Int, title: Int, enabled: Boolean = true): RemoteAction {
+        val intent = Intent(ACTION_PIP_CONTROL).setPackage(packageName).putExtra(EXTRA_PIP_CONTROL, control)
+        val pending = PendingIntent.getBroadcast(
+            this, control, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return RemoteAction(Icon.createWithResource(this, icon), getString(title), getString(title), pending)
+            .apply { isEnabled = enabled }
+    }
+
+    private fun buildPipParams(): PictureInPictureParams {
+        val playing = model.playbackState.value == PlaybackState.PLAYING
+        val actions = mutableListOf<RemoteAction>()
+        val hasQueue = model.queue.value.orEmpty().size > 1
+        if (hasQueue) actions.add(pipAction(PIP_PREVIOUS, R.drawable.ic_skip_to_prev, R.string.player_previous_episode, model.previousInQueue != null))
+        actions.add(
+            if (playing) pipAction(PIP_PAUSE, R.drawable.ic_pause, R.string.player_pause)
+            else pipAction(PIP_PLAY, R.drawable.ic_play, R.string.player_play)
+        )
+        if (hasQueue) actions.add(pipAction(PIP_NEXT, R.drawable.ic_skip_to_next, R.string.player_next_episode, model.nextInQueue != null))
+        val builder = PictureInPictureParams.Builder().setActions(actions)
+        videoAspectRatio?.let { ratio ->
+            val clamped = when {
+                ratio.toFloat() < PIP_MIN_ASPECT.toFloat() -> PIP_MIN_ASPECT
+                ratio.toFloat() > PIP_MAX_ASPECT.toFloat() -> PIP_MAX_ASPECT
+                else -> ratio
+            }
+            builder.setAspectRatio(clamped)
+        }
+        val videoView: View? = playerView ?: youTubePlayerView
+        if (videoView != null) {
+            val hint = Rect()
+            if (videoView.getGlobalVisibleRect(hint)) builder.setSourceRectHint(hint)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+: going home while a video plays opens it in picture in picture.
+            builder.setAutoEnterEnabled(playing && canEnterPip())
+            builder.setSeamlessResizeEnabled(true)
+        }
+        return builder.build()
+    }
+
+    private fun updatePipParams() {
+        pipButton?.visibility = if (pipSupported && canEnterPip()) View.VISIBLE else View.GONE
+        if (!pipSupported || isFinishing) return
+        try {
+            setPictureInPictureParams(buildPipParams())
+        } catch (_: IllegalStateException) {
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    private fun enterPip() {
+        if (!canEnterPip() || isInPictureInPictureMode) return
+        try {
+            enterPictureInPictureMode(buildPipParams())
+        } catch (_: IllegalStateException) {
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    // Before Android 12 there's no auto-enter: going home while a video plays opens it here.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+            model.playbackState.value == PlaybackState.PLAYING
+        ) {
+            enterPip()
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        val root = findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+        if (isInPictureInPictureMode) {
+            // Only the picture: no controls, no padding around it.
+            if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
+                playerControlsVisibilityTimer!!.cancel()
+                isOverlayTimerActive = false
+            }
+            playerControlsLayout?.animate()?.cancel()
+            playerControlsLayout?.visibility = View.GONE
+            root?.let {
+                savedRootPadding = Rect(it.paddingLeft, it.paddingTop, it.paddingRight, it.paddingBottom)
+                it.setPadding(0, 0, 0, 0)
+            }
+        } else {
+            savedRootPadding?.let { root?.setPadding(it.left, it.top, it.right, it.bottom) }
+            savedRootPadding = null
+            // The window's close button: stop playing (onStop() has released the player).
+            if (lifecycle.currentState == Lifecycle.State.CREATED) {
+                finish()
+                return
+            }
+            layoutActionsRow()
+            showPlayerOverlay()
         }
     }
 }

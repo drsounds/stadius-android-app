@@ -289,4 +289,24 @@
     <string name="search_latest">From your latest search</string>
     <string name="search_open">Search</string>
     <string name="search_no_results">No results for “%1$s”</string>
+    <!-- Video player -->
+    <string name="player_more_episodes">More episodes</string>
+    <string name="player_discover_more">Discover more</string>
+    <string name="player_previous_episode">Previous episode</string>
+    <string name="player_next_episode">Next episode</string>
+    <string name="player_jump_back">Back 15 seconds</string>
+    <string name="player_jump_forward">Forward 15 seconds</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_speed">Playback speed</string>
+    <string name="player_speed_normal">Normal</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_subtitles_off">Off</string>
+    <string name="player_quality">Quality</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_picture_in_picture">Picture in picture</string>
+    <string name="player_now_playing">Playing</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_open_show">Go to %1$s</string>
+    <string name="player_no_more_episodes">No other episodes</string>
 </resources>

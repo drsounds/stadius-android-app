@@ -1,0 +1,5 @@
+<!-- The video player's seek bar knob: a white dot well above the thin track. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <size android:width="16dp" android:height="16dp" />
+    <solid android:color="@color/white" />
+</shape>

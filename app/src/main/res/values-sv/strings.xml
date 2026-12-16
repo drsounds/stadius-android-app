@@ -191,4 +191,24 @@
     <string name="search_latest">Från din senaste sökning</string>
     <string name="search_open">Sök</string>
     <string name="search_no_results">Inga resultat för ”%1$s”</string>
+    <!-- Videospelaren -->
+    <string name="player_more_episodes">Fler avsnitt</string>
+    <string name="player_discover_more">Upptäck mer</string>
+    <string name="player_previous_episode">Föregående avsnitt</string>
+    <string name="player_next_episode">Nästa avsnitt</string>
+    <string name="player_jump_back">Bakåt 15 sekunder</string>
+    <string name="player_jump_forward">Framåt 15 sekunder</string>
+    <string name="player_play">Spela</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_speed">Uppspelningshastighet</string>
+    <string name="player_speed_normal">Normal</string>
+    <string name="player_subtitles">Undertexter</string>
+    <string name="player_subtitles_off">Av</string>
+    <string name="player_quality">Kvalitet</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_picture_in_picture">Bild-i-bild</string>
+    <string name="player_now_playing">Spelas nu</string>
+    <string name="player_up_next">Näst på tur</string>
+    <string name="player_open_show">Gå till %1$s</string>
+    <string name="player_no_more_episodes">Inga andra avsnitt</string>
 </resources>

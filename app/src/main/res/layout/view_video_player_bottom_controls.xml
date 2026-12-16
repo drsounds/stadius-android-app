@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bottom of every video player (YouTube, HLS, HTML5): position and
+     duration above a thin seek bar, a row of secondary buttons to the right
+     (speed, subtitles, quality, picture in picture; each hidden where the
+     player can't do it) and "More episodes" / "Discover more". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="13dp"
+        android:paddingBottom="2dp">
+        <TextView
+            android:id="@+id/positionTextView"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="start"
+            android:textSize="15sp"
+            android:textColor="@color/white"
+            tools:text="00:00" />
+        <TextView
+            android:id="@+id/durationTextView"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textSize="15sp"
+            android:textColor="@color/white"
+            tools:text="4:00:10" />
+    </LinearLayout>
+    <!-- A 4dp track (thin, as in the reference layout) with a 16dp knob; the
+         SeekBar's own padding is dropped so the track lines up with the times. -->
+    <SeekBar
+        android:id="@+id/youtube_player_seekbar"
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:minHeight="4dp"
+        android:maxHeight="4dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb"
+        android:thumbOffset="0dp"
+        android:splitTrack="false" />
+    <!-- Stacked as in portrait (the icons above the buttons); on a short screen
+         (a phone on its side) VideoPlayerActivity.layoutActionsRow() turns it
+         into one row with the buttons first and the icons at the end. -->
+    <LinearLayout
+        android:id="@+id/actionsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/secondaryControlsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end|center_vertical"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="-12dp">
+        <ImageButton
+            android:id="@+id/speed_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_playback_speed"
+            android:contentDescription="@string/player_speed" />
+        <ImageButton
+            android:id="@+id/subtitles_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_subtitles"
+            android:visibility="gone"
+            android:contentDescription="@string/player_subtitles" />
+        <ImageButton
+            android:id="@+id/quality_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/settings"
+            app:tint="@color/white"
+            android:visibility="gone"
+            android:contentDescription="@string/player_quality" />
+        <ImageButton
+            android:id="@+id/pip_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_picture_in_picture"
+            android:visibility="gone"
+            android:contentDescription="@string/player_picture_in_picture" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/pillButtonsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="8dp">
+        <Button
+            android:id="@+id/more_episodes_button"
+            style="@style/PlayerPillButton"
+            android:layout_marginEnd="12dp"
+            android:text="@string/player_more_episodes"
+            android:visibility="gone" />
+        <Button
+            android:id="@+id/discover_more_button"
+            style="@style/PlayerPillButton"
+            android:text="@string/player_discover_more"
+            android:visibility="gone" />
+    </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

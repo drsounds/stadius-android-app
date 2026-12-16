@@ -89,10 +89,17 @@
             android:name=".MediaPlayerActivity"
             android:exported="false"
             android:label="@string/title_activity_media_player" />
+        <!-- Picture in picture: the player goes on in a small window when the user
+             leaves the app during playback (or presses its PiP button). Resizing
+             into and out of it, and rotating, mustn't recreate the activity and
+             restart the video. -->
         <activity
             android:name=".features.player.VideoPlayerActivity"
             android:exported="true"
             android:label="@string/title_activity_media_player"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:theme="@style/Theme.AppCompat">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
