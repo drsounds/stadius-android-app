@@ -278,4 +278,15 @@
     <string name="channels_full_schedule">Show full schedule</string>
     <string name="channels_not_found">This channel isn\'t on air.</string>
     <string name="channels_back">Back</string>
+    <!-- Categories tab, category pages and the search view. -->
+    <string name="categories">Categories</string>
+    <string name="shows">Shows</string>
+    <string name="sub_categories">Sub categories</string>
+    <string name="categories_empty">No categories yet. Categories made public in Spacify show up here.</string>
+    <string name="category_empty_episodes">No episodes in this category yet.</string>
+    <string name="category_empty_shows">No shows in this category yet.</string>
+    <string name="search_back">Back</string>
+    <string name="search_latest">From your latest search</string>
+    <string name="search_open">Search</string>
+    <string name="search_no_results">No results for “%1$s”</string>
 </resources>

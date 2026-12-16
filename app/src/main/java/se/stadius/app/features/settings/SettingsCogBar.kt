@@ -15,23 +15,38 @@ import se.stadius.app.R
 import se.stadius.app.cast.Cast
 import androidx.compose.ui.platform.LocalContext
 
-/** Slim bar with a cog opening Settings, shown on top of the bottom navigation tabs. */
+/**
+ * Slim bar on top of the screens: a search icon at the top left that opens the search view
+ * ([onSearch], Space Play, on every screen but the player), and on the bottom navigation tabs
+ * ([showSettings]) the Cast button and a cog opening Settings at the right.
+ */
 @Composable
-fun SettingsCogBar(onClick: () -> Unit) {
+fun SettingsCogBar(onClick: () -> Unit, onSearch: (() -> Unit)? = null, showSettings: Boolean = true) {
     Row(
         modifier = Modifier
             .fillMaxWidth(1f)
             .statusBarsPadding()
     ) {
+        if (onSearch != null) {
+            IconButton(onClick = onSearch) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.search_open),
+                    tint = getForegroundColor()
+                )
+            }
+        }
         Spacer(modifier = Modifier.weight(1f))
-        // The Cast button, where the app casts (Space Play) and there's a device to cast to.
-        Cast.controller(LocalContext.current)?.CastButton(tint = getForegroundColor())
-        IconButton(onClick = onClick) {
-            Icon(
-                painter = painterResource(id = R.drawable.settings),
-                contentDescription = stringResource(R.string.settings),
-                tint = getForegroundColor()
-            )
+        if (showSettings) {
+            // The Cast button, where the app casts (Space Play) and there's a device to cast to.
+            Cast.controller(LocalContext.current)?.CastButton(tint = getForegroundColor())
+            IconButton(onClick = onClick) {
+                Icon(
+                    painter = painterResource(id = R.drawable.settings),
+                    contentDescription = stringResource(R.string.settings),
+                    tint = getForegroundColor()
+                )
+            }
         }
     }
 }

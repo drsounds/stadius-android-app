@@ -25,7 +25,43 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
     var types : MutableLiveData<List<String>> = MutableLiveData(listOf())
     var categories: MutableLiveData<List<Category>> = MutableLiveData(null)
     var nodeType : MutableLiveData<String> = MutableLiveData(null)
+    /**
+     * What the latest search that found anything found, and for what: the search view shows it
+     * while its field is empty. Its query is remembered across restarts (see [restoreLatest]).
+     */
+    var latestNodes : MutableLiveData<List<Node>> = MutableLiveData(listOf())
+    var latestQuery : MutableLiveData<String> = MutableLiveData("")
     var timerTask : TimerTask? = null
+
+    /** Fills [latestNodes] again after a restart, by searching for the remembered query. */
+    fun restoreLatest(context: Context) {
+        if (latestNodes.value.orEmpty().isNotEmpty()) return
+        val query = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LATEST_QUERY, null)
+        if (query.isNullOrBlank()) return
+        viewModelScope.launch {
+            val result = try { StadiusServices.searchAll(context, query, null) } catch (e: Exception) { null } ?: return@launch
+            val (objects, _) = nodesOf(result)
+            GlobalScope.launch(Dispatchers.Main) {
+                // A search made meanwhile wins.
+                if (latestNodes.value.orEmpty().isEmpty() && objects.isNotEmpty()) {
+                    latestQuery.value = query
+                    latestNodes.value = objects
+                }
+            }
+        }
+    }
+
+    private fun rememberLatest(context: Context, query: String, objects: List<Node>) {
+        if (objects.isEmpty()) return
+        latestQuery.value = query
+        latestNodes.value = objects
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LATEST_QUERY, query).apply()
+    }
+
+    companion object {
+        private const val PREFS = "search"
+        private const val KEY_LATEST_QUERY = "latest_query"
+    }
     fun loadCategories(context: Context) {
         viewModelScope.launch {
             val categoriesResult = StadiusServices.browse(context).getCategories()
@@ -60,110 +96,8 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
                 val result = StadiusServices.searchAll(context, q, typ)
                 GlobalScope.launch(Dispatchers.Main) {
                     if (result != null) {
-                        val objects = mutableListOf<Node>()
-                        val objectTypes = mutableListOf<String>()
-
-                        if (!objectTypes.contains("all")) {
-                            objectTypes.add("all")
-                        }
-                        /*var segments = result.segments
-                        if (segments.count() > 10) {
-                        //    segments = segments.subList(0, 10)
-                        }
-                        for (segment in segments) {
-                            if (!objectTypes.contains("segment")) {
-                                objectTypes.add("segment")
-                            }
-                            objects.add(
-                                segment
-                            )
-                        }*/
-                        var episodes = result.episodes
-                        if (episodes.count() > 10) {
-                     //       episodes = episodes.subList(0, 10)
-                        }
-                        for (episode in episodes) {
-                            if (!objectTypes.contains("episode")) {
-                                objectTypes.add("episode")
-                            }
-                            objects.add(
-                                episode
-                            )
-                        }
-                        var shows = result.shows
-                        if (shows.count() > 10) {
-                       //     shows = shows.subList(0, 10)
-                        }
-                        for (show in shows) {
-                            if (!objectTypes.contains("show")) {
-                                objectTypes.add("show")
-                            }
-                            objects.add(
-                                show
-                            )
-                        }
-                        var playlists = result.playlists
-                        if (playlists.count() > 10) {
-
-                         //   playlists = playlists.subList(0, 10)
-                        }
-                        for (playlist in playlists) {
-                            if (!objectTypes.contains("playlist")) {
-                                objectTypes.add("playlist")
-                            }
-                            objects.add(
-                                playlist
-                            )
-                        }
-                        var categories = result.categories
-                        if (categories.count() > 10) {
-
-                         //   categories = categories.subList(0, 10)
-                        }
-                        for (category in categories) {
-                            if (!objectTypes.contains("category")) {
-                                objectTypes.add("category")
-                            }
-                            objects.add(
-                                category
-                            )
-                        }
-                        var books = result.books
-                        if (books.count() > 10) {
-                            books = books.subList(0, 10)
-                        }
-                        for (book in books) {
-                            if (!objectTypes.contains("book")) {
-                                objectTypes.add("book")
-                            }
-                            objects.add(
-                                book
-                            )
-                        }
-                        /*var tracks = result.tracks
-                        if (tracks.count() > 10) {
-                            tracks = tracks.subList(0, 10)
-                        }
-                        for (track in tracks) {
-                            if (!objectTypes.contains("track")) {
-                                objectTypes.add("track")
-                            }
-                            objects.add(
-                                track
-                            )
-                        }
-                        var releases = result.releases
-                        if (releases.count() > 10) {
-                            releases = releases.subList(0, 10)
-                        }
-                        for (release in releases) {
-                            if (!objectTypes.contains("release")) {
-                                objectTypes.add("release")
-                            }
-                            objects.add(
-                                release
-                            )
-                        }*/
+                        val (objects, objectTypes) = nodesOf(result)
+                        rememberLatest(context, q, objects)
                         node.value = result
                         nodes.value = objects
                         types.value = objectTypes
@@ -177,5 +111,24 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
     }
     fun setType(type: String?) {
         this.nodeType.value = type
+    }
+
+    /** The results: episodes, shows, playlists, categories and (at most ten) books, and the types among them ("all" first). */
+    private fun nodesOf(result: SearchResult): Pair<List<Node>, List<String>> {
+        val objects = mutableListOf<Node>()
+        val objectTypes = mutableListOf("all")
+        val groups: List<Pair<String, List<Node>>> = listOf(
+            "episode" to result.episodes,
+            "show" to result.shows,
+            "playlist" to result.playlists,
+            "category" to result.categories,
+            "book" to result.books.take(10)
+        )
+        for ((type, nodes) in groups) {
+            if (nodes.isEmpty()) continue
+            objectTypes.add(type)
+            objects.addAll(nodes)
+        }
+        return objects to objectTypes
     }
 }

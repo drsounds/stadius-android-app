@@ -6,8 +6,6 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,17 +14,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import getForegroundColor
+import se.stadius.app.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.compose.foundation.lazy.grid.items as grid_items
 import coil.annotation.ExperimentalCoilApi
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
-import se.stadius.app.models.Category
 import se.stadius.app.models.Node
 import se.stadius.app.models.SearchResult
 import se.stadius.app.ui.component.*
@@ -44,11 +47,14 @@ fun SearchView(
     result: SearchResult?,
     nodes: List<Node> = listOf(),
     types: List<String> = listOf(),
-    categories: List<Category>?,
+    latestNodes: List<Node> = listOf(),
+    latestQuery: String = "",
     type: String? = null,
     context: Context,
+    asTab: Boolean = false,
     onTypeChange: (String?) -> Unit,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    onBack: () -> Unit = { navController.popBackStack() }
 ) {
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     val selectedType by remember {
@@ -63,28 +69,57 @@ fun SearchView(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TextField(
-            value = q,
-            onValueChange = { value ->
-                onValueChange(value)
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions.Default.copy(
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Done
-            ),
-            keyboardActions = KeyboardActions(onDone = {
-                // Like Spotify: entering a link (spacify:..., an
-                // open.spacify.se URL or e.g. a YouTube URL) opens it.
-                if (q.startsWith("stadius:") || q.startsWith("rss:") || DeepLinks.isDeepLink(q)) {
-                    navigateStadiusUri(
-                        navController,
-                        q,
-                        context
+        // Opened from the top bar's search icon: a back arrow and the field, focused right away.
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { if (!asTab) focusRequester.requestFocus() }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // As a tab, the settings bar above already pads for the status bar.
+                .then(if (asTab) Modifier else Modifier.statusBarsPadding())
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (!asTab) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.arrow_back),
+                        contentDescription = stringResource(R.string.search_back),
+                        tint = getForegroundColor(),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
-            })
-        )
+            } else {
+                Spacer(modifier = Modifier.width(13.dp))
+            }
+            TextField(
+                value = q,
+                onValueChange = { value ->
+                    onValueChange(value)
+                },
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 13.dp)
+                    .focusRequester(focusRequester),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = {
+                    // Like Spotify: entering a link (spacify:..., an
+                    // open.spacify.se URL or e.g. a YouTube URL) opens it.
+                    if (q.startsWith("stadius:") || q.startsWith("rss:") || DeepLinks.isDeepLink(q)) {
+                        navigateStadiusUri(
+                            navController,
+                            q,
+                            context
+                        )
+                    }
+                })
+            )
+        }
         val deepLink = DeepLinks.parse(q)
         if (deepLink != null) {
             Row(
@@ -155,7 +190,7 @@ fun SearchView(
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     LabelText(
-                                        text ="No results for"
+                                        text = stringResource(R.string.search_no_results, q)
                                     )
                                 }
                             }
@@ -206,24 +241,31 @@ fun SearchView(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     LabelText(
-                        text = "No results for"
+                        text = stringResource(R.string.search_no_results, q)
                     )
                 }
             }
-        } else {
-            if (categories != null) {
-                LazyVerticalGrid(
-                    modifier = Modifier.padding(0.dp).fillMaxSize(1f),
-                    columns = GridCells.Adaptive(minSize = 128.dp),
-                ) {
-                    grid_items(categories) { node ->
-                        GenericCard(
-                            modifier = Modifier.padding(5.dp),
-                            navController = navController,
-                            node = node
-                        )
-                    }
+        } else if (latestNodes.isNotEmpty()) {
+            // Nothing typed yet: what the latest search found.
+            LazyColumn {
+                item {
+                    LabelText(
+                        text = stringResource(R.string.search_latest) + if (latestQuery.isNotBlank()) " · “$latestQuery”" else "",
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp)
+                    )
                 }
+                items(latestNodes) { node ->
+                    GenericRow(
+                        navController = navController,
+                        node = node,
+                        isExpanded = true,
+                        position = 0,
+                        isVideo = node.isVideo,
+                        onClick = { false }
+                    )
+                }
+                item { Spacer(modifier = Modifier.height(100.dp)) }
             }
         }
     }

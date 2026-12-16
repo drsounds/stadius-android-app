@@ -404,6 +404,44 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         return result
     }
 
+    // ---------------------------------------------------------------------
+    // Categories: Spacify's public content categories
+    // ---------------------------------------------------------------------
+
+    /** The top public categories, each a coloured box in the Categories tab. */
+    override suspend fun getCategories(): List<Category>? = safely {
+        api.publicContentCategories().map { mapCategory(it) }
+    }
+
+    /**
+     * A public category (by uuid or slug) with its sub categories, and the public shows and the
+     * episodes and videos filed under it.
+     */
+    override suspend fun getCategory(id: String): Category? = safely {
+        val json = api.publicContentCategory(id) ?: return@safely null
+        mapCategory(json).apply {
+            categories = json.list("categories").map { mapCategory(it) }.toMutableList()
+            shows = json.list("shows").map { mapShowCard(it) }.distinctBy { it.id }.toMutableList()
+            episodes = json.list("episodes").map {
+                if (it.str("type") == "video") mapVideo(it, null, it.obj("playback")) else mapEpisode(it, null)
+            }.toMutableList()
+        }
+    }
+
+    private fun mapCategory(json: JsonObject): Category = Category().apply {
+        val categoryId = json.str("id") ?: ""
+        id = categoryId
+        slug = json.str("slug") ?: categoryId
+        type = "category"
+        categoryType = "category"
+        name = json.str("name") ?: ""
+        description = json.str("description") ?: ""
+        json.str("color")?.let { colorHex = it }
+        uri = "stadius:category:$categoryId"
+        url = "https://${SpacifyConfig.siteDomain}/content-category/${URLEncoder.encode(slug, "UTF-8")}"
+        imageUrlOf(json.obj("image"), null)?.let { imageUrl = it }
+    }
+
     /** A search hit of the user's ({type, uri, label}) as a show or episode, with its cover when the row can be read. */
     private suspend fun ownSearchHit(hit: JsonObject): Node? {
         val uri = hit.str("uri") ?: return null
