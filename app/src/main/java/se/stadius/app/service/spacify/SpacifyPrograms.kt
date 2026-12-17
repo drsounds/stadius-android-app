@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.google.gson.JsonElement
 import com.google.gson.JsonNull
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,9 +29,10 @@ enum class ProgramType(val type: String) {
 
 /**
  * One of the user's shows, seasons, episodes or videos as the management
- * screens edit it. [publishedAt]/[unpublishedAt] are the publish window of
- * episodes and videos (null: right away / never); [availability] is the
- * server's verdict on it ("upcoming", "available", "expired").
+ * screens edit it. [publishedAt]/[unpublishedAt] summarise the release windows
+ * of episodes and videos (the open one, else the next, else the last; see
+ * [ReleaseWindow]); [availability] is the server's verdict ("upcoming",
+ * "available", "expired").
  */
 data class ProgramItem(
     val type: ProgramType,
@@ -50,6 +52,30 @@ data class ProgramItem(
 }
 
 /**
+ * One release window of a playable (drsounds/spacify migration
+ * 20261217180000_release_windows.sql): it can be played from [startsAt]
+ * (null: from the start) until [endsAt] (null: for good). A playable can be
+ * played while one of its windows is open, and always when it has none.
+ * [id] is null for a window not saved yet.
+ */
+data class ReleaseWindow(
+    val id: String? = null,
+    val title: String = "",
+    val startsAt: Date? = null,
+    val endsAt: Date? = null,
+) {
+    /** "open", "upcoming" or "closed" at [now]. */
+    fun state(now: Date = Date()): String = when {
+        startsAt?.after(now) == true -> "upcoming"
+        endsAt?.let { !it.after(now) } == true -> "closed"
+        else -> "open"
+    }
+
+    /** Whether it closes at or before it opens. */
+    val invalid: Boolean get() = startsAt != null && endsAt != null && !endsAt.after(startsAt)
+}
+
+/**
  * Managing the signed-in user's programs on Spacify: shows › seasons ›
  * episodes, and standalone videos.
  *
@@ -60,9 +86,9 @@ data class ProgramItem(
  *  - images: create_image_upload hands out a signed upload into the user's
  *    media folder, the image is PUT there, and set_cover makes it the cover.
  *
- * The server enforces the publish window: an upcoming or expired episode or
- * video comes without playback (migration 20261215120000_program_availability.sql
- * in drsounds/spacify).
+ * The server enforces availability from the release windows: an upcoming or
+ * expired playable comes without playback (migration
+ * 20261217180000_release_windows.sql in drsounds/spacify).
  */
 class SpacifyPrograms(private val context: Context) {
     private val api = SpacifyApi(context.applicationContext)
@@ -173,6 +199,48 @@ class SpacifyPrograms(private val context: Context) {
         return answer.str("id") ?: throw IOException("Unexpected answer")
     }
 
+    /** [item]'s release windows, by start (the content app's list_release_windows). */
+    suspend fun releaseWindows(item: ProgramItem): List<ReleaseWindow> {
+        val answer = api.callFunction("content", "list_release_windows", JsonObject().apply {
+            addProperty("node_uri", item.uri)
+        })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        return windows(answer)
+    }
+
+    /**
+     * Replaces [item]'s release windows with [windows] (save_release_windows):
+     * saved ones change, new ones are added, missing ones are removed.
+     */
+    suspend fun saveReleaseWindows(item: ProgramItem, windows: List<ReleaseWindow>): List<ReleaseWindow> {
+        val answer = api.callFunction("content", "save_release_windows", JsonObject().apply {
+            addProperty("node_uri", item.uri)
+            add("windows", JsonArray().apply {
+                windows.forEach { w ->
+                    add(JsonObject().apply {
+                        w.id?.let { addProperty("id", it) }
+                        if (w.title.isNotBlank()) addProperty("title", w.title.trim())
+                        w.startsAt?.let { add("starts_at", timestampJson(it)) }
+                        w.endsAt?.let { add("ends_at", timestampJson(it)) }
+                    })
+                }
+            })
+        })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
+        return windows(answer)
+    }
+
+    private fun windows(answer: JsonObject): List<ReleaseWindow> =
+        answer.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+            ?.map { w ->
+                ReleaseWindow(
+                    id = w.str("id"),
+                    title = w.str("title").orEmpty(),
+                    startsAt = parseTimestamp(w.str("starts_at")),
+                    endsAt = parseTimestamp(w.str("ends_at")),
+                )
+            }
+            .orEmpty()
+
     /** Uploads the image at [image] and makes it [item]'s cover (its square and horizontal images). */
     suspend fun setCover(item: ProgramItem, image: Uri) {
         val mime = context.contentResolver.getType(image)?.lowercase(Locale.ROOT)
@@ -222,8 +290,9 @@ class SpacifyPrograms(private val context: Context) {
             number = fields.long("number")?.toInt(),
             showId = fields.str("show_id"),
             seasonId = fields.str("season_id"),
-            publishedAt = parseTimestamp(fields.str("published_at")),
-            unpublishedAt = parseTimestamp(fields.str("unpublished_at")),
+            // From the release windows (top level); older servers only had the columns.
+            publishedAt = parseTimestamp(entity.str("published_at") ?: fields.str("published_at")),
+            unpublishedAt = parseTimestamp(entity.str("unpublished_at") ?: fields.str("unpublished_at")),
             availability = entity.str("availability"),
             imageUrl = spacifyImageUrl(entity.obj("cover")),
             mediaId = fields.str("media_id"),

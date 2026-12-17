@@ -44,6 +44,13 @@ import getForegroundColor
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.sp
+import se.stadius.app.service.spacify.ReleaseWindow
+import se.stadius.app.service.spacify.SpacifyApiException
 import se.stadius.app.R
 import se.stadius.app.service.spacify.ProgramItem
 import se.stadius.app.service.spacify.ProgramType
@@ -58,9 +65,9 @@ import java.util.Date
 /**
  * Creates (shows and seasons) or edits (shows, seasons, episodes and
  * videos) one of the user's programs on Spacify: its title, description,
- * number, show and season, image, and for episodes and videos the publish
- * window (publish date, optional unpublish date; both can be added, moved
- * or removed). A video can be put in a show (it becomes an episode) and an
+ * number, show and season, image, and for episodes and videos their release
+ * windows (when they can be played: any number of windows, each opening and
+ * closing at an optional time; added, moved and removed here). A video can be put in a show (it becomes an episode) and an
  * episode taken out of its show (it becomes a standalone video). Episodes
  * and videos are created by uploading.
  */
@@ -80,8 +87,11 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
     var number by remember { mutableStateOf("") }
     var showId by remember { mutableStateOf(newInShowId) }
     var seasonId by remember { mutableStateOf<String?>(null) }
-    var publishedAt by remember { mutableStateOf<Date?>(null) }
-    var unpublishedAt by remember { mutableStateOf<Date?>(null) }
+    // Release windows: loaded from the server, saved only when edited. An older
+    // server without release windows gets the first one as the old columns.
+    var windows by remember { mutableStateOf<List<ReleaseWindow>>(emptyList()) }
+    var windowsEdited by remember { mutableStateOf(false) }
+    var windowsSupported by remember { mutableStateOf(true) }
     var pickedImage by remember { mutableStateOf<Uri?>(null) }
     var removeImage by remember { mutableStateOf(false) }
     var shows by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
@@ -112,8 +122,16 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
                 number = item.number?.toString().orEmpty()
                 showId = item.showId
                 seasonId = item.seasonId
-                publishedAt = item.publishedAt
-                unpublishedAt = item.unpublishedAt
+                if (item.type == ProgramType.EPISODE || item.type == ProgramType.VIDEO) {
+                    windows = try {
+                        programs.releaseWindows(item)
+                    } catch (e: SpacifyApiException) {
+                        // 404: a server from before release windows.
+                        if (e.status != 404) throw e
+                        windowsSupported = false
+                        if (item.publishedAt != null || item.unpublishedAt != null) listOf(ReleaseWindow(startsAt = item.publishedAt, endsAt = item.unpublishedAt)) else emptyList()
+                    }
+                }
             }
             if (type == ProgramType.EPISODE || type == ProgramType.VIDEO) shows = programs.myShows()
             if (type == ProgramType.SEASON && creating && newInShowId != null) {
@@ -142,7 +160,7 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
         }
     }
 
-    val windowInvalid = publishedAt != null && unpublishedAt != null && !unpublishedAt!!.after(publishedAt)
+    val windowInvalid = windows.any { it.invalid }
     val numberInvalid = number.isNotBlank() && number.trim().toIntOrNull()?.takeIf { it >= 0 } == null
     val hasWindow = type == ProgramType.EPISODE || type == ProgramType.VIDEO
 
@@ -164,12 +182,13 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
                         addProperty("show_id", showId)
                         if (seasonId != null) addProperty("season_id", seasonId) else add("season_id", JsonNull.INSTANCE)
                     }
-                    if (hasWindow) {
-                        add("published_at", timestampJson(publishedAt))
-                        add("unpublished_at", timestampJson(unpublishedAt))
+                    if (hasWindow && !windowsSupported && windowsEdited) {
+                        add("published_at", timestampJson(windows.firstOrNull()?.startsAt))
+                        add("unpublished_at", timestampJson(windows.firstOrNull()?.endsAt))
                     }
                 }
                 val saved = if (creating) programs.create(type, values) else programs.update(type, id!!, values)
+                if (hasWindow && windowsSupported && windowsEdited) programs.saveReleaseWindows(saved, windows)
                 pickedImage?.let { programs.setCover(saved, it) }
                 if (removeImage) programs.clearCover(saved)
                 Toast.makeText(context, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -280,12 +299,12 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
                 )
             }
             if (hasWindow) {
-                PublishWindowFields(
-                    publishedAt = publishedAt,
-                    unpublishedAt = unpublishedAt,
-                    onChange = { published, unpublished ->
-                        publishedAt = published
-                        unpublishedAt = unpublished
+                ReleaseWindowsFields(
+                    windows = windows,
+                    single = !windowsSupported,
+                    onChange = {
+                        windows = it
+                        windowsEdited = true
                     }
                 )
             }
@@ -449,7 +468,80 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
     }
 }
 
-/** Publish and unpublish date fields with their hints and the check that unpublish comes after publish. */
+/**
+ * A playable's release windows: one card per window (an optional name, when it
+ * opens and when it closes, each optional) with "Remove", and "Add release
+ * window". [single]: an older server that keeps one window only.
+ */
+@Composable
+fun ReleaseWindowsFields(windows: List<ReleaseWindow>, single: Boolean, onChange: (List<ReleaseWindow>) -> Unit) {
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FieldLabel(stringResource(R.string.release_windows))
+        LabelText(
+            text = stringResource(if (windows.isEmpty()) R.string.release_windows_none else R.string.release_windows_hint),
+            color = getForegroundColor().copy(0.6f),
+            fontSize = 12.sp,
+            maxLines = 3
+        )
+        windows.forEachIndexed { index, window ->
+            fun change(next: ReleaseWindow) = onChange(windows.toMutableList().also { it[index] = next })
+            Column(
+                modifier = Modifier.fillMaxWidth().border(1.dp, getForegroundColor().copy(0.15f), RoundedCornerShape(8.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LabelText(
+                        text = window.title.ifBlank { context.getString(R.string.release_window_n, index + 1) } +
+                            " · " + context.getString(windowStateLabel(window.state())),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { onChange(windows.filterIndexed { i, _ -> i != index }) }) { Text(stringResource(R.string.remove)) }
+                }
+                if (!single) {
+                    TextField(
+                        value = window.title,
+                        onValueChange = { change(window.copy(title = it.take(200))) },
+                        label = { Text(stringResource(R.string.release_window_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                DateTimeField(
+                    label = stringResource(R.string.release_window_opens),
+                    value = window.startsAt,
+                    emptyText = stringResource(R.string.release_window_from_start),
+                    hint = stringResource(R.string.release_window_opens_hint),
+                    onChange = { change(window.copy(startsAt = it)) }
+                )
+                DateTimeField(
+                    label = stringResource(R.string.release_window_closes),
+                    value = window.endsAt,
+                    emptyText = stringResource(R.string.release_window_for_good),
+                    hint = stringResource(R.string.release_window_closes_hint),
+                    error = if (window.invalid) stringResource(R.string.release_window_invalid) else null,
+                    onChange = { change(window.copy(endsAt = it)) }
+                )
+            }
+        }
+        if (!single || windows.isEmpty()) {
+            BorderedButton(label = stringResource(R.string.add_release_window), onClick = { onChange(windows + ReleaseWindow()) })
+        }
+    }
+}
+
+private fun windowStateLabel(state: String): Int = when (state) {
+    "upcoming" -> R.string.release_window_upcoming
+    "closed" -> R.string.release_window_closed
+    else -> R.string.release_window_open
+}
+
+/**
+ * Publish and unpublish date fields with their hints and the check that
+ * unpublish comes after publish: the first release window of an upload
+ * (register_video turns them into one).
+ */
 @Composable
 fun PublishWindowFields(publishedAt: Date?, unpublishedAt: Date?, onChange: (Date?, Date?) -> Unit) {
     val invalid = publishedAt != null && unpublishedAt != null && !unpublishedAt.after(publishedAt)
