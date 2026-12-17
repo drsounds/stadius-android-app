@@ -149,8 +149,8 @@ private fun ChannelBlock(channel: LiveChannel, nowMs: Double, onOpen: () -> Unit
     val upcoming = schedule.filter { it.startMs > nowMs }.take(UPCOMING_IN_BLOCK)
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         ChannelHeader(channel, onSchedule)
-        NowPlayingPicture(channel, airing, nowMs, onOpen)
-        ScheduleRow(airing, current = true, onClick = onOpen)
+        NowPlayingPicture(channel, airing, upcoming.firstOrNull(), nowMs, onOpen)
+        ScheduleRow(airing, current = true, onBreak = upcoming.isNotEmpty(), onClick = onOpen)
         upcoming.forEach { ScheduleRow(it, current = false, onClick = onOpen) }
     }
 }
@@ -183,13 +183,18 @@ private fun ChannelHeader(channel: LiveChannel, onSchedule: () -> Unit) {
     }
 }
 
-/** The programme on now, edge to edge at 16:9, with how far in it is underneath. */
+/**
+ * The programme on now, edge to edge at 16:9, with how far in it is underneath. Between broadcasts,
+ * the channel's break screen: its logo on its background (header image or colour) and what's next.
+ */
 @Composable
-private fun NowPlayingPicture(channel: LiveChannel, airing: LiveAiring?, nowMs: Double, onClick: () -> Unit) {
+private fun NowPlayingPicture(channel: LiveChannel, airing: LiveAiring?, next: LiveAiring?, nowMs: Double, onClick: () -> Unit) {
     val art = airing?.item?.imageUrl
     Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-            if (art != null) {
+            if (airing == null && next != null) {
+                BreakPicture(channel, next)
+            } else if (art != null) {
                 Image(
                     painter = rememberImagePainter(art),
                     contentDescription = airing.title,
@@ -216,9 +221,56 @@ private fun NowPlayingPicture(channel: LiveChannel, airing: LiveAiring?, nowMs: 
     }
 }
 
+/** The channel between broadcasts: its logo on its background, "Up next", the time and title. */
+@Composable
+private fun BreakPicture(channel: LiveChannel, next: LiveAiring) {
+    val clock = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
+    val break_ = channel.interstitial
+    val color = remember(break_.color) {
+        break_.color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+    } ?: Color(0xFF1F1F2E)
+    Box(modifier = Modifier.fillMaxSize().background(color)) {
+        if (break_.backgroundUrl != null) {
+            Image(
+                painter = rememberImagePainter(break_.backgroundUrl),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+        }
+        Column(modifier = Modifier.align(Alignment.CenterStart).padding(20.dp)) {
+            if (break_.logoUrl != null) {
+                Image(
+                    painter = rememberImagePainter(break_.logoUrl),
+                    contentDescription = channel.name,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.height(40.dp).width(120.dp)
+                )
+            } else {
+                LabelText(text = channel.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            LabelText(
+                text = stringResource(R.string.live_up_next).uppercase(),
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+            LabelText(
+                text = "${clock.format(Date(next.startMs.toLong()))}  ${next.title}",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2
+            )
+        }
+    }
+}
+
 /** One programme: its start time and title; the one on now is bold on a raised background. */
 @Composable
-private fun ScheduleRow(airing: LiveAiring?, current: Boolean, onClick: () -> Unit) {
+private fun ScheduleRow(airing: LiveAiring?, current: Boolean, onBreak: Boolean = false, onClick: () -> Unit) {
     val clock = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
     val raised = getForegroundColor().copy(alpha = if (current) 0.06f else 0.03f)
     Row(
@@ -236,7 +288,7 @@ private fun ScheduleRow(airing: LiveAiring?, current: Boolean, onClick: () -> Un
             modifier = Modifier.width(72.dp)
         )
         LabelText(
-            text = airing?.title ?: stringResource(R.string.live_off_air),
+            text = airing?.title ?: stringResource(if (onBreak) R.string.live_break else R.string.live_off_air),
             fontSize = 17.sp,
             fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.weight(1f)

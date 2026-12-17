@@ -572,7 +572,7 @@ internal class SpacePlayCast private constructor(private val app: Context) : Cas
                     .build()
                 MediaQueueItem.Builder(info)
                     .setAutoplay(true)
-                    .setStartTime(airing.item.fileStart + (from - airing.startMs) / 1000.0)
+                    .setStartTime(airing.offset + (from - airing.startMs) / 1000.0)
                     .setPlaybackDuration((airing.endMs - from) / 1000.0)
                     .build()
             }
