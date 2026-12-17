@@ -206,10 +206,13 @@ private fun TvHomeScreen(channelsModel: LiveChannelsViewModel, onOpenShow: (Stri
         if (channels.isNotEmpty()) {
             item(key = "channels") {
                 TvRow(stringResource(R.string.tv_row_channels), channels, key = { it.id }) { channel ->
-                    val airing = VirtualSchedule.nowAndNext(channel, nowMs).first
+                    val (airing, next) = VirtualSchedule.nowAndNext(channel, nowMs)
                     TvTileCard(
                         title = channel.name,
-                        subtitle = airing?.title ?: stringResource(R.string.tv_off_air),
+                        // Between broadcasts: what's up next.
+                        subtitle = airing?.title
+                            ?: next?.let { "${stringResource(R.string.live_up_next)}: ${it.title}" }
+                            ?: stringResource(R.string.tv_off_air),
                         imageUrl = airing?.item?.imageUrl ?: channel.imageUrl,
                         progress = airing?.progress(nowMs),
                         badge = if (airing != null) stringResource(R.string.live) else null,

@@ -279,6 +279,8 @@
     <string name="live_channels_empty">No channels are public yet. Make a channel public in Spacify Play (its "Make public") and it shows up here.</string>
     <string name="live_channels_failed">Couldn\'t load the channels. Check your connection and try again.</string>
     <string name="live_off_air">Off air</string>
+    <string name="live_up_next">Up next</string>
+    <string name="live_break">Break</string>
     <string name="live_stopped">Stopped</string>
     <string name="live_next">Next %1$s: %2$s</string>
     <string name="channels">Channels</string>

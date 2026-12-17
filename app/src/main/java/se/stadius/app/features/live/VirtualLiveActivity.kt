@@ -301,6 +301,8 @@ class VirtualLiveActivity : AppCompatActivity() {
         subTitleTextView.text = when {
             castingStatus != null -> castingStatus
             stopped -> getString(R.string.live_stopped)
+            // Between broadcasts the page shows the channel's "up next" screen.
+            airingTitle == null && next != null -> getString(R.string.live_break)
             airingTitle == null -> getString(R.string.live_off_air)
             show != null -> "$show · $airingTitle"
             else -> airingTitle

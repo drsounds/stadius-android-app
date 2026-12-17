@@ -253,6 +253,7 @@ class TvLiveActivity : ComponentActivity() {
         val previous = nowView.text.toString()
         nowView.text = when {
             stopped -> getString(R.string.live_stopped)
+            title == null && next != null -> getString(R.string.live_break)
             title == null -> getString(R.string.live_off_air)
             show != null -> getString(R.string.tv_now, "$show · $title")
             else -> getString(R.string.tv_now, title)

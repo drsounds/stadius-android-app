@@ -86,8 +86,8 @@ class SpacifyApi(private val context: Context) {
 
     /**
      * public_play_channels(): every public Play channel (virtual live channel) with what it airs,
-     * its broadcasts around now and the episodes it loops (migration
-     * 20261215160000_public_play_channels.sql in drsounds/spacify).
+     * its broadcasts around now and its break screen (migrations 20261215160000_public_play_channels.sql
+     * and 20261217120000_scheduled_play_broadcasts.sql in drsounds/spacify).
      */
     suspend fun publicPlayChannels(limit: Int = 50): List<JsonObject> =
         rpc("public_play_channels", JsonObject().apply { addProperty("p_limit", limit) })?.objects()

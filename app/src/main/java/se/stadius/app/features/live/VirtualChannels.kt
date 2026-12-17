@@ -4,15 +4,16 @@ import com.google.gson.JsonObject
 import se.stadius.app.service.spacify.SpacifyConfig
 import java.net.URLEncoder
 import java.time.OffsetDateTime
-import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Spacify's virtual live channels (Play › channels in drsounds/spacify): a channel airs a schedule
- * worked out on the wall clock - its broadcasts (an episode, segment, video or recording at a set
- * time) and, in the gaps, its shows' episodes back to back in a loop that started at [LOOP_EPOCH_MS],
- * so whoever tunes in lands mid-programme, as on live TV.
+ * Spacify's virtual live channels (Play › channels in drsounds/spacify): a channel airs its
+ * broadcasts - each one an episode, segment, video or recording (its node URI) from a set time,
+ * joined at a starting position, on the wall clock, so whoever tunes in lands mid-programme, as on
+ * live TV. A channel that schedules its shows automatically gets its broadcasts written by the
+ * server (migration 20261217120000_scheduled_play_broadcasts.sql); between broadcasts the channel
+ * is on a break and its player shows "up next" (the channel's [LiveChannel.interstitial]).
  *
  * A channel its owner made public comes from public_play_channel()/public_play_channels()
  * (migration 20261215160000_public_play_channels.sql in drsounds/spacify). [VirtualSchedule] is a
@@ -40,12 +41,26 @@ data class LiveItem(
 
 data class LiveBroadcast(
     val id: String,
+    /** What airs (public_play_channel()'s node_uri). */
     val uri: String,
     /** Overrides the item's title in the schedule. */
     val title: String?,
     val startsAtMs: Double,
-    /** Null: the item's own length. */
+    /** Null: the rest of the item from [startingPosition]. */
     val durationSeconds: Double?,
+    /** Seconds into the item the broadcast starts at. */
+    val startingPosition: Double = 0.0,
+    /** Written by the channel's automatic schedule. */
+    val autoScheduled: Boolean = false,
+)
+
+/** What a channel shows between broadcasts: its logo on its background, and its scrolling text. */
+data class LiveInterstitial(
+    /** `#rrggbb`, or null for the default. */
+    val color: String? = null,
+    val text: String? = null,
+    val logoUrl: String? = null,
+    val backgroundUrl: String? = null,
 )
 
 data class LiveChannel(
@@ -58,7 +73,8 @@ data class LiveChannel(
     val description: String?,
     val imageUrl: String?,
     val broadcasts: List<LiveBroadcast>,
-    val loop: List<LiveItem>,
+    /** Its break screen between broadcasts. */
+    val interstitial: LiveInterstitial = LiveInterstitial(),
     /** Every item it airs, by URI. */
     val items: Map<String, LiveItem>,
 ) {
@@ -66,15 +82,17 @@ data class LiveChannel(
     val key: String get() = slug ?: identifier ?: id
 }
 
-/** One stretch of a channel's schedule. */
+/** One broadcast as it airs. */
 data class LiveAiring(
-    /** Stable while the same airing is on: the broadcast's id, or the loop's lap and index. */
+    /** The broadcast's id: stable while it is on. */
     val key: String,
     val title: String,
     val item: LiveItem,
     val startMs: Double,
     val endMs: Double,
-    val isBroadcast: Boolean,
+    /** Seconds into the item's file at [startMs]. */
+    val offset: Double,
+    val autoScheduled: Boolean,
 ) {
     /** How far into it [nowMs] is, 0-1. */
     fun progress(nowMs: Double): Float {
@@ -84,14 +102,11 @@ data class LiveAiring(
 }
 
 object VirtualSchedule {
-    /** The loop runs from here (2000-01-01 UTC), so every viewer sees the same programme. */
-    const val LOOP_EPOCH_MS = 946_684_800_000.0
-
     /** A broadcast of something with no known length runs this long, or until the next one. */
     private const val FALLBACK_SECONDS = 3600.0
     private const val MAX_AIRINGS = 1000
 
-    /** What's on at [nowMs], or null when the channel is off air. */
+    /** What's on at [nowMs], or null when the channel is on a break or off air. */
     fun airingAt(timeline: List<LiveAiring>, nowMs: Double): LiveAiring? =
         timeline.firstOrNull { it.startMs <= nowMs && nowMs < it.endMs }
 
@@ -102,22 +117,23 @@ object VirtualSchedule {
     }
 
     /**
-     * The airings that overlap [fromMs]-[toMs]: the channel's broadcasts (an earlier one wins where
-     * two overlap, the later one joins late) and the loop filling the gaps. Airings keep their real
-     * start and end, so the first one may have started before [fromMs].
+     * The channel's broadcasts that overlap [fromMs]-[toMs], as airings (a port of spacify's
+     * channelTimeline()). Where two overlap the earlier one wins and the later one joins late;
+     * between them the channel is on a break. Airings keep their real start and end, so the first
+     * one may have started before [fromMs].
      */
     fun timeline(channel: LiveChannel, fromMs: Double, toMs: Double): List<LiveAiring> {
         val sorted = channel.broadcasts.sortedBy { it.startsAtMs }
         val out = mutableListOf<LiveAiring>()
-        var cursor = fromMs
         var notBefore = Double.NEGATIVE_INFINITY
         sorted.forEachIndexed { i, b ->
             val item = channel.items[b.uri] ?: return@forEachIndexed
             if (out.size >= MAX_AIRINGS) return@forEachIndexed
             val (spanStart, spanEnd) = broadcastSpan(b, item, sorted.getOrNull(i + 1))
-            if (spanEnd <= cursor || spanStart >= toMs) return@forEachIndexed
-            if (spanStart > cursor) loopAirings(channel.loop, cursor, spanStart, notBefore, true, out)
             val start = max(spanStart, notBefore)
+            if (spanEnd <= start) return@forEachIndexed
+            notBefore = max(notBefore, spanEnd)
+            if (spanEnd <= fromMs || start >= toMs) return@forEachIndexed
             out.add(
                 LiveAiring(
                     key = b.id,
@@ -125,58 +141,21 @@ object VirtualSchedule {
                     item = item,
                     startMs = start,
                     endMs = spanEnd,
-                    isBroadcast = true,
+                    offset = item.fileStart + b.startingPosition + (start - spanStart) / 1000,
+                    autoScheduled = b.autoScheduled,
                 )
             )
-            cursor = max(cursor, spanEnd)
-            notBefore = cursor
         }
-        if (cursor < toMs) loopAirings(channel.loop, cursor, toMs, notBefore, false, out)
         return out
     }
 
     private fun broadcastSpan(b: LiveBroadcast, item: LiveItem, next: LiveBroadcast?): Pair<Double, Double> {
         val start = b.startsAtMs
-        val seconds = b.durationSeconds ?: item.durationSeconds
-        if (seconds != null && seconds != 0.0) return start to start + seconds * 1000
+        val rest = item.durationSeconds?.let { it - b.startingPosition }?.takeIf { it > 0 }
+        val seconds = b.durationSeconds?.takeIf { it > 0 } ?: rest
+        if (seconds != null) return start to start + seconds * 1000
         val fallback = start + FALLBACK_SECONDS * 1000
         return start to if (next != null) min(fallback, max(start, next.startsAtMs)) else fallback
-    }
-
-    private fun loopAirings(loop: List<LiveItem>, from: Double, to: Double, notBefore: Double, cut: Boolean, out: MutableList<LiveAiring>) {
-        val cycle = loop.sumOf { (it.durationSeconds ?: 0.0) * 1000 }
-        if (cycle == 0.0 || from >= to) return
-        val round = floor((from - LOOP_EPOCH_MS) / cycle).toLong()
-        var natural = LOOP_EPOCH_MS + round * cycle
-        var index = 0
-        // Walk to the item that's on at `from`.
-        while (natural + (loop[index].durationSeconds ?: 0.0) * 1000 <= from) {
-            natural += (loop[index].durationSeconds ?: 0.0) * 1000
-            index += 1
-            if (index == loop.size) return
-        }
-        var lap = round
-        while (natural < to && out.size < MAX_AIRINGS) {
-            val item = loop[index]
-            val length = (item.durationSeconds ?: 0.0) * 1000
-            val start = max(natural, notBefore)
-            out.add(
-                LiveAiring(
-                    key = "loop:$lap:$index",
-                    title = item.title,
-                    item = item,
-                    startMs = start,
-                    endMs = if (cut) min(natural + length, to) else natural + length,
-                    isBroadcast = false,
-                )
-            )
-            natural += length
-            index += 1
-            if (index == loop.size) {
-                index = 0
-                lap += 1
-            }
-        }
     }
 
     // ---- public_play_channel()'s JSON -----------------------------------------------------
@@ -184,19 +163,22 @@ object VirtualSchedule {
     fun parseChannel(json: JsonObject): LiveChannel? {
         val id = json.text("id") ?: return null
         val items = linkedMapOf<String, LiveItem>()
-        val loop = json.objects("loop").mapNotNull { parseItem(it) }
-        loop.forEach { items[it.uri] = it }
         val broadcasts = json.objects("broadcasts").mapNotNull { b ->
             val item = b.get("item")?.takeIf { it.isJsonObject }?.asJsonObject?.let { parseItem(it) } ?: return@mapNotNull null
-            items[item.uri] = item
+            val uri = b.text("node_uri") ?: b.text("uri") ?: item.uri
+            items[uri] = item
             LiveBroadcast(
                 id = b.text("id") ?: return@mapNotNull null,
-                uri = item.uri,
+                uri = uri,
                 title = b.text("title"),
                 startsAtMs = b.text("starts_at")?.let { parseTime(it) } ?: return@mapNotNull null,
                 durationSeconds = b.number("duration_seconds"),
+                startingPosition = b.number("starting_position") ?: 0.0,
+                autoScheduled = b.get("auto_scheduled")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false,
             )
         }
+        val interstitial = json.get("interstitial")?.takeIf { it.isJsonObject }?.asJsonObject
+        val imageUrl = imageUrl(json.get("image")?.takeIf { it.isJsonObject }?.asJsonObject)
         return LiveChannel(
             id = id,
             slug = json.text("slug"),
@@ -204,9 +186,14 @@ object VirtualSchedule {
             number = json.number("number")?.toInt(),
             name = json.text("name") ?: json.text("title") ?: "",
             description = json.text("description"),
-            imageUrl = imageUrl(json.get("image")?.takeIf { it.isJsonObject }?.asJsonObject),
+            imageUrl = imageUrl,
             broadcasts = broadcasts,
-            loop = loop,
+            interstitial = LiveInterstitial(
+                color = interstitial?.text("color"),
+                text = interstitial?.text("text"),
+                logoUrl = imageUrl(interstitial?.get("logo")?.takeIf { it.isJsonObject }?.asJsonObject) ?: imageUrl,
+                backgroundUrl = imageUrl(interstitial?.get("background")?.takeIf { it.isJsonObject }?.asJsonObject),
+            ),
             items = items,
         )
     }
