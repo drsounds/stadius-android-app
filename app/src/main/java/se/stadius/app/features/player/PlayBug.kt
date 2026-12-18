@@ -25,19 +25,19 @@ import kotlin.math.roundToInt
  * 20261218120000_play_bug_overlay.sql in drsounds/spacify); the web players and the live channel
  * embed (VirtualLiveActivity, TvLiveActivity) draw the same one.
  *
- * Width and offsets are in pt, measured on the video's own picture - ExoPlayer's content frame,
- * which `resize_mode="fit"` sizes to the video's aspect ratio inside the player - so the bug keeps
- * to the same corner of the picture whatever the video's or the screen's shape. A positive x is
- * from the left edge, a negative one from the right edge; a positive y from the top, a negative
- * one from the bottom. 1 pt is 4/3 dp, as a CSS pt is 4/3 CSS px, so it is the same size as on
- * the web.
+ * Width and offsets are measured on the video's own picture - ExoPlayer's content frame, which
+ * `resize_mode="fit"` sizes to the video's aspect ratio inside the player - and scale with it, like
+ * the watermark Mux used to burn in: they are points of the picture as if it were 1920x1080
+ * (1080x1920 upright, [referenceScale]), so the bug is the same share of the picture on a phone and
+ * a TV, and the same as on the web. A positive x is from the left edge, a negative one from the
+ * right edge; a positive y from the top, a negative one from the bottom.
  */
 data class PlayBug(
     val show: Boolean = true,
     val image: String = DEFAULT_IMAGE,
-    val width: Double = 48.0,
-    val x: Double = -16.0,
-    val y: Double = 16.0,
+    val width: Double = 160.0,
+    val x: Double = -28.0,
+    val y: Double = 28.0,
 ) {
     /** Gravity of the corner the offsets are measured from. */
     val gravity: Int
@@ -46,8 +46,15 @@ data class PlayBug(
 
     companion object {
         const val DEFAULT_IMAGE = "https://app.spacify.se/watermarks/dog.png"
-        /** dp per pt (a CSS pt is 4/3 CSS px). */
-        const val DP_PER_PT = 4.0 / 3.0
+        /**
+         * Pixels per point for a picture drawn [width] x [height] px: points are those of the
+         * picture scaled to fit 1920x1080 (landscape and square) or 1080x1920 (upright).
+         */
+        fun referenceScale(width: Int, height: Int): Double {
+            if (width <= 0 || height <= 0) return 0.0
+            return if (width >= height) maxOf(width / 1920.0, height / 1080.0)
+            else maxOf(width / 1080.0, height / 1920.0)
+        }
 
         private fun isNegativeZero(value: Double) = value == 0.0 && 1.0 / value < 0
 
@@ -121,11 +128,25 @@ object PlayBugOverlay {
         scope.launch {
             val loaded = PlayBug.load(context) ?: return@launch
             bug = loaded
-            val density = context.resources.displayMetrics.density
-            fun px(pt: Double) = (abs(pt) * PlayBug.DP_PER_PT * density).roundToInt()
-            view.layoutParams = FrameLayout.LayoutParams(px(loaded.width), ViewGroup.LayoutParams.WRAP_CONTENT, loaded.gravity).apply {
-                if (loaded.gravity and Gravity.END == Gravity.END) marginEnd = px(loaded.x) else marginStart = px(loaded.x)
-                if (loaded.gravity and Gravity.BOTTOM == Gravity.BOTTOM) bottomMargin = px(loaded.y) else topMargin = px(loaded.y)
+            fun place(frameWidth: Int, frameHeight: Int) {
+                val scale = PlayBug.referenceScale(frameWidth, frameHeight)
+                fun px(points: Double) = (abs(points) * scale).roundToInt()
+                val params = FrameLayout.LayoutParams(px(loaded.width).coerceAtLeast(1), ViewGroup.LayoutParams.WRAP_CONTENT, loaded.gravity).apply {
+                    if (loaded.gravity and Gravity.END == Gravity.END) marginEnd = px(loaded.x) else marginStart = px(loaded.x)
+                    if (loaded.gravity and Gravity.BOTTOM == Gravity.BOTTOM) bottomMargin = px(loaded.y) else topMargin = px(loaded.y)
+                }
+                val old = view.layoutParams as? FrameLayout.LayoutParams
+                if (old == null || old.width != params.width || old.gravity != params.gravity ||
+                    old.marginStart != params.marginStart || old.marginEnd != params.marginEnd ||
+                    old.topMargin != params.topMargin || old.bottomMargin != params.bottomMargin
+                ) {
+                    view.layoutParams = params
+                }
+            }
+            place(frame.width, frame.height)
+            // The picture changes size with the video, rotation, full screen and picture-in-picture.
+            frame.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                v.post { place(v.width, v.height) }
             }
             val loader = imageLoader ?: ImageLoader(context.applicationContext).also { imageLoader = it }
             loader.enqueue(ImageRequest.Builder(context).data(loaded.image).target(view).build())
