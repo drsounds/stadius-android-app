@@ -56,13 +56,7 @@
                 android:id="@+id/video_glass"
                 android:gravity="end|top"
                 android:padding="20dp">
-              <!--  <ImageView
-                    android:id="@+id/dog"
-                    android:src="@drawable/ic_dog"
-                    android:alpha="0.5"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:gravity="end|top" /> -->
+              <!-- The bug is put on the picture itself (PlayBugOverlay), not here. -->
             </RelativeLayout>
         </FrameLayout>
     </LinearLayout>

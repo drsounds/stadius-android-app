@@ -100,6 +100,13 @@ class SpacifyApi(private val context: Context) {
             ?.takeIf { it.isJsonObject }?.asJsonObject
 
     /**
+     * public_play_bug(): the bug the players draw over the picture (image, width and x/y in pt;
+     * migration 20261218120000_play_bug_overlay.sql in drsounds/spacify), or null without an answer.
+     */
+    suspend fun publicPlayBug(): JsonObject? =
+        rpc("public_play_bug", JsonObject())?.takeIf { it.isJsonObject }?.asJsonObject
+
+    /**
      * public_content_categories(): the top public content categories (genres and themes, each with
      * a colour), by position and name (migration 20261216120000_content_categories.sql in
      * drsounds/spacify).

@@ -50,7 +50,8 @@ import java.util.concurrent.TimeUnit
  *  1. asks Spacify for a Mux direct upload (the content app's
  *     create_video_upload function, through the app router, with the user's
  *     OAuth token - scope videos:write). Mux's credentials never reach the
- *     device; Mux lays the watermark over the video and keeps its aspect ratio;
+ *     device. Nothing is burned into the video: the players draw the bug over
+ *     its picture (PlayBug), and it keeps its aspect ratio;
  *  2. PUTs the file straight to Mux, showing its progress in the notification;
  *  3. registers it (register_video), which saves it as one of the user's
  *     videos, with covers made from Mux's thumbnail.

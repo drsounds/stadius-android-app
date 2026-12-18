@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import se.stadius.app.features.player.PlayBugOverlay
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player
@@ -178,6 +179,8 @@ class TvPlayerActivity : ComponentActivity() {
         })
         exo.prepare()
         playerView.player = exo
+        // The bug over the video's own picture, as on the phone and the web.
+        PlayBugOverlay.attach(lifecycleScope, playerView, exo)
         session = MediaSessionCompat(this, "SpacePlayTv").also { s ->
             MediaSessionConnector(s).setPlayer(exo)
             s.isActive = true

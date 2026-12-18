@@ -1142,6 +1142,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         applyTrackPreferences()
         applyPlaybackSpeed()
         playerView!!.player = exoPlayer
+        // The bug over the video's own picture (Spacify content only), in place of a burned-in watermark.
+        PlayBugOverlay.attach(lifecycleScope, playerView!!, exoPlayer)
         val mediaItem = MediaItem.fromUri(uri)
         val dataSourceFactory: DataSource.Factory =
             DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
