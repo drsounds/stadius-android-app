@@ -39,7 +39,7 @@ fun DefaultButton(
                 onClick()
             }
             .border(
-                BorderStroke(2.dp, getForegroundColor().copy(0.5f))
+                BorderStroke(1.dp, getForegroundColor().copy(0.5f))
             )
             .clip(RoundedCornerShape(20.dp))
     ) {
