@@ -8,6 +8,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -20,6 +21,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
+import se.stadius.app.models.ViewAction
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
@@ -71,7 +73,19 @@ fun ShowDetailsView(
         },
         onShareClicked = {
             onShareClicked()
-        }
+        },
+        // The user's own show (Space Play): manage it, its seasons and episodes,
+        // from the three-dot menu at the top right.
+        actions = listOfNotNull(
+            show.editUri?.let { editUri ->
+                ViewAction(
+                    name = stringResource(R.string.manage_show),
+                    onCommand = { navController.navigate(manageShowRoute(editUri.substringAfterLast(':'))) },
+                    showOnToolbar = false,
+                    icon = painterResource(R.drawable.ic_edit)
+                )
+            }
+        )
     ) {
 
         Column(
@@ -79,29 +93,31 @@ fun ShowDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
 
-            /*AnimatedComponent(0) {
-
-
-                GenericHeader(
-                    name = show.name,
-                    imageUrl = show.imageUrl
-                )
-            }*/
-
-            /*AnimatedComponent(0) {
-                PrimaryButton(
-                    label = stringResource(R.string.play_latest),
-                    onClick = {
-                        onPlayButtonClicked()
-                    },
-                    modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
-                )
-            } */
+            // Actions above the title: play the latest episode (a filled button in the
+            // foreground colour, white on dark themes and black on light ones) and follow.
+            // Sharing is the share icon in the header, so there's no Share button here.
+            AnimatedComponent(0) {
+                Row(
+                    modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilledButton(
+                        label = stringResource(R.string.play_latest),
+                        onClick = onPlayButtonClicked,
+                        modifier = Modifier.weight(1f)
+                    )
+                    FollowButton(
+                        isFollowing = isFollowing,
+                        onClick = onFollowButtonClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
             AnimatedComponent(0) {
                 LabelText(
                     text = show.name,
                     modifier = Modifier
-                        .padding(13.dp)
+                        .padding(start = 13.dp, end = 13.dp, top = 13.dp)
                         .clickable {
                             navigateStadiusUri(
                                 navController,
@@ -139,41 +155,8 @@ fun ShowDetailsView(
             AnimatedComponent(0) {
                 HtmlText(html = show.description,
                     color = getForegroundColor().copy(0.8f),
-                    modifier = Modifier.padding(13.dp)
+                    modifier = Modifier.padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
                 )
-            }
-
-            AnimatedComponent(0) {
-
-                Row(
-                    modifier = Modifier.padding(13.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    AnimatedComponent(0) {
-                        FollowButton(
-                            isFollowing = isFollowing,
-                            onClick = onFollowButtonClick,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    AnimatedComponent(0) {
-                        ShareButton(
-                            onClick = onShareClicked,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            // The user's own show (Space Play): manage it, its seasons and episodes.
-            show.editUri?.let { editUri ->
-                AnimatedComponent(0) {
-                    BorderedButton(
-                        label = stringResource(R.string.manage_show),
-                        onClick = { navController.navigate(manageShowRoute(editUri.substringAfterLast(':'))) },
-                        modifier = Modifier.padding(horizontal = 13.dp).fillMaxWidth()
-                    )
-                }
             }
 
             AnimatedComponent(0) {

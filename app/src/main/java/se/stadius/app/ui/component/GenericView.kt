@@ -158,16 +158,27 @@ fun GenericView(
                             tint = contentColorFor(MaterialTheme.colorScheme.onPrimaryContainer),
                             modifier = Modifier.size(18.dp)
                         )
-                        /*
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false}) {
+                        // The view's other actions (e.g. managing your own show or episode).
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             for (action in actions) {
                                 if (!action.showOnToolbar) {
-                                    DropdownMenuItem(onClick = action.onCommand) {
-                                        LabelText(text = action.name)
-                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(action.name) },
+                                        leadingIcon = {
+                                            Icon(
+                                                painter = action.icon,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        },
+                                        onClick = {
+                                            expanded = false
+                                            action.onCommand()
+                                        }
+                                    )
                                 }
                             }
-                        }*/
+                        }
                     }
 
                 }

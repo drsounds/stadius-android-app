@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,6 +26,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
+import se.stadius.app.models.ViewAction
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
@@ -81,6 +83,18 @@ fun EpisodeDetailsView(
         onShareClicked = {
             onShareClicked()
         },
+        // The user's own episode or video (Space Play): edit its details, image and dates
+        // from the three-dot menu at the top right.
+        actions = listOfNotNull(
+            episode.editUri?.let { editUri ->
+                ViewAction(
+                    name = stringResource(R.string.edit),
+                    onCommand = { navController.navigate(editContentRoute(editUri)) },
+                    showOnToolbar = false,
+                    icon = painterResource(R.drawable.ic_edit)
+                )
+            }
+        ),
         onVibrantColorPaletteGenerated = {
             colors ->
             onVibrantColorPaletteGenerated(colors)
@@ -146,14 +160,6 @@ fun EpisodeDetailsView(
                             isFavorite = isFavorite,
                             onClick = onFavoriteEpisodeClick,
                             modifier = Modifier.weight(1f)
-                        )
-                    }
-                    // The user's own episode or video (Space Play): edit its details, image and dates.
-                    episode.editUri?.let { editUri ->
-                        BorderedButton(
-                            label = stringResource(R.string.edit),
-                            onClick = { navController.navigate(editContentRoute(editUri)) },
-                            modifier = Modifier.padding(top = 10.dp).fillMaxWidth()
                         )
                     }
                 }
