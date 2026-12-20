@@ -97,6 +97,20 @@ class SpacifyPrograms(private val context: Context) {
     val canManage: Boolean
         get() = SpacifyAuth.isSignedIn(context) && SpacifyAuth.hasScope(context, SpacifyAuth.SCOPE_ENTITIES_WRITE)
 
+    /**
+     * Whether the user may add and change content: [canManage], and on an
+     * editorial site only as one of its editors ([SpacifySites]).
+     */
+    val canEdit: Boolean
+        get() = canManage && SpacifySites.mayEditContent(context)
+
+    /**
+     * The owner to list rows of: the user, except for an editor of an
+     * editorial site, who manages every editor's content there (row level
+     * security returns their own rows plus the site's).
+     */
+    private suspend fun listOwner(): String? = if (SpacifySites.sharesContent(context)) null else userId()
+
     private suspend fun userId(): String? {
         SpacifyAuth.userId(context)?.let { return it }
         val me = api.appGet("/me")?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
@@ -107,16 +121,22 @@ class SpacifyPrograms(private val context: Context) {
     // Reading
     // ---------------------------------------------------------------------
 
-    /** The user's own shows (RLS also lets everyone read public rows, so this filters on the owner). */
+    /**
+     * The user's own shows (the API also reaches their workspaces' rows, so
+     * this filters on the owner), or for an editor of an editorial site the
+     * site's too.
+     */
     suspend fun myShows(): List<ProgramItem> {
-        val owner = userId() ?: return emptyList()
-        return api.entitiesWhere("show", "user_id", owner, "title", 100).mapNotNull { map(it) }
+        val owner = listOwner()
+        if (owner == null && !SpacifySites.sharesContent(context)) return emptyList()
+        return api.entitiesWhere("show", owner?.let { "user_id" }, owner, "title", 100).mapNotNull { map(it) }
     }
 
-    /** The user's own standalone videos, newest first. */
+    /** The user's own standalone videos (or the site's, for its editors), newest first. */
     suspend fun myVideos(): List<ProgramItem> {
-        val owner = userId() ?: return emptyList()
-        return api.entitiesWhere("video", "user_id", owner, "created_at", 100, descending = true).mapNotNull { map(it) }
+        val owner = listOwner()
+        if (owner == null && !SpacifySites.sharesContent(context)) return emptyList()
+        return api.entitiesWhere("video", owner?.let { "user_id" }, owner, "created_at", 100, descending = true).mapNotNull { map(it) }
     }
 
     suspend fun seasons(showId: String): List<ProgramItem> =
@@ -127,16 +147,26 @@ class SpacifyPrograms(private val context: Context) {
 
     suspend fun get(type: ProgramType, id: String): ProgramItem? = api.entity("spacify:${type.type}:$id")?.let { map(it) }
 
-    /** Whether the signed-in user owns [type] [id] (so the app offers to edit it). */
+    /**
+     * Whether the signed-in user may edit [type] [id] (so the app offers to):
+     * they own it, or it is on a site they are an editor of. Row level
+     * security hides site content from everyone but its editors.
+     */
     suspend fun owns(type: ProgramType, id: String): Boolean {
         if (!canManage) return false
         val owner = userId() ?: return false
+        val uri = "spacify:${type.type}:$id"
         val entity = try {
-            api.entity("spacify:${type.type}:$id")
+            api.entity(uri)
         } catch (e: Exception) {
             null
         } ?: return false
-        return entity.obj("fields")?.str("user_id") == owner
+        if (entity.obj("fields")?.str("user_id") == owner) return true
+        return try {
+            SpacifySites.sitesOf(context, uri).any { it.canEdit }
+        } catch (e: Exception) {
+            false
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -149,7 +179,10 @@ class SpacifyPrograms(private val context: Context) {
             addProperty("type", type.type)
             add("values", values)
         })?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(401, "Signed out")
-        return map(created) ?: throw IOException("Unexpected answer")
+        val item = map(created) ?: throw IOException("Unexpected answer")
+        // A show or video an editor makes goes on the site (seasons follow their show).
+        if (type == ProgramType.SHOW || type == ProgramType.VIDEO) SpacifySites.putOnSite(context, item.uri)
+        return item
     }
 
     /** Changes [values] (column: value; JSON null clears one) of [type] [id]; returns it. */

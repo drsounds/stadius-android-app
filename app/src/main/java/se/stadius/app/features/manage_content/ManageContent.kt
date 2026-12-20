@@ -45,6 +45,7 @@ import se.stadius.app.service.spacify.ProgramType
 import se.stadius.app.service.spacify.SpacifyApi
 import se.stadius.app.service.spacify.SpacifyAuth
 import se.stadius.app.service.spacify.SpacifyPrograms
+import se.stadius.app.service.spacify.SpacifySites
 import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PrimaryButton
@@ -100,6 +101,26 @@ fun ManageSignIn(onSignedIn: () -> Unit) {
     }
 }
 
+/**
+ * Whether the user may add and change content here (see [SpacifySites]): the
+ * answer kept on the device at once, then Spacify's own once [signedIn].
+ */
+@Composable
+fun rememberMayEditContent(signedIn: Boolean): Boolean {
+    val context = LocalContext.current
+    var mayEdit by remember { mutableStateOf(SpacifySites.mayEditContent(context)) }
+    LaunchedEffect(signedIn) {
+        if (signedIn) mayEdit = SpacifySites.refresh(context)
+    }
+    return mayEdit
+}
+
+/** What a signed-in user who isn't an editor of this editorial site sees instead of a management screen. */
+@Composable
+fun EditorsOnly() {
+    LabelText(text = stringResource(R.string.editors_only), maxLines = 5, modifier = Modifier.padding(16.dp))
+}
+
 /** A row of a show, season, episode or video in the management screens. */
 @Composable
 fun ProgramRow(item: ProgramItem, subtitle: String? = null, onClick: () -> Unit) {
@@ -137,6 +158,7 @@ fun ManageContentScreen(navController: NavController) {
     val context = LocalContext.current
     val programs = remember { SpacifyPrograms(context) }
     var allowed by remember { mutableStateOf(programs.canManage) }
+    val mayEdit = rememberMayEditContent(allowed)
     var shows by remember { mutableStateOf<List<ProgramItem>?>(null) }
     var videos by remember { mutableStateOf<List<ProgramItem>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -155,6 +177,10 @@ fun ManageContentScreen(navController: NavController) {
         ManageTopBar(navController, stringResource(R.string.manage_content))
         if (!allowed) {
             ManageSignIn { allowed = true }
+            return@Column
+        }
+        if (!mayEdit) {
+            EditorsOnly()
             return@Column
         }
         Row(modifier = Modifier.padding(13.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -201,6 +227,7 @@ fun ManageShowScreen(navController: NavController, showId: String) {
     val context = LocalContext.current
     val programs = remember { SpacifyPrograms(context) }
     var allowed by remember { mutableStateOf(programs.canManage) }
+    val mayEdit = rememberMayEditContent(allowed)
     var show by remember { mutableStateOf<ProgramItem?>(null) }
     var seasons by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
     var episodes by remember { mutableStateOf<List<ProgramItem>?>(null) }
@@ -220,6 +247,10 @@ fun ManageShowScreen(navController: NavController, showId: String) {
         ManageTopBar(navController, show?.title ?: stringResource(R.string.manage_show))
         if (!allowed) {
             ManageSignIn { allowed = true }
+            return@Column
+        }
+        if (!mayEdit) {
+            EditorsOnly()
             return@Column
         }
         error?.let { LabelText(text = it, color = getAccentColor(), maxLines = 3, modifier = Modifier.padding(13.dp)) }

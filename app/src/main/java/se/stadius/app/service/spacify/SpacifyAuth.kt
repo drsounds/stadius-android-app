@@ -158,6 +158,7 @@ object SpacifyAuth {
 
     fun signOut(context: Context) {
         prefs(context).edit().clear().apply()
+        SpacifySites.clear(context)
     }
 
     private suspend fun postToken(http: OkHttpClient, body: FormBody): JsonObject? = withContext(Dispatchers.IO) {

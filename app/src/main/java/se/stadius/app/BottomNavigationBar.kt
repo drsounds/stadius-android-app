@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -19,6 +20,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import getAccentColor
 import getForegroundColor
+import se.stadius.app.features.manage_channels.MANAGE_CHANNELS_ROUTE
+import se.stadius.app.service.spacify.SpacifySites
 import se.stadius.app.ui.component.ButtonRow
 import se.stadius.app.ui.component.LabelText
 
@@ -93,6 +96,11 @@ fun BottomNavigationBar(navController: NavController) {
 
     if (showCreateMenu) {
         val isSpacePlay = BuildConfig.CONTENT_SERVICE_ID == "spacify"
+        // On an editorial site only its editors upload and manage content and channels.
+        val context = LocalContext.current
+        var mayEdit by remember { mutableStateOf(SpacifySites.mayEditContent(context)) }
+        LaunchedEffect(Unit) { if (isSpacePlay) mayEdit = SpacifySites.refresh(context) }
+        val manages = isSpacePlay && mayEdit
         CreateMenuDialog(
             onCreatePlaylist = {
                 showCreateMenu = false
@@ -105,16 +113,22 @@ fun BottomNavigationBar(navController: NavController) {
                     navController.navigate("create_hub")
                 }
             },
-            onUploadVideo = if (!isSpacePlay) null else {
+            onUploadVideo = if (!manages) null else {
                 {
                     showCreateMenu = false
                     navController.navigate("upload_video")
                 }
             },
-            onManageContent = if (!isSpacePlay) null else {
+            onManageContent = if (!manages) null else {
                 {
                     showCreateMenu = false
                     navController.navigate("manage_content")
+                }
+            },
+            onManageChannels = if (!manages) null else {
+                {
+                    showCreateMenu = false
+                    navController.navigate(MANAGE_CHANNELS_ROUTE)
                 }
             },
             onDismissRequest = { showCreateMenu = false }
@@ -129,6 +143,7 @@ private fun CreateMenuDialog(
     onCreateHub: (() -> Unit)?,
     onUploadVideo: (() -> Unit)?,
     onManageContent: (() -> Unit)?,
+    onManageChannels: (() -> Unit)?,
     onDismissRequest: () -> Unit
 ) {
     GenericDialog(onDismissRequest = onDismissRequest) {
@@ -138,6 +153,7 @@ private fun CreateMenuDialog(
             onCreateHub?.let { ButtonRow(label = stringResource(id = R.string.create_hub), onClick = it) }
             onUploadVideo?.let { ButtonRow(label = stringResource(id = R.string.upload_video), onClick = it) }
             onManageContent?.let { ButtonRow(label = stringResource(id = R.string.manage_content), onClick = it) }
+            onManageChannels?.let { ButtonRow(label = stringResource(id = R.string.manage_channels), onClick = it) }
         }
     }
 }
