@@ -78,29 +78,31 @@ fun ShowDetailsView(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
 
-            /*AnimatedComponent(0) {
-
-
-                GenericHeader(
-                    name = show.name,
-                    imageUrl = show.imageUrl
-                )
-            }*/
-
-            /*AnimatedComponent(0) {
-                PrimaryButton(
-                    label = stringResource(R.string.play_latest),
-                    onClick = {
-                        onPlayButtonClicked()
-                    },
-                    modifier = Modifier.fillMaxWidth(1f).padding(13.dp)
-                )
-            } */
+            // Actions above the title: play the latest episode (a filled button in the
+            // foreground colour, white on dark themes and black on light ones) and follow.
+            // Sharing is the share icon in the header, so there's no Share button here.
+            AnimatedComponent(0) {
+                Row(
+                    modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 13.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilledButton(
+                        label = stringResource(R.string.play_latest),
+                        onClick = onPlayButtonClicked,
+                        modifier = Modifier.weight(1f)
+                    )
+                    FollowButton(
+                        isFollowing = isFollowing,
+                        onClick = onFollowButtonClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
             AnimatedComponent(0) {
                 LabelText(
                     text = show.name,
                     modifier = Modifier
-                        .padding(13.dp)
+                        .padding(start = 13.dp, end = 13.dp, top = 13.dp)
                         .clickable {
                             navigateStadiusUri(
                                 navController,
@@ -138,30 +140,8 @@ fun ShowDetailsView(
             AnimatedComponent(0) {
                 HtmlText(html = show.description,
                     color = getForegroundColor().copy(0.8f),
-                    modifier = Modifier.padding(13.dp)
+                    modifier = Modifier.padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
                 )
-            }
-
-            AnimatedComponent(0) {
-
-                Row(
-                    modifier = Modifier.padding(13.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    AnimatedComponent(0) {
-                        FollowButton(
-                            isFollowing = isFollowing,
-                            onClick = onFollowButtonClick,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    AnimatedComponent(0) {
-                        ShareButton(
-                            onClick = onShareClicked,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
             }
 
             // The user's own show (Space Play): manage it, its seasons and episodes.
