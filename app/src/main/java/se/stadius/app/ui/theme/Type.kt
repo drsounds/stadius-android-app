@@ -4,6 +4,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 
 
@@ -16,6 +18,16 @@ import androidx.compose.ui.unit.sp
 // every slot so the custom font actually shows up app-wide, keeping the
 // two slots' pre-existing fontWeight/fontSize customizations as they were.
 private val baseTypography = Typography()
+
+// App-wide text scale on top of the Material3 sizes: every slot's font size
+// and line height is multiplied by this, so the whole type ramp shrinks
+// together and keeps its proportions. 1f = Material3's own sizes.
+private const val FONT_SCALE = 0.92f
+
+private fun TextUnit.scaled(): TextUnit = if (isSpecified) this * FONT_SCALE else this
+
+private fun TextStyle.scaled(): TextStyle =
+        copy(fontSize = fontSize.scaled(), lineHeight = lineHeight.scaled())
 
 val Typography = Typography(
         displayLarge = baseTypography.displayLarge.copy(fontFamily = fonts),
@@ -41,4 +53,22 @@ val Typography = Typography(
         labelLarge = baseTypography.labelLarge.copy(fontFamily = fonts),
         labelMedium = baseTypography.labelMedium.copy(fontFamily = fonts),
         labelSmall = baseTypography.labelSmall.copy(fontFamily = fonts)
-)
+).run {
+    Typography(
+        displayLarge = displayLarge.scaled(),
+        displayMedium = displayMedium.scaled(),
+        displaySmall = displaySmall.scaled(),
+        headlineLarge = headlineLarge.scaled(),
+        headlineMedium = headlineMedium.scaled(),
+        headlineSmall = headlineSmall.scaled(),
+        titleLarge = titleLarge.scaled(),
+        titleMedium = titleMedium.scaled(),
+        titleSmall = titleSmall.scaled(),
+        bodyLarge = bodyLarge.scaled(),
+        bodyMedium = bodyMedium.scaled(),
+        bodySmall = bodySmall.scaled(),
+        labelLarge = labelLarge.scaled(),
+        labelMedium = labelMedium.scaled(),
+        labelSmall = labelSmall.scaled()
+    )
+}
