@@ -333,4 +333,9 @@
     <string name="player_up_next">Up next</string>
     <string name="player_open_show">Go to %1$s</string>
     <string name="player_no_more_episodes">No other episodes</string>
+    <!-- Verticals: 9:16 videos and interactive pages of shows and episodes (features/vertical). -->
+    <string name="verticals">Verticals</string>
+    <string name="close">Close</string>
+    <string name="vertical_unavailable">This vertical isn\'t available.</string>
+    <string name="vertical_open_page">Open page</string>
 </resources>

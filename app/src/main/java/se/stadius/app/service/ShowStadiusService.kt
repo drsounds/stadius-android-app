@@ -27,5 +27,14 @@ interface ShowStadiusService : StadiusService {
     suspend fun createSegmentFromPosition(episodeId: String, name: String, pos: Long, duration: Long): Segment? = null
 
     suspend fun getBook(id: String): Book? = null
+
+    /**
+     * The published verticals of a show or an episode ([type] "show" or "episode", by [id]), newest
+     * first; nothing from services without verticals.
+     */
+    suspend fun getVerticals(type: String, id: String): List<Vertical> = emptyList()
+
+    /** A vertical by its key (uuid or slug) with the feed around it, or null. */
+    suspend fun getVerticalFeed(key: String): VerticalFeed? = null
     suspend fun generateAudiobook(language: String, name: String, description: String, text: String): Book? = null
 }
