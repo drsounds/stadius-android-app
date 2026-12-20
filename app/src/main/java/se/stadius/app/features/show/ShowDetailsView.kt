@@ -8,6 +8,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -20,6 +21,7 @@ import se.stadius.app.R
 import se.stadius.app.models.Episode
 import se.stadius.app.models.Season
 import se.stadius.app.models.Show
+import se.stadius.app.models.ViewAction
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
@@ -70,7 +72,19 @@ fun ShowDetailsView(
         },
         onShareClicked = {
             onShareClicked()
-        }
+        },
+        // The user's own show (Space Play): manage it, its seasons and episodes,
+        // from the three-dot menu at the top right.
+        actions = listOfNotNull(
+            show.editUri?.let { editUri ->
+                ViewAction(
+                    name = stringResource(R.string.manage_show),
+                    onCommand = { navController.navigate(manageShowRoute(editUri.substringAfterLast(':'))) },
+                    showOnToolbar = false,
+                    icon = painterResource(R.drawable.ic_edit)
+                )
+            }
+        )
     ) {
 
         Column(
@@ -142,17 +156,6 @@ fun ShowDetailsView(
                     color = getForegroundColor().copy(0.8f),
                     modifier = Modifier.padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
                 )
-            }
-
-            // The user's own show (Space Play): manage it, its seasons and episodes.
-            show.editUri?.let { editUri ->
-                AnimatedComponent(0) {
-                    BorderedButton(
-                        label = stringResource(R.string.manage_show),
-                        onClick = { navController.navigate(manageShowRoute(editUri.substringAfterLast(':'))) },
-                        modifier = Modifier.padding(horizontal = 13.dp).fillMaxWidth()
-                    )
-                }
             }
 
             AnimatedComponent(0) {
