@@ -115,6 +115,12 @@
         </activity>
         <!-- Spacify's virtual live channels (Space Play's Live tab): the channel's web player in a
              WebView. Rotating mustn't reload the page and restart the broadcast. -->
+        <!-- Verticals' TikTok-style feed (features/vertical); links to it come through MainActivity. -->
+        <activity
+            android:name=".features.vertical.VerticalFeedActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Stadius.NoActionBar" />
         <activity
             android:name=".features.live.VirtualLiveActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

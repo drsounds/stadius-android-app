@@ -26,6 +26,7 @@ import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
 import se.stadius.app.features.manage_content.manageShowRoute
+import se.stadius.app.features.vertical.VerticalsSection
 
 @Composable
 fun ShowDetailsView(
@@ -175,6 +176,8 @@ fun ShowDetailsView(
                     }
                 )
             }
+            // The show's verticals: a grid of 9:16 tiles, newest first (Space Play).
+            VerticalsSection(type = "show", id = show.id)
             Spacer(modifier = Modifier.height(100.dp))
         }
     }

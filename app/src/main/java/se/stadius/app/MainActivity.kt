@@ -1,5 +1,7 @@
 package se.stadius.app
 
+import se.stadius.app.deeplink.SpacifyServiceProvider
+import se.stadius.app.features.vertical.VerticalFeedActivity
 import se.stadius.app.features.upload_video.VideoUploads
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.Lifecycle
@@ -142,6 +144,11 @@ class MainActivity : ComponentActivity() {
         // spacify:..., https://open.spacify.se/... and provider links (e.g.
         // a YouTube video) opened via ACTION_VIEW.
         val deepLink = DeepLinks.parse(uri?.toString())
+        // A vertical's feed page (https://play.spacify.se/play/verticals/<key>) opens its feed.
+        val verticalKey = SpacifyServiceProvider.verticalKey(uri?.toString())
+        if (verticalKey != null && savedInstanceState == null) {
+            startActivity(VerticalFeedActivity.intent(this, verticalKey))
+        }
         if (deepLink != null) {
             startUri = deepLink.route
         } else if (uri != null) {

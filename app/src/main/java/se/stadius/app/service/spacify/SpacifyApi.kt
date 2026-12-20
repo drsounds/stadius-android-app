@@ -123,6 +123,23 @@ class SpacifyApi(private val context: Context) {
         rpc("public_content_category", JsonObject().apply { addProperty("p_key", key) })
             ?.takeIf { it.isJsonObject }?.asJsonObject
 
+    /**
+     * public_verticals(): the published verticals of a public show or episode ([type] "show" or
+     * "episode"), newest first (migration 20261220200000_verticals.sql in drsounds/spacify); empty on
+     * a server without the function.
+     */
+    suspend fun publicVerticals(type: String, key: String, limit: Int = 60): List<JsonObject> =
+        rpc("public_verticals", JsonObject().apply {
+            addProperty("p_type", type)
+            addProperty("p_key", key)
+            addProperty("p_limit", limit)
+        })?.objects().orEmpty()
+
+    /** public_vertical(): one public vertical by uuid, slug or identifier, with its `feed`, or null. */
+    suspend fun publicVertical(key: String): JsonObject? =
+        rpc("public_vertical", JsonObject().apply { addProperty("p_key", key) })
+            ?.takeIf { it.isJsonObject }?.asJsonObject
+
     /** public_entity_search(): public entities' cards whose title or description has [query] (all when blank). */
     suspend fun publicSearch(query: String, type: String?, limit: Int = 50): List<JsonObject> =
         rpc("public_entity_search", JsonObject().apply {
