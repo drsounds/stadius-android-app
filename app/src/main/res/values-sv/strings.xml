@@ -214,7 +214,6 @@
     <string name="category_empty_shows">Inga program i den här kategorin än.</string>
     <string name="search_back">Tillbaka</string>
     <string name="search_latest">Från din senaste sökning</string>
-    <string name="search_open">Sök</string>
     <string name="search_no_results">Inga resultat för ”%1$s”</string>
     <!-- Videospelaren -->
     <string name="player_more_episodes">Fler avsnitt</string>

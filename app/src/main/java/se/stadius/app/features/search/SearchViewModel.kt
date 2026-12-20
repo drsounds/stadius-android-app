@@ -1,7 +1,6 @@
 package se.stadius.app.features.search
 
 import android.content.Context
-import android.widget.Toast
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,14 +61,16 @@ class SearchViewModel : NodeDetailsViewModel<SearchResult>() {
         private const val PREFS = "search"
         private const val KEY_LATEST_QUERY = "latest_query"
     }
+    /** The top content categories the search view shows while its field is empty. */
     fun loadCategories(context: Context) {
         viewModelScope.launch {
             val categoriesResult = StadiusServices.browse(context).getCategories()
             GlobalScope.launch(Dispatchers.Main) {
                 if (categoriesResult != null) {
                     categories.value = categoriesResult
-                } else {
-                    Toast.makeText(context, "Failed to load categories", Toast.LENGTH_LONG).show()
+                } else if (categories.value == null) {
+                    // Couldn't load them: the search view shows the latest results instead.
+                    categories.value = listOf()
                 }
             }
         }

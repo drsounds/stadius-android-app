@@ -42,7 +42,6 @@ import se.stadius.app.features.book.BookDetailsScreen
 import se.stadius.app.features.book.BookDetailsViewModel
 import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
-import se.stadius.app.features.categories.CategoriesScreen
 import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
 import se.stadius.app.features.create_hub.NewHubScreen
@@ -257,14 +256,10 @@ private const val KEY_SIGNING_IN_SERVICE_ID = "signing_in_service_id"
 // The bottom navigation tabs' routes: these show the settings cog on top.
 private val tabRoutes = setOf(
     NavigationItem.Home.route,
-    NavigationItem.Discover.route,
     NavigationItem.Search.route,
-    NavigationItem.Categories.route,
+    NavigationItem.Channels.route,
     NavigationItem.Library.route
 )
-
-// Space Play: its Search tab is Categories, and search opens from the top bar's icon instead.
-private val isSpacePlay = BuildConfig.CONTENT_SERVICE_ID == "spacify"
 
 
 @ExperimentalCoilApi
@@ -284,17 +279,10 @@ fun StadiusApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     Scaffold(
         topBar = {
+            // Only the tabs have a bar on top (the Cast button and the settings cog); searching
+            // is the Search tab.
             val route = navBackStackEntry?.destination?.route
-            if (isSpacePlay) {
-                // The search icon on every screen but the search view itself and the player.
-                if (route != null && route != NavigationItem.Search.route && isShowingPlayer != true) {
-                    SettingsCogBar(
-                        onClick = { navController.navigate("settings") },
-                        onSearch = { navController.navigate(NavigationItem.Search.route) { launchSingleTop = true } },
-                        showSettings = route in tabRoutes
-                    )
-                }
-            } else if (route in tabRoutes) {
+            if (route in tabRoutes && isShowingPlayer != true) {
                 SettingsCogBar(onClick = { navController.navigate("settings") })
             }
         },
@@ -324,7 +312,7 @@ fun StadiusApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = if (isSpacePlay) NavigationItem.Categories.route else NavigationItem.Search.route,
+            startDestination = NavigationItem.Search.route,
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
@@ -354,13 +342,7 @@ fun StadiusApp(
             ) {
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
-                // Space Play opens it from the top bar (back arrow, focused field); Stadius has it as a tab.
-                SearchScreen(navController, searchViewModel, asTab = !isSpacePlay)
-            }
-            composable(NavigationItem.Categories.route) {
-                playerViewModel.showMiniPlayer()
-                storyletViewModel.showMiniPlayer()
-                CategoriesScreen(navController, searchViewModel)
+                SearchScreen(navController, searchViewModel)
             }
             composable(
                 "home",
