@@ -187,6 +187,11 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var exoForwardButton: ImageButton? = null
     private var exoPlayButton: ImageButton? = null
     private var exoPauseButton: ImageButton? = null
+    // True while the player's loading spinner is on screen (ExoPlayer
+    // buffering while it's meant to play, or YouTube's BUFFERING state).
+    // The play/pause button is hidden then, so it doesn't sit on top of
+    // the spinner.
+    private var isBuffering: Boolean = false
     private var youTubePlayer: YouTubePlayer? = null
     private var youTubePlayerSeekBar: SeekBar? = null
     private var isOverlayTimerActive: Boolean = false
@@ -309,6 +314,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         youTubePlayer = null
         hasVideoFrame = false
         videoAspectRatio = null
+        isBuffering = false
     }
 
     /** Plays [uri] in the player that's already on screen (an episode picked from the queue). */
@@ -464,6 +470,8 @@ class VideoPlayerActivity : AppCompatActivity() {
             player = null
             mediaSource = null
         }
+        // No player, no spinner (casting, or a new item on the way).
+        isBuffering = false
     }
 
     public override fun onStop() {
@@ -808,6 +816,8 @@ class VideoPlayerActivity : AppCompatActivity() {
                                 // the video hidden once it has ended.
                                 youTubePlayerView?.visibility =
                                     if (state == PlayerConstants.PlayerState.ENDED) View.INVISIBLE else View.VISIBLE
+                                isBuffering = state == PlayerConstants.PlayerState.BUFFERING
+                                updatePlayPauseButtons(model.playbackState.value == PlaybackState.PLAYING)
                                 when (state) {
                                     PlayerConstants.PlayerState.PLAYING -> {
                                         model.playbackState.value = PlaybackState.PLAYING
@@ -1245,14 +1255,18 @@ class VideoPlayerActivity : AppCompatActivity() {
         val playing = exoPlayer.playWhenReady &&
             exoPlayer.playbackState != Player.STATE_ENDED &&
             exoPlayer.playbackState != Player.STATE_IDLE
+        // Same rule as the PlayerView's spinner (show_buffering="when_playing").
+        isBuffering = !isCasting && exoPlayer.playWhenReady &&
+            exoPlayer.playbackState == Player.STATE_BUFFERING
         updatePlayPauseButtons(playing)
         val state = if (playing) PlaybackState.PLAYING else PlaybackState.PAUSED
         if (model.playbackState.value != state) model.playbackState.value = state
     }
 
+    // Neither button shows while the loading spinner does (isBuffering).
     private fun updatePlayPauseButtons(playing: Boolean) {
-        exoPauseButton?.visibility = if (playing) View.VISIBLE else View.GONE
-        exoPlayButton?.visibility = if (playing) View.GONE else View.VISIBLE
+        exoPauseButton?.visibility = if (playing && !isBuffering) View.VISIBLE else View.GONE
+        exoPlayButton?.visibility = if (!playing && !isBuffering) View.VISIBLE else View.GONE
     }
 
     private fun seekBy(deltaMs: Long) {
