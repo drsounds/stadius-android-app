@@ -19,9 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +26,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,26 +40,19 @@ import com.valentinilk.shimmer.shimmer
 import getForegroundColor
 import getShimmerColor
 import se.stadius.app.R
-import se.stadius.app.features.search.SearchViewModel
 import se.stadius.app.models.Category
 import se.stadius.app.ui.component.LabelText
 
 /**
- * The Categories tab (Space Play): every top category as a box in its own colour, two to a row,
- * like Spotify's "Browse all". A box opens the category's page (sub categories, its episodes and
- * shows). Searching is the search icon in the top bar.
+ * Every top category as a box in its own colour, two to a row, like Spotify's "Browse all": what
+ * the Search tab shows while its field is empty. A box opens the category's page (sub categories,
+ * its episodes and shows). [categories] null means they're still loading.
  */
 @Composable
-fun CategoriesScreen(navController: NavController, model: SearchViewModel) {
-    val context = LocalContext.current
-    val categories by model.categories.observeAsState()
-    LaunchedEffect(Unit) {
-        model.loadCategories(context)
-    }
-    val loaded = categories
+fun CategoriesGrid(navController: NavController, categories: List<Category>?, modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(13.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -71,18 +60,18 @@ fun CategoriesScreen(navController: NavController, model: SearchViewModel) {
         item(span = { GridItemSpan(2) }) {
             LabelText(
                 text = stringResource(R.string.categories),
-                fontSize = 28.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = getForegroundColor(),
-                modifier = Modifier.padding(vertical = 10.dp)
+                modifier = Modifier.padding(vertical = 6.dp)
             )
         }
         when {
-            loaded == null -> items(List(8) { it }) { CategoryBoxShimmer() }
-            loaded.isEmpty() -> item(span = { GridItemSpan(2) }) {
+            categories == null -> items(List(8) { it }) { CategoryBoxShimmer() }
+            categories.isEmpty() -> item(span = { GridItemSpan(2) }) {
                 LabelText(text = stringResource(R.string.categories_empty), modifier = Modifier.padding(vertical = 20.dp))
             }
-            else -> items(loaded, key = { it.id }) { category ->
+            else -> items(categories, key = { it.id }) { category ->
                 CategoryBox(category = category, onClick = { navController.navigate("category/${category.id}") })
             }
         }

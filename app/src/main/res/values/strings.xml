@@ -312,7 +312,6 @@
     <string name="category_empty_shows">No shows in this category yet.</string>
     <string name="search_back">Back</string>
     <string name="search_latest">From your latest search</string>
-    <string name="search_open">Search</string>
     <string name="search_no_results">No results for “%1$s”</string>
     <!-- Video player -->
     <string name="player_more_episodes">More episodes</string>

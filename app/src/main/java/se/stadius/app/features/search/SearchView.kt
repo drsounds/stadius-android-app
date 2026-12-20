@@ -14,8 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,8 @@ import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import se.stadius.app.deeplink.DeepLinks
 import se.stadius.app.deeplink.ServiceProviders
+import se.stadius.app.features.categories.CategoriesGrid
+import se.stadius.app.models.Category
 import se.stadius.app.models.Node
 import se.stadius.app.models.SearchResult
 import se.stadius.app.ui.component.*
@@ -49,12 +52,11 @@ fun SearchView(
     types: List<String> = listOf(),
     latestNodes: List<Node> = listOf(),
     latestQuery: String = "",
+    categories: List<Category>? = null,
     type: String? = null,
     context: Context,
-    asTab: Boolean = false,
     onTypeChange: (String?) -> Unit,
-    onValueChange: (String) -> Unit,
-    onBack: () -> Unit = { navController.popBackStack() }
+    onValueChange: (String) -> Unit
 ) {
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     val selectedType by remember {
@@ -69,19 +71,24 @@ fun SearchView(
         modifier = Modifier.fillMaxSize(1f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Opened from the top bar's search icon: a back arrow and the field, focused right away.
-        val focusRequester = remember { FocusRequester() }
-        LaunchedEffect(Unit) { if (!asTab) focusRequester.requestFocus() }
+        // While the field is active (focused, or holding text) a back arrow (and the back button)
+        // empties it and leaves it, back to the categories.
+        val focusManager = LocalFocusManager.current
+        var focused by remember { mutableStateOf(false) }
+        val active = focused || q.isNotEmpty()
+        val leave = {
+            if (q.isNotEmpty()) onValueChange("")
+            focusManager.clearFocus()
+        }
+        BackHandler(enabled = active) { leave() }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                // As a tab, the settings bar above already pads for the status bar.
-                .then(if (asTab) Modifier else Modifier.statusBarsPadding())
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (!asTab) {
-                IconButton(onClick = onBack) {
+            if (active) {
+                IconButton(onClick = leave) {
                     Icon(
                         painter = painterResource(id = R.drawable.arrow_back),
                         contentDescription = stringResource(R.string.search_back),
@@ -102,7 +109,7 @@ fun SearchView(
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 13.dp)
-                    .focusRequester(focusRequester),
+                    .onFocusChanged { focused = it.isFocused },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done
@@ -245,8 +252,9 @@ fun SearchView(
                     )
                 }
             }
-        } else if (latestNodes.isNotEmpty()) {
-            // Nothing typed yet: what the latest search found.
+        } else if (latestNodes.isNotEmpty() && (focused || categories?.isEmpty() == true)) {
+            // The field tapped but nothing typed yet (or no categories to show): what the latest
+            // search found.
             LazyColumn {
                 item {
                     LabelText(
@@ -267,6 +275,9 @@ fun SearchView(
                 }
                 item { Spacer(modifier = Modifier.height(100.dp)) }
             }
+        } else if (categories?.isEmpty() != true) {
+            // Nothing typed: the categories (while they load, their placeholders).
+            CategoriesGrid(navController, categories)
         }
     }
 }
