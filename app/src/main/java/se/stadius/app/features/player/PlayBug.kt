@@ -82,21 +82,20 @@ data class PlayBug(
 
         /**
          * Pixels per point the bug is drawn at on a picture [width] x [height] px: the picture's own
-         * scale, but never under 0.4 dp per point, so it stays readable on phones (the web players'
-         * `bugScale()` in drsounds/spacify's VideoPlayer.tsx, where it is 0.4 CSS px).
+         * scale ([referenceScale]), so the bug's size and offsets are exactly the share of the
+         * picture the settings say, on any screen (the web players' `bugScale()` in drsounds/spacify's
+         * VideoPlayer.tsx does the same).
          */
-        fun bugScale(width: Int, height: Int, density: Float): Double =
-            maxOf(MIN_DP_PER_POINT * density.toDouble(), referenceScale(width, height))
+        fun bugScale(width: Int, height: Int): Double = referenceScale(width, height)
 
         /**
-         * The bug's size in px, as the web players' CSS draws it: [width] points at [scale], at least
-         * 3.5rem (56 dp, [density]) but at most 40 % of the picture's width and height, keeping the
-         * image's [aspect] (width / height).
+         * The bug's size in px, as the web players' CSS draws it: [widthPoints] points at [scale], at
+         * most 40 % of the picture's width and height, keeping the image's [aspect] (width / height).
          */
-        fun bugSize(widthPoints: Double, scale: Double, aspect: Double, frameWidth: Int, frameHeight: Int, density: Float): Pair<Int, Int> {
+        fun bugSize(widthPoints: Double, scale: Double, aspect: Double, frameWidth: Int, frameHeight: Int): Pair<Int, Int> {
             val maxW = frameWidth * 0.4
             val maxH = frameHeight * 0.4
-            var w = (widthPoints * scale).coerceAtLeast(minOf(MIN_WIDTH_DP * density.toDouble(), maxW)).coerceAtMost(maxW)
+            var w = (widthPoints * scale).coerceAtMost(maxW)
             var h = if (aspect > 0) w / aspect else w
             if (h > maxH) {
                 h = maxH
@@ -137,8 +136,6 @@ data class PlayBug(
             return Bitmap.createBitmap(bitmap, box[0], box[1], box[2], box[3]) to box[2].toDouble() / w
         }
 
-        private const val MIN_DP_PER_POINT = 0.4
-        private const val MIN_WIDTH_DP = 56f
 
         @Volatile private var cached: PlayBug? = null
 
@@ -179,7 +176,6 @@ object PlayBugOverlay {
     fun attach(scope: LifecycleCoroutineScope, playerView: View, player: Player) {
         val frame = playerView.findViewById<ViewGroup>(com.google.android.exoplayer2.ui.R.id.exo_content_frame) ?: return
         val context = playerView.context
-        val density = context.resources.displayMetrics.density
         val view = frame.findViewWithTag<ImageView>(TAG) ?: ImageView(context).apply {
             tag = TAG
             scaleType = ImageView.ScaleType.FIT_XY
@@ -198,9 +194,9 @@ object PlayBugOverlay {
             val loaded = bug ?: return
             val bitmap = image ?: return
             if (frameWidth <= 0 || frameHeight <= 0) return
-            val scale = PlayBug.bugScale(frameWidth, frameHeight, density)
+            val scale = PlayBug.bugScale(frameWidth, frameHeight)
             fun px(points: Double) = (abs(points) * scale).roundToInt()
-            val (w, h) = PlayBug.bugSize(loaded.width * widthFactor, scale, bitmap.width.toDouble() / bitmap.height, frameWidth, frameHeight, density)
+            val (w, h) = PlayBug.bugSize(loaded.width * widthFactor, scale, bitmap.width.toDouble() / bitmap.height, frameWidth, frameHeight)
             val params = FrameLayout.LayoutParams(w, h, loaded.gravity).apply {
                 if (loaded.gravity and Gravity.END == Gravity.END) marginEnd = px(loaded.x) else marginStart = px(loaded.x)
                 if (loaded.gravity and Gravity.BOTTOM == Gravity.BOTTOM) bottomMargin = px(loaded.y) else topMargin = px(loaded.y)
