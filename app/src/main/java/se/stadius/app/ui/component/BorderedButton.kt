@@ -32,7 +32,7 @@ fun BorderedButton(
     }
     OutlinedButton(
         modifier = modifier,
-        border = BorderStroke(2.dp, brush = SolidColor(borderStrokeColor)),
+        border = BorderStroke(1.dp, brush = SolidColor(borderStrokeColor)),
         shape = RoundedCornerShape(53.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = getForegroundColor()),
         onClick = {
