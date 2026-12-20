@@ -145,6 +145,21 @@ object SpacifyServiceProvider : ServiceProvider {
     /** An episode's page on Spacify Play's site, by its slug or id. */
     fun episodeUrl(key: String): String = "https://$PLAY_HOST/play/episodes/${encodePathSegment(key)}"
 
+    /** A vertical's feed page on Spacify Play's site ([key]: its slug or id), https://play.spacify.se/play/verticals/<key>. */
+    fun verticalUrl(key: String): String = "https://$PLAY_HOST/play/verticals/${encodePathSegment(key)}"
+
+    /**
+     * The vertical a link names - https://play.spacify.se/play/verticals/<key> (also on
+     * app.spacify.se, and the public /vertical/<key>) - or null. VerticalFeedActivity opens those.
+     */
+    fun verticalKey(url: String?): String? {
+        val uri = url?.let { DeepLinks.parseWebUri(it.trim()) } ?: return null
+        if (uri.host?.lowercase() !in hosts) return null
+        val segments = DeepLinks.pathSegments(uri).let { if (it.firstOrNull() == "play") it.drop(1) else it }
+        if (segments.size != 2 || segments[0] !in setOf("vertical", "verticals")) return null
+        return segments[1].takeIf { it.isNotBlank() && it.matches(Regex("^[A-Za-z0-9_-]+$")) }
+    }
+
     /** True if [url] is a page on Spacify Play's site. */
     fun isPlayUrl(url: String?): Boolean =
         url != null && (url.startsWith("https://$PLAY_HOST/") || url.startsWith("http://$PLAY_HOST/"))

@@ -273,4 +273,9 @@
     <string name="player_up_next">Näst på tur</string>
     <string name="player_open_show">Gå till %1$s</string>
     <string name="player_no_more_episodes">Inga andra avsnitt</string>
+    <!-- Verticals: 9:16 videos and interactive pages of shows and episodes (features/vertical). -->
+    <string name="verticals">Vertikaler</string>
+    <string name="close">Stäng</string>
+    <string name="vertical_unavailable">Den här vertikalen finns inte.</string>
+    <string name="vertical_open_page">Öppna sidan</string>
 </resources>

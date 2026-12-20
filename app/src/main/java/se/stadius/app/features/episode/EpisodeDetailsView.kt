@@ -1,6 +1,7 @@
 package se.stadius.app.features.episode
 
 
+import se.stadius.app.features.vertical.VerticalsSection
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -264,6 +265,8 @@ fun EpisodeDetailsView(
                 )
             }
         }
+        // The episode's verticals: a grid of 9:16 tiles, newest first (Space Play).
+        VerticalsSection(type = "episode", id = episode.id)
         var episodes : List<Episode> = mutableListOf()
         if (season != null) {
             episodes = season.episodes

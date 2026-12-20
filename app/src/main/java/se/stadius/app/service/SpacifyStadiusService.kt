@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.google.gson.JsonObject
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import se.stadius.app.R
 import se.stadius.app.features.login.SpacifyOAuthActivity
@@ -323,6 +324,85 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         // this; an enclosure's slug is its episode's id (see enclosureFor).
         val episode = getEpisode(id, false) ?: return@safely null
         episode.enclosure?.takeIf { it.url.startsWith("http") }?.also { it.consumable = episode }
+    }
+
+    // ---------------------------------------------------------------------
+    // Verticals: 9:16 videos and interactive pages of shows and episodes
+    // ---------------------------------------------------------------------
+
+    /**
+     * A show's or episode's published verticals, newest first: public ones (public_verticals()),
+     * plus the signed-in user's own (their private shows', read through the app API).
+     */
+    override suspend fun getVerticals(type: String, id: String): List<Vertical> = safely {
+        if (type !in setOf("show", "episode") || id == VIDEOS_ID || id.startsWith(VIDEO_PREFIX) || id.isBlank()) {
+            return@safely emptyList()
+        }
+        coroutineScope {
+            val public = async { safely { api.publicVerticals(type, id) }.orEmpty().map { mapVertical(it, it.obj("playback")) } }
+            val own = async { ownVerticals(type, id) }
+            newestFirst((own.await() + public.await()).distinctBy { it.id })
+        }
+    }.orEmpty()
+
+    private suspend fun ownVerticals(type: String, id: String): List<Vertical> {
+        if (!api.isSignedIn || !UUID_PATTERN.matches(id)) return emptyList()
+        val now = Date()
+        val rows = safely { api.entitiesWhere("vertical", "${type}_id", id, "published_at", descending = true) }.orEmpty()
+            .map { it.row() }
+            // Scheduled ones stay out of grids until they come out.
+            .filter { row -> parseTimestamp(row.str("published_at"))?.after(now) != true }
+        return coroutineScope {
+            rows.map { row -> async { mapVertical(row, row.obj("playback") ?: resolveOwnMedia(row.str("media_id"))) } }.awaitAll()
+        }
+    }
+
+    /**
+     * A vertical (by uuid or slug) with its feed: public_vertical()'s, else - the signed-in user's own
+     * vertical, e.g. on a private show - its episode's or show's verticals.
+     */
+    override suspend fun getVerticalFeed(key: String): VerticalFeed? = safely {
+        safely { api.publicVertical(key) }?.let { json ->
+            val current = mapVertical(json, json.obj("playback"))
+            val items = json.list("feed").map { mapVertical(it, it.obj("playback")) }
+            return@safely VerticalFeed(current, if (items.any { it.id == current.id }) items else listOf(current) + items)
+        }
+        if (!api.isSignedIn) return@safely null
+        val entity = if (UUID_PATTERN.matches(key)) safely { api.entity("spacify:vertical:$key") }
+            else safely { api.entitiesWhere("vertical", "slug", key, limit = 1) }?.firstOrNull()
+        val row = entity?.row() ?: return@safely null
+        val current = mapVertical(row, row.obj("playback") ?: resolveOwnMedia(row.str("media_id")))
+        var items = current.episodeId?.let { getVerticals("episode", it) }.orEmpty()
+        if (items.isEmpty()) items = current.showId?.let { getVerticals("show", it) }.orEmpty()
+        VerticalFeed(current, if (items.any { it.id == current.id }) items else listOf(current) + items)
+    }
+
+    private fun newestFirst(verticals: List<Vertical>): List<Vertical> =
+        verticals.sortedWith(compareByDescending<Vertical> { it.publishedAt?.time ?: 0L }.thenBy { it.id })
+
+    /** A vertical from public_vertical(s)()'s cards or the app API's fields (with [playback] when its media was resolved). */
+    private fun mapVertical(row: JsonObject, playback: JsonObject?): Vertical {
+        val id = row.str("id") ?: row.str("entity_id") ?: ""
+        val slug = row.str("slug") ?: id
+        val isImage = playback?.str("kind") == "image"
+        val address = playback?.let { play ->
+            play.str("hls_url") ?: play.str("url") ?: play.str("storage_path")?.let { storageUrl(it, play.str("provider")) }
+        }
+        return Vertical(
+            id = id,
+            slug = slug,
+            title = row.str("title") ?: "",
+            description = row.str("description"),
+            publishedAt = parseTimestamp(row.str("published_at")),
+            imageUrl = imageUrlOf(row.obj("image"), playback.takeUnless { isImage }) ?: address.takeIf { isImage },
+            videoUrl = address.takeUnless { isImage },
+            pictureUrl = address.takeIf { isImage },
+            interactiveUrl = row.str("interactive_url")?.takeIf { it.startsWith("https://") },
+            showId = row.str("show_id"),
+            showTitle = row.str("show_title"),
+            episodeId = row.str("episode_id"),
+            shareUrl = SpacifyServiceProvider.verticalUrl(slug),
+        )
     }
 
     // ---------------------------------------------------------------------

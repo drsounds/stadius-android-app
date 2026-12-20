@@ -51,4 +51,17 @@ class SpacifyServiceProviderTest {
         assertFalse(provider.isPlayUrl("https://app.spacify.se/video/abc"))
         assertFalse(provider.isPlayUrl(null))
     }
+
+    @Test
+    fun verticalLinks() {
+        assertEquals("https://play.spacify.se/play/verticals/my-clip", provider.verticalUrl("my-clip"))
+        assertEquals("my-clip", provider.verticalKey("https://play.spacify.se/play/verticals/my-clip"))
+        assertEquals("abc", provider.verticalKey("https://app.spacify.se/vertical/abc/"))
+        assertNull(provider.verticalKey("https://play.spacify.se/play/videos/abc"))
+        assertNull(provider.verticalKey("https://example.com/play/verticals/abc"))
+        assertNull(provider.verticalKey("https://play.spacify.se/play/verticals/"))
+        assertNull(provider.verticalKey(null))
+        // Not a deep link of its own: MainActivity forwards it to the feed instead of a route.
+        assertNull(DeepLinks.parse("https://play.spacify.se/play/verticals/my-clip"))
+    }
 }
