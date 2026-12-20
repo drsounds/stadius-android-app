@@ -142,18 +142,26 @@ data class PlayBug(
 
         @Volatile private var cached: PlayBug? = null
 
-        /** The bug (asked for once per process), or null where the app doesn't play Spacify content. */
+        /**
+         * The bug last fetched in this process, drawn at once while [load] asks again, or null where
+         * the app doesn't play Spacify content or nothing has been fetched yet.
+         */
+        fun lastKnown(): PlayBug? =
+            if (BuildConfig.CONTENT_SERVICE_ID != "spacify") null else cached
+
+        /**
+         * The bug as the server has it now, or null where the app doesn't play Spacify content. It is
+         * asked for every time a player opens, so a change in the content app's site settings shows
+         * on the next video without restarting the app; offline, the last one fetched (else the
+         * default dog).
+         */
         suspend fun load(context: Context): PlayBug? {
             if (BuildConfig.CONTENT_SERVICE_ID != "spacify") return null
-            cached?.let { return it }
-            val bug = try {
-                from(SpacifyApi(context.applicationContext).publicPlayBug())
+            return try {
+                from(SpacifyApi(context.applicationContext).publicPlayBug()).also { cached = it }
             } catch (e: Exception) {
-                // Offline or an older server: the default dog, asked again next time.
-                return PlayBug()
+                cached ?: PlayBug()
             }
-            cached = bug
-            return bug
         }
     }
 }
@@ -175,7 +183,6 @@ object PlayBugOverlay {
         val view = frame.findViewWithTag<ImageView>(TAG) ?: ImageView(context).apply {
             tag = TAG
             scaleType = ImageView.ScaleType.FIT_XY
-            alpha = 0.85f
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             visibility = View.GONE
             frame.addView(this)
@@ -216,19 +223,29 @@ object PlayBugOverlay {
         frame.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             v.post { place(v.width, v.height) }
         }
-        scope.launch {
-            val loaded = PlayBug.load(context) ?: return@launch
+        var shownImage: String? = null
+        suspend fun show(loaded: PlayBug) {
+            if (loaded.image != shownImage) {
+                val loader = imageLoader ?: ImageLoader(context.applicationContext).also { imageLoader = it }
+                // Software bitmaps, so the transparent border can be read and cut off.
+                val drawable = loader.execute(ImageRequest.Builder(context).data(loaded.image).allowHardware(false).build()).drawable
+                val bitmap = (drawable as? BitmapDrawable)?.bitmap ?: return
+                val (trimmed, factor) = withContext(Dispatchers.Default) { PlayBug.trimTransparentEdges(bitmap) }
+                image = trimmed
+                widthFactor = factor
+                shownImage = loaded.image
+                view.setImageBitmap(trimmed)
+            }
             bug = loaded
-            val loader = imageLoader ?: ImageLoader(context.applicationContext).also { imageLoader = it }
-            // Software bitmaps, so the transparent border can be read and cut off.
-            val drawable = loader.execute(ImageRequest.Builder(context).data(loaded.image).allowHardware(false).build()).drawable
-            val bitmap = (drawable as? BitmapDrawable)?.bitmap ?: return@launch
-            val (trimmed, factor) = withContext(Dispatchers.Default) { PlayBug.trimTransparentEdges(bitmap) }
-            image = trimmed
-            widthFactor = factor
-            view.setImageBitmap(trimmed)
             place(frame.width, frame.height)
             update()
+        }
+        scope.launch {
+            // The last bug at once, then the server's current one (settings may have changed since).
+            val known = PlayBug.lastKnown()
+            if (known != null) show(known)
+            val loaded = PlayBug.load(context) ?: return@launch
+            if (loaded != known || image == null) show(loaded)
         }
         update()
     }
