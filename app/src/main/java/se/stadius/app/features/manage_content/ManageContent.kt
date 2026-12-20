@@ -46,6 +46,8 @@ import se.stadius.app.service.spacify.SpacifyApi
 import se.stadius.app.service.spacify.SpacifyAuth
 import se.stadius.app.service.spacify.SpacifyPrograms
 import se.stadius.app.service.spacify.SpacifySites
+import se.stadius.app.service.spacify.SpacifyVerticals
+import se.stadius.app.service.spacify.VerticalItem
 import se.stadius.app.ui.component.BorderedButton
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PrimaryButton
@@ -121,6 +123,25 @@ fun EditorsOnly() {
     LabelText(text = stringResource(R.string.editors_only), maxLines = 5, modifier = Modifier.padding(16.dp))
 }
 
+/** A row of a vertical in "Manage content": a 9:16 still, its title and when it's published. */
+@Composable
+private fun VerticalRow(item: VerticalItem, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.width(42.dp).aspectRatio(9f / 16f)) {
+            if (item.imageUrl != null) WebImage(item.imageUrl, modifier = Modifier.fillMaxSize())
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            LabelText(text = item.title.ifBlank { stringResource(R.string.untitled) }, fontWeight = FontWeight.Bold)
+            item.publishedAt?.let { LabelText(text = formatDateTime(it), color = getForegroundColor().copy(0.7f), fontSize = 13.sp) }
+        }
+        LabelText(text = ">")
+    }
+}
+
 /** A row of a show, season, episode or video in the management screens. */
 @Composable
 fun ProgramRow(item: ProgramItem, subtitle: String? = null, onClick: () -> Unit) {
@@ -161,13 +182,15 @@ fun ManageContentScreen(navController: NavController) {
     val mayEdit = rememberMayEditContent(allowed)
     var shows by remember { mutableStateOf<List<ProgramItem>?>(null) }
     var videos by remember { mutableStateOf<List<ProgramItem>?>(null) }
+    var verticals by remember { mutableStateOf<List<VerticalItem>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     // Runs again whenever the screen comes back (from an editor), which reloads it.
-    LaunchedEffect(allowed) {
-        if (!allowed) return@LaunchedEffect
+    LaunchedEffect(allowed, mayEdit) {
+        if (!allowed || !mayEdit) return@LaunchedEffect
         try {
             shows = programs.myShows()
             videos = programs.myVideos()
+            verticals = try { SpacifyVerticals(context).myVerticals() } catch (e: Exception) { emptyList() }
             error = null
         } catch (e: Exception) {
             error = e.message ?: context.getString(R.string.manage_content_failed)
@@ -212,6 +235,23 @@ fun ManageContentScreen(navController: NavController) {
             videos!!.isEmpty() -> LabelText(text = stringResource(R.string.no_videos_yet), modifier = Modifier.padding(13.dp), maxLines = 3)
             else -> videos!!.forEach { video ->
                 ProgramRow(video) { navController.navigate(editContentRoute(video.uri)) }
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 13.dp)) {
+            LabelText(
+                text = stringResource(R.string.my_verticals),
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                modifier = Modifier.weight(1f).padding(13.dp)
+            )
+            BorderedButton(label = stringResource(R.string.new_vertical), onClick = { navController.navigate(editVerticalRoute()) })
+        }
+        when {
+            verticals == null -> LabelText(text = "…", modifier = Modifier.padding(13.dp))
+            verticals!!.isEmpty() -> LabelText(text = stringResource(R.string.no_verticals_yet), modifier = Modifier.padding(13.dp), maxLines = 3)
+            else -> verticals!!.forEach { vertical ->
+                VerticalRow(vertical) { navController.navigate(editVerticalRoute(vertical.id)) }
             }
         }
         Spacer(Modifier.height(24.dp))

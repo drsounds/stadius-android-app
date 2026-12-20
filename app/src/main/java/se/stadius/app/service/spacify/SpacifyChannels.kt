@@ -234,3 +234,78 @@ class SpacifyChannels(private val context: Context) {
 
     private fun encode(value: String) = URLEncoder.encode(value, "UTF-8")
 }
+
+/** One of the user's (or, for a site's editors, the site's) verticals as the vertical editor edits it. */
+data class VerticalItem(
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    val mediaId: String? = null,
+    val interactiveUrl: String? = null,
+    val showId: String? = null,
+    val episodeId: String? = null,
+    val publishedAt: Date? = null,
+    val imageUrl: String? = null,
+) {
+    val uri: String get() = "spacify:vertical:$id"
+}
+
+/**
+ * Managing verticals (short 9:16 videos or interactive pages on shows and
+ * episodes; spacify type vertical) through the app API's /entities. Like
+ * videos, on an editorial site only its editors manage them.
+ */
+class SpacifyVerticals(private val context: Context) {
+    private val api = SpacifyApi(context.applicationContext)
+
+    suspend fun myVerticals(): List<VerticalItem> {
+        val owner = if (SpacifySites.sharesContent(context)) null else (SpacifyAuth.userId(context) ?: return emptyList())
+        return api.entitiesWhere("vertical", owner?.let { "user_id" }, owner, "published_at", 100, descending = true).mapNotNull { map(it) }
+    }
+
+    suspend fun get(id: String): VerticalItem? = api.entity("spacify:vertical:$id")?.let { map(it) }
+
+    /** Creates or (with [id]) changes a vertical from [item]'s fields; returns it. */
+    suspend fun save(id: String?, item: VerticalItem): VerticalItem {
+        val values = JsonObject().apply {
+            addProperty("title", item.title.trim())
+            item.description?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("description", it) } ?: add("description", JsonNull.INSTANCE)
+            if (item.mediaId != null) addProperty("media_id", item.mediaId) else add("media_id", JsonNull.INSTANCE)
+            item.interactiveUrl?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("interactive_url", it) } ?: add("interactive_url", JsonNull.INSTANCE)
+            // An episode's show is filled in by the server when it's left empty.
+            if (item.showId != null) addProperty("show_id", item.showId) else add("show_id", JsonNull.INSTANCE)
+            if (item.episodeId != null) addProperty("episode_id", item.episodeId) else add("episode_id", JsonNull.INSTANCE)
+            add("published_at", timestampJson(item.publishedAt ?: Date()))
+        }
+        val answer = if (id == null) {
+            api.appPost("/entities", JsonObject().apply {
+                addProperty("type", "vertical")
+                add("values", values)
+            })
+        } else {
+            api.appPatch("/entities/" + URLEncoder.encode("spacify:vertical:$id", "UTF-8"), JsonObject().apply { add("values", values) })
+        }?.takeIf { it.isJsonObject }?.asJsonObject ?: throw SpacifyApiException(if (id == null) 401 else 404, "Not saved")
+        val saved = map(answer) ?: throw IOException("Unexpected answer")
+        if (id == null) SpacifySites.putOnSite(context, saved.uri)
+        return saved
+    }
+
+    suspend fun delete(id: String) {
+        api.appDelete("/entities/" + URLEncoder.encode("spacify:vertical:$id", "UTF-8"))
+    }
+
+    private fun map(entity: JsonObject): VerticalItem? {
+        val fields = entity.obj("fields") ?: return null
+        return VerticalItem(
+            id = fields.str("id") ?: return null,
+            title = fields.str("title") ?: entity.str("label").orEmpty(),
+            description = fields.str("description"),
+            mediaId = fields.str("media_id"),
+            interactiveUrl = fields.str("interactive_url"),
+            showId = fields.str("show_id"),
+            episodeId = fields.str("episode_id"),
+            publishedAt = parseTimestamp(fields.str("published_at")),
+            imageUrl = spacifyImageUrl(entity.obj("cover")),
+        )
+    }
+}

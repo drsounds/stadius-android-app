@@ -1,6 +1,7 @@
 package se.stadius.app
 
 import se.stadius.app.features.manage_channels.ChannelBroadcastsScreen
+import se.stadius.app.features.manage_content.EditVerticalScreen
 import se.stadius.app.features.manage_channels.EditChannelScreen
 import se.stadius.app.features.manage_channels.MANAGE_CHANNELS_ROUTE
 import se.stadius.app.features.manage_channels.ManageChannelsScreen
@@ -416,6 +417,14 @@ fun StadiusApp(
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
                 ChannelBroadcastsScreen(navController, navBackStackEntry.arguments?.getString("id").orEmpty())
+            }
+            composable(
+                "edit_vertical?id={id}",
+                arguments = listOf(navArgument("id") { defaultValue = "" })
+            ) { navBackStackEntry ->
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                EditVerticalScreen(navController, navBackStackEntry.arguments?.getString("id")?.takeIf { it.isNotBlank() })
             }
             composable("manage_show/{id}") { navBackStackEntry ->
                 storyletViewModel.hideMiniPlayer()
