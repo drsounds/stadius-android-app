@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 // overriding only bodyMedium/titleMedium left every other slot, including
 // the one most Text() calls actually use, on the Material3 baseline
 // fontFamily. Start from the default Typography() and stamp fonts onto
-// every slot so the custom font actually shows up app-wide, keeping the
+// every slot so the picked font (AppFont) actually shows up app-wide, keeping the
 // two slots' pre-existing fontWeight/fontSize customizations as they were.
 private val baseTypography = Typography()
 
@@ -29,7 +29,7 @@ private fun TextUnit.scaled(): TextUnit = if (isSpecified) this * FONT_SCALE els
 private fun TextStyle.scaled(): TextStyle =
         copy(fontSize = fontSize.scaled(), lineHeight = lineHeight.scaled())
 
-val Typography = Typography(
+fun stadiusTypography(fonts: FontFamily): Typography = Typography(
         displayLarge = baseTypography.displayLarge.copy(fontFamily = fonts),
         displayMedium = baseTypography.displayMedium.copy(fontFamily = fonts),
         displaySmall = baseTypography.displaySmall.copy(fontFamily = fonts),
