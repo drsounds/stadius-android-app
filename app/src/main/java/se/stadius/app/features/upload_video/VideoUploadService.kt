@@ -36,6 +36,7 @@ import se.stadius.app.MainActivity
 import se.stadius.app.R
 import se.stadius.app.service.spacify.SpacifyApi
 import se.stadius.app.service.spacify.SpacifyApiException
+import se.stadius.app.service.spacify.SpacifySites
 import se.stadius.app.service.spacify.SpacifyAuth
 import se.stadius.app.service.spacify.str
 import se.stadius.app.service.spacify.timestampJson
@@ -156,6 +157,8 @@ class VideoUploadService : Service() {
             // The new video's or episode's page (https://play.spacify.se/play/videos/<slug>
             // or /play/episodes/<slug>), opened by the notification, and right away if the app is open.
             val isEpisode = video.str("type") == "episode"
+            // An editor's standalone video goes on the site (an episode follows its show).
+            if (!isEpisode) video.str("id")?.let { SpacifySites.putOnSite(this@VideoUploadService, "spacify:video:$it") }
             val link = video.str("id")?.let {
                 DeepLink(SpacifyStadiusService.ID, DeepLinks.TYPE_EPISODE, if (isEpisode) it else SpacifyStadiusService.VIDEO_PREFIX + it)
             }

@@ -81,6 +81,7 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
     val creating = id.isNullOrBlank()
 
     var allowed by remember { mutableStateOf(programs.canManage) }
+    val mayEdit = rememberMayEditContent(allowed)
     var loaded by remember { mutableStateOf<ProgramItem?>(null) }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -216,6 +217,10 @@ fun EditContentScreen(navController: NavController, typeName: String, id: String
         ManageTopBar(navController, stringResource(heading))
         if (!allowed) {
             ManageSignIn { allowed = true }
+            return@Column
+        }
+        if (!mayEdit) {
+            EditorsOnly()
             return@Column
         }
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

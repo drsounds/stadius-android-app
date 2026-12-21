@@ -45,6 +45,7 @@ import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PrimaryButton
 import se.stadius.app.features.manage_content.Choice
 import se.stadius.app.features.manage_content.ChoiceField
+import se.stadius.app.features.manage_content.rememberMayEditContent
 import se.stadius.app.features.manage_content.PublishWindowFields
 import se.stadius.app.features.manage_content.TextPromptDialog
 import se.stadius.app.features.manage_content.seasonTitle
@@ -91,6 +92,8 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
     var recordingUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val programs = remember { SpacifyPrograms(context) }
     var canManage by remember { mutableStateOf(programs.canManage) }
+    // On an editorial site only its editors upload from the app.
+    val mayEdit = rememberMayEditContent(allowed)
     var shows by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
     var seasons by remember { mutableStateOf<List<ProgramItem>>(emptyList()) }
     var showId by rememberSaveable { mutableStateOf(initialShowId) }
@@ -171,7 +174,9 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
         Column(modifier = Modifier.padding(16.dp).fillMaxWidth().heightIn(max = 640.dp).verticalScroll(rememberScrollState())) {
             LabelText(text = stringResource(id = R.string.upload_video), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
-            if (!allowed) {
+            if (allowed && !mayEdit) {
+                Text(text = stringResource(id = R.string.editors_only))
+            } else if (!allowed) {
                 Text(
                     text = stringResource(
                         id = if (SpacifyAuth.isSignedIn(context)) R.string.upload_video_needs_permission

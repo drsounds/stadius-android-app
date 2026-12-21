@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,7 +51,10 @@ import getForegroundColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import se.stadius.app.features.manage_channels.channelBroadcastsRoute
 import se.stadius.app.service.spacify.SpacifyApi
+import se.stadius.app.service.spacify.SpacifyChannels
+import se.stadius.app.service.spacify.SpacifySites
 import se.stadius.app.ui.component.LabelText
 import se.stadius.app.ui.component.PlaybackProgressBar
 import java.text.DateFormat
@@ -335,6 +340,17 @@ fun ChannelScheduleScreen(navController: NavController, key: String, model: Live
         }
     }
     val day = remember { DateFormat.getDateInstance(DateFormat.FULL) }
+    // An editor (or the channel's owner) edits its schedule from here.
+    var editable by remember { mutableStateOf(false) }
+    LaunchedEffect(channel?.id) {
+        val id = channel?.id ?: return@LaunchedEffect
+        val channels = SpacifyChannels(context)
+        editable = channels.canEdit && SpacifySites.refresh(context) && try {
+            channels.channel(id) != null
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
@@ -352,6 +368,11 @@ fun ChannelScheduleScreen(navController: NavController, key: String, model: Live
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.weight(1f)
                 )
+                if (editable && channel != null) {
+                    TextButton(onClick = { navController.navigate(channelBroadcastsRoute(channel.id)) }) {
+                        Text(stringResource(R.string.edit_schedule), color = getForegroundColor())
+                    }
+                }
             }
         }
         when {
