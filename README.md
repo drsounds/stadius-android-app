@@ -283,13 +283,17 @@ package name". The plugin only looks in `app/src/<buildType>/` and then
 
 ## CI/CD
 
-- **`.github/workflows/android-ci.yml`** - unit tests, lint, and an unsigned debug
-  build. Manual only (Actions tab -> Android CI -> Run workflow); it does not run
+- **`.github/workflows/android-ci.yml`** - an unsigned debug build of both apps.
+  Manual only (Actions tab -> Android CI -> Run workflow); it does not run
   automatically on push or PR. No secrets required.
+- **`.github/workflows/android-release-on-merge.yml`** - on every merge to
+  `main` (except docs-only changes), builds, signs and publishes **both** apps
+  (Stadius and Space Play) to Google Play's **Internal testing** track by calling
+  the Android Release workflow once per app.
 - **`.github/workflows/android-release.yml`** - builds a signed release App Bundle
-  and publishes it to Google Play, defaulting to the **Internal testing** track.
-  Triggered by pushing a tag like `v2.1.0`, or manually via workflow_dispatch to
-  pick a different track/release status.
+  of one app and publishes it to Google Play, defaulting to the **Internal
+  testing** track. Called by the workflow above, or run manually via
+  workflow_dispatch to pick the app, track, release status or release notes.
 
 Required repository secrets for the release workflow:
 
@@ -308,11 +312,12 @@ feature branches:
 
 - It lives in `version.properties` (`VERSION_CODE=...`) at the repo root, read
   by `app/build.gradle`.
-- On every merge to `main`, the **Bump versionCode** workflow
+- When run by hand, the **Bump versionCode** workflow
   (`.github/workflows/version-bump.yml`) sets it to
   `max(VERSION_CODE, highest versionCode on Google Play + 1)` and commits that
   back to `main`.
 - The **Android Release** workflow resolves the same value against Google Play
   again right before building (`.github/scripts/play_version_code.py`) and
   builds with it, so a release can never reuse a versionCode Play has already
-  seen, even if the committed value is stale. Only one release runs at a time.
+  seen, even if the committed value is stale. Only one release of each app runs
+  at a time.

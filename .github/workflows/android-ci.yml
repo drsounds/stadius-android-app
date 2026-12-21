@@ -5,13 +5,8 @@ name: Android CI
 # workflow never needs Play Store or signing secrets - it only produces an
 # unsigned debug build.
 #
-# When dispatched on main, it also kicks off Android Release (build -> sign
-# -> publish) in parallel rather than requiring a second manual dispatch -
-# main is the one ref where CI passing implies the code has already been
-# reviewed/merged, so it's safe to publish without waiting on this run's
-# own result. A dispatch on any other branch (e.g. to validate a PR before
-# it merges) stays CI-only; publishing unmerged/unreviewed code isn't safe
-# to automate.
+# Publishing is not done here: every merge to main builds and publishes both
+# apps by itself (android-release-on-merge.yml).
 on:
   workflow_dispatch:
 
@@ -21,22 +16,8 @@ concurrency:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
-  trigger-release:
-    name: Trigger Android Release (main only)
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Dispatch Android Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run android-release.yml --ref main
-
   build:
     name: Build, lint and test
     runs-on: ubuntu-latest

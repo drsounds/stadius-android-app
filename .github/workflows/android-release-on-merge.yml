@@ -1,0 +1,34 @@
+name: Android Release on merge
+
+# Every merge (push) to main builds, signs and publishes both apps to Google
+# Play's Internal testing track, through the Android Release workflow
+# (android-release.yml): Stadius (se.stadius.app) and Space Play
+# (se.spacify.spaceplay), side by side. "What's new" is generated from the
+# commits since each app's last release tag.
+#
+# Merges that only touch docs don't publish. Commits marked [skip ci] (the
+# versionCode bump) don't trigger it either. To ship to another track or with
+# hand-written notes, run Android Release by hand.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release ${{ matrix.app }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [stadius, spaceplay]
+    uses: ./.github/workflows/android-release.yml
+    with:
+      app: ${{ matrix.app }}
+      track: internal
+      release_status: completed
+    secrets: inherit
