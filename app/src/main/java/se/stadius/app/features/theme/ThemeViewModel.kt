@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
 import se.stadius.app.MainActivity
 import se.stadius.app.models.ColorScheme
+import se.stadius.app.ui.theme.AppFont
 
 class ThemeViewModel : ViewModel() {
     var colorScheme : MutableLiveData<ColorScheme?> = MutableLiveData(null)
@@ -28,6 +29,8 @@ class ThemeViewModel : ViewModel() {
     var imageBackgroundTint : MutableLiveData<Boolean> = MutableLiveData(true)
     // Parallax scroll on the header image, fading and shrinking it on scroll.
     var headerImageParallax : MutableLiveData<Boolean> = MutableLiveData(false)
+    // The app font: Nunito by default, Bungalow Sans as the previous one.
+    var appFont : MutableLiveData<AppFont> = MutableLiveData(AppFont.DEFAULT)
     fun setColorScheme(colorScheme: ColorScheme) {
         this.colorScheme.value = colorScheme
     }
@@ -45,6 +48,7 @@ class ThemeViewModel : ViewModel() {
         this.fadeHeaderImage.value = sharedPreferences.getBoolean("fade_header_image", false)
         this.imageBackgroundTint.value = sharedPreferences.getBoolean("image_background_tint", true)
         this.headerImageParallax.value = sharedPreferences.getBoolean("header_image_parallax", false)
+        this.appFont.value = AppFont.fromKey(sharedPreferences.getString("font", AppFont.DEFAULT.key))
         val appCompatActivity = (context as Activity)
         val nightMode = when (appCompatActivity.resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK)) {
             Configuration.UI_MODE_NIGHT_YES -> true

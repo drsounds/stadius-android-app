@@ -185,6 +185,15 @@
         <item>Day</item>
         <item>Night</item>
     </string-array>
+    <string name="app_font">Font</string>
+    <string-array name="app_font_labels">
+        <item>Nunito</item>
+        <item>Bungalow Sans</item>
+    </string-array>
+    <string-array name="app_font_values" translatable="false">
+        <item>nunito</item>
+        <item>bungalow</item>
+    </string-array>
     <string-array name="light_or_dark_mode_values">
         <item>auto</item>
         <item>day</item>

@@ -4,6 +4,8 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
@@ -20,6 +22,8 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
     val colorScheme by themeViewModel.colorScheme.observeAsState()
     val lightOrDarkMode by themeViewModel.lightOrDarkMode.observeAsState()
     val backgroundTintColor by themeViewModel.backgroundTintColor.observeAsState()
+    val appFont by themeViewModel.appFont.observeAsState(AppFont.DEFAULT)
+    val typography = remember(appFont) { stadiusTypography(appFont.family) }
     var tertiary = Gold28
     if (colorScheme != null) {
         tertiary = colorScheme!!.tertiaryColor
@@ -59,12 +63,14 @@ fun StadiusTheme(defaultDarkTheme: Boolean = isSystemInDarkTheme(), themeViewMod
         darkTheme -> darkColorPalette
                 else -> lightColorPalette
     }
-    MaterialTheme(
-        colorScheme = colors,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalAppFont provides appFont) {
+        MaterialTheme(
+            colorScheme = colors,
+            typography = typography,
+            shapes = Shapes,
+            content = content
+        )
+    }
 }
 
 // A subtle blend, not a full color replacement - the settings option is a

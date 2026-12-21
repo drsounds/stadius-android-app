@@ -19,6 +19,13 @@
             app:useSimpleSummaryProvider="true"
             android:defaultValue="auto"
             android:entryValues="@array/light_or_dark_mode_values" />
+        <DropDownPreference
+            android:key="font"
+            android:title="@string/app_font"
+            android:entries="@array/app_font_labels"
+            app:useSimpleSummaryProvider="true"
+            android:defaultValue="nunito"
+            android:entryValues="@array/app_font_values" />
         <SwitchPreference
             android:title="@string/use_material_you"
             android:defaultValue="false"
