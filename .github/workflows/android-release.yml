@@ -38,10 +38,28 @@ name: Android Release
 # Either way the resolved text is also printed to the job log and the run
 # summary, so what's being shipped is visible before it reaches Play.
 #
-# Defaults to the Internal testing track. Manual only (Actions tab -> Android
-# Release -> Run workflow) - it does not run automatically on a tag push, to
-# avoid unnecessary CI expenses.
+# Defaults to the Internal testing track. Runs by itself on every merge to
+# main, once per app (android-release-on-merge.yml calls it), and can be run by
+# hand (Actions tab -> Android Release -> Run workflow) to pick another track,
+# release status or release notes.
 on:
+  workflow_call:
+    inputs:
+      app:
+        required: true
+        type: string
+      track:
+        required: false
+        default: internal
+        type: string
+      release_status:
+        required: false
+        default: completed
+        type: string
+      release_notes:
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       app:
@@ -88,16 +106,20 @@ permissions:
 # a stale committed value can never cause "Version code N has already been
 # used". Nobody bumps versionCode by hand - see .github/workflows/version-bump.yml.
 #
-# Only one release runs at a time (the concurrency group below): two releases
-# overlapping is how versionCode 110 got built twice - both preflights read
-# Play before either had uploaded, and the second upload was rejected.
+# Only one release of each app runs at a time (the concurrency group below):
+# two releases overlapping is how versionCode 110 got built twice - both
+# preflights read Play before either had uploaded, and the second upload was
+# rejected. The two apps are separate Play packages with their own
+# versionCodes, so a Stadius and a Space Play release may run side by side.
+# While one runs, only the newest waiting release of that app is kept (it
+# carries every commit the dropped one would have).
 #
 # The rest is split into three jobs so a failure partway through (e.g. a Play Console/API
 # problem during publish) can be fixed and retried via Actions' "Re-run failed
 # jobs" without redoing the earlier ones - each job hands the next its output
 # as an artifact.
 concurrency:
-  group: android-release
+  group: android-release-${{ inputs.app || 'stadius' }}
   cancel-in-progress: false
 
 # What differs between the two apps. Each app's releases are tagged
