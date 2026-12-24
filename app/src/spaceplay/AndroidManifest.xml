@@ -15,6 +15,15 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
+    <!-- Space Play's channels in the TV's own live channels app and guide (se.stadius.app.tv.tif):
+         writing its channels and programmes to the TV provider, and the hourly guide sync kept
+         across reboots. Phones have no live TV, so it isn't required. -->
+    <uses-feature
+        android:name="android.software.live_tv"
+        android:required="false" />
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- The TV app's account tab checks for a browser before offering Spacify's OAuth sign-in. -->
     <queries>
@@ -82,6 +91,28 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.Stadius.NoActionBar" />
+        <!-- The TV Input Framework: Spacify's public virtual channels as channels of the TV's live
+             channels app, with programmes in its guide. -->
+        <service
+            android:name="se.stadius.app.tv.tif.SpacePlayTvInputService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_TV_INPUT">
+            <intent-filter>
+                <action android:name="android.media.tv.TvInputService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.media.tv.input"
+                android:resource="@xml/space_play_tv_input" />
+        </service>
+        <activity
+            android:name="se.stadius.app.tv.tif.TvInputSetupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Stadius.NoActionBar" />
+        <service
+            android:name="se.stadius.app.tv.tif.EpgSyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity
             android:name="se.stadius.app.tv.TvLiveActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"

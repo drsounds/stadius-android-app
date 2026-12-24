@@ -30,4 +30,13 @@
     <string name="tv_sign_in_unavailable">Den här versionen av Space Play kan inte logga in. Alla offentliga program, videor och kanaler går att titta på utan konto.</string>
     <string name="tv_sign_in_failed">Inloggningen misslyckades. Försök igen.</string>
     <string name="tv_live_hint">▲ ▼ Byt kanal · OK Stoppa eller spela</string>
+    <!-- The live channels app's setup for Space Play's TV input (se.stadius.app.tv.tif). -->
+    <string name="tif_setup_title">Space Plays kanaler</string>
+    <string name="tif_setup_syncing">Lägger till Space Plays kanaler i tv-guiden…</string>
+    <string name="tif_setup_failed">Kunde inte hämta kanalerna. Kontrollera anslutningen och kör inställningen igen.</string>
+    <string name="tif_setup_none">Inga kanaler är offentliga än. Kanaler som görs offentliga i Spacify Play dyker upp här av sig själva.</string>
+    <plurals name="tif_setup_done">
+        <item quantity="one">%d kanal har lagts till i tv-guiden.</item>
+        <item quantity="other">%d kanaler har lagts till i tv-guiden.</item>
+    </plurals>
 </resources>
