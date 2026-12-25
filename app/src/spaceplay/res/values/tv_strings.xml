@@ -30,4 +30,13 @@
     <string name="tv_sign_in_unavailable">This version of Space Play can\'t sign in. Every public show, video and channel can be watched without an account.</string>
     <string name="tv_sign_in_failed">Signing in failed. Try again.</string>
     <string name="tv_live_hint">▲ ▼ Change channel · OK Stop or play</string>
+    <!-- The live channels app's setup for Space Play's TV input (se.stadius.app.tv.tif). -->
+    <string name="tif_setup_title">Space Play channels</string>
+    <string name="tif_setup_syncing">Adding Space Play\'s channels to the TV guide…</string>
+    <string name="tif_setup_failed">Couldn\'t load the channels. Check the connection and run the setup again.</string>
+    <string name="tif_setup_none">No channels are public yet. Channels made public in Spacify Play show up here by themselves.</string>
+    <plurals name="tif_setup_done">
+        <item quantity="one">%d channel added to the TV guide.</item>
+        <item quantity="other">%d channels added to the TV guide.</item>
+    </plurals>
 </resources>
