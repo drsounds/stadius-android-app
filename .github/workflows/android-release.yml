@@ -10,7 +10,7 @@ name: Android Release
 # that already exists in the Play Console and has had one bundle uploaded by
 # hand. Create the app (package se.spacify.spaceplay) in the Console, run
 # this workflow with app=spaceplay - the publish job fails for a new app, but
-# the signed bundle is kept as the run's "app-release-bundle" artifact -
+# the signed bundle is kept as the run's "app-release-bundle-spaceplay" artifact -
 # upload that bundle in the Console once, and give the service account below
 # "Release manager" access to Space Play too. Every later release publishes
 # from here.
@@ -113,6 +113,11 @@ permissions:
 # versionCodes, so a Stadius and a Space Play release may run side by side.
 # While one runs, only the newest waiting release of that app is kept (it
 # carries every commit the dropped one would have).
+#
+# Artifact names carry the app ("app-release-bundle-stadius", ...): the
+# on-merge workflow releases both apps in one run, and artifacts are shared
+# by every job of a run, so without it one app's publish job could pick up
+# the other app's bundle ("APK has the wrong package name").
 #
 # The rest is split into three jobs so a failure partway through (e.g. a Play Console/API
 # problem during publish) can be fixed and retried via Actions' "Re-run failed
