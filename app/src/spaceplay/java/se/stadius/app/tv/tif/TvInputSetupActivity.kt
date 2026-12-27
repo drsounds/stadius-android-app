@@ -4,6 +4,7 @@ import android.app.Activity
 import android.graphics.Color
 import android.media.tv.TvInputInfo
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -14,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import se.stadius.app.R
+import java.io.IOException
 
 /**
  * The live channels app's setup for Space Play's TV input ([SpacePlayTvInputService]): adds every
@@ -22,6 +24,10 @@ import se.stadius.app.R
  * ones, the same as on the Channels tab.
  */
 class TvInputSetupActivity : ComponentActivity() {
+    private companion object {
+        const val TAG = "SpacePlayTifSetup"
+    }
+
     private lateinit var status: TextView
     private lateinit var progress: ProgressBar
 
@@ -60,8 +66,12 @@ class TvInputSetupActivity : ComponentActivity() {
             val count = try {
                 EpgSync.sync(this@TvInputSetupActivity)
             } catch (e: Exception) {
+                Log.w(TAG, "Channel setup failed", e)
                 progress.visibility = android.view.View.GONE
-                status.setText(R.string.tif_setup_failed)
+                // Only a failed fetch is about the connection; anything else (the TV provider
+                // refusing a write, ...) says so, with the error, instead of blaming the network.
+                status.text = if (e is IOException) getString(R.string.tif_setup_failed)
+                else getString(R.string.tif_setup_error, e.message ?: e.javaClass.simpleName)
                 setResult(Activity.RESULT_CANCELED)
                 return@launch
             }

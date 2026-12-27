@@ -34,6 +34,7 @@
     <string name="tif_setup_title">Space Plays kanaler</string>
     <string name="tif_setup_syncing">Lägger till Space Plays kanaler i tv-guiden…</string>
     <string name="tif_setup_failed">Kunde inte hämta kanalerna. Kontrollera anslutningen och kör inställningen igen.</string>
+    <string name="tif_setup_error">Kunde inte lägga till kanalerna i tv-guiden (%1$s). Kör inställningen igen.</string>
     <string name="tif_setup_none">Inga kanaler är offentliga än. Kanaler som görs offentliga i Spacify Play dyker upp här av sig själva.</string>
     <plurals name="tif_setup_done">
         <item quantity="one">%d kanal har lagts till i tv-guiden.</item>

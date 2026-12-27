@@ -34,6 +34,7 @@
     <string name="tif_setup_title">Space Play channels</string>
     <string name="tif_setup_syncing">Adding Space Play\'s channels to the TV guide…</string>
     <string name="tif_setup_failed">Couldn\'t load the channels. Check the connection and run the setup again.</string>
+    <string name="tif_setup_error">Couldn\'t add the channels to the TV guide (%1$s). Run the setup again.</string>
     <string name="tif_setup_none">No channels are public yet. Channels made public in Spacify Play show up here by themselves.</string>
     <plurals name="tif_setup_done">
         <item quantity="one">%d channel added to the TV guide.</item>
