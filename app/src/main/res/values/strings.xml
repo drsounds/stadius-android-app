@@ -401,4 +401,15 @@
     <string name="close">Close</string>
     <string name="vertical_unavailable">This vertical isn\'t available.</string>
     <string name="vertical_open_page">Open page</string>
+    <!-- Episode page: description clamp and details grid -->
+    <string name="description_more">More</string>
+    <string name="description_less">Less</string>
+    <string name="details_production_year">Production year</string>
+    <string name="details_available_until">Available until</string>
+    <string name="details_publisher">Publisher</string>
+    <string name="date_today_at">Today %1$s</string>
+    <string name="date_yesterday_at">Yesterday %1$s</string>
+    <string name="date_tomorrow_at">Tomorrow %1$s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
 </resources>

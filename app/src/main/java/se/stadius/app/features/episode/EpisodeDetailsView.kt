@@ -30,7 +30,9 @@ import se.stadius.app.models.ViewAction
 import se.stadius.app.themeViewModel
 import se.stadius.app.ui.component.*
 import se.stadius.app.utils.navigateStadiusUri
-import se.stadius.app.utils.formatDuration
+import se.stadius.app.utils.formatProgrammeDate
+import se.stadius.app.utils.formatProgrammeDuration
+import se.stadius.app.utils.yearOf
 import se.stadius.app.utils.availabilityLabel
 import se.stadius.app.features.manage_content.editContentRoute
 import kotlin.time.ExperimentalTime
@@ -166,75 +168,73 @@ fun EpisodeDetailsView(
             }
         }
 
+        // Title and subtitle like a streaming app's programme page: the show's
+        // name, then the episode's name and length (hidden when unknown).
+        val title = show.name.ifBlank { episode.name }
+        val subtitle = listOfNotNull(
+            episode.name.takeIf { it.isNotBlank() && it != title },
+            formatProgrammeDuration(context, episode.duration)
+        ).joinToString(" • ")
         AnimatedComponent(0) {
-            LabelText(
-                text = show.name,
-                modifier = Modifier
-                    .padding(13.dp)
-                    .clickable {
-                        navigateStadiusUri(
-                            navController,
-                            show.uri,
-                            context
-                        )
+            Column(modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp)) {
+                Text(
+                    text = title,
+                    modifier = Modifier.clickable(enabled = show.name.isNotBlank()) {
+                        navigateStadiusUri(navController, show.uri, context)
                     },
-                fontSize = 28.sp,
-                maxLines = Int.MAX_VALUE,
-                overflow = TextOverflow.Visible,
-                fontWeight = FontWeight.ExtraBold
-            )
-        }
-
-
-        AnimatedComponent(0) {
-            Row {
-                LabelText(
-                    text = episode.name + " • " + formatDuration(episode.duration),
-                    modifier = Modifier.padding(13.dp),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    overflow = TextOverflow.Visible
+                    color = getForegroundColor(),
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight.Bold
                 )
-            }
-        }
-
-        AnimatedComponent(0) {
-            HtmlText(
-                html = episode.description,
-                color = getForegroundColor().copy(0.8f),
-                modifier = Modifier.padding(13.dp)
-            )
-        }
-        AnimatedComponent(0) {
-            Row(modifier = Modifier.padding(13.dp)) {
-                Column {
-                    LabelText(
-                        text = stringResource(R.string.published),
-                        modifier = Modifier.padding(0.dp),
-                        color = getForegroundColor().copy(0.8f)
+                if (subtitle.isNotEmpty()) {
+                    Text(
+                        text = subtitle,
+                        modifier = Modifier.padding(top = 4.dp),
+                        color = getForegroundColor().copy(alpha = 0.85f),
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp
                     )
-                    DateDisplay(date = episode.published, color = getForegroundColor())
-                    if (episode.show != null) {
-                        val episodeShow = episode.show
-                        if (episodeShow!!.publisher != null) {
-                            val publisher = episodeShow.publisher
-                            if (publisher != null) {
-                                LabelText(
-                                    text = publisher.name,
-                                    color = getAccentColor(),
-                                    modifier = Modifier.clickable {
-                                        navigateStadiusUri(
-                                            navController,
-                                            publisher.uri,
-                                            context
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    }
                 }
             }
+        }
+
+        // The description, two lines with a "Mer" button to read the rest.
+        AnimatedComponent(0) {
+            ExpandableHtmlText(
+                html = episode.description,
+                color = getForegroundColor().copy(0.8f),
+                modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 20.dp)
+            )
+        }
+
+        // The facts in two columns; a fact without a value is left out.
+        val publisher = show.publisher ?: episode.show?.publisher
+        val accent = getAccentColor()
+        val details = listOfNotNull(
+            episode.released?.let {
+                DetailItem(stringResource(R.string.details_production_year), yearOf(it).toString())
+            },
+            (episode.availableFrom ?: episode.published)?.let {
+                DetailItem(stringResource(R.string.published), formatProgrammeDate(context, it))
+            },
+            episode.availableUntil?.let {
+                DetailItem(stringResource(R.string.details_available_until), formatProgrammeDate(context, it))
+            },
+            publisher?.takeIf { it.name.isNotBlank() }?.let {
+                DetailItem(
+                    label = stringResource(R.string.details_publisher),
+                    value = it.name,
+                    valueColor = accent,
+                    onClick = { navigateStadiusUri(navController, it.uri, context) }
+                )
+            }
+        )
+        AnimatedComponent(0) {
+            DetailsGrid(
+                items = details,
+                modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 20.dp, bottom = 13.dp)
+            )
         }
         val segments = episode.segments
         if (segments.isNotEmpty()) {

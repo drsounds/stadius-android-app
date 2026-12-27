@@ -622,6 +622,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         number = row.long("number")?.toInt() ?: 0
         duration = row.long("duration_seconds") ?: 0L
         published = parseDate(row.str("aired_on")) ?: parseTimestamp(row.str("published_at"))
+        released = parseDate(row.str("aired_on"))
         applyWindow(this, row)
         editUri = ownUri(row, "episode", episodeId)
         val play = playback ?: row.obj("playback")
@@ -642,6 +643,7 @@ class SpacifyStadiusService(private val context: Context) : ShowStadiusService, 
         fill(this, "episode", VIDEO_PREFIX + uuid, row.str("title") ?: label ?: "", row.str("description"), row.str("slug"))
         duration = row.long("duration_seconds") ?: 0L
         published = parseDate(row.str("released_on")) ?: parseTimestamp(row.str("published_at"))
+        released = parseDate(row.str("released_on"))
         applyWindow(this, row)
         editUri = ownUri(row, "video", uuid)
         val play = playback ?: row.obj("playback")
