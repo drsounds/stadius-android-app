@@ -34,6 +34,7 @@ import se.stadius.app.R
 import se.stadius.app.cast.Cast
 import se.stadius.app.cast.CastChannelBinding
 import se.stadius.app.cast.CastChannelHost
+import se.stadius.app.features.player.PlayerChrome
 import java.text.DateFormat
 import java.time.OffsetDateTime
 import java.util.Date
@@ -58,8 +59,6 @@ class VirtualLiveActivity : AppCompatActivity() {
         private const val EXTRA_CHANNEL_KEY = "channel_key"
         private const val EXTRA_CHANNEL_NAME = "channel_name"
         private const val STATE_STOPPED = "stopped"
-        private const val CONTROLS_TRANSITION_DURATION_MS = 320L
-        private const val CONTROLS_HIDDEN_SCALE = 0.85f
         private const val CONTROLS_VISIBLE_MS = 5000L
 
         /** The channel's embeddable player, without its own controls. */
@@ -359,14 +358,10 @@ class VirtualLiveActivity : AppCompatActivity() {
 
     // ---- The overlay (as in VideoPlayerActivity) ------------------------------------------
 
-    // The overlay is full-bleed under edge-to-edge: pad it clear of the system bars on all sides.
+    // The overlay is full-bleed under edge-to-edge: pad it clear of the system bars, with the
+    // tinted title bar reaching up under the status bar (PlayerChrome.setUpOverlay).
     private fun applySystemBarInsetsPadding(view: View) {
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(view)
+        PlayerChrome.setUpOverlay(view)
     }
 
     private fun togglePlayerOverlay() {
@@ -374,18 +369,7 @@ class VirtualLiveActivity : AppCompatActivity() {
     }
 
     private fun showPlayerOverlay(autoHide: Boolean = true) {
-        playerControlsLayout.animate().cancel()
-        topControlsLayout.animate().cancel()
-        transportControlsLayout.animate().cancel()
-        playerControlsLayout.visibility = View.VISIBLE
-        topControlsLayout.translationY = -topControlsLayout.height.toFloat()
-        listOf(topControlsLayout, transportControlsLayout).forEach {
-            it.scaleX = CONTROLS_HIDDEN_SCALE
-            it.scaleY = CONTROLS_HIDDEN_SCALE
-        }
-        playerControlsLayout.animate().alpha(1f).setDuration(CONTROLS_TRANSITION_DURATION_MS).setListener(null).start()
-        topControlsLayout.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
-        transportControlsLayout.animate().scaleX(1f).scaleY(1f).setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
+        PlayerChrome.fadeIn(playerControlsLayout, listOf(topControlsLayout, transportControlsLayout))
         handler.removeCallbacks(hideControls)
         // Stopped or off: keep the controls up so play is right there.
         if (autoHide && stopButton.visibility == View.VISIBLE) handler.postDelayed(hideControls, CONTROLS_VISIBLE_MS)
@@ -393,19 +377,6 @@ class VirtualLiveActivity : AppCompatActivity() {
 
     private fun hidePlayerOverlay() {
         handler.removeCallbacks(hideControls)
-        playerControlsLayout.animate().cancel()
-        topControlsLayout.animate().cancel()
-        transportControlsLayout.animate().cancel()
-        playerControlsLayout.animate().alpha(0f).setDuration(CONTROLS_TRANSITION_DURATION_MS)
-            .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    playerControlsLayout.visibility = View.GONE
-                }
-            }).start()
-        topControlsLayout.animate().translationY(-topControlsLayout.height.toFloat())
-            .scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
-            .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
-        transportControlsLayout.animate().scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
-            .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
+        PlayerChrome.fadeOut(playerControlsLayout, listOf(topControlsLayout, transportControlsLayout))
     }
 }
