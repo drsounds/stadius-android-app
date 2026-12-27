@@ -21,8 +21,13 @@ fun LabelText(
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
+    // The theme's line height is bodyMedium's: with a bigger fontSize the lines
+    // would overlap when the text wraps, so let it grow with the font.
+    val baseSize = MaterialTheme.typography.bodyMedium.fontSize
+    val lineHeight = if (fontSize.isSp && baseSize.isSp && fontSize.value > baseSize.value) fontSize * 1.2f else TextUnit.Unspecified
     Text(
         modifier = modifier,
+        lineHeight = lineHeight,
         text = text,
         color = color,
         fontSize = fontSize,

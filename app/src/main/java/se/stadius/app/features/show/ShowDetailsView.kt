@@ -153,7 +153,8 @@ fun ShowDetailsView(
             }
 
             AnimatedComponent(0) {
-                HtmlText(html = show.description,
+                ExpandableHtmlText(
+                    html = show.description,
                     color = getForegroundColor().copy(0.8f),
                     modifier = Modifier.padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
                 )

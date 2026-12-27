@@ -1,8 +1,8 @@
 package se.stadius.app.ui.component
 
 import android.annotation.SuppressLint
+import android.text.TextUtils
 import android.text.method.LinkMovementMethod
-import android.util.Log
 import android.widget.TextView
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
@@ -27,9 +27,12 @@ fun HtmlText(
     modifier: Modifier = Modifier,
     html: String,
     color: Color? = null,
-    fontSize: Dp = 10.dp
+    fontSize: Dp = 10.dp,
+    // Clamp to this many lines, ending in "…" (Int.MAX_VALUE = no clamp).
+    maxLines: Int = Int.MAX_VALUE,
+    // Told after layout whether the clamp cut the text short.
+    onOverflowChanged: ((Boolean) -> Unit)? = null
 ) {
-    Log.v("html", html)
     val appFont = LocalAppFont.current
     var foregroundColor = getForegroundColor()
     var textColor = foregroundColor
@@ -48,6 +51,16 @@ fun HtmlText(
             )
             it.movementMethod = LinkMovementMethod.getInstance()
             it.setLinkTextColor(foregroundColor.toArgb())
+            it.maxLines = maxLines
+            it.ellipsize = if (maxLines == Int.MAX_VALUE) null else TextUtils.TruncateAt.END
+            if (onOverflowChanged != null) {
+                val view = it
+                view.post {
+                    val layout = view.layout ?: return@post
+                    val last = layout.lineCount - 1
+                    onOverflowChanged(last >= 0 && layout.getEllipsisCount(last) > 0)
+                }
+            }
         },
     )
 }

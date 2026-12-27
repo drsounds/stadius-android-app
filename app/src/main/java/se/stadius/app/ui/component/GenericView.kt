@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.palette.graphics.Palette
 import coil.annotation.ExperimentalCoilApi
+import getBackgroundColor
 import getForegroundColor
 import getShimmerColor
 import se.stadius.app.R
@@ -72,6 +74,11 @@ fun GenericView(
         endColor = colors!![imageUrl]!!
     }
     var expanded by remember { mutableStateOf(false) }
+    // The top bar (back, share, menu) keeps the app's own background, the one
+    // the theme and colour settings give every other screen; the image tint
+    // starts under it.
+    var headerBarHeight by remember { mutableStateOf(0f) }
+    val headerBarColor = getBackgroundColor()
     Box(
         modifier= Modifier
             .verticalScroll(scrollState, true)
@@ -99,9 +106,11 @@ fun GenericView(
                         if (imageBackgroundTint) drawRect(
                             brush = Brush.verticalGradient(
                                 gradientColors,
-                                startY = 0f + scrollState.value.toFloat(),
-                                endY = 2111f + scrollState.value.toFloat()
+                                startY = headerBarHeight + scrollState.value.toFloat(),
+                                endY = headerBarHeight + 2111f + scrollState.value.toFloat()
                             ),
+                            topLeft = Offset(0f, headerBarHeight),
+                            size = Size(this.size.width, (this.size.height - headerBarHeight).coerceAtLeast(0f))
                         )
                         //}
                     }
@@ -112,7 +121,11 @@ fun GenericView(
                 .fillMaxHeight()
                 .background(Color.Transparent)) {
                 Row(
-                    modifier=Modifier.padding(13.dp),
+                    modifier=Modifier
+                        .fillMaxWidth()
+                        .background(headerBarColor)
+                        .onGloballyPositioned { headerBarHeight = it.size.height.toFloat() }
+                        .padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { onBackClicked() }) {
