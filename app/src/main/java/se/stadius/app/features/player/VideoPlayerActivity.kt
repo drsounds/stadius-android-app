@@ -104,10 +104,6 @@ fun View.applyEdgeToEdgeInsetsAtTop() {
 
 class VideoPlayerActivity : AppCompatActivity() {
     companion object {
-        // "Slow zoom" per the ask: noticeably longer than a typical UI
-        // transition (~150-200ms) so the scale change reads as deliberate.
-        private const val CONTROLS_TRANSITION_DURATION_MS = 320L
-        private const val CONTROLS_HIDDEN_SCALE = 0.85f
         private const val STATE_PLAYBACK_POSITION_SECONDS = "playback_position_seconds"
         private const val POSITION_TICK_MS = 500L
         private const val SEEK_STEP_MS = 15_000L
@@ -440,12 +436,9 @@ class VideoPlayerActivity : AppCompatActivity() {
     // all four sides, not just top/bottom, or the side-edge buttons (back,
     // share, rewind/forward) end up under it and become untappable.
     private fun applySystemBarInsetsPadding(view: View) {
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(view)
+        // ...except at the top, where the tinted title bar reaches up under
+        // the status bar instead (PlayerChrome.setUpOverlay).
+        PlayerChrome.setUpOverlay(view)
     }
 
     // seekbar_progress.xml is a two-layer drawable (grey background/remaining
@@ -534,37 +527,12 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun overlayParts(): List<View?> = listOf(topControlsLayout, bottomControlsLayout, transportControlsLayout)
+
     @OptIn(DelicateCoroutinesApi::class)
     private fun showPlayerOverlay() {
         val controls = playerControlsLayout ?: return
-        controls.animate().cancel()
-        topControlsLayout?.animate()?.cancel()
-        bottomControlsLayout?.animate()?.cancel()
-        transportControlsLayout?.animate()?.cancel()
-
-        controls.visibility = View.VISIBLE
-        topControlsLayout?.let {
-            it.translationY = -it.height.toFloat()
-            it.scaleX = CONTROLS_HIDDEN_SCALE
-            it.scaleY = CONTROLS_HIDDEN_SCALE
-        }
-        bottomControlsLayout?.let {
-            it.translationY = it.height.toFloat()
-            it.scaleX = CONTROLS_HIDDEN_SCALE
-            it.scaleY = CONTROLS_HIDDEN_SCALE
-        }
-        transportControlsLayout?.let {
-            it.scaleX = CONTROLS_HIDDEN_SCALE
-            it.scaleY = CONTROLS_HIDDEN_SCALE
-        }
-
-        controls.animate().alpha(1.0f).setDuration(CONTROLS_TRANSITION_DURATION_MS).setListener(null).start()
-        topControlsLayout?.animate()?.translationY(0f)?.scaleX(1f)?.scaleY(1f)
-            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
-        bottomControlsLayout?.animate()?.translationY(0f)?.scaleX(1f)?.scaleY(1f)
-            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
-        transportControlsLayout?.animate()?.scaleX(1f)?.scaleY(1f)
-            ?.setDuration(CONTROLS_TRANSITION_DURATION_MS)?.start()
+        PlayerChrome.fadeIn(controls, overlayParts())
 
         if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
             playerControlsVisibilityTimer!!.cancel()
@@ -584,29 +552,7 @@ class VideoPlayerActivity : AppCompatActivity() {
 
     private fun hidePlayerOverlay() {
         val controls = playerControlsLayout ?: return
-        controls.animate().cancel()
-        topControlsLayout?.animate()?.cancel()
-        bottomControlsLayout?.animate()?.cancel()
-        transportControlsLayout?.animate()?.cancel()
-
-        controls.animate().alpha(0.0f).setDuration(CONTROLS_TRANSITION_DURATION_MS).setListener(object: AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                super.onAnimationEnd(animation)
-                controls.visibility = View.GONE
-            }
-        }).start()
-        topControlsLayout?.let {
-            it.animate().translationY(-it.height.toFloat()).scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
-                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
-        }
-        bottomControlsLayout?.let {
-            it.animate().translationY(it.height.toFloat()).scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
-                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
-        }
-        transportControlsLayout?.let {
-            it.animate().scaleX(CONTROLS_HIDDEN_SCALE).scaleY(CONTROLS_HIDDEN_SCALE)
-                .setDuration(CONTROLS_TRANSITION_DURATION_MS).start()
-        }
+        PlayerChrome.fadeOut(controls, overlayParts())
 
         if (playerControlsVisibilityTimer != null && isOverlayTimerActive) {
             playerControlsVisibilityTimer!!.cancel()
