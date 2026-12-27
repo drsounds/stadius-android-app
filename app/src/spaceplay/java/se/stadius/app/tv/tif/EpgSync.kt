@@ -117,7 +117,9 @@ object EpgSync {
                 put(TvContract.Channels.COLUMN_ORIGINAL_NETWORK_ID, channel.id.hashCode() and 0xFFFF)
                 put(TvContract.Channels.COLUMN_SERVICE_ID, channel.id.hashCode() ushr 16)
                 put(TvContract.Channels.COLUMN_SEARCHABLE, 1)
-                put(TvContract.Channels.COLUMN_BROWSABLE, 1)
+                // Never COLUMN_BROWSABLE (or COLUMN_LOCKED): only the system may set them, and the TV
+                // provider refuses the whole insert with a SecurityException when an input does. The
+                // live channels app makes new channels browsable itself after the setup.
                 // "Open Space Play" in the live channels app's menu for this channel.
                 put(TvContract.Channels.COLUMN_APP_LINK_INTENT_URI, appLink)
             }
