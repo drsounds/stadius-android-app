@@ -196,14 +196,15 @@ still builds and runs; it just can't load any content.
 
 ## Space Play (the `spaceplay` flavor)
 
-The app is built as two products (product flavors in `app/build.gradle`):
+The app is built as three products (product flavors in `app/build.gradle`):
 
 | Flavor | App | applicationId | Content | Sign-in |
 | --- | --- | --- | --- | --- |
 | `stadius` | Stadius (Play Store) | `se.stadius.app` | YouTube | Google Sign-In; playlists and hubs in Firebase |
 | `spaceplay` | Space Play | `se.spacify.spaceplay` | Spacify's CMS at db.spacify.se, played from Mux (HLS) | Optional, through Spacify's OAuth (app.spacify.se); no Firebase |
+| `venflow` | Venflow | `se.venflow.app` | Public concerts from Spacify's venflow app (db.spacify.se) | None; no Firebase |
 
-Build them with `./gradlew assembleStadiusDebug` / `assembleSpaceplayDebug` (`assembleDebug` builds both).
+Build them with `./gradlew assembleStadiusDebug` / `assembleSpaceplayDebug` / `assembleVenflowDebug` (`assembleDebug` builds all three).
 
 Space Play's content comes from `SpacifyStadiusService`: Spacify shows, seasons and episodes, plus
 standalone videos as the episodes of a virtual "Videos" show. Signed out it browses, searches and
@@ -237,6 +238,17 @@ schedule is worked out on the device by `VirtualSchedule`, a port of spacify's `
 `VirtualLiveActivity`: the channel's web player, `https://app.spacify.se/play-channel/<key>/embed?controls=0`,
 in a WebView with the YouTube player's overlay on top, minus the jump buttons, progress bar and
 times, and with stop in place of pause. A channel shows up once its owner makes it public in Play.
+
+## Venflow (the `venflow` flavor)
+
+Venflow is for virtual performances. It opens on the concerts that are on now or coming up, with
+their performers, start and duration (`features/concerts`), read from `public_concerts()` and
+`public_concert()` with the database's publishable key. Concerts are made in Spacify's Venflow app
+(`/concerts` on app.spacify.se) and show up once their owner makes them public. There is no tab bar
+and no sign-in. Broadcasting a performance as MIDI notes isn't built yet.
+
+`android-release.yml` doesn't publish Venflow: create the app (`se.venflow.app`) in Google Play
+Console first.
 
 ## Google Sign-In setup
 
@@ -283,7 +295,7 @@ package name". The plugin only looks in `app/src/<buildType>/` and then
 
 ## CI/CD
 
-- **`.github/workflows/android-ci.yml`** - an unsigned debug build of both apps.
+- **`.github/workflows/android-ci.yml`** - an unsigned debug build of all three apps.
   Manual only (Actions tab -> Android CI -> Run workflow); it does not run
   automatically on push or PR. No secrets required.
 - **`.github/workflows/android-release-on-merge.yml`** - on every merge to

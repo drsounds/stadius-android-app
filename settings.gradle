@@ -4,6 +4,11 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         jcenter() // Warning: this repository is going to shut down soon
+        // RootEncoder (Space Play's livestreams) is only published on JitPack.
+        maven {
+            url 'https://jitpack.io'
+            content { includeGroupByRegex 'com\\.github\\.pedroSG94.*' }
+        }
     }
 }
 rootProject.name = "Stadius"

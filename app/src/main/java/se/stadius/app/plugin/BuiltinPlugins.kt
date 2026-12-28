@@ -16,6 +16,7 @@ import se.stadius.app.service.web.WebSkyloftService
  *  - Space Play: Spacify's CMS, with the library and playlists on the
  *    device. It never touches Firebase (it has no Firebase project), so the
  *    Firestore plugins aren't registered there.
+ *  - Venflow: as Space Play; its concerts come straight from SpacifyApi.
  */
 object BuiltinPlugins {
     fun create(): List<Plugin> =

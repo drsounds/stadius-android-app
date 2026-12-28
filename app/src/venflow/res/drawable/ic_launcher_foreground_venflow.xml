@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A V drawn as the notes of a piano roll. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#E0B3FF"
+        android:pathData="M31.5,34h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#E0B3FF"
+        android:pathData="M68.5,34h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#C58BFF"
+        android:pathData="M36,42h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#C58BFF"
+        android:pathData="M64,42h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#A96BFF"
+        android:pathData="M40.5,50h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#A96BFF"
+        android:pathData="M59.5,50h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#8F52FF"
+        android:pathData="M45,58h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#8F52FF"
+        android:pathData="M55,58h8a2.5,2.5 0 0 1 0,5h-8a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#7A3DFF"
+        android:pathData="M49,66h10a2.5,2.5 0 0 1 0,5h-10a2.5,2.5 0 0 1 0,-5z" />
+</vector>

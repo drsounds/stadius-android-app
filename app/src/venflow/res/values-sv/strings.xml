@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Venflow flavor's name on the launcher (overrides src/main). -->
+    <string name="app_name">Venflow</string>
+    <!-- Texts in src/main that name Stadius, with this app's name instead. -->
+    <string name="settings_services_description">Välj vilka tjänster Venflow hämtar innehåll från, och logga in på var och en av dem.</string>
+    <string name="settings_plugins_description">Tillägg lägger till tjänster i Venflow. Installerade tillägg är separata appar: aktivera bara dem du litar på.</string>
+</resources>

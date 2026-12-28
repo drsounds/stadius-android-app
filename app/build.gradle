@@ -115,9 +115,11 @@ android {
         buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"\""
         buildConfigField "String", "SPACIFY_OAUTH_REDIRECT_URI", "\"spaceplay://oauth/callback\""
         buildConfigField "String", "CAST_RECEIVER_APP_ID", "\"\""
+        // Venflow only: the app is its concerts (features/concerts), without the tabs.
+        buildConfigField "boolean", "IS_VENFLOW", "false"
     }
 
-    // Two products from one codebase:
+    // Three products from one codebase:
     //  - stadius:   Stadius as published on Google Play (se.stadius.app):
     //               YouTube shows, Firebase playlists/hubs, Google Sign-In.
     //  - spaceplay: Space Play (se.spacify.spaceplay): shows, episodes and
@@ -126,6 +128,9 @@ android {
     //               OAuth (app.spacify.se) instead of Firebase Auth. It never
     //               touches Firebase, so it has no google-services.json (see
     //               the task filter at the end of this file).
+    //  - venflow:   Venflow (se.venflow.app): virtual performances. Lists the
+    //               public concerts of Spacify's venflow app (db.spacify.se),
+    //               without an account. No Firebase either.
     flavorDimensions "product"
     productFlavors {
         stadius {
@@ -140,6 +145,13 @@ android {
             buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"${spacifyPublishableKey}\""
             buildConfigField "String", "SPACIFY_OAUTH_CLIENT_ID", "\"${spacifyOAuthClientId}\""
             buildConfigField "String", "CAST_RECEIVER_APP_ID", "\"${castReceiverAppId}\""
+        }
+        venflow {
+            dimension "product"
+            applicationId "se.venflow.app"
+            buildConfigField "String", "CONTENT_SERVICE_ID", "\"spacify\""
+            buildConfigField "String", "SPACIFY_PUBLISHABLE_KEY", "\"${spacifyPublishableKey}\""
+            buildConfigField "boolean", "IS_VENFLOW", "true"
         }
     }
 
@@ -335,17 +347,22 @@ dependencies {
     // Space Play's Android TV / Google TV app (app/src/spaceplay/java/se/stadius/app/tv):
     // Compose for TV's focus-aware cards, tabs, buttons and list items.
     spaceplayImplementation 'androidx.tv:tv-material:1.0.1'
+    // Space Play's livestreams (features/live in src/spaceplay): the camera and microphone
+    // published to Mux over RTMPS from a foreground service. RootEncoder is only on JitPack
+    // (repository in settings.gradle, limited to its group). 2.6.1 is the newest built with a
+    // Kotlin (2.1.20) this project's compiler (2.1.0) can read.
+    spaceplayImplementation 'com.github.pedroSG94.RootEncoder:library:2.6.1'
 }
 
 apollo {
     packageName.set("se.stadius.app")
 }
 
-// Space Play has no Firebase project (it never calls Firebase), so skip the
-// google-services plugin's tasks for its variants: they'd fail looking for a
-// google-services.json client named se.spacify.spaceplay.
+// Space Play and Venflow have no Firebase project (they never call Firebase), so
+// skip the google-services plugin's tasks for their variants: they'd fail looking
+// for a google-services.json client named se.spacify.spaceplay or se.venflow.app.
 tasks.configureEach { task ->
-    if (task.name.matches(/^process(Spaceplay)\w*GoogleServices$/)) {
+    if (task.name.matches(/^process(Spaceplay|Venflow)\w*GoogleServices$/)) {
         task.enabled = false
     }
 }

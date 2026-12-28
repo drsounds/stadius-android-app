@@ -23,3 +23,20 @@ internal fun discardVideoRecording(context: Context, uri: Uri) {
         // The media item may already have been removed by the camera.
     }
 }
+
+/**
+ * Whether the camera app may only be asked to record once CAMERA is granted: an app
+ * that declares the CAMERA permission (Space Play does, for livestreaming) can't start
+ * ACTION_VIDEO_CAPTURE without it.
+ */
+internal fun recordingNeedsCameraGrant(context: Context): Boolean {
+    val declared = try {
+        context.packageManager
+            .getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+            .requestedPermissions?.contains(android.Manifest.permission.CAMERA) == true
+    } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+        false
+    }
+    return declared && androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) !=
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+}

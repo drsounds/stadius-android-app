@@ -6,6 +6,22 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Livestreaming (features/broadcast): the camera and microphone go to Mux from
+         LiveBroadcastService, a foreground service, so the broadcast goes on in the background.
+         TVs have neither, so they aren't required. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
 
     <!-- Android TV / Google TV (se.stadius.app.tv): the same APK runs on TVs, which have no
          touchscreen, and on phones, which have no leanback UI - so neither is required. -->
@@ -139,6 +155,17 @@
             android:name="se.stadius.app.features.upload_video.VideoUploadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <service
+            android:name="se.stadius.app.features.broadcast.LiveBroadcastService"
+            android:exported="false"
+            android:foregroundServiceType="camera|microphone" />
+        <!-- The camera of a live episode; it locks its own orientation when it opens. -->
+        <activity
+            android:name="se.stadius.app.features.broadcast.LiveBroadcastActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Stadius.NoActionBar" />
         <activity
             android:name="se.stadius.app.features.login.SpacifyOAuthActivity"
             android:exported="false"
