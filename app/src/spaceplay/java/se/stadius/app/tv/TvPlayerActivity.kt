@@ -19,13 +19,12 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import se.stadius.app.features.player.FastStart
 import se.stadius.app.features.player.PlayBugOverlay
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
-import com.google.android.exoplayer2.ui.StyledPlayerControlView
-import com.google.android.exoplayer2.ui.StyledPlayerView
-import com.google.android.exoplayer2.util.MimeTypes
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaSession
+import androidx.media3.ui.PlayerView
+import androidx.media3.common.MimeTypes
 import kotlinx.coroutines.launch
 import se.stadius.app.R
 import se.stadius.app.models.Enclosure
@@ -69,10 +68,10 @@ class TvPlayerActivity : ComponentActivity() {
         }
     }
 
-    private lateinit var playerView: StyledPlayerView
+    private lateinit var playerView: PlayerView
     private lateinit var titleView: TextView
     private var player: ExoPlayer? = null
-    private var session: MediaSessionCompat? = null
+    private var session: MediaSession? = null
     private var enclosure: Enclosure? = null
     private var resumeAtMs: Long = 0
     private var playWhenReady = true
@@ -90,12 +89,12 @@ class TvPlayerActivity : ComponentActivity() {
             finish()
             return
         }
-        playerView = StyledPlayerView(this).apply {
+        playerView = PlayerView(this).apply {
             setBackgroundColor(Color.BLACK)
             keepScreenOn = true
             useController = true
             controllerShowTimeoutMs = 5000
-            setShowBuffering(StyledPlayerView.SHOW_BUFFERING_ALWAYS)
+            setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             setShowNextButton(false)
             setShowPreviousButton(false)
             setShowShuffleButton(false)
@@ -110,7 +109,7 @@ class TvPlayerActivity : ComponentActivity() {
             val v = (27 * resources.displayMetrics.density).toInt()
             setPadding(h, v, h, v)
         }
-        playerView.setControllerVisibilityListener(StyledPlayerControlView.VisibilityListener { visibility ->
+        playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
             titleView.visibility = visibility
         })
         setContentView(FrameLayout(this).apply {
@@ -182,11 +181,10 @@ class TvPlayerActivity : ComponentActivity() {
         playerView.player = exo
         // The bug over the video's own picture, as on the phone and the web.
         PlayBugOverlay.attach(lifecycleScope, playerView, exo)
-        session = MediaSessionCompat(this, "SpacePlayTv").also { s ->
-            MediaSessionConnector(s).setPlayer(exo)
-            s.isActive = true
-            // Phones casting to the TV see and control this player through its media session.
-            TvCastReceiver.setSession(s.sessionToken)
+        session = MediaSession.Builder(this, exo).setId("SpacePlayTv").build().also { s ->
+            // Phones casting to the TV see and control this player through its media session
+            // (the Cast receiver still takes the compat token).
+            TvCastReceiver.setSession(MediaSessionCompat.Token.fromToken(s.platformToken))
         }
         handler.postDelayed(historyTick, HISTORY_TICK_MS)
     }
@@ -199,7 +197,6 @@ class TvPlayerActivity : ComponentActivity() {
         playWhenReady = exo.playWhenReady
         session?.run {
             TvCastReceiver.setSession(null)
-            isActive = false
             release()
         }
         session = null

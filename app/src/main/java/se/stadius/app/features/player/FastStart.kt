@@ -1,32 +1,32 @@
 package se.stadius.app.features.player
 
 import android.content.Context
-import com.google.android.exoplayer2.DefaultLoadControl
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.LoadControl
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.source.DefaultMediaSourceFactory
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.hls.HlsMediaSource
-import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.exoplayer2.util.MimeTypes
-import com.google.android.exoplayer2.util.Util
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.datasource.DataSource
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.Util
 
 /**
  * Player settings for a fast start and fast seeks on Mux's HLS streams, the way the big VOD apps
  * do it: start on a modest rendition after a short buffer, then climb as soon as the network
  * shows it can take more.
  *
- * ExoPlayer's defaults are tuned for not rebuffering, not for starting quickly: it waits for 2.5 s
+ * Media3 ExoPlayer's defaults are tuned for not rebuffering, not for starting quickly: it waits for 2.5 s
  * of media before it starts (5 s after a stall), starts on whatever its country table guesses the
  * network can do (often Mux's 1080p, a few MB per segment), takes 10 s before it moves up a
- * rendition, prepares an HLS stream by downloading a first segment just to learn its tracks, and
- * throws away everything behind the playhead, so a seek back downloads it again.
+ * rendition, and throws away everything behind the playhead, so a seek back downloads it again.
  *
  * Every player in the app builds its player, its track selector and its HLS sources here, so they
  * share one bandwidth estimate: the second video in a session starts at what the first one measured.
@@ -88,18 +88,23 @@ object FastStart {
         )
     )
 
-    /** A player with the settings above (and [trackSelector], unless one is given). */
-    @Suppress("DEPRECATION")
-    fun simplePlayer(context: Context, selector: DefaultTrackSelector = trackSelector(context)): SimpleExoPlayer =
-        SimpleExoPlayer.Builder(context)
-            .setTrackSelector(selector)
-            .setLoadControl(loadControl())
-            .setBandwidthMeter(bandwidthMeter(context))
+    /**
+     * A player with the settings above (and [trackSelector], unless one is given). Seeks land on
+     * the keyframe nearest the target ([SeekParameters.CLOSEST_SYNC]), so playback goes on from the
+     * start of a segment instead of decoding up to the exact frame: what VOD apps do when you scrub.
+     */
+    fun newPlayer(context: Context, selector: DefaultTrackSelector = trackSelector(context)): ExoPlayer =
+        configure(ExoPlayer.Builder(context), context, selector)
+            .setSeekParameters(SeekParameters.CLOSEST_SYNC)
             .build()
 
     /** The same settings on an [ExoPlayer.Builder] that the caller goes on configuring. */
-    fun configure(builder: ExoPlayer.Builder, context: Context): ExoPlayer.Builder = builder
-        .setTrackSelector(trackSelector(context))
+    fun configure(
+        builder: ExoPlayer.Builder,
+        context: Context,
+        selector: DefaultTrackSelector = trackSelector(context)
+    ): ExoPlayer.Builder = builder
+        .setTrackSelector(selector)
         .setLoadControl(loadControl())
         .setBandwidthMeter(bandwidthMeter(context))
 
@@ -108,12 +113,15 @@ object FastStart {
      * meter to the source itself, and a second one would count every byte twice.
      */
     fun dataSourceFactory(context: Context): DataSource.Factory =
-        DefaultDataSourceFactory(context, Util.getUserAgent(context, "Skyloft"))
+        DefaultDataSource.Factory(
+            context,
+            DefaultHttpDataSource.Factory().setUserAgent(Util.getUserAgent(context, "Skyloft"))
+        )
 
     /**
      * HLS sources prepared from the master playlist alone (Mux lists every rendition's codecs and
-     * resolution there), instead of downloading a first segment to find the tracks. ExoPlayer 2.17
-     * made this the default; 2.16 still has it off.
+     * resolution there), instead of downloading a first segment to find the tracks. Media3's
+     * default; said here so it stays on.
      */
     fun hlsFactory(context: Context): HlsMediaSource.Factory =
         HlsMediaSource.Factory(dataSourceFactory(context))

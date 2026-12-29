@@ -59,12 +59,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import coil.compose.rememberImagePainter
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.util.MimeTypes
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import androidx.media3.common.MimeTypes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import se.stadius.app.R
@@ -99,7 +99,7 @@ class VerticalFeedActivity : ComponentActivity() {
             }
     }
 
-    private var player: SimpleExoPlayer? = null
+    private var player: ExoPlayer? = null
     private var resumeOnStart = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,7 +112,7 @@ class VerticalFeedActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = AndroidColor.BLACK
-        val exoPlayer = FastStart.simplePlayer(this).apply {
+        val exoPlayer = FastStart.newPlayer(this).apply {
             // A vertical loops until the viewer swipes on.
             repeatMode = Player.REPEAT_MODE_ONE
         }
@@ -161,7 +161,7 @@ class VerticalFeedActivity : ComponentActivity() {
 @Composable
 private fun VerticalFeedScreen(
     key: String,
-    player: SimpleExoPlayer,
+    player: ExoPlayer,
     onClose: () -> Unit,
     onShare: (Vertical) -> Unit,
     onOpenPage: (String) -> Unit,
@@ -205,7 +205,7 @@ private fun VerticalFeedScreen(
 }
 
 @Composable
-private fun Feed(feed: VerticalFeed, player: SimpleExoPlayer, onShare: (Vertical) -> Unit, onOpenPage: (String) -> Unit) {
+private fun Feed(feed: VerticalFeed, player: ExoPlayer, onShare: (Vertical) -> Unit, onOpenPage: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val pagerState = rememberPagerState(initialPage = feed.startIndex) { feed.items.size }
     val settled = pagerState.settledPage
@@ -253,7 +253,7 @@ private fun Feed(feed: VerticalFeed, player: SimpleExoPlayer, onShare: (Vertical
 private fun VerticalPage(
     vertical: Vertical,
     active: Boolean,
-    player: SimpleExoPlayer,
+    player: ExoPlayer,
     paused: Boolean,
     onTogglePause: () -> Unit,
     onShare: () -> Unit,

@@ -9,17 +9,17 @@ import android.widget.*
 import androidx.annotation.NonNull
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.metadata.Metadata
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.hls.HlsMediaSource
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.exoplayer2.util.Util
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.Metadata
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.ui.PlayerView
+import androidx.media3.datasource.DataSource
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.common.util.Util
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -40,7 +40,7 @@ import kotlin.time.ExperimentalTime
 
 class HTML5PlayerActivity : AppCompatActivity() {
     private var backButton: ImageButton? = null
-    private var player: SimpleExoPlayer? = null
+    private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
     private var mediaSource: MediaSource? = null
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
@@ -231,8 +231,8 @@ class HTML5PlayerActivity : AppCompatActivity() {
         youTubePlayerView = findViewById(R.id.youtube_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
@@ -431,8 +431,8 @@ class HTML5PlayerActivity : AppCompatActivity() {
                 //        youTubePlayerView = findViewById(R.id.youtube_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         titleTextView = findViewById(R.id.title)
@@ -488,7 +488,7 @@ class HTML5PlayerActivity : AppCompatActivity() {
         }
         playerView = findViewById<View>(R.id.player_view) as PlayerView
         // Instantiate the player.
-        player = FastStart.simplePlayer(this)
+        player = FastStart.newPlayer(this)
         // Attach player to the view.
         playerView!!.player = player
         // Prepare the player with the dash media source.
@@ -496,7 +496,8 @@ class HTML5PlayerActivity : AppCompatActivity() {
             uri
         )
         mediaSource = FastStart.hlsFactory(this).createMediaSource(mediaItem)
-        player!!.prepare(mediaSource as MediaSource)
+        player!!.setMediaSource(mediaSource as MediaSource)
+        player!!.prepare()
         player!!.playWhenReady = true
         player!!.addListener(object: Player.Listener {
             override fun onMetadata(metadata: Metadata) {
