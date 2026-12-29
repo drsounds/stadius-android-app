@@ -412,4 +412,72 @@
     <string name="date_tomorrow_at">Tomorrow %1$s</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <!-- Venflow (the venflow flavor): concerts (features/concerts). -->
+    <string name="concerts">Concerts</string>
+    <string name="concerts_back">Back</string>
+    <string name="concerts_empty">No concerts are coming up yet. New ones show up here.</string>
+    <string name="concerts_failed">Couldn\'t load the concerts. Check your connection and try again.</string>
+    <string name="concerts_retry">Try again</string>
+    <string name="concert_not_found">This concert isn\'t available.</string>
+    <string name="concert_live">Live now</string>
+    <string name="concert_ended">Ended</string>
+    <string name="concert_hours">%1$d h</string>
+    <string name="concert_minutes">%1$d min</string>
+    <!-- Livestreaming (Space Play: features/broadcast) -->
+    <string name="start_livestream">Start a livestream</string>
+    <string name="livestream_edit">Change live episode</string>
+    <string name="livestream_channel">Livestreams</string>
+    <string name="livestream_sign_in">Sign in to Spacify to go live.</string>
+    <string name="livestream_needs_camera">Going live needs the camera and the microphone.</string>
+    <string name="livestream_episode_title">Episode name</string>
+    <string name="livestream_when">When</string>
+    <string name="livestream_now">Now</string>
+    <string name="livestream_later">Schedule for later</string>
+    <string name="livestream_starts_at">Starts</string>
+    <string name="livestream_pick_time">Pick a time</string>
+    <string name="livestream_time_passed">That time has passed.</string>
+    <string name="livestream_duration">Planned length</string>
+    <string name="livestream_open_ended">Open-ended</string>
+    <string name="livestream_hours_minutes">%1$d h %2$d min</string>
+    <plurals name="livestream_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="livestream_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="livestream_schedule">Schedule</string>
+    <string name="livestream_open_camera">Open camera</string>
+    <string name="livestream_scheduled">The live episode is scheduled.</string>
+    <string name="livestream_saved">Saved.</string>
+    <string name="livestream_yours">Your live episodes</string>
+    <string name="livestream_return">Back to it</string>
+    <string name="livestream_status_scheduled">Scheduled</string>
+    <string name="livestream_ready">Ready to go live</string>
+    <string name="livestream_go_live">Go live</string>
+    <string name="livestream_live">You\'re live</string>
+    <string name="livestream_live_badge">LIVE</string>
+    <string name="livestream_pause">Pause</string>
+    <string name="livestream_resume">Resume</string>
+    <string name="livestream_paused">Paused</string>
+    <string name="livestream_end">End</string>
+    <string name="livestream_ending">Ending…</string>
+    <string name="livestream_ended">The livestream has ended</string>
+    <string name="livestream_end_title">End the livestream?</string>
+    <string name="livestream_end_text">Viewers see that it has ended, and the recording becomes the episode. You can\'t go live in this episode again.</string>
+    <string name="livestream_end_failed">Couldn\'t tell Spacify it ended; Mux ends it by itself shortly.</string>
+    <string name="livestream_connecting">Connecting…</string>
+    <string name="livestream_reconnecting">The connection dropped. Reconnecting…</string>
+    <string name="livestream_connection_failed">Couldn\'t reach the stream. Check the connection and try again.</string>
+    <string name="livestream_camera_failed">The camera couldn\'t be started.</string>
+    <string name="livestream_already_ended">This live episode has already ended.</string>
+    <string name="livestream_failed">Not connected</string>
+    <string name="livestream_switch_camera">Flip camera</string>
+    <string name="livestream_mute">Mute</string>
+    <string name="livestream_unmute">Unmute</string>
+    <plurals name="livestream_viewers">
+        <item quantity="one">%1$d viewer</item>
+        <item quantity="other">%1$d viewers</item>
+    </plurals>
 </resources>

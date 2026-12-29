@@ -140,6 +140,19 @@ class SpacifyApi(private val context: Context) {
         rpc("public_vertical", JsonObject().apply { addProperty("p_key", key) })
             ?.takeIf { it.isJsonObject }?.asJsonObject
 
+    /**
+     * public_concerts(): every public concert that hasn't ended, first to start on top, with its
+     * public performers (migration 20261227120000_concerts.sql in apps/spacify).
+     */
+    suspend fun publicConcerts(limit: Int = 100): List<JsonObject> =
+        rpc("public_concerts", JsonObject().apply { addProperty("p_limit", limit) })?.objects()
+            ?: throw SpacifyApiException(404, "public_concerts")
+
+    /** public_concert(): one public concert by uuid, slug or identifier, also once it has ended, or null. */
+    suspend fun publicConcert(key: String): JsonObject? =
+        rpc("public_concert", JsonObject().apply { addProperty("p_key", key) })
+            ?.takeIf { it.isJsonObject }?.asJsonObject
+
     /** public_entity_search(): public entities' cards whose title or description has [query] (all when blank). */
     suspend fun publicSearch(query: String, type: String?, limit: Int = 50): List<JsonObject> =
         rpc("public_entity_search", JsonObject().apply {

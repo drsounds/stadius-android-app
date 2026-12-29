@@ -51,9 +51,15 @@ import se.stadius.app.features.browse.BrowseScreen
 import se.stadius.app.features.browse.BrowseViewModel
 import se.stadius.app.features.category.CategoryDetailsScreen
 import se.stadius.app.features.category.CategoryDetailsViewModel
+import se.stadius.app.features.concerts.CONCERTS_ROUTE
+import se.stadius.app.features.concerts.CONCERT_ROUTE
+import se.stadius.app.features.concerts.ConcertScreen
+import se.stadius.app.features.concerts.ConcertsScreen
 import se.stadius.app.features.create_hub.NewHubScreen
 import se.stadius.app.features.create_playlist.NewPlaylistScreen
 import se.stadius.app.features.upload_video.UploadVideoScreen
+import se.stadius.app.features.broadcast.START_LIVESTREAM_ROUTE
+import se.stadius.app.features.broadcast.StartLivestreamScreen
 import se.stadius.app.features.manage_content.EditContentScreen
 import se.stadius.app.features.manage_content.MANAGE_CONTENT_ROUTE
 import se.stadius.app.features.manage_content.ManageContentScreen
@@ -265,8 +271,9 @@ var settingsViewModel : SettingsViewModel? = null
 var launchServiceSignIn : ((String) -> Unit)? = null
 private const val KEY_SIGNING_IN_SERVICE_ID = "signing_in_service_id"
 
-// The bottom navigation tabs' routes: these show the settings cog on top.
+// The bottom navigation tabs' routes (and Venflow's start view): these show the settings cog on top.
 private val tabRoutes = setOf(
+    CONCERTS_ROUTE,
     NavigationItem.Home.route,
     NavigationItem.Search.route,
     NavigationItem.Channels.route,
@@ -318,13 +325,14 @@ fun StadiusApp(
                         cast.MiniController()
                     }
                 }
-                BottomNavigationBar(navController)
+                // Venflow has no tabs: it is its concerts.
+                if (!BuildConfig.IS_VENFLOW) BottomNavigationBar(navController)
             }
         }
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = NavigationItem.Search.route,
+            startDestination = if (BuildConfig.IS_VENFLOW) CONCERTS_ROUTE else NavigationItem.Search.route,
             modifier = Modifier
 //                .background(backgroundColor)
                 .fillMaxSize(1f)
@@ -370,6 +378,10 @@ fun StadiusApp(
                 storyletViewModel.showMiniPlayer()
                 DiscoverScreen(navController)
             }
+            composable(CONCERTS_ROUTE) { ConcertsScreen(navController) }
+            composable(CONCERT_ROUTE) { navBackStackEntry ->
+                ConcertScreen(navController, navBackStackEntry.arguments?.getString("key").orEmpty())
+            }
             composable("channels") {
                 playerViewModel.showMiniPlayer()
                 storyletViewModel.showMiniPlayer()
@@ -394,6 +406,11 @@ fun StadiusApp(
                 storyletViewModel.hideMiniPlayer()
                 playerViewModel.hideMiniPlayer()
                 UploadVideoScreen(navController, navBackStackEntry.arguments?.getString("show")?.takeIf { it.isNotBlank() })
+            }
+            composable(START_LIVESTREAM_ROUTE) {
+                storyletViewModel.hideMiniPlayer()
+                playerViewModel.hideMiniPlayer()
+                StartLivestreamScreen(navController)
             }
             composable(MANAGE_CONTENT_ROUTE) {
                 storyletViewModel.hideMiniPlayer()

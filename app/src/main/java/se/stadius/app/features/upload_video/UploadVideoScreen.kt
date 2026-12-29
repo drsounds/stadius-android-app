@@ -149,6 +149,26 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
         recordingUri = null
     }
 
+    fun record() {
+        try {
+            val uri = createVideoRecording(context)
+            if (uri == null) {
+                Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                recordingUri = uri
+                recordVideo.launch(uri)
+            }
+        } catch (e: RuntimeException) {
+            recordingUri?.let { discardVideoRecording(context, it) }
+            recordingUri = null
+            Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) record() else Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
+    }
+
     fun startUpload() {
         val uri = file ?: return
         VideoUploadService.start(
@@ -204,19 +224,8 @@ fun UploadVideoScreen(navController: NavController, initialShowId: String? = nul
                         modifier = Modifier.weight(1f),
                         label = stringResource(id = R.string.upload_video_record),
                         onClick = {
-                            try {
-                                val uri = createVideoRecording(context)
-                                if (uri == null) {
-                                    Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
-                                } else {
-                                    recordingUri = uri
-                                    recordVideo.launch(uri)
-                                }
-                            } catch (e: RuntimeException) {
-                                recordingUri?.let { discardVideoRecording(context, it) }
-                                recordingUri = null
-                                Toast.makeText(context, R.string.upload_video_record_failed, Toast.LENGTH_SHORT).show()
-                            }
+                            if (recordingNeedsCameraGrant(context)) cameraPermission.launch(Manifest.permission.CAMERA)
+                            else record()
                         }
                     )
                 }

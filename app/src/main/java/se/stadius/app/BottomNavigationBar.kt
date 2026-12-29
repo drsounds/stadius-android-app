@@ -1,5 +1,7 @@
 package se.stadius.app
 
+import se.stadius.app.features.broadcast.LiveFlavor
+import se.stadius.app.features.broadcast.START_LIVESTREAM_ROUTE
 import GenericDialog
 import android.util.Log
 import androidx.compose.foundation.layout.Column
@@ -119,6 +121,12 @@ fun BottomNavigationBar(navController: NavController) {
                     navController.navigate("upload_video")
                 }
             },
+            onStartLivestream = if (!manages || !LiveFlavor.available) null else {
+                {
+                    showCreateMenu = false
+                    navController.navigate(START_LIVESTREAM_ROUTE)
+                }
+            },
             onManageContent = if (!manages) null else {
                 {
                     showCreateMenu = false
@@ -142,6 +150,7 @@ private fun CreateMenuDialog(
     onCreatePlaylist: () -> Unit,
     onCreateHub: (() -> Unit)?,
     onUploadVideo: (() -> Unit)?,
+    onStartLivestream: (() -> Unit)?,
     onManageContent: (() -> Unit)?,
     onManageChannels: (() -> Unit)?,
     onDismissRequest: () -> Unit
@@ -152,6 +161,7 @@ private fun CreateMenuDialog(
             ButtonRow(label = stringResource(id = R.string.create_playlist), onClick = onCreatePlaylist)
             onCreateHub?.let { ButtonRow(label = stringResource(id = R.string.create_hub), onClick = it) }
             onUploadVideo?.let { ButtonRow(label = stringResource(id = R.string.upload_video), onClick = it) }
+            onStartLivestream?.let { ButtonRow(label = stringResource(id = R.string.start_livestream), onClick = it) }
             onManageContent?.let { ButtonRow(label = stringResource(id = R.string.manage_content), onClick = it) }
             onManageChannels?.let { ButtonRow(label = stringResource(id = R.string.manage_channels), onClick = it) }
         }

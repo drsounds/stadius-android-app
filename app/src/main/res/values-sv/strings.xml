@@ -306,4 +306,72 @@
     <string name="date_tomorrow_at">Imorgon %1$s</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <!-- Venflow (the venflow flavor): concerts (features/concerts). -->
+    <string name="concerts">Konserter</string>
+    <string name="concerts_back">Tillbaka</string>
+    <string name="concerts_empty">Inga konserter är på gång än. Nya dyker upp här.</string>
+    <string name="concerts_failed">Kunde inte hämta konserterna. Kontrollera anslutningen och försök igen.</string>
+    <string name="concerts_retry">Försök igen</string>
+    <string name="concert_not_found">Den här konserten finns inte.</string>
+    <string name="concert_live">Live nu</string>
+    <string name="concert_ended">Avslutad</string>
+    <string name="concert_hours">%1$d tim</string>
+    <string name="concert_minutes">%1$d min</string>
+    <!-- Livesändningar (Space Play: features/broadcast) -->
+    <string name="start_livestream">Starta en livesändning</string>
+    <string name="livestream_edit">Ändra liveavsnitt</string>
+    <string name="livestream_channel">Livesändningar</string>
+    <string name="livestream_sign_in">Logga in på Spacify för att sända live.</string>
+    <string name="livestream_needs_camera">För att sända live behövs kameran och mikrofonen.</string>
+    <string name="livestream_episode_title">Avsnittets namn</string>
+    <string name="livestream_when">När</string>
+    <string name="livestream_now">Nu</string>
+    <string name="livestream_later">Schemalägg till senare</string>
+    <string name="livestream_starts_at">Börjar</string>
+    <string name="livestream_pick_time">Välj en tid</string>
+    <string name="livestream_time_passed">Den tiden har redan varit.</string>
+    <string name="livestream_duration">Planerad längd</string>
+    <string name="livestream_open_ended">Ingen bestämd längd</string>
+    <string name="livestream_hours_minutes">%1$d tim %2$d min</string>
+    <plurals name="livestream_hours">
+        <item quantity="one">%1$d timme</item>
+        <item quantity="other">%1$d timmar</item>
+    </plurals>
+    <plurals name="livestream_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="other">%1$d minuter</item>
+    </plurals>
+    <string name="livestream_schedule">Schemalägg</string>
+    <string name="livestream_open_camera">Öppna kameran</string>
+    <string name="livestream_scheduled">Liveavsnittet är schemalagt.</string>
+    <string name="livestream_saved">Sparat.</string>
+    <string name="livestream_yours">Dina liveavsnitt</string>
+    <string name="livestream_return">Tillbaka till sändningen</string>
+    <string name="livestream_status_scheduled">Schemalagt</string>
+    <string name="livestream_ready">Redo att sända</string>
+    <string name="livestream_go_live">Sänd live</string>
+    <string name="livestream_live">Du sänder live</string>
+    <string name="livestream_live_badge">LIVE</string>
+    <string name="livestream_pause">Pausa</string>
+    <string name="livestream_resume">Fortsätt</string>
+    <string name="livestream_paused">Pausad</string>
+    <string name="livestream_end">Avsluta</string>
+    <string name="livestream_ending">Avslutar…</string>
+    <string name="livestream_ended">Livesändningen är slut</string>
+    <string name="livestream_end_title">Avsluta livesändningen?</string>
+    <string name="livestream_end_text">Tittarna ser att den är slut, och inspelningen blir avsnittet. Du kan inte sända live i det här avsnittet igen.</string>
+    <string name="livestream_end_failed">Kunde inte meddela Spacify att den är slut; Mux avslutar den själv om en stund.</string>
+    <string name="livestream_connecting">Ansluter…</string>
+    <string name="livestream_reconnecting">Anslutningen bröts. Ansluter igen…</string>
+    <string name="livestream_connection_failed">Kunde inte nå sändningen. Kontrollera anslutningen och försök igen.</string>
+    <string name="livestream_camera_failed">Kameran kunde inte startas.</string>
+    <string name="livestream_already_ended">Det här liveavsnittet har redan avslutats.</string>
+    <string name="livestream_failed">Inte ansluten</string>
+    <string name="livestream_switch_camera">Byt kamera</string>
+    <string name="livestream_mute">Stäng av ljudet</string>
+    <string name="livestream_unmute">Slå på ljudet</string>
+    <plurals name="livestream_viewers">
+        <item quantity="one">%1$d tittare</item>
+        <item quantity="other">%1$d tittare</item>
+    </plurals>
 </resources>

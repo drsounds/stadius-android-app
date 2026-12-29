@@ -90,6 +90,7 @@ jobs:
           # $id is [a-z0-9_] only, so it's safe in both sed and XML.
           sed -i "s/>Skyloft (Debug)</>Skyloft ($id)</" app/src/debug/res/values/strings.xml
           sed -i "s/>Space Play (Debug)</>Space Play ($id)</" app/src/spaceplayDebug/res/values/strings.xml
+          sed -i "s/>Venflow (Debug)</>Venflow ($id)</" app/src/venflowDebug/res/values/strings.xml
 
       # Builds both products: Stadius (stadius flavor) and Space Play
       # (spaceplay flavor, Spacify's CMS - see app/build.gradle).
@@ -115,6 +116,15 @@ jobs:
         with:
           name: spaceplay-debug
           path: app/build/outputs/apk/spaceplay/debug/*.apk
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Venflow debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: venflow-debug
+          path: app/build/outputs/apk/venflow/debug/*.apk
           if-no-files-found: ignore
           retention-days: 14
 
