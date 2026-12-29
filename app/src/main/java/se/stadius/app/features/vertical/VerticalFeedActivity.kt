@@ -69,6 +69,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import se.stadius.app.R
 import se.stadius.app.deeplink.SpacifyServiceProvider
+import se.stadius.app.features.player.FastStart
 import se.stadius.app.models.Vertical
 import se.stadius.app.models.VerticalFeed
 import se.stadius.app.service.StadiusServices
@@ -111,7 +112,7 @@ class VerticalFeedActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = AndroidColor.BLACK
-        val exoPlayer = SimpleExoPlayer.Builder(this).build().apply {
+        val exoPlayer = FastStart.simplePlayer(this).apply {
             // A vertical loops until the viewer swipes on.
             repeatMode = Player.REPEAT_MODE_ONE
         }
@@ -205,6 +206,7 @@ private fun VerticalFeedScreen(
 
 @Composable
 private fun Feed(feed: VerticalFeed, player: SimpleExoPlayer, onShare: (Vertical) -> Unit, onOpenPage: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val pagerState = rememberPagerState(initialPage = feed.startIndex) { feed.items.size }
     val settled = pagerState.settledPage
     var paused by remember { mutableStateOf(false) }
@@ -218,7 +220,7 @@ private fun Feed(feed: VerticalFeed, player: SimpleExoPlayer, onShare: (Vertical
             val item = MediaItem.Builder().setUri(url).apply {
                 if (url.contains(".m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8)
             }.build()
-            player.setMediaItem(item)
+            player.setMediaSource(FastStart.mediaSource(context, item))
             player.prepare()
             player.playWhenReady = true
         } else {
