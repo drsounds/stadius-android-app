@@ -11,7 +11,7 @@ import android.widget.ImageView
 import androidx.lifecycle.LifecycleCoroutineScope
 import coil.ImageLoader
 import coil.request.ImageRequest
-import com.google.android.exoplayer2.Player
+import androidx.media3.common.Player
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
@@ -174,7 +174,7 @@ object PlayBugOverlay {
     private var imageLoader: ImageLoader? = null
 
     fun attach(scope: LifecycleCoroutineScope, playerView: View, player: Player) {
-        val frame = playerView.findViewById<ViewGroup>(com.google.android.exoplayer2.ui.R.id.exo_content_frame) ?: return
+        val frame = playerView.findViewById<ViewGroup>(androidx.media3.ui.R.id.exo_content_frame) ?: return
         val context = playerView.context
         val view = frame.findViewWithTag<ImageView>(TAG) ?: ImageView(context).apply {
             tag = TAG

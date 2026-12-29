@@ -42,22 +42,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.PlaybackException
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.metadata.Metadata
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.hls.HlsMediaSource
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
-import com.google.android.exoplayer2.util.MimeTypes
-import com.google.android.exoplayer2.video.VideoSize
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.exoplayer2.util.Util
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.Metadata
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.VideoSize
+import androidx.media3.ui.PlayerView
+import androidx.media3.datasource.DataSource
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.common.util.Util
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -161,7 +161,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         }
     }
     private var backButton: ImageButton? = null
-    private var player: SimpleExoPlayer? = null
+    private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
     private var mediaSource: MediaSource? = null
     private var model: VideoPlayerViewModel = VideoPlayerViewModel()
@@ -618,8 +618,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         durationTextView = findViewById(R.id.durationTextView)
@@ -896,8 +896,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         playerView?.applyEdgeToEdgeInsetsAtTop()
         exoRewindButton = transportControlsLayout!!.findViewById(R.id.exo_rew)
         exoForwardButton = transportControlsLayout!!.findViewById(R.id.exo_ffwd)
-        exoPauseButton = transportControlsLayout!!.findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = transportControlsLayout!!.findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = transportControlsLayout!!.findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = transportControlsLayout!!.findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         durationTextView = findViewById(R.id.durationTextView)
@@ -1094,7 +1094,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         // (FastStart), so the picture comes up and seeks play on quickly.
         val selector = FastStart.trackSelector(this)
         trackSelector = selector
-        val exoPlayer = FastStart.simplePlayer(this, selector)
+        val exoPlayer = FastStart.newPlayer(this, selector)
         player = exoPlayer
         applyTrackPreferences()
         applyPlaybackSpeed()
@@ -1122,11 +1122,7 @@ class VideoPlayerActivity : AppCompatActivity() {
                 }
             }
 
-            @Suppress("DEPRECATION")
-            override fun onTracksChanged(
-                trackGroups: com.google.android.exoplayer2.source.TrackGroupArray,
-                trackSelections: com.google.android.exoplayer2.trackselection.TrackSelectionArray
-            ) {
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                 updateSecondaryButtons()
             }
 
@@ -1245,8 +1241,8 @@ class VideoPlayerActivity : AppCompatActivity() {
         //html5PlayerView = findViewById(R.id.html5_player_view)
         exoRewindButton = findViewById(R.id.exo_rew)
         exoForwardButton = findViewById(R.id.exo_ffwd)
-        exoPauseButton = findViewById(com.google.android.exoplayer2.R.id.exo_pause)
-        exoPlayButton = findViewById(com.google.android.exoplayer2.R.id.exo_play)
+        exoPauseButton = findViewById(androidx.media3.ui.R.id.exo_pause)
+        exoPlayButton = findViewById(androidx.media3.ui.R.id.exo_play)
         youTubePlayerSeekBar = findViewById(R.id.youtube_player_seekbar)
         positionTextView = findViewById(R.id.positionTextView)
         durationTextView = findViewById(R.id.durationTextView)
@@ -1515,12 +1511,10 @@ class VideoPlayerActivity : AppCompatActivity() {
         )
     }
 
-    @Suppress("DEPRECATION")
-    private fun trackFormats(type: (String?) -> Boolean): List<com.google.android.exoplayer2.Format> {
-        val groups = player?.currentTrackGroups ?: return emptyList()
-        return (0 until groups.length).flatMap { g ->
-            val group = groups[g]
-            (0 until group.length).map { group.getFormat(it) }
+    private fun trackFormats(type: (String?) -> Boolean): List<androidx.media3.common.Format> {
+        val groups = player?.currentTracks?.groups ?: return emptyList()
+        return groups.flatMap { group ->
+            (0 until group.length).map { group.getTrackFormat(it) }
         }.filter { type(it.sampleMimeType) || type(it.containerMimeType) }
     }
 

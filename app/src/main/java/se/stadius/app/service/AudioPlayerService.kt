@@ -13,18 +13,15 @@ import android.net.Uri
 import se.stadius.app.MainActivity
 
 import android.os.Bundle
-import android.support.v4.media.session.MediaSessionCompat
-import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.media.app.NotificationCompat
-import androidx.media.session.MediaButtonReceiver
-import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.audio.AudioAttributes
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
-import com.google.android.exoplayer2.util.MimeTypes
+import androidx.media3.session.MediaStyleNotificationHelper
+import androidx.media3.common.C
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaSession
+import androidx.media3.common.MimeTypes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -36,6 +33,7 @@ import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import se.stadius.app.models.PlayableCreativeNode
+import se.stadius.app.features.player.FastStart
 
 
 class AudioPlayerService() : Service()  {
@@ -81,7 +79,8 @@ class AudioPlayerService() : Service()  {
     override fun onDestroy() {
         super.onDestroy()
         timer?.cancel()
-        mediaSessionCompat?.release()
+        mediaSession?.release()
+        mediaSession = null
         exoPlayer?.release()
         exoPlayer = null
     }
@@ -100,9 +99,11 @@ class AudioPlayerService() : Service()  {
         return binder
     }
 
-    private var mediaSessionCompat: MediaSessionCompat? = null
-    private var mediaSessionExtras: Bundle? = null
-    private var mediaSessionCompatToken: MediaSessionCompat.Token? = null
+    /**
+     * The player's media session (Media3), for the notification, the lock screen, headset buttons
+     * and Bluetooth controls. It follows the player itself, so one lasts the service's lifetime.
+     */
+    private var mediaSession: MediaSession? = null
     private var playbackState: Int = 0
     private val binder = LocalBinder()
     var timer : Timer? = null
@@ -116,22 +117,7 @@ class AudioPlayerService() : Service()  {
             }
         }
     }
-    val mediaSessionCallback = object : MediaSessionCompat.Callback() {
-        override fun onPlay() {
-            super.onPlay()
-        }
-
-        override fun onPause() {
-            super.onPause()
-        }
-
-        override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
-            super.onPlayFromMediaId(mediaId, extras)
-        }
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        mediaSessionCompat?.let { MediaButtonReceiver.handleIntent(it, intent) }
         return super.onStartCommand(intent, flags, startId)
     }
     fun load(track : PlayableCreativeNode?) {
@@ -150,28 +136,18 @@ class AudioPlayerService() : Service()  {
                     }
                 }
                 .build()
-            // One media session at a time: the previous episode's is let go.
-            mediaSessionConnector?.setPlayer(null)
-            mediaSessionCompat?.release()
-            mediaSessionCompat = MediaSessionCompat(this, packageName)
-            mediaSessionCompat!!.setPlaybackState(
-                PlaybackStateCompat.Builder()
-                .setState(PlaybackStateCompat.STATE_NONE, 0, 1.0f).setActions(PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_SKIP_TO_NEXT or PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS).build())
-            mediaSessionCompat!!.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS)
-            mediaSessionCompatToken = mediaSessionCompat!!.sessionToken
-
-            mediaSessionConnector = MediaSessionConnector(mediaSessionCompat!!)
-
-            mediaSessionConnector!!.setPlayer(exoPlayer)
-            mediaSessionCompat!!.isActive = true
-            exoPlayer!!.setMediaItem(mediaItem!!)
+            // The session follows the player, so it carries on from episode to episode.
+            val session = mediaSession ?: MediaSession.Builder(this, exoPlayer!!)
+                .setId("stadius-audio")
+                .build()
+                .also { mediaSession = it }
+            exoPlayer!!.setMediaSource(FastStart.mediaSource(this, mediaItem!!))
             // Loaded paused: play() starts it (a restored episode waits for the user).
             exoPlayer!!.playWhenReady = false
             exoPlayer!!.prepare()
             reportState()
             // Create a MediaStyle object and supply your media session token to it.
-            val token: MediaSessionCompat.Token = mediaSessionCompat!!.getSessionToken()
-            val mediaStyle = NotificationCompat.MediaStyle().setMediaSession(token)
+            val mediaStyle = MediaStyleNotificationHelper.MediaStyle(session)
 
 // Create a Notification which is styled by your MediaStyle object.
 // This connects your media session to the media controls.
@@ -234,7 +210,6 @@ class AudioPlayerService() : Service()  {
         a, b ->
     }
 
-    var mediaSessionConnector : MediaSessionConnector? = null
     init {
 
 
