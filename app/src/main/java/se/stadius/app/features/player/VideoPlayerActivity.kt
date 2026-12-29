@@ -217,7 +217,6 @@ class VideoPlayerActivity : AppCompatActivity() {
     private var castStatusTextView: TextView? = null
     private val isCasting: Boolean get() = castBinding?.isCasting == true
 
-    var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1091,9 +1090,11 @@ class VideoPlayerActivity : AppCompatActivity() {
      */
     private fun createM3u8Player(uri: Uri, startMs: Long, playWhenReady: Boolean) {
         releasePlayer()
-        val selector = DefaultTrackSelector(this)
+        // Short start buffer, a modest first rendition and the app's shared bandwidth estimate
+        // (FastStart), so the picture comes up and seeks play on quickly.
+        val selector = FastStart.trackSelector(this)
         trackSelector = selector
-        val exoPlayer = SimpleExoPlayer.Builder(this).setTrackSelector(selector).build()
+        val exoPlayer = FastStart.simplePlayer(this, selector)
         player = exoPlayer
         applyTrackPreferences()
         applyPlaybackSpeed()
@@ -1101,9 +1102,7 @@ class VideoPlayerActivity : AppCompatActivity() {
         // The bug over the video's own picture (Spacify content only), in place of a burned-in watermark.
         PlayBugOverlay.attach(lifecycleScope, playerView!!, exoPlayer)
         val mediaItem = MediaItem.fromUri(uri)
-        val dataSourceFactory: DataSource.Factory =
-            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
-        mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+        mediaSource = FastStart.hlsFactory(this).createMediaSource(mediaItem)
         player!!.addListener(object: Player.Listener {
             override fun onRenderedFirstFrame() {
                 // A video track: the picture replaces the cover art.

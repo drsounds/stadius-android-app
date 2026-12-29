@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import se.stadius.app.features.player.FastStart
 import se.stadius.app.features.player.PlayBugOverlay
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
@@ -165,8 +166,8 @@ class TvPlayerActivity : ComponentActivity() {
             .setUri(enclosure.url)
             .apply { if (enclosure.contentType == "video/hls" || enclosure.url.contains(".m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }
             .build()
-        val exo = ExoPlayer.Builder(this).build().also { player = it }
-        exo.setMediaItem(item)
+        val exo = FastStart.configure(ExoPlayer.Builder(this), this).build().also { player = it }
+        exo.setMediaSource(FastStart.mediaSource(this, item))
         if (resumeAtMs > 0) exo.seekTo(resumeAtMs)
         exo.playWhenReady = playWhenReady
         exo.addListener(object : Player.Listener {

@@ -62,7 +62,6 @@ class HTML5PlayerActivity : AppCompatActivity() {
     private var videoGlass: RelativeLayout? = null
     private var view: View? = null
 
-    var band_width_meter = DefaultBandwidthMeter()
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -489,16 +488,14 @@ class HTML5PlayerActivity : AppCompatActivity() {
         }
         playerView = findViewById<View>(R.id.player_view) as PlayerView
         // Instantiate the player.
-        player = SimpleExoPlayer.Builder(this).build()
+        player = FastStart.simplePlayer(this)
         // Attach player to the view.
         playerView!!.player = player
         // Prepare the player with the dash media source.
         val mediaItem = MediaItem.fromUri(
             uri
         )
-        val dataSourceFactory: DataSource.Factory =
-            DefaultDataSourceFactory(this, Util.getUserAgent(this, "Skyloft"), band_width_meter)
-        mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+        mediaSource = FastStart.hlsFactory(this).createMediaSource(mediaItem)
         player!!.prepare(mediaSource as MediaSource)
         player!!.playWhenReady = true
         player!!.addListener(object: Player.Listener {

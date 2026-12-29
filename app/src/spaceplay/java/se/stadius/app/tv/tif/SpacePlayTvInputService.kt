@@ -33,6 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import se.stadius.app.features.player.FastStart
 import se.stadius.app.R
 import se.stadius.app.features.live.LiveAiring
 import se.stadius.app.features.live.LiveChannel
@@ -231,7 +232,7 @@ class ChannelSession(private val context: Context) : TvInputService.Session(cont
                 if (airing.item.streamContentType == "application/x-mpegURL" || url.contains(".m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8)
             }
             .build()
-        val exo = player ?: ExoPlayer.Builder(context).build().also { created ->
+        val exo = player ?: FastStart.configure(ExoPlayer.Builder(context), context).build().also { created ->
             player = created
             created.setVideoSurface(surface)
             created.addListener(listener)
@@ -239,7 +240,7 @@ class ChannelSession(private val context: Context) : TvInputService.Session(cont
         playingKey = airing.key
         playingEnded = false
         exo.volume = volume
-        exo.setMediaItem(item, positionMs)
+        exo.setMediaSource(FastStart.mediaSource(context, item), positionMs)
         exo.playWhenReady = true
         exo.prepare()
         notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING)
