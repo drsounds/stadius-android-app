@@ -177,6 +177,15 @@ private fun ChannelHeader(channel: LiveChannel, onSchedule: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(10.dp))
             }
+            if (channel.number != null) {
+                LabelText(
+                    text = channel.number.toString(),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = getForegroundColor().copy(alpha = 0.6f)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+            }
             LabelText(text = channel.name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
         }
         LabelText(
